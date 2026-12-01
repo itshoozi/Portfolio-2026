@@ -72,7 +72,15 @@ html {
 body {
   width: 100%;
   min-height: 100svh;
-  overflow-x: hidden;
+  /* Per the CSS Overflow spec, when one axis is non-'visible'/non-'clip'
+     and the other is left 'visible' (the default), the browser silently
+     forces that other axis to 'auto' too. overflow-x:hidden here was
+     quietly turning overflow-y into its own 'auto' scroll container,
+     nested inside the page's real scroll on <html> — two independent
+     scrollbars for what should be one page. 'clip' is explicitly exempt
+     from that rule (same reason <html> above uses it), so overflow-y
+     stays 'visible' and there's only ever one scrollbar. */
+  overflow-x: clip;
 }
 :root{
   --bg:#fcfcfc;--surface:#ffffff;--surface2:#fbfbfd;--surface3:#f5f5f7;
@@ -660,11 +668,17 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
 .wcard::after{content:'';position:absolute;inset:1px;border-radius:21px;background:var(--surface);z-index:-1;transition:background .4s var(--ease-out)}
 .wcard:hover{border-color:transparent;box-shadow:0 32px 80px rgba(0,0,0,.08);}
 @media (hover: hover) {
-  .wcard:hover { transform: translateY(-8px); }
+  /* .wcard also carries .reveal, and .reveal.in resets transform to
+     translate(0,0) scale(1) at equal specificity — on source order alone
+     that was winning over this hover lift, so the card sat dead still
+     while the image inside it kept zooming: two things that are supposed
+     to move as one gesture, visibly disconnected. .wcard.reveal:hover
+     outranks .reveal.in's specificity so the lift actually applies. */
+  .wcard.reveal:hover { transform: translateY(-8px); }
 }
 .wcard:hover::before{opacity:1}
 .wcard:hover::after{background:var(--surface2)}
-.wcard:active{transform:scale(.97) translateY(0);transition-duration:.1s}
+.wcard.reveal:active{transform:scale(.97) translateY(0);transition-duration:.1s}
 .wcard.feat{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.25rem,3vw,2rem);align-items:center}
 @media(max-width:620px){.wcard.feat{grid-column:span 1;grid-template-columns:1fr}}
 .wcard-img{width:100%;height:220px;border-radius:18px;overflow:hidden;background:var(--surface2);position:relative;margin-bottom:1.5rem;box-shadow:0 16px 40px rgba(0,0,0,0.06);flex-shrink:0}

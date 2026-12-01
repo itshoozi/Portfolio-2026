@@ -10,6 +10,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ARCHIVE PEEK PRELOAD — the cursor-peek image used to paint transparent
+  // on the first-ever hover of each archive card: the mousemove handler set
+  // backgroundImage and started the fade-in immediately, before the browser
+  // had actually fetched/decoded that file. Warming every peek image into
+  // cache during idle time means it's already there by the time anyone
+  // hovers, so the fade-in has something to show from frame one.
+  const peekUrls = new Set();
+  document.querySelectorAll('.arch-peek[data-imgs]').forEach(card => {
+    (card.getAttribute('data-imgs') || '').split(',').forEach(src => {
+      src = src.trim();
+      if (src) peekUrls.add(src);
+    });
+  });
+  const warmPeekCache = () => peekUrls.forEach(src => { const img = new Image(); img.src = src; });
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(warmPeekCache, { timeout: 2000 });
+  } else {
+    setTimeout(warmPeekCache, 1000);
+  }
+
   // SCROLL REVEAL - APPLE CALIBRATED
   const rio = new IntersectionObserver(entries => {
     entries.forEach(e => { 
