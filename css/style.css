@@ -602,10 +602,11 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
 .wcard.reveal:active{transform:scale(.97) translateY(0);transition-duration:.1s}
 .wcard.feat{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.25rem,3vw,2rem);align-items:center}
 @media(max-width:620px){.wcard.feat{grid-column:span 1;grid-template-columns:1fr}}
-.wcard-img{width:100%;height:220px;border-radius:18px;overflow:hidden;background:var(--surface2);position:relative;margin-bottom:1.5rem;box-shadow:0 16px 40px rgba(0,0,0,0.06);flex-shrink:0}
-.wcard.feat .wcard-img{margin-bottom:0;height:100%;min-height:300px}
-.wcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s var(--ease-out)}
-@media (hover:hover){.wcard:hover .wcard-img img{transform:scale(1.04)}}
+.wcard-img{width:100%;border-radius:18px;overflow:hidden;background:var(--surface2);position:relative;margin-bottom:1.5rem;box-shadow:0 16px 40px rgba(0,0,0,0.06);flex-shrink:0}
+.wcard.feat .wcard-img{margin-bottom:0}
+/* Every picture shows whole, at its own shape. No zoom on hover: the card
+   already lifts, and a second scale inside it made the picture jump. */
+.wcard-img img{display:block;width:100%;height:auto}
 /* Cards with a thumbnail skip the empty .wcard-top row entirely — the
    arrow lives as a corner badge on the image itself instead of floating
    alone above the title with nothing else in its row. */
@@ -1432,12 +1433,6 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .pull-quote p{font-family:var(--sans)!important;font-style:normal!important;font-weight:500!important;font-size:clamp(1.08rem,2.6vw,1.32rem)!important;line-height:1.55!important;letter-spacing:-.01em;color:var(--text)!important;margin:0!important;text-wrap:pretty}
 .pull-quote cite{display:block;margin-top:1rem;font-style:normal;font-size:.82rem;font-weight:500;color:var(--text3)}
 
-/* Phones: show each work card picture whole at its own shape, instead of
-   cropping it to a fixed height. */
-@media(max-width:620px){
-  .wcard-img,.wcard.feat .wcard-img{height:auto!important;min-height:0!important}
-  .wcard-img img{height:auto!important;display:block;object-fit:contain}
-}
 
 /* Page loading feedback, switched on by app.js when a link is clicked */
 .nav-loading{position:fixed;top:0;left:0;width:100%;height:3px;z-index:100001;pointer-events:none;background:var(--tarku,#f5926f);transform:scaleX(0);transform-origin:left;opacity:0}
