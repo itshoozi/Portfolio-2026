@@ -929,17 +929,15 @@ const resources = [
   },
   {
     "Slug": "nitrotype",
-    "Title": "NitroType",
+    "Title": "Typing Race",
     "Type": "Game",
-    "Website Link": "https://www.nitrotype.com/",
     "Focus Age": "9-12",
-    "What am I learning": "Competitively compete against players around the world in a fast-paced typing racing game."
+    "What am I learning": "Race cars by typing words. The other cars learn your speed, so every race is close, and they get faster as you do."
   },
   {
     "Slug": "easy-typing",
     "Title": "Easy Typing",
     "Type": "Game",
-    "Website Link": "https://www.tinytap.com/activities/g4tlj/play/1st-mm-typing",
     "Focus Age": "4-8",
     "What am I learning": "A simple, no-thrills typing game with no time limits—perfect for young kids just starting to use a keyboard."
   },
@@ -947,7 +945,6 @@ const resources = [
     "Slug": "mouse-clicking",
     "Title": "Mouse Clicking",
     "Type": "Game",
-    "Website Link": "https://www.tinytap.com/activities/g4tit/play/mouse-practice-3-clicking",
     "Focus Age": "4-8",
     "What am I learning": "A focused game to practice one of the most important first skills: clicking a mouse accurately."
   },
@@ -962,15 +959,13 @@ const resources = [
     "Slug": "dragging-and-dropping",
     "Title": "Dragging and Dropping",
     "Type": "Game",
-    "Website Link": "https://www.happyclicks.net/drag-drop-games/index.php",
     "Focus Age": "4-8",
     "What am I learning": "Essential skill for all block-based coding software. Practice moving items across the screen with a mouse."
   },
   {
     "Slug": "this-is-sand",
-    "Title": "This is Sand",
+    "Title": "Sand Drawing",
     "Type": "Game",
-    "Website Link": "https://thisissand.com/",
     "Focus Age": "4-8",
     "What am I learning": "Drop sand and create drawings. Excellent practice for clicking, holding, and moving the mouse precisely."
   },
@@ -978,31 +973,27 @@ const resources = [
     "Slug": "toddler-mouse-games",
     "Title": "Toddler Mouse Games",
     "Type": "Game",
-    "Website Link": "https://www.happyclicks.net/move-swipe-games/index.php",
     "Focus Age": "4-8",
     "What am I learning": "Some of the easiest mouse games available, designed for the absolute youngest learners."
   },
   {
     "Slug": "obstacle-avoider",
-    "Title": "Wild Kratts Avoider",
+    "Title": "Obstacle Avoider",
     "Type": "Game",
-    "Website Link": "https://pbskids.org/wildkratts/games/creature-mobile/",
     "Focus Age": "4-8",
-    "What am I learning": "Drive the creature mobile left and right to avoid obstacles—helps with reaction time and key steering."
+    "What am I learning": "Steer left and right to dodge what's on the road. Helps with reaction time and steering with the keys or a tap."
   },
   {
     "Slug": "mouse-maze",
     "Title": "Mouse Maze",
     "Type": "Game",
-    "Website Link": "https://www.cbc.ca/kids/games/play/mouse",
     "Focus Age": "4-8",
     "What am I learning": "Draw a line to help the mouse escape! Great for steady hand movements and problem solving."
   },
   {
     "Slug": "pickle-bubble-popper",
-    "Title": "Pickle Bubble Popper",
+    "Title": "Bubble Popper",
     "Type": "Game",
-    "Website Link": "https://minimouse.us/index.html",
     "Focus Age": "4-8",
     "What am I learning": "Assortment of simple games to practice clicking and movement in a fun, pressure-free environment."
   },
@@ -1010,7 +1001,6 @@ const resources = [
     "Slug": "mouse-practice",
     "Title": "Mouse Practice",
     "Type": "Game",
-    "Website Link": "https://mouse-practice.com/",
     "Focus Age": "4-8",
     "What am I learning": "Tons of different games for any age to master the mouse and become proficient with a computer cursor."
   },
@@ -1024,17 +1014,15 @@ const resources = [
   },
   {
     "Slug": "train-track-engineer",
-    "Title": "Train Track Engineer",
+    "Title": "Train Tracks",
     "Type": "Game",
-    "Website Link": "https://www.sesamestreet.org/games?id=230",
     "Focus Age": "9-12",
     "What am I learning": "Logic-based puzzle game where you use mouse skills to build functioning train tracks."
   },
   {
     "Slug": "puzzles",
-    "Title": "National Geographic Puzzles",
+    "Title": "Picture Puzzles",
     "Type": "Game",
-    "Website Link": "https://kids.nationalgeographic.com/games/puzzles/",
     "Focus Age": "9-12",
     "What am I learning": "Higher-level thinking puzzles that require both logic and precise mouse control to solve."
   },
@@ -1042,7 +1030,6 @@ const resources = [
     "Slug": "keyboard-jab",
     "Title": "Keyboard Jab",
     "Type": "Game",
-    "Website Link": "https://www.roomrecess.com/mobile/JabJab/play.html",
     "Focus Age": "9-12",
     "What am I learning": "Advanced keyboard skills practice to improve typing speed and key location recognition."
   },
@@ -1050,7 +1037,6 @@ const resources = [
     "Slug": "dragon-drop",
     "Title": "Dragon Drop",
     "Type": "Game",
-    "Website Link": "https://www.roomrecess.com/games/DragonDrop/play.html",
     "Focus Age": "4-8",
     "What am I learning": "Basic mouse skills through a fun 'drag and drop' mechanics game."
   },
@@ -1606,7 +1592,7 @@ function renderContent() {
       <div class="res-card-body">
         <div class="res-meta">
           <span class="res-tag">${r.Type}</span>
-          <span class="res-meta-r">${LOCAL_GAMES[r.Title] ? `<a class="res-local" href="${LOCAL_GAMES[r.Title].file}" onclick="event.stopPropagation()">${LOCAL_GAMES[r.Title].approved ? 'Play' : 'Local'}</a>` : ''}<span class="res-age-tag">Ages ${r['Focus Age']}</span></span>
+          <span class="res-meta-r">${LOCAL_GAMES[r.Title] && !LOCAL_GAMES[r.Title].approved ? `<a class="res-local" href="${LOCAL_GAMES[r.Title].file}" onclick="event.stopPropagation()">Local</a>` : ''}<span class="res-age-tag">Ages ${r['Focus Age']}</span></span>
         </div>
         <div class="res-title">${r.Title}</div>
         <div class="res-card-desc">${r['What am I learning']}</div>
@@ -1679,21 +1665,21 @@ function renderVideoGroups(vByCat) {
 // Games rebuilt to run on this site. approved:false shows a "Local" button
 // next to the outside link for testing; approved:true swaps the outside link out.
 const LOCAL_GAMES = {
-  'Easy Typing':           { file: 'games/easy-typing.html',      approved: false },
-  'Mouse Clicking':        { file: 'games/mouse-clicking.html',   approved: false },
-  'Dragging and Dropping': { file: 'games/drag-and-drop.html',    approved: false },
-  'This is Sand':          { file: 'games/sand.html',             approved: false },
-  'Wild Kratts Avoider':   { file: 'games/obstacle-avoider.html', approved: false },
-  'Mouse Maze':            { file: 'games/mouse-maze.html',       approved: false },
-  'Pickle Bubble Popper':  { file: 'games/bubble-popper.html',    approved: false },
-  'Keyboard Jab':          { file: 'games/keyboard-jab.html',     approved: false },
-  'Dragon Drop':           { file: 'games/dragon-drop.html',      approved: false },
-  'Train Track Engineer':  { file: 'games/train-tracks.html',     approved: false },
-  'National Geographic Puzzles': { file: 'games/picture-puzzles.html', approved: false },
-  'Mouse Practice':        { file: 'games/mouse-practice.html',  approved: false },
-  'Toddler Mouse Games':   { file: 'games/toddler-mouse.html',   approved: false },
-  'NitroType':             { file: 'games/typing-race.html',      approved: false },
-  'Letter Road':           { file: 'games/letter-road.html',      approved: true }
+  'Easy Typing':                 { file: 'games/easy-typing.html', approved: true },
+  'Mouse Clicking':              { file: 'games/mouse-clicking.html', approved: true },
+  'Dragging and Dropping':       { file: 'games/drag-and-drop.html', approved: true },
+  'Sand Drawing':                { file: 'games/sand.html', approved: true },
+  'Obstacle Avoider':            { file: 'games/obstacle-avoider.html', approved: true },
+  'Mouse Maze':                  { file: 'games/mouse-maze.html', approved: true },
+  'Bubble Popper':               { file: 'games/bubble-popper.html', approved: true },
+  'Keyboard Jab':                { file: 'games/keyboard-jab.html', approved: true },
+  'Dragon Drop':                 { file: 'games/dragon-drop.html', approved: true },
+  'Train Tracks':                { file: 'games/train-tracks.html', approved: true },
+  'Picture Puzzles':             { file: 'games/picture-puzzles.html', approved: true },
+  'Mouse Practice':              { file: 'games/mouse-practice.html', approved: true },
+  'Toddler Mouse Games':         { file: 'games/toddler-mouse.html', approved: true },
+  'Typing Race':                 { file: 'games/typing-race.html', approved: true },
+  'Letter Road':                 { file: 'games/letter-road.html', approved: true }
 };
 
 function openModal(r) {
