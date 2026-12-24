@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:linear-gradient(#e7f5ff 0,#f4fbf1 62%,#dff2d8 100%)}
   .hill{position:absolute;left:-10%;right:-10%;bottom:-18%;height:42%;border-radius:50%;background:#cfeac4;z-index:0}
@@ -69,7 +69,7 @@
   <div class="hill"></div>
   <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
 </main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -85,9 +85,21 @@
     { name: 'Feed the dragon', tip: 'Drag each snack to the dragon.', type: 'feed', n: 4, size: 104 },
     { name: 'Snack or not?', tip: 'Snacks go to the dragon. Other things go in the basket.', type: 'junk', n: 6, size: 88 },
     { name: 'Egg nests', tip: 'Put each egg in the nest with the same color.', type: 'eggs', n: 6, size: 82 },
-    { name: 'Dragon\'s order', tip: 'Give the dragon just what it asks for.', type: 'order', n: 8, size: 78 },
-    { name: 'Flying dragon', tip: 'The dragon is flying! Drop the snacks in as it goes by.', type: 'fly', n: 6, size: 82 }
+    { name: 'Dragon\'s order', tip: 'Give the dragon just what it asks for.', type: 'order', want: [3, 2], decoys: 3, size: 78 },
+    { name: 'Flying dragon', tip: 'The dragon is flying! Drop the snacks in as it goes by.', type: 'fly', n: 6, size: 82 },
+    { name: 'Big lunch', tip: 'Lots of snacks for a hungry dragon.', type: 'feed', n: 8, size: 80 },
+    { name: 'Messy cave', tip: 'The cave is messy! Snacks to the dragon, junk in the basket.', type: 'junk', n: 10, size: 70 },
+    { name: 'Lots of eggs', tip: 'More eggs to put in the right nests.', type: 'eggs', n: 9, size: 70 },
+    { name: 'Picky dragon', tip: 'The dragon wants three kinds of snacks. Read the order!', type: 'order', want: [2, 2, 2], decoys: 3, size: 70 },
+    { name: 'Faster flying', tip: 'The dragon flies faster now. Wait for it, then drop.', type: 'fly', n: 7, size: 74, speed: 1.35 },
+    { name: 'Tiny snacks', tip: 'Small snacks. Hold on tight!', type: 'feed', n: 10, size: 58 },
+    { name: 'Big order', tip: 'A big order with lots of extras around. Count carefully!', type: 'order', want: [3, 2, 2], decoys: 4, size: 62 },
+    { name: 'Junk storm', tip: 'So much junk! Only snacks for the dragon.', type: 'junk', n: 12, size: 62 },
+    { name: 'Egg rush', tip: 'Twelve eggs and three nests. You can do it!', type: 'eggs', n: 12, size: 60 },
+    { name: 'Dragon race', tip: 'The fastest flying dragon! Feed it as it zooms by.', type: 'fly', n: 8, size: 68, speed: 1.7 }
   ];
+  const GROUPS = [{ name: 'Baby dragon', from: 0, to: 5 }, { name: 'Big dragon', from: 5, to: 10 }, { name: 'Dragon master', from: 10, to: 15 }];
+  const PAL = KG.equipped('dragon') || { icon: '🐲' };
   const PRAISE = ['Yum!', 'Chomp!', 'Tasty!', 'Thank you!', 'More please!', 'Mmm!'];
 
   let level = 0, moves = 0, placed = 0, need = 0, playing = false, S = 80;
@@ -95,7 +107,6 @@
   let W = 0, H = 0, wide = true;
 
   KG.mount({ title: 'Dragon Drop', game: 'dragon-drop', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
-  const save = () => KG.store.get('dragon:save', { unlocked: 0 });
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const el = (cls, html, parent = stage) => { const d = document.createElement('div'); d.className = cls; if(html !== undefined) d.innerHTML = html; parent.appendChild(d); return d; };
@@ -177,9 +188,9 @@
     const L = LEVELS[i];
     KG.stat('level', i + 1); KG.stat('moves', 0);
     nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = L.tip;
-    dragon = { el: el('dragon', '<div class="body"><span>🐲</span></div>'), mouth: el('mouth'), belly: el('belly', '<i></i>') };
+    dragon = { el: el('dragon', `<div class="body"><span>${PAL.icon}</span></div>`), mouth: el('mouth'), belly: el('belly', '<i></i>') };
     const z = zones();
-    const spots = homeSpots(L.n, z.items);
+    const spots = homeSpots(L.n || L.want.reduce((a, b) => a + b, L.decoys), z.items);
     let list = [];
     if(L.type === 'feed' || L.type === 'fly') list = KG.shuffle(FOOD).slice(0, L.n).map(f => ({ kind: 'food', key: 'food', html: `<span class="emo">${f}</span>` }));
     if(L.type === 'junk'){
@@ -191,20 +202,20 @@
     }
     if(L.type === 'eggs'){
       bins = EGGS.map(c => { const b = { key: c.key, placed: [], el: el('bin', `<div class="lab"><span>🪺</span>${c.word}</div>`) }; b.el.style.cssText += `background:${c.c}22;border-color:${c.c};color:${c.ink}`; return b; });
-      list = KG.shuffle(EGGS.flatMap(c => [c, c])).slice(0, L.n).map(c => ({ kind: 'egg', key: c.key, html: `<span class="egg" style="background-color:${c.c}"></span>` }));
+      list = KG.shuffle(EGGS.flatMap(c => Array(Math.ceil(L.n / EGGS.length)).fill(c))).slice(0, L.n).map(c => ({ kind: 'egg', key: c.key, html: `<span class="egg" style="background-color:${c.c}"></span>` }));
     }
     if(L.type === 'order'){
-      const [a, b] = KG.shuffle(FOOD).slice(0, 2), decoys = KG.shuffle(FOOD.filter(f => f !== a && f !== b)).slice(0, 3);
-      const want = { [a]: 3, [b]: 2 };
+      const kinds = KG.shuffle(FOOD).slice(0, L.want.length), decoys = KG.shuffle(FOOD.filter(f => !kinds.includes(f))).slice(0, L.decoys);
+      const want = {}; kinds.forEach((f, k) => want[f] = L.want[k]);
       order = { want, got: {}, bub: el('bubble') };
-      list = KG.shuffle([a, a, a, b, b, ...decoys]).map(f => ({ kind: 'food', key: f, html: `<span class="emo">${f}</span>` }));
+      list = KG.shuffle([...kinds.flatMap(f => Array(want[f]).fill(f)), ...decoys]).map(f => ({ kind: 'food', key: f, html: `<span class="emo">${f}</span>` }));
       drawOrder();
     }
-    need = L.type === 'order' ? 5 : list.length;
+    need = L.type === 'order' ? L.want.reduce((a, b) => a + b, 0) : list.length;
     list.forEach((d, k) => makeItem(d.kind, d.key, d.html, k));
     layout(spots);
     if(L.type === 'fly'){ flyT = 0; fly(); }
-    KG.toast(i === 0 ? (KG.isTouch ? 'Press on a snack and slide it to the dragon 🐲' : 'Press on a snack, hold, and move it to the dragon 🐲') : L.tip);
+    KG.toast(i === 0 ? (KG.isTouch ? `Press on a snack and slide it to the dragon ${PAL.icon}` : `Press on a snack, hold, and move it to the dragon ${PAL.icon}`) : L.tip);
   }
   function layout(spots){
     measure();
@@ -225,7 +236,7 @@
     const z = zones().side, s = dragon.size;
     flyT += 1 / 60;
     const ax = Math.max(0, z.w / 2 - s * .45), ay = Math.max(0, z.h / 2 - s * .45);
-    const sp = .45 + placed * .04;
+    const sp = (.45 + placed * .04) * (LEVELS[level].speed || 1);
     if(!drag || !playing) {}
     moveDragon(z.x + z.w / 2 + Math.sin(flyT * sp) * ax, z.y + z.h / 2 + Math.sin(flyT * sp * 1.7) * ay * .8);
     raf = requestAnimationFrame(fly);
@@ -278,7 +289,7 @@
     }
   }
   function eat(it){
-    it.done = true; placed++;
+    it.done = true; placed++; KG.track('feeds', 1);
     it.el.classList.add('done', 'snap', 'eaten'); setPos(it, dragon.x, dragon.y);
     setTimeout(() => it.el.remove(), 350);
     flash(dragon.el, 'chomp', 520);
@@ -311,40 +322,34 @@
   function levelDone(){
     cancelAnimationFrame(raf); raf = 0;
     const extra = moves - need, stars = extra <= 0 ? 3 : extra <= Math.ceil(need / 3) ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + need * 2, `level ${level + 1}`);
-    const sv = save(); if(sv.unlocked < level + 1) KG.store.set('dragon:save', { unlocked: Math.min(level + 1, LEVELS.length - 1) });
+    KG.stars('L' + level, stars); KG.xp(15 + level * 2 + need * 2, `level ${level + 1}`);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     const sline = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
     if(level === LEVELS.length - 1){
-      KG.sfx('win'); KG.confetti(); KG.badge('dragon-done'); KG.xp(40, 'all 5 levels');
-      KG.panel({ emoji: '🐲', wait: 1500, title: 'The dragon is full!', text: `${sline}<br>You fed the dragon, sorted the junk, saved the eggs and caught a flying dragon. Amazing dragging!`,
-        buttons: [{ label: 'Pick a level', onClick: chooser }, { label: 'Fly again', alt: true, onClick: () => startLevel(level) }], best: `${totalStars()} of 15 stars` });
+      KG.sfx('win'); KG.confetti(); KG.badge('dragon-done'); KG.xp(40, 'every level');
+      KG.panel({ emoji: PAL.icon, wait: 1500, title: 'You are a dragon master!', text: `${sline}<br>You fed the dragon, cleaned the cave, saved every egg and caught the fastest flying dragon. Amazing dragging!`,
+        buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Race again', alt: true, onClick: () => startLevel(level) }], best: `${totalStars()} of ${LEVELS.length * 3} stars` });
       return;
     }
     KG.sfx('win'); KG.confetti(50);
     KG.panel({ emoji: stars === 3 ? '🌟' : '🎉', wait: 1000, title: `Level ${level + 1} done!`,
       text: `${sline}<br>${moves} moves for ${need} things.${stars < 3 ? ' Try it with no wrong drops for 3 stars.' : ' Perfect, no wrong drops!'} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => startLevel(level) }] });
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   const totalStars = () => LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-  function chooser(){
-    const sv = save();
-    KG.panel({ emoji: '🎯', title: 'Pick a level', cls: 'list', buttons: LEVELS.map((L, i) => {
-      const open = i <= sv.unlocked, st = KG.getStars('L' + i);
-      return { label: open ? `${i + 1}. ${L.name}${st ? ' · ' + '⭐'.repeat(st) : ''}` : `🔒 ${i + 1}. ${L.name}`, alt: i !== sv.unlocked,
-        onClick: () => open ? startLevel(i) : (KG.toast(`Finish level ${i} first`), chooser()) };
-    }) });
-  }
+  function chooser(){ clear(); KG.levelMap({ emoji: PAL.icon, title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
     clear(); playing = false; nameEl.textContent = ''; tipEl.textContent = '';
     KG.stat('level', 1); KG.stat('moves', 0);
-    const sv = save();
-    KG.panel({ emoji: '🐲', title: 'Dragon Drop', text: 'A little dragon is hungry! Drag snacks to it. 5 levels, from one big dragon to a dragon that flies.',
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: PAL.icon, title: 'Dragon Drop', text: `A little dragon is hungry! Drag snacks to it. ${LEVELS.length} levels, from one big dragon to a dragon race.`,
       how: [KG.isTouch ? 'Put your finger on a snack and keep it pressed.' : 'Move the arrow onto a snack. Press the button and keep holding it.',
         KG.isTouch ? 'Slide it to the dragon\'s mouth.' : 'Move it to the dragon\'s mouth.', 'Let go to feed the dragon!'],
-      buttons: sv.unlocked > 0 ? [{ label: `Keep going: level ${sv.unlocked + 1}`, onClick: () => startLevel(sv.unlocked) }, { label: 'Pick a level', alt: true, onClick: chooser }]
-        : [{ label: 'Start', onClick: () => startLevel(0) }, { label: 'Pick a level', alt: true, onClick: chooser }],
-      best: totalStars() ? `${totalStars()} of 15 stars so far` : '' });
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
+      best: totalStars() ? `${totalStars()} of ${LEVELS.length * 3} stars so far` : '' });
   }
+  const oldSave = KG.store.get('dragon:save', null);
+  if(oldSave){ KG.unlock(oldSave.unlocked || 0); localStorage.removeItem('kg:dragon:save'); }
   let rt;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(dragon && !drag) layout(); }, 120); });
   stage.addEventListener('contextmenu', e => e.preventDefault());

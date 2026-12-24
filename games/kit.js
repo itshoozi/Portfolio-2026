@@ -137,15 +137,15 @@
      Every game reads and writes one record in localStorage, so XP, stars,
      badges and the daily streak carry over between all the games. */
   const GAMES = {
-    'easy-typing':      { name: 'Easy Typing', emoji: '⌨️', stars: 18 },
-    'mouse-clicking':   { name: 'Mouse Clicking', emoji: '🖱️', stars: 15 },
-    'drag-and-drop':    { name: 'Dragging and Dropping', emoji: '✋', stars: 12 },
-    'sand':             { name: 'Sand Drawing', emoji: '🏖️', stars: 3 },
-    'obstacle-avoider': { name: 'Obstacle Avoider', emoji: '🚙', stars: 3 },
-    'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 15 },
+    'easy-typing':      { name: 'Easy Typing', emoji: '⌨️', stars: 63 },
+    'mouse-clicking':   { name: 'Mouse Clicking', emoji: '🖱️', stars: 45 },
+    'drag-and-drop':    { name: 'Dragging and Dropping', emoji: '✋', stars: 36 },
+    'sand':             { name: 'Sand Drawing', emoji: '🏖️', stars: 6 },
+    'obstacle-avoider': { name: 'Obstacle Avoider', emoji: '🚙', stars: 6 },
+    'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 45 },
     'bubble-popper':    { name: 'Bubble Popper', emoji: '🫧', stars: 9 },
     'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 3 },
-    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 15 }
+    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -158,13 +158,20 @@
     { id: 'streak-7',    emoji: '📅', name: 'Week streak',     how: 'Play 7 days in a row' },
     { id: 'stars-25',    emoji: '⭐', name: 'Star collector',  how: 'Earn 25 stars' },
     { id: 'stars-60',    emoji: '🌟', name: 'Superstar',       how: 'Earn 60 stars' },
+    { id: 'stars-120',   emoji: '💫', name: 'Star hunter',     how: 'Earn 120 stars' },
+    { id: 'stars-200',   emoji: '🌠', name: 'Star champion',   how: 'Earn 200 stars' },
+    { id: 'streak-14',   emoji: '🗓️', name: 'Two week streak', how: 'Play 14 days in a row' },
+    { id: 'quests-1',    emoji: '✅', name: 'Quest done',      how: 'Finish a daily quest' },
+    { id: 'quests-20',   emoji: '🗺️', name: 'Quest hero',      how: 'Finish 20 daily quests' },
+    { id: 'shop-1',      emoji: '🛍️', name: 'First buy',       how: 'Buy something in the shop' },
     { id: 'rank-5',      emoji: '🧱', name: 'Builder',         how: 'Reach level 5' },
-    { id: 'typing-done', emoji: '⌨️', name: 'Typist',          how: 'Finish every Easy Typing level' },
+    { id: 'rank-10',     emoji: '🚀', name: 'Rocket',          how: 'Reach level 10' },
+    { id: 'typing-done', emoji: '⌨️', name: 'Typist',          how: 'Finish all 20 Easy Typing lessons' },
     { id: 'combo-25',    emoji: '⚡', name: 'On fire',          how: 'Get a 25 key combo in Easy Typing' },
-    { id: 'click-done',  emoji: '🎯', name: 'Sharp shooter',   how: 'Finish all 5 Mouse Clicking levels' },
-    { id: 'drag-done',   emoji: '✋', name: 'Sorter',           how: 'Finish all 4 drag levels' },
-    { id: 'dragon-done', emoji: '🐲', name: 'Dragon friend',    how: 'Finish all 5 Dragon Drop levels' },
-    { id: 'maze-done',   emoji: '🧀', name: 'Maze master',     how: 'Beat all 5 mazes' },
+    { id: 'click-done',  emoji: '🎯', name: 'Sharp shooter',   how: 'Finish all 15 Mouse Clicking levels' },
+    { id: 'drag-done',   emoji: '✋', name: 'Sorter',           how: 'Finish all 12 drag levels' },
+    { id: 'dragon-done', emoji: '🐲', name: 'Dragon friend',    how: 'Finish all 15 Dragon Drop levels' },
+    { id: 'maze-done',   emoji: '🧀', name: 'Maze master',     how: 'Beat all 15 mazes' },
     { id: 'sand-art',    emoji: '🏖️', name: 'Sand artist',     how: 'Pour sand and shake it' },
     { id: 'drive-200',   emoji: '🚙', name: 'Road trip',        how: 'Score 200 in Obstacle Avoider' },
     { id: 'bubble-hard', emoji: '🫧', name: 'Bubble pro',       how: 'Score 60 on Hard in Bubble Popper' },
@@ -184,8 +191,15 @@
       const d = P.load(), t = today();
       const g = d.games[id] = d.games[id] || { plays: 0, stars: {} };
       g.plays++; g.last = t;
-      if(d.streak.day !== t){ d.streak.n = d.streak.day && dayGap(d.streak.day, t) === 1 ? d.streak.n + 1 : 1; d.streak.day = t; }
-      P.save(d); P.check();
+      let gift = 0;
+      if(d.streak.day !== t){
+        d.streak.n = d.streak.day && dayGap(d.streak.day, t) === 1 ? d.streak.n + 1 : 1; d.streak.day = t;
+        // A small gift on the first game each day, bigger for a longer streak.
+        gift = 10 + 5 * Math.min(d.streak.n, 7); d.coins = (d.coins || 0) + gift;
+      }
+      const q = P.quests(d); if(!q.played.includes(id)) q.played.push(id);
+      P.save(d); P.check(); KG.track('games', 0);
+      if(gift) setTimeout(() => { banner(`🎁 Daily gift: +${gift} coins${d.streak.n > 1 ? ` · ${d.streak.n} day streak 🔥` : ''}`); KG.sfx('good'); }, 900);
     },
     check(){
       const d = P.load(), got = [];
@@ -194,20 +208,145 @@
       if(Object.keys(GAMES).every(id => d.games[id])) want('all-games');
       if(d.streak.n >= 3) want('streak-3');
       if(d.streak.n >= 7) want('streak-7');
-      const st = P.totalStars(d); if(st >= 25) want('stars-25'); if(st >= 60) want('stars-60');
+      if(d.streak.n >= 14) want('streak-14');
+      const st = P.totalStars(d); [25, 60, 120, 200].forEach(n => { if(st >= n) want('stars-' + n); });
+      if((d.questsDone || 0) >= 1) want('quests-1');
+      if((d.questsDone || 0) >= 20) want('quests-20');
+      if((d.owned || []).length) want('shop-1');
       if(P.level(d.xp) >= 5) want('rank-5');
+      if(P.level(d.xp) >= 10) want('rank-10');
       if(got.length){ P.save(d); got.forEach((id, i) => setTimeout(() => badgeToast(id), 400 + i * 1900)); }
     }
   };
+
+  /* ---------- daily quests, coins and the shop ---------- */
+  const QUESTS = [
+    { id: 'stars',   ev: 'stars',   n: 3,   text: 'Earn 3 new stars' },
+    { id: 'xp',      ev: 'xp',      n: 150, text: 'Earn 150 XP' },
+    { id: 'games',   ev: 'games',   n: 3,   text: 'Play 3 different games' },
+    { id: 'letters', ev: 'letters', n: 120, text: 'Type 120 right letters', game: 'easy-typing' },
+    { id: 'clicks',  ev: 'clicks',  n: 40,  text: 'Click 40 circles', game: 'mouse-clicking' },
+    { id: 'drags',   ev: 'drags',   n: 25,  text: 'Put away 25 things', game: 'drag-and-drop' },
+    { id: 'feeds',   ev: 'feeds',   n: 25,  text: 'Feed the dragon 25 times', game: 'dragon-drop' },
+    { id: 'mazes',   ev: 'mazes',   n: 3,   text: 'Finish 3 mazes', game: 'mouse-maze' },
+    { id: 'pops',    ev: 'pops',    n: 60,  text: 'Pop 60 bubbles', game: 'bubble-popper' },
+    { id: 'drive',   ev: 'drive',   n: 300, text: 'Drive 300 points', game: 'obstacle-avoider' },
+    { id: 'zaps',    ev: 'zaps',    n: 60,  text: 'Zap 60 letter blocks', game: 'keyboard-jab' },
+    { id: 'sand',    ev: 'sand',    n: 2,   text: 'Make 2 sand pictures', game: 'sand' }
+  ];
+  const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
+  // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.
+  P.quests = function(d){
+    const t = today();
+    if(!d.quests || d.quests.day !== t){
+      let seed = [...t].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0;
+      const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+      const any = QUESTS.filter(q => !q.game), games = QUESTS.filter(q => q.game);
+      const pick = arr => arr.splice(Math.floor(rnd() * arr.length), 1)[0].id;
+      d.quests = { day: t, list: [pick(any), pick(games), pick(games)], prog: {}, done: [], played: [], bonus: false };
+    }
+    return d.quests;
+  };
+  KG.track = function(ev, n = 1){
+    const d = P.load(), q = P.quests(d);
+    let changed = false, finished = [];
+    q.list.forEach(id => {
+      const Q = QUESTS.find(x => x.id === id); if(!Q || Q.ev !== ev || q.done.includes(id)) return;
+      q.prog[id] = ev === 'games' ? q.played.length : (q.prog[id] || 0) + n; changed = true;
+      if(q.prog[id] >= Q.n){ q.done.push(id); finished.push(Q); }
+    });
+    if(!changed) return;
+    P.save(d);
+    finished.forEach((Q, i) => setTimeout(() => {
+      banner(`✅ Quest done: ${Q.text}! +${QUEST_COINS} 🪙`); KG.sfx('win');
+      const dd = P.load(); dd.coins = (dd.coins || 0) + QUEST_COINS; dd.questsDone = (dd.questsDone || 0) + 1; P.save(dd); KG.xp(QUEST_XP, 'quest'); P.check();
+      const qq = P.quests(dd);
+      if(qq.done.length >= qq.list.length && !qq.bonus){ qq.bonus = true; dd.coins += ALL_QUESTS_COINS; P.save(dd); setTimeout(() => { banner(`🏆 All 3 quests done today! +${ALL_QUESTS_COINS} 🪙`); KG.confetti(90); }, 2800); }
+    }, 300 + i * 2900));
+  };
+  KG.questsHTML = function(){
+    const d = P.load(), q = P.quests(d); P.save(d);
+    return `<div class="kg-quests"><div class="kg-q-h">Today's quests</div>${q.list.map(id => {
+      const Q = QUESTS.find(x => x.id === id), v = Math.min(Q.n, q.prog[id] || (id === 'games' ? q.played.length : 0)), ok = q.done.includes(id);
+      const g = Q.game ? GAMES[Q.game] : null;
+      return `<div class="kg-q${ok ? ' ok' : ''}"><span class="kg-q-e">${ok ? '✅' : g ? g.emoji : '🎯'}</span><span class="kg-q-t">${Q.text}<i><b style="width:${v / Q.n * 100}%"></b></i></span><span class="kg-q-n">${v}/${Q.n}</span></div>`;
+    }).join('')}</div>`;
+  };
+
+  // Things to buy with coins. Each game reads the one picked for its slot.
+  const SHOP = [
+    { slot: 'car', id: 'blue',   name: 'Blue car',   icon: '🔵', price: 0,   value: '#0a7cff' },
+    { slot: 'car', id: 'red',    name: 'Red car',    icon: '🔴', price: 60,  value: '#ff3b30' },
+    { slot: 'car', id: 'green',  name: 'Green car',  icon: '🟢', price: 60,  value: '#28b44c' },
+    { slot: 'car', id: 'purple', name: 'Purple car', icon: '🟣', price: 90,  value: '#9b51e0' },
+    { slot: 'car', id: 'orange', name: 'Orange car', icon: '🟠', price: 90,  value: '#ff8a00' },
+    { slot: 'car', id: 'gold',   name: 'Gold car',   icon: '🏆', price: 300, value: '#e0a800' },
+    { slot: 'dragon', id: 'dragon', name: 'Dragon',      icon: '🐲', price: 0 },
+    { slot: 'dragon', id: 'dino',   name: 'Dino',        icon: '🦖', price: 120 },
+    { slot: 'dragon', id: 'long',   name: 'Long neck',   icon: '🦕', price: 120 },
+    { slot: 'dragon', id: 'turtle', name: 'Turtle',      icon: '🐢', price: 150 },
+    { slot: 'dragon', id: 'monster', name: 'Fuzzy friend', icon: '👾', price: 220 },
+    { slot: 'runner', id: 'mouse',   name: 'Mouse',   icon: '🐭', price: 0,   goal: '🧀' },
+    { slot: 'runner', id: 'hamster', name: 'Hamster', icon: '🐹', price: 80,  goal: '🌻' },
+    { slot: 'runner', id: 'bunny',   name: 'Bunny',   icon: '🐰', price: 100, goal: '🥕' },
+    { slot: 'runner', id: 'cat',     name: 'Cat',     icon: '🐱', price: 120, goal: '🐟' },
+    { slot: 'runner', id: 'dog',     name: 'Dog',     icon: '🐶', price: 150, goal: '🦴' },
+    { slot: 'balloon', id: 'balloon', name: 'Balloons',   icon: '🎈', price: 0 },
+    { slot: 'balloon', id: 'kite',    name: 'Kites',      icon: '🪁', price: 70 },
+    { slot: 'balloon', id: 'fly',     name: 'Butterflies', icon: '🦋', price: 90 },
+    { slot: 'balloon', id: 'rocket',  name: 'Rockets',    icon: '🚀', price: 140 },
+    { slot: 'balloon', id: 'ufo',     name: 'Flying saucers', icon: '🛸', price: 200 },
+    { slot: 'avatar', id: 'rank',  name: 'My rank',  icon: '🏅', price: 0 },
+    { slot: 'avatar', id: 'fox',   name: 'Fox',      icon: '🦊', price: 100 },
+    { slot: 'avatar', id: 'robot', name: 'Robot',    icon: '🤖', price: 150 },
+    { slot: 'avatar', id: 'unicorn', name: 'Unicorn', icon: '🦄', price: 200 },
+    { slot: 'avatar', id: 'alien', name: 'Alien',    icon: '👽', price: 250 },
+    { slot: 'avatar', id: 'crown', name: 'Crown',    icon: '👑', price: 500 }
+  ];
+  const SLOTS = { avatar: 'My picture', car: 'Car color (Obstacle Avoider)', dragon: 'Dragon Drop friend', runner: 'Maze runner (Mouse Maze)', balloon: 'Typing balloons (Easy Typing)' };
+  KG.SHOP = SHOP; KG.SLOTS = SLOTS;
+  KG.coins = () => P.load().coins || 0;
+  KG.owns = id => { const it = SHOP.find(x => x.id === id); return !!it && (it.price === 0 || (P.load().owned || []).includes(id)); };
+  KG.equipped = slot => { const d = P.load(), id = (d.equip || {})[slot]; return SHOP.find(x => x.slot === slot && x.id === id && KG.owns(id)) || SHOP.find(x => x.slot === slot && x.price === 0); };
+  KG.buy = function(id){
+    const it = SHOP.find(x => x.id === id), d = P.load(); if(!it) return false;
+    if(!KG.owns(id)){ if((d.coins || 0) < it.price) return false; d.coins -= it.price; d.owned = [...(d.owned || []), id]; }
+    d.equip = Object.assign(d.equip || {}, { [it.slot]: id }); P.save(d); P.check(); drawMe(true); return true;
+  };
+
+  /* ---------- level map: numbered tiles with stars and locks ---------- */
+  const lvKey = () => 'lv:' + gameId;
+  KG.unlocked = () => store.get(lvKey(), 0);
+  KG.unlock = i => { if(i > KG.unlocked()) store.set(lvKey(), i); };
+  KG.levelMap = function(o){
+    const open = Math.min(KG.unlocked(), o.levels.length - 1);
+    const groups = o.groups || [{ name: '', from: 0, to: o.levels.length }];
+    const tiles = groups.map(g => `${g.name ? `<div class="kg-map-h">${g.name}</div>` : ''}<div class="kg-map">${o.levels.slice(g.from, g.to).map((L, k) => {
+      const i = g.from + k, st = KG.getStars('L' + i), lock = i > open;
+      return `<button class="kg-tile${lock ? ' lock' : ''}${i === open ? ' now' : ''}" data-lv="${i}" title="${L.name}" aria-label="Level ${i + 1}: ${L.name}${lock ? ', locked' : ''}">
+        <b>${lock ? '🔒' : i + 1}</b><span>${lock ? '' : '★'.repeat(st) + '<em>' + '★'.repeat(3 - st) + '</em>'}</span></button>`;
+    }).join('')}</div>`).join('');
+    const total = o.levels.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
+    KG.panel({ emoji: o.emoji, title: o.title || 'Pick a level', cls: 'kg-map-panel', wait: 300,
+      text: `${total} of ${o.levels.length * 3} stars. Tap a level to play it.`, html: `<div class="kg-map-wrap">${tiles}</div>`, buttons: o.buttons || [] });
+    document.querySelectorAll('.kg-tile').forEach(t => t.onclick = e => {
+      e.stopPropagation(); const i = +t.dataset.lv;
+      if(i > open){ KG.toast(`Finish level ${i} first`); KG.sfx('bad'); return; }
+      KG.hidePanel(); o.onPick(i);
+    });
+    const now = document.querySelector('.kg-tile.now'); if(now) now.scrollIntoView({ block: 'center' });
+  };
+
   let gameId = null;
   KG.GAMES = GAMES; KG.BADGES = BADGES; KG.progress = P;
 
   // Add XP for the current game. Shows a "+XP" bubble, and a level-up banner when it happens.
   KG.xp = function(n, why){
     n = Math.max(0, Math.round(n)); if(!n) return;
-    const d = P.load(), before = P.level(d.xp); d.xp += n; P.save(d);
+    const d = P.load(), before = P.level(d.xp), c = Math.ceil(n / 4); d.xp += n; d.coins = (d.coins || 0) + c; P.save(d);
     const after = P.level(d.xp);
-    drawMe(true); pill(`+${n} XP${why ? ' · ' + why : ''}`);
+    drawMe(true); pill(`+${n} XP · +${c} 🪙${why ? ' · ' + why : ''}`);
+    KG.track('xp', n);
     if(after > before){ const r = P.rank(after); setTimeout(() => { banner(`${r.emoji} Level ${after}! You're a ${r.title}`); KG.sfx('win'); KG.confetti(70); }, 600); }
     P.check();
   };
@@ -216,7 +355,7 @@
     if(!gameId) return 0;
     const d = P.load(), g = d.games[gameId] = d.games[gameId] || { plays: 0, stars: {} };
     const had = g.stars[key] || 0;
-    if(n > had){ g.stars[key] = n; P.save(d); KG.xp((n - had) * 15, `${n - had} new star${n - had > 1 ? 's' : ''}`); }
+    if(n > had){ g.stars[key] = n; P.save(d); KG.xp((n - had) * 15, `${n - had} new star${n - had > 1 ? 's' : ''}`); KG.track('stars', n - had); }
     return had;
   };
   KG.getStars = (key, id = gameId) => ((P.load().games[id] || {}).stars || {})[key] || 0;
@@ -242,11 +381,12 @@
     const r = me.getBoundingClientRect(); el.style.top = (r.bottom + 6 + live * 30) + 'px'; el.style.right = Math.max(8, innerWidth - r.right) + 'px';
     document.body.appendChild(el); setTimeout(() => el.remove(), 1500);
   }
+  function avatar(r){ const a = KG.equipped('avatar'); return a && a.id !== 'rank' ? a.icon : r.emoji; }
   function drawMe(bump){
     const me = $('#kg-me'); if(!me) return;
-    const d = P.load(), l = P.level(d.xp), r = P.rank(l);
+    const d = P.load(), l = P.level(d.xp), r = P.rank(l), av = avatar(r);
     const pct = Math.round((d.xp - P.need(l)) / (P.need(l + 1) - P.need(l)) * 100);
-    me.innerHTML = `<span class="kg-me-e">${r.emoji}</span><span class="kg-me-t"><b>Lv ${l}</b><i style="--p:${pct}%"></i></span><span class="kg-me-s">⭐ ${P.totalStars(d)}</span>`;
+    me.innerHTML = `<span class="kg-me-e">${av}</span><span class="kg-me-t"><b>Lv ${l}</b><i style="--p:${pct}%"></i></span><span class="kg-me-s">⭐ ${P.totalStars(d)}</span><span class="kg-me-s">🪙 ${d.coins || 0}</span>`;
     me.setAttribute('aria-label', `My progress: level ${l}, ${P.totalStars(d)} stars`);
     if(bump){ me.classList.remove('bump'); void me.offsetWidth; me.classList.add('bump'); }
   }
@@ -257,11 +397,12 @@
     const lo = P.need(l), hi = P.need(l + 1), pct = Math.round((d.xp - lo) / (hi - lo) * 100);
     const got = BADGES.filter(b => d.badges[b.id]);
     return `<div class="kg-me-card">
-      <div class="kg-me-big">${r.emoji}</div>
+      <div class="kg-me-big">${avatar(r)}</div>
       <div class="kg-me-rank">Level ${l} · ${r.title}</div>
       <div class="kg-xpbar"><i style="width:${pct}%"></i></div>
       <div class="kg-me-sub">${d.xp - lo} / ${hi - lo} XP to level ${l + 1}</div>
-      <div class="kg-me-row"><div><b>⭐ ${P.totalStars(d)}</b><span>Stars</span></div><div><b>🔥 ${d.streak.n || 0}</b><span>Day streak</span></div><div><b>🏅 ${got.length}/${BADGES.length}</b><span>Badges</span></div></div>
+      <div class="kg-me-row"><div><b>⭐ ${P.totalStars(d)}</b><span>Stars</span></div><div><b>🔥 ${d.streak.n || 0}</b><span>Day streak</span></div><div><b>🪙 ${d.coins || 0}</b><span>Coins</span></div></div>
+      ${KG.questsHTML()}
       ${got.length ? `<div class="kg-me-badges">${got.map(b => `<span title="${b.name}">${b.emoji}</span>`).join('')}</div>` : '<div class="kg-me-sub">Finish levels to earn stars and badges.</div>'}
     </div>`;
   };
@@ -269,9 +410,9 @@
     const back = KG.panelOpen() ? current : null;
     if(!back && opts.onPause) opts.onPause();
     const resume = KG.panelOpen() && !back ? current : back; // the game's own pause panel, if it showed one
-    KG.panel({ title: 'My progress', html: KG.progressHTML(), cls: 'kg-me-panel', buttons: [
+    KG.panel({ title: 'My progress', html: KG.progressHTML(), cls: 'kg-me-panel', wait: 300, buttons: [
       { label: 'Keep playing', onClick: () => { if(resume) KG.panel(resume); else if(opts.onResume) opts.onResume(); } },
-      { label: 'All my badges', alt: true, onClick: () => { location.href = 'progress.html'; } }
+      { label: 'Shop and badges', alt: true, onClick: () => { location.href = 'progress.html'; } }
     ] });
   }
 

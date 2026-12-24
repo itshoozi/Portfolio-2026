@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#eef0ff,var(--bg) 380px)}
   .wrap{max-width:880px;margin:0 auto;padding:1.5rem clamp(1rem,4vw,2rem) 3rem}
@@ -32,6 +32,20 @@
   .bd small{display:block;color:var(--text3);font-size:.72rem;margin-top:.15rem;line-height:1.35}
   .bd.off .e{filter:grayscale(1);opacity:.3}
   .bd.off b{color:var(--text3)}
+  .shop-h{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+  .shop-h span{font-weight:800;font-size:1rem}
+  .slot{background:#fff;border-radius:20px;padding:.9rem 1rem;margin-bottom:.7rem}
+  .slot>b{display:block;font-size:.8rem;color:var(--text3);font-weight:700;margin-bottom:.55rem}
+  .items{display:flex;flex-wrap:wrap;gap:.5rem}
+  .it{display:flex;flex-direction:column;align-items:center;gap:.15rem;width:84px;padding:.55rem .3rem;border-radius:16px;background:var(--bg);
+    font-size:.72rem;font-weight:600;color:var(--text2);transition:transform .2s var(--spring)}
+  .it:hover{transform:translateY(-2px)}
+  .it .e{font-size:1.8rem;line-height:1.1}
+  .it .sw{width:30px;height:30px;border-radius:50%;margin:.15rem 0}
+  .it em{font-style:normal;font-weight:800;color:var(--text)}
+  .it.on{background:var(--blue);color:#fff}
+  .it.on em{color:#fff}
+  .it.poor{opacity:.5}
   .note{color:var(--text3);font-size:.82rem;text-align:center;margin-top:2rem;line-height:1.5}
   .note button{color:var(--red);font-weight:600;text-decoration:underline;font-size:.82rem}
 </style>
@@ -40,6 +54,9 @@
 <main id="stage" aria-label="My progress">
   <div class="wrap">
     <div class="hero" id="hero"></div>
+    <h3 class="shop-h">Shop <span id="coins"></span></h3>
+    <p style="color:var(--text3);font-size:.85rem;margin:-.4rem 0 .8rem">Earn coins by playing, finishing daily quests and coming back each day. Spend them here.</p>
+    <div id="shop"></div>
     <h3>Games</h3>
     <div class="games" id="games"></div>
     <h3>Badges</h3>
@@ -48,7 +65,7 @@
       <button id="wipe">Start fresh</button></p>
   </div>
 </main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   KG.mount({ title: 'My Progress', onRestart: () => { location.href = '../teach-kids-code.html#g-section'; } });
@@ -63,6 +80,25 @@
         <b>${g.name}</b><small>${rec ? `⭐ ${got} of ${g.stars} · played ${rec.plays} time${rec.plays === 1 ? '' : 's'}` : 'Not played yet'}</small>
         <span class="sb"><i style="width:${Math.min(100, got / g.stars * 100)}%"></i></span></span></a>`;
     }).join('');
+    $('coins').textContent = `🪙 ${d.coins || 0}`;
+    $('shop').innerHTML = Object.entries(KG.SLOTS).map(([slot, label]) => {
+      const on = KG.equipped(slot);
+      return `<div class="slot"><b>${label}</b><div class="items">${KG.SHOP.filter(x => x.slot === slot).map(x => {
+        const own = KG.owns(x.id), cls = on && on.id === x.id ? ' on' : own || (d.coins || 0) >= x.price ? '' : ' poor';
+        return `<button class="it${cls}" data-id="${x.id}" aria-label="${x.name}${own ? '' : ', ' + x.price + ' coins'}">${x.value ? `<span class="sw" style="background:${x.value}"></span>` : `<span class="e">${x.icon}</span>`}
+          ${x.name}<em>${on && on.id === x.id ? 'Using' : own ? 'Use' : '🪙 ' + x.price}</em></button>`;
+      }).join('')}</div></div>`;
+    }).join('');
+    $('shop').querySelectorAll('.it').forEach(b => b.onclick = () => {
+      const it = KG.SHOP.find(x => x.id === b.dataset.id), own = KG.owns(it.id);
+      if(!own && KG.coins() < it.price){ KG.toast(`You need ${it.price - KG.coins()} more coins`); KG.sfx('bad'); return; }
+      if(!own){
+        KG.panel({ emoji: it.icon, title: `Get the ${it.name.toLowerCase()}?`, text: `It costs ${it.price} of your ${KG.coins()} coins.`, wait: 300,
+          buttons: [{ label: `Get it for 🪙 ${it.price}`, onClick: () => { KG.buy(it.id); KG.sfx('win'); KG.confetti(50); draw(); } }, { label: 'Not now', alt: true, onClick: () => {} }] });
+        return;
+      }
+      KG.buy(it.id); KG.sfx('good'); KG.toast(`Using the ${it.name.toLowerCase()}`); draw();
+    });
     $('badges').innerHTML = KG.BADGES.map(b => `<div class="bd${d.badges[b.id] ? '' : ' off'}"><div class="e">${b.emoji}</div><b>${b.name}</b><small>${b.how}</small></div>`).join('');
   }
   $('wipe').onclick = () => KG.panel({ emoji: '🧹', title: 'Start fresh?', text: 'This clears every star, badge and level on this device. It can\'t be undone.',

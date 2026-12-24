@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
@@ -61,7 +61,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -77,16 +77,27 @@
   ];
   const SHAPES = ['circle', 'square', 'triangle', 'star', 'diamond'];
   const CATS = [
-    { key: 'animal', word: 'Animals', icon: '🐾', c: '#ff9500', ink: '#c46f00', items: ['🐶', '🐱', '🐰', '🐸', '🐻', '🐵', '🐷', '🐮', '🦁', '🐔'] },
+    { key: 'animal', no: ['sea'], word: 'Animals', icon: '🐾', c: '#ff9500', ink: '#c46f00', items: ['🐶', '🐱', '🐰', '🐸', '🐻', '🐵', '🐷', '🐮', '🦁', '🐔'] },
     { key: 'food', word: 'Food', icon: '🍽️', c: '#ff2d55', ink: '#d1193f', items: ['🍎', '🍌', '🍕', '🥕', '🍪', '🧀', '🍇', '🍞', '🍉', '🥦'] },
-    { key: 'go', word: 'Things that go', icon: '🚦', c: '#0071e3', ink: '#0062c4', items: ['🚗', '🚲', '🚂', '✈️', '🚀', '🚌', '⛵', '🚜', '🚁'] }
+    { key: 'go', word: 'Things that go', icon: '🚦', c: '#0071e3', ink: '#0062c4', items: ['🚗', '🚲', '🚂', '✈️', '🚀', '🚌', '⛵', '🚜', '🚁'] },
+    { key: 'sea', word: 'In the sea', icon: '🌊', c: '#30b0c7', ink: '#1d8a9c', items: ['🐟', '🐙', '🦀', '🐳', '🐬', '🦈', '🐠', '🦑', '🐚'] },
+    { key: 'wear', word: 'Things to wear', icon: '👕', c: '#af52de', ink: '#8a3bb3', items: ['👕', '👖', '🧦', '🧢', '👟', '🧤', '👗', '🧣', '👓'] }
   ];
   const LEVELS = [
-    { name: 'Find the shadow', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 4, size: 104, slotK: 1.22, tol: .7 },
-    { name: 'Sort by color', tip: 'Drag each shape into the box with the same color.', type: 'color', n: 6, size: 88 },
-    { name: 'Where does it go?', tip: '', type: 'cat', n: 8, size: 80 },
-    { name: 'Lots of shadows', tip: 'More pictures and smaller shadows. Take your time!', type: 'slot', n: 8, size: 68, slotK: 1.08, tol: .5 }
+    { name: 'Find the shadow', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 3, size: 110, slotK: 1.25, tol: .75 },
+    { name: 'More shadows', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 4, size: 104, slotK: 1.22, tol: .7 },
+    { name: 'Two colors', tip: 'Drag each shape into the box with the same color.', type: 'color', bins: 2, per: 2, size: 92 },
+    { name: 'Sort by color', tip: 'Drag each shape into the box with the same color.', type: 'color', bins: 3, per: 2, size: 88 },
+    { name: 'Where does it go?', tip: '', type: 'cat', bins: 2, per: 3, size: 84 },
+    { name: 'Six shadows', tip: 'Six pictures now. Look at the outlines.', type: 'slot', n: 6, size: 80, slotK: 1.15, tol: .6 },
+    { name: 'Four colors', tip: 'Four boxes now. Match each color.', type: 'color', bins: 4, per: 2, size: 78 },
+    { name: 'Animals, food and more', tip: '', type: 'cat', bins: 2, per: 4, size: 80 },
+    { name: 'Lots of shadows', tip: 'More pictures and smaller shadows. Take your time!', type: 'slot', n: 8, size: 68, slotK: 1.08, tol: .5 },
+    { name: 'Three boxes', tip: '', type: 'cat', bins: 3, per: 3, size: 74 },
+    { name: 'Color mix-up', tip: 'Lots of shapes and four colors. You can do it!', type: 'color', bins: 4, per: 3, size: 66 },
+    { name: 'Shadow master', tip: 'The last one! Ten tiny shadows.', type: 'slot', n: 10, size: 60, slotK: 1.05, tol: .45 }
   ];
+  const GROUPS = [{ name: 'Getting started', from: 0, to: 4 }, { name: 'More to sort', from: 4, to: 8 }, { name: 'Expert', from: 8, to: 12 }];
   const PRAISE = ['Yes!', 'Great!', 'Nice!', 'You got it!', 'Super!', 'Well done!'];
 
   let level = 0, moves = 0, total = 0, placed = 0, playing = false, S = 80;
@@ -154,16 +165,19 @@
       targets = KG.shuffle(pics).map(makeSlot);
       items = KG.shuffle(pics).map(p => makeItem(p, { emoji: p }));
     } else if(L.type === 'color'){
-      const cols = KG.shuffle(COLORS).slice(0, 3), list = [];
-      targets = cols.map(c => makeBin(c.key, `<i class="dot" style="background:${c.c}"></i>${c.word}`, c.c, c.ink, 2));
-      cols.forEach(c => KG.shuffle(SHAPES).slice(0, 2).forEach(sh => list.push({ key: c.key, look: { shape: sh, color: c.c } })));
+      const cols = KG.shuffle(COLORS).slice(0, L.bins), list = [];
+      targets = cols.map(c => makeBin(c.key, `<i class="dot" style="background:${c.c}"></i>${c.word}`, c.c, c.ink, L.per));
+      cols.forEach(c => KG.shuffle(SHAPES).slice(0, L.per).forEach(sh => list.push({ key: c.key, look: { shape: sh, color: c.c } })));
       items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
     } else {
-      const cats = KG.shuffle(CATS).slice(0, 2), list = [];
-      targets = cats.map(c => makeBin(c.key, `<span>${c.icon}</span>${c.word}`, c.c, c.ink, 4));
-      cats.forEach(c => KG.shuffle(c.items).slice(0, 4).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
+      // Pick categories whose pictures don't overlap (a fish is food and a sea animal).
+      let cats;
+      do { cats = KG.shuffle(CATS).slice(0, L.bins); } while(cats.some(a => cats.some(b => a !== b && (a.items.some(x => b.items.includes(x)) || (a.no || []).includes(b.key)))));
+      const list = [];
+      targets = cats.map(c => makeBin(c.key, `<span>${c.icon}</span>${c.word}`, c.c, c.ink, L.per));
+      cats.forEach(c => KG.shuffle(c.items).slice(0, L.per).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
       items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
-      tip = `Put the ${cats[0].word.toLowerCase()} in one box and the ${cats[1].word.toLowerCase()} in the other.`;
+      tip = cats.length === 2 ? `Put the ${cats[0].word.toLowerCase()} in one box and the ${cats[1].word.toLowerCase()} in the other.` : `Sort into ${cats.map(c => c.word.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
     }
     items.forEach((it, k) => { it.face.style.animationDelay = (120 + k * 60) + 'ms'; });
     nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = tip;
@@ -296,6 +310,7 @@
   function flash(el, cls, ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
 
   function place(it, t){
+    KG.track('drags', 1);
     it.placed = true; it.target = t; placed++;
     it.el.classList.remove('back'); it.el.classList.add('done', 'snap');
     if(t.kind === 'slot'){ t.filled = true; t.el.classList.add('filled'); t.el.classList.remove('glow'); }
@@ -322,35 +337,36 @@
   function levelDone(){
     const n = items.length, extra = moves - n;
     const stars = extra <= 1 ? 3 : extra <= Math.ceil(n / 2) ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + n, `level ${level + 1}`);
+    KG.stars('L' + level, stars); KG.xp(15 + level * 2 + n, `level ${level + 1}`);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     if(level === LEVELS.length - 1){ finish(); return; }
     KG.sfx('good');
-    const cheer = stars === 3 ? 'Perfect dragging!' : stars === 2 ? 'Really good!' : 'You did it! It gets easier every time.';
+    const cheer = stars === 3 ? 'Perfect dragging!' : stars === 2 ? 'Really good! Fewer tries next time for 3 stars.' : 'You did it! It gets easier every time.';
     KG.panel({ emoji: '⭐'.repeat(stars), wait: 1000, title: `Level ${level + 1} done!`, text: `You put away ${n} things in ${moves} moves. ${cheer} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { total -= moves; startLevel(level); } }] });
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function finish(){
-    const b = KG.best('drag-moves', total, false);
-    KG.sfx('win'); KG.confetti(); KG.badge('drag-done'); KG.xp(40, 'all 4 levels');
-    KG.panel({ emoji: '🏆', wait: 1500, title: 'You finished all 4!', text: `Matching, sorting and lots of shadows, all done in ${total} moves.${b.isNew ? ' That is a new best!' : ''}`,
-      buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Fewest moves: ${b.best}` : '' });
+    KG.sfx('win'); KG.confetti(); KG.badge('drag-done'); KG.xp(40, 'every level');
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, text: 'Matching, sorting and ten tiny shadows. The pictures change every time, so go back for 3 stars on each level.',
+      buttons: [{ label: 'All levels', onClick: chooser }] });
   }
+  function chooser(){ clearBoard(); KG.levelMap({ emoji: '🧺', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
     clearBoard(); level = 0; total = 0; moves = 0;
     KG.stat('level', 1); KG.stat('moves', 0);
     nameEl.textContent = ''; tipEl.textContent = '';
-    const best = KG.getBest('drag-moves');
-    KG.panel({ emoji: '✋', title: 'Dragging and Dropping', text: 'Pick things up and put them where they belong. 4 levels, from matching shadows to sorting.',
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '✋', title: 'Dragging and Dropping', text: `Pick things up and put them where they belong. ${LEVELS.length} levels, from matching shadows to sorting into boxes.`,
       how: [KG.isTouch ? 'Put your finger on a picture and keep it pressed.' : 'Move the arrow onto a picture. Press the button and keep holding it.',
         KG.isTouch ? 'Slide your finger to move the picture.' : 'Keep holding and move the mouse.',
         'Let go when it is on the right spot.',
         'If it slides back, that is okay. Try another spot!'],
-      buttons: [{ label: 'Start', onClick: () => startLevel(0) }],
-      best: best !== null ? `Fewest moves: ${best}` : '' });
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
 
   stage.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('resize', layout);
+  if(!KG.unlocked()){ const had = [0,1,2,3].filter(i => KG.getStars('L' + i)).length; if(had) KG.unlock([1, 4, 8, 11][had - 1]); }
   intro();
 })();
 </script>

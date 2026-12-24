@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:var(--bg)}
   #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;background:linear-gradient(180deg,#fbfdff 0,#fdfaf3 60%,#f8f1e3 100%);cursor:crosshair;touch-action:none}
@@ -46,7 +46,7 @@
   <div id="wrap"><canvas id="cv"></canvas><div class="ring" id="ring"></div></div>
   <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
 </main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
@@ -194,7 +194,8 @@
     shaking = false; px.fill(0); grains = 0; dirty = true;
     // Every finished picture counts toward the sand stars (1, 3 and 6 pictures).
     const made = KG.store.get('sand:made', 0) + 1; KG.store.set('sand:made', made);
-    KG.stars('art', made >= 6 ? 3 : made >= 3 ? 2 : 1); KG.xp(8, 'sand picture'); KG.badge('sand-art');
+    KG.stars('art', made >= 6 ? 3 : made >= 3 ? 2 : 1); KG.stars('art-more', made >= 25 ? 3 : made >= 15 ? 2 : made >= 10 ? 1 : 0);
+    KG.xp(8, 'sand picture'); KG.badge('sand-art'); KG.track('sand', 1);
     wrap.classList.remove('shake');
     KG.sfx('pop'); KG.toast('All clean! Draw something new ✨');
   }

@@ -90,3 +90,32 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .kg-me-row b{font-size:1rem}
 .kg-me-row span{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}
 .kg-me-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin-top:.9rem;font-size:1.5rem}
+
+/* Daily quests */
+.kg-quests{margin-top:1rem;text-align:left;background:var(--bg);border-radius:16px;padding:.7rem .8rem}
+.kg-q-h{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.4rem}
+.kg-q{display:flex;align-items:center;gap:.6rem;padding:.35rem 0}
+.kg-q-e{font-size:1.25rem;width:1.6rem;text-align:center}
+.kg-q-t{flex:1;font-size:.85rem;font-weight:600;color:var(--text)}
+.kg-q-t i{display:block;height:6px;border-radius:6px;background:rgba(0,0,0,.08);margin-top:.3rem;overflow:hidden}
+.kg-q-t i b{display:block;height:100%;background:var(--green);border-radius:6px}
+.kg-q-n{font-size:.75rem;font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums}
+.kg-q.ok .kg-q-t{color:var(--text3);text-decoration:line-through}
+
+/* Level map */
+.kg-panel.kg-map-panel{max-width:560px;max-height:calc(100% - 1rem);display:flex;flex-direction:column}
+.kg-map-wrap{overflow-y:auto;margin-top:.9rem;padding:.2rem;max-height:52vh;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.kg-map-h{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);text-align:left;margin:.7rem 0 .35rem}
+.kg-map-h:first-child{margin-top:0}
+.kg-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.45rem}
+.kg-tile{aspect-ratio:1;border-radius:16px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.1),inset 0 0 0 2px rgba(0,0,0,.06);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.1rem;transition:transform .2s var(--spring)}
+.kg-tile:hover{transform:translateY(-2px)}
+.kg-tile b{font-size:1.15rem;font-weight:800}
+.kg-tile span{font-size:.7rem;color:#f5b800;letter-spacing:-.05em;min-height:1em}
+.kg-tile span em{font-style:normal;color:rgba(0,0,0,.14)}
+.kg-tile.now{background:var(--blue);color:#fff;box-shadow:0 3px 0 #0050a8}
+.kg-tile.now span em{color:rgba(255,255,255,.35)}
+.kg-tile.lock{background:rgba(0,0,0,.04);box-shadow:none;opacity:.7}
+.kg-tile.lock b{font-size:.95rem}
+.kg-panel{max-height:calc(100% - .5rem);overflow-y:auto;-webkit-overflow-scrolling:touch}

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:#cdeac0;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -44,9 +44,12 @@
   <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b id="keyL"></b></div>
   <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><b id="keyR"></b></div>
 </main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
+  // The car color picked in the shop, and a lighter shade of it for the roof.
+  const CAR = (KG.equipped('car') || {}).value || '#0a7cff';
+  const CAR2 = (() => { const n = parseInt(CAR.slice(1), 16), m = c => Math.round(c + (255 - c) * .3); return `rgb(${m(n >> 16 & 255)},${m(n >> 8 & 255)},${m(n & 255)})`; })();
   const stage = document.getElementById('stage');
   const cv = document.getElementById('cv');
   const g = cv.getContext('2d');
@@ -284,11 +287,11 @@
     const ww = w * .2, wh = h * .22;
     for(const sy of [-.28, .28]) for(const sx of [-1, 1]) { rrect(sx * w / 2 - ww / 2 + sx * ww * .12, sy * h - wh / 2, ww, wh, ww * .4); g.fill(); }
     // body
-    g.fillStyle = '#0a7cff'; rrect(-w / 2, -h / 2, w, h, w * .34); g.fill();
+    g.fillStyle = CAR; rrect(-w / 2, -h / 2, w, h, w * .34); g.fill();
     g.fillStyle = 'rgba(255,255,255,.18)'; rrect(-w * .38, -h * .46, w * .3, h * .5, w * .15); g.fill();
     // windshield, roof, back window
     g.fillStyle = '#d7ecff'; rrect(-w * .36, -h * .22, w * .72, h * .17, w * .12); g.fill();
-    g.fillStyle = '#3d97ff'; rrect(-w * .33, -h * .04, w * .66, h * .3, w * .14); g.fill();
+    g.fillStyle = CAR2; rrect(-w * .33, -h * .04, w * .66, h * .3, w * .14); g.fill();
     g.fillStyle = '#d7ecff'; rrect(-w * .3, h * .3, w * .6, h * .09, w * .08); g.fill();
     // headlights and tail lights
     g.fillStyle = '#fff3b0';
@@ -374,12 +377,15 @@
     state = 'over'; stopLoop(); draw();
     const b = KG.best(BEST_KEY, score);
     if(b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
-    const goal = [50, 150, 300], n = goal.filter(t => score >= t).length, nextGoal = goal.find(t => score >= 0 && score < t);
-    if(n) KG.stars('drive', n);
+    // Two sets of gold stars: three for a good drive, then three more for a really long one.
+    const pro = score >= 300, goal = pro ? [500, 800, 1200] : [50, 150, 300], n = goal.filter(t => score >= t).length, nextGoal = goal.find(t => score < t);
+    KG.stars('drive', [50, 150, 300].filter(t => score >= t).length);
+    KG.stars('drive-pro', [500, 800, 1200].filter(t => score >= t).length);
+    KG.track('drive', score);
     KG.xp(5 + Math.round(score / 6), 'drive');
     if(score >= 200) KG.badge('drive-200');
     KG.panel({ emoji: b.isNew ? '🏆' : '🏁', wait: 1200, title: b.isNew ? 'New best score!' : KG.pick(['Great driving!', 'Nice job!', 'What a ride!']),
-      text: `You scored ${score} points and picked up ${stars} star${stars === 1 ? '' : 's'}.${n ? '<br>' + '⭐'.repeat(n) : ''}${nextGoal ? ` Score ${nextGoal} for ${n + 1} gold star${n ? 's' : ''}.` : ''}`,
+      text: `You scored ${score} points and picked up ${stars} star${stars === 1 ? '' : 's'}.${n ? '<br>' + '⭐'.repeat(n) : ''}${nextGoal ? ` Score ${nextGoal} for ${n + 1} ${pro ? 'super ' : 'gold '}star${n ? 's' : ''}.` : ' You got every star!'}`,
       buttons: [{ label: 'Drive again', onClick: start }, { label: 'Menu', alt: true, onClick: intro }],
       best: `Best score: ${b.best}` });
   }

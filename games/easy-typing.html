@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -69,7 +69,7 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
@@ -79,22 +79,39 @@
    ['yhnujm', 'right pointer finger'], ['ik', 'right middle finger'], ['ol', 'right ring finger'], ['p;', 'right pinky']]
     .forEach(([keys, f]) => [...keys].forEach(k => FINGER[k] = f));
   const WORDS = ['cat', 'dog', 'sun', 'hat', 'map', 'red', 'bed', 'fox', 'cup', 'pig', 'bus', 'jam', 'kid', 'zoo', 'web', 'yes', 'run', 'fish', 'frog', 'cake', 'moon', 'star', 'tree', 'jump'];
+  const H = 'asdfghjkl;';
   const LEVELS = [
     { name: 'F and J', keys: 'fj', tip: 'F and J have little bumps. Rest your pointer fingers on them.' },
-    { name: 'Home row', keys: 'asdfjkl;', tip: 'Keep your fingers on the middle row. That row is home.' },
-    { name: 'Top row', keys: 'qwertyuiopasdfjkl', tip: 'Reach up for the top row, then come back home.' },
+    { name: 'D and K', keys: 'dkfj', tip: 'D and K are right next to F and J. Use your middle fingers.' },
+    { name: 'S and L', keys: 'slfjdk', tip: 'S and L go with your ring fingers.' },
+    { name: 'A and ;', keys: 'asdfjkl;', tip: 'Your pinkies rest on A and ;. Now every finger is home!' },
+    { name: 'G and H', keys: H, tip: 'Reach in with your pointer fingers for G and H.' },
+    { name: 'Home row words', words: ['add', 'sad', 'dad', 'had', 'has', 'ask', 'all', 'fall', 'hall', 'glad', 'flag', 'salad', 'lad', 'gas'], tip: 'Words made only from home row keys!' },
+    { name: 'E and I', keys: 'ei' + H, tip: 'Reach up with your middle fingers for E and I.' },
+    { name: 'R and U', keys: 'ruei' + H, tip: 'Pointer fingers reach up for R and U.' },
+    { name: 'T and Y', keys: 'tyruei' + H, tip: 'Pointer fingers stretch a bit more for T and Y.' },
+    { name: 'W and O', keys: 'wotyruei' + H, tip: 'Ring fingers reach up for W and O.' },
+    { name: 'Q and P', keys: 'qwertyuiop' + H, tip: 'Pinkies reach up for Q and P. That is the whole top row!' },
+    { name: 'Top row words', words: ['tree', 'free', 'pie', 'wet', 'pet', 'toy', 'rope', 'tire', 'quit', 'sweet', 'water', 'tower', 'party', 'pretty'], tip: 'Words with top row and home row keys.' },
+    { name: 'V and M', keys: 'vm' + H, tip: 'Pointer fingers reach down for V and M.' },
+    { name: 'C and N', keys: 'cnvm' + H, tip: 'C uses your left middle finger. N uses your right pointer.' },
+    { name: 'B, X and Z', keys: 'zxcvbnm' + H, tip: 'B, X and Z finish the bottom row.' },
     { name: 'Every letter', keys: 'abcdefghijklmnopqrstuvwxyz', tip: 'Every letter now. Take your time.' },
-    { name: 'Little words', words: true, tip: 'Type each word one letter at a time.' }
+    { name: 'Little words', words: ['cat', 'dog', 'sun', 'hat', 'map', 'red', 'bed', 'fox', 'cup', 'pig', 'bus', 'jam', 'kid', 'zoo', 'web', 'yes', 'run', 'box'], per: 10, tip: 'Type each word one letter at a time.' },
+    { name: 'Four letter words', words: ['fish', 'frog', 'cake', 'moon', 'star', 'tree', 'jump', 'ship', 'bear', 'milk', 'kite', 'rain', 'snow', 'duck', 'lamp', 'zoom'], per: 10, tip: 'Four letters each. You can do it!' },
+    { name: 'Big words', words: ['apple', 'tiger', 'zebra', 'pizza', 'happy', 'rocket', 'jungle', 'purple', 'monkey', 'orange', 'robot', 'cloud', 'grape', 'smile'], per: 8, tip: 'Longer words now. Look at one letter at a time.' },
+    { name: 'Super words', words: ['dragon', 'planet', 'kitten', 'banana', 'rainbow', 'penguin', 'balloon', 'dolphin', 'computer', 'keyboard', 'giraffe', 'pancake'], per: 8, tip: 'The biggest words! Take your time.' }
   ];
-  const PER = 12, RUSH = 60, GOLD_EVERY = 5;
+  const GROUPS = [{ name: 'Home row', from: 0, to: 6 }, { name: 'Top row', from: 6, to: 12 }, { name: 'Bottom row', from: 12, to: 15 }, { name: 'Words', from: 15, to: 20 }];
+  const RUSH_AT = 5; // Balloon Rush opens after the home row words lesson
+  const PER_DEFAULT = 12, RUSH = 60, GOLD_EVERY = 5;
+  let PER = PER_DEFAULT;
   const RUSH_STARS = [300, 700, 1200];
   let mode = 'level', level = 0, done = 0, item = '', pos = 0, keys = 0, right = 0, playing = false, last = '';
   let score = 0, combo = 0, bestCombo = 0, gold = false, mistakes = 0, timeLeft = 0, timer = null;
   const $ = id => document.getElementById(id);
   const keyEl = {};
-  // How far this player has got, saved on this device.
-  const save = () => KG.store.get('typing:save', { unlocked: 0, finished: false });
-  const setSave = v => KG.store.set('typing:save', Object.assign(save(), v));
+  const rushOpen = () => KG.unlocked() > RUSH_AT || KG.store.get('typing:done', false);
 
   KG.mount({ title: 'Easy Typing', game: 'easy-typing', onRestart: intro,
     stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'score', label: 'Score', value: 0 }, { id: 'combo', label: 'Combo', value: 0 }] });
@@ -116,32 +133,27 @@
 
   function intro(){
     stop(); clearStage();
-    const sv = save(), lv = Math.min(sv.unlocked, LEVELS.length - 1);
-    const btns = sv.unlocked > 0 || sv.finished
-      ? [{ label: sv.finished ? 'Balloon Rush' : `Keep going: level ${lv + 1}`, onClick: () => sv.finished ? startRush() : start(lv) }, { label: 'Pick a level', alt: true, onClick: chooser }]
-      : [{ label: 'Start', onClick: () => start(0) }, { label: 'Pick a level', alt: true, onClick: chooser }];
-    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: 'Find each letter and press it. Right keys in a row build a combo, and combos give more points.',
-      how: ['Press the glowing key.', 'Pop the gold balloons for bonus points.', 'Earn up to 3 stars on each level.', 'Finish all 5 to open Balloon Rush.'],
-      buttons: btns, best: sv.unlocked > 0 ? `${totalStars()} of 15 level stars so far` : '' });
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    const btns = at > 0
+      ? [{ label: `Keep going: lesson ${at + 1}`, onClick: () => start(at) }, { label: 'All lessons', alt: true, onClick: chooser }]
+      : [{ label: 'Start', onClick: () => start(0) }, { label: 'All lessons', alt: true, onClick: chooser }];
+    if(rushOpen()) btns.push({ label: '🎈 Balloon Rush', alt: true, onClick: startRush });
+    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: `${LEVELS.length} lessons, from F and J to big words. Right keys in a row build a combo, and combos give more points.`,
+      how: ['Press the glowing key.', 'Pop the gold balloons for bonus points.', 'Earn up to 3 stars on each lesson.', `Finish lesson ${RUSH_AT + 1} to open Balloon Rush.`],
+      buttons: btns, best: at > 0 ? `${totalStars()} of ${LEVELS.length * 3} stars so far` : '' });
   }
   function totalStars(){ return LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0); }
   function chooser(){
-    const sv = save();
-    const btns = LEVELS.map((L, i) => {
-      const open = i <= sv.unlocked;
-      return { label: open ? `${i + 1}. ${L.name} ${KG.getStars('L' + i) ? '· ' + '⭐'.repeat(KG.getStars('L' + i)) : ''}` : `🔒 ${i + 1}. ${L.name}`, alt: i !== Math.min(sv.unlocked, 4),
-        onClick: () => open ? start(i) : (KG.toast(`Finish level ${i} first`), chooser()) };
-    });
-    btns.push({ label: sv.finished ? `🎈 Balloon Rush${KG.getBest('typing-rush') ? ' · best ' + KG.getBest('typing-rush') : ''}` : '🔒 Balloon Rush', alt: true,
-      onClick: () => sv.finished ? startRush() : (KG.toast('Finish all 5 levels to open it'), chooser()) });
-    KG.panel({ emoji: '🎯', title: 'Pick a level', cls: 'list', buttons: btns });
+    const btns = [{ label: 'Back', alt: true, onClick: intro }];
+    if(rushOpen()) btns.unshift({ label: `🎈 Balloon Rush${KG.getBest('typing-rush') ? ' · best ' + KG.getBest('typing-rush') : ''}`, onClick: startRush });
+    KG.levelMap({ emoji: '🎯', title: 'Lessons', levels: LEVELS, groups: GROUPS, onPick: start, buttons: btns });
   }
   function resetRun(){ done = 0; keys = right = 0; score = 0; combo = 0; bestCombo = 0; mistakes = 0; KG.stat('score', 0); KG.stat('combo', 0); }
   function start(i){
     mode = 'level'; level = i; resetRun(); playing = true; KG.stat('level', i + 1);
-    $('lvl').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
-    const L = LEVELS[i];
-    const allowed = L.words ? null : new Set(L.keys);
+    $('lvl').textContent = `Lesson ${i + 1}: ${LEVELS[i].name}`;
+    const L = LEVELS[i]; PER = L.per || PER_DEFAULT;
+    const allowed = new Set(L.words ? L.words.join('') : L.keys);
     Object.entries(keyEl).forEach(([c, el]) => el.classList.toggle('dim', !!allowed && !allowed.has(c)));
     KG.toast(L.tip); next();
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -157,8 +169,12 @@
   function rushLabel(){ $('lvl').innerHTML = `Balloon Rush · <b class="${timeLeft <= 10 ? 'low' : ''}">${timeLeft}s</b>`; }
   function next(){
     let src;
-    if(mode === 'rush') src = Math.random() < .35 ? WORDS : [...LEVELS[3].keys];
-    else { const L = LEVELS[level]; src = L.words ? WORDS : [...L.keys]; }
+    if(mode === 'rush'){
+      // Rush uses letters and words from the lessons this player has opened.
+      const open = LEVELS.slice(0, Math.min(KG.unlocked(), LEVELS.length - 1) + 1);
+      const letters = [...new Set(open.filter(L => L.keys).flatMap(L => [...L.keys]))], words = open.filter(L => L.words).flatMap(L => L.words);
+      src = words.length && Math.random() < .35 ? words : letters;
+    } else { const L = LEVELS[level]; src = L.words ? L.words : [...L.keys]; }
     do { item = KG.pick(src); } while(item === last && src.length > 1);
     // Every few items a gold balloon shows up, worth bonus points.
     gold = mode === 'rush' ? Math.random() < .18 : (done + 1) % GOLD_EVERY === 0;
@@ -191,7 +207,7 @@
     keys++;
     const want = item[pos];
     if(k === want){
-      right++; combo++; bestCombo = Math.max(bestCombo, combo); flash(k, 'good'); pos++;
+      right++; combo++; KG.track('letters', 1); bestCombo = Math.max(bestCombo, combo); flash(k, 'good'); pos++;
       const pts = 10 * mult(); score += pts; KG.stat('score', score); KG.stat('combo', combo);
       if(combo === 10 || combo === 20 || combo === 30){ KG.toast(`Combo x${mult()}! Points count ${mult()} times`); KG.tone(880 + combo * 10, .15, 'triangle', .15); }
       if(combo === 25) KG.badge('combo-25');
@@ -215,7 +231,7 @@
     const sky = $('sky'); const b = document.createElement('div'); b.className = 'balloon' + (isGold ? ' gold' : '');
     b.style.left = KG.rand(10, 85) + '%'; b.style.bottom = '0';
     if(!isGold) b.style.filter = `hue-rotate(${KG.randInt(0, 300)}deg)`;
-    b.innerHTML = `${isGold ? '🌟' : '🎈'}<span>${item.length === 1 && !isGold ? item.toUpperCase() : ''}</span>`;
+    b.innerHTML = `${isGold ? '🌟' : (KG.equipped('balloon') || {}).icon || '🎈'}<span>${item.length === 1 && !isGold ? item.toUpperCase() : ''}</span>`;
     sky.appendChild(b); setTimeout(() => b.remove(), 1700);
   }
   function levelDone(){
@@ -224,28 +240,30 @@
     const stars = pct >= 95 ? 3 : pct >= 80 ? 2 : 1;
     const had = KG.getStars('L' + level);
     KG.stars('L' + level, stars);
-    KG.xp(20 + Math.round(score / 25), `level ${level + 1}`);
-    const last = level === LEVELS.length - 1;
-    const sv = save();
-    if(!last && sv.unlocked < level + 1) setSave({ unlocked: level + 1 });
+    KG.xp(20 + level * 2 + Math.round(score / 25), `lesson ${level + 1}`);
+    const last = level === LEVELS.length - 1, rushWasOpen = rushOpen();
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     const line = `${pct}% right · best combo ${bestCombo} · ${score} points`;
     const more = stars < 3 ? `Get ${stars === 1 ? '80' : '95'}% right for ${stars === 1 ? '2' : '3'} stars.` : 'Perfect!';
+    const sline = `${starText(stars)}${stars > had && had ? ' · new stars!' : ''}`;
     if(last){
-      const first = !sv.finished;
-      setSave({ unlocked: LEVELS.length - 1, finished: true });
+      const first = !KG.store.get('typing:done', false);
+      KG.store.set('typing:done', true);
       KG.badge('typing-done');
       KG.sfx('win'); KG.confetti();
       // The finish screen stays until the player picks what to do next, and its buttons wait a moment so stray key presses can't skip it.
-      KG.panel({ emoji: '🏆', title: first ? 'You can type words!' : 'Words level done!', wait: 1500,
-        text: `${starText(stars)}<br>${line}.${first ? ' You opened Balloon Rush, a 60 second bonus game!' : ''}`,
-        buttons: [{ label: '🎈 Play Balloon Rush', onClick: startRush }, { label: 'Pick a level', alt: true, onClick: chooser }],
-        best: `${totalStars()} of 15 level stars` });
+      KG.panel({ emoji: '🏆', title: first ? 'You can type big words!' : 'Super words done!', wait: 1500,
+        text: `${sline}<br>${line}. You finished every lesson! Try for 3 stars on each one, or beat your Balloon Rush score.`,
+        buttons: [{ label: '🎈 Balloon Rush', onClick: startRush }, { label: 'All lessons', alt: true, onClick: chooser }],
+        best: `${totalStars()} of ${LEVELS.length * 3} stars` });
       return;
     }
     KG.sfx('win'); KG.confetti(60);
-    KG.panel({ emoji: stars === 3 ? '🌟' : '🎉', title: `Level ${level + 1} done!`, wait: 1000,
-      text: `${starText(stars)}${stars > had && had ? ' · new stars!' : ''}<br>${line}. ${more}`,
-      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }] });
+    const opened = !rushWasOpen && rushOpen();
+    KG.panel({ emoji: opened ? '🎈' : stars === 3 ? '🌟' : '🎉', title: `Lesson ${level + 1} done!`, wait: 1000,
+      text: `${sline}<br>${line}. ${more}${opened ? ' You opened Balloon Rush, a 60 second bonus game!' : ''}`,
+      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }]
+        .concat(opened ? [{ label: '🎈 Try Balloon Rush', alt: true, onClick: startRush }] : []) });
   }
   function rushDone(){
     stop();
@@ -257,7 +275,7 @@
     const nextT = RUSH_STARS.find(t => score < t);
     KG.panel({ emoji: b.isNew ? '🏆' : '🎈', title: b.isNew ? 'New best!' : 'Time\'s up!', wait: 1500,
       text: `${starText(stars)}<br>${score} points · ${done} balloons · best combo ${bestCombo}.${nextT ? ` Get ${nextT} for ${stars + 1} star${stars ? 's' : ''}.` : ''}`,
-      buttons: [{ label: 'Go again', onClick: startRush }, { label: 'Pick a level', alt: true, onClick: chooser }],
+      buttons: [{ label: 'Go again', onClick: startRush }, { label: 'All lessons', alt: true, onClick: chooser }],
       best: b.best !== null ? `Best: ${b.best} points` : '' });
   }
   addEventListener('keydown', e => {
@@ -267,6 +285,9 @@
     if(!playing || KG.panelOpen()) return;
     e.preventDefault(); if(e.repeat) return; press(k);
   });
+  // Players from before the lessons were split up keep roughly where they were.
+  const old = KG.store.get('typing:save', null);
+  if(old){ KG.unlock(old.finished ? 19 : [0, 5, 11, 15, 16][old.unlocked] || 0); localStorage.removeItem('kg:typing:save'); }
   intro();
 })();
 </script>

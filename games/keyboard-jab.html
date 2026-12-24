@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:#eef4ff;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -34,7 +34,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -222,7 +222,7 @@
     KG.tone(900 + b.typed * 90, .05, 'triangle', .08);
   }
   function zap(b){
-    b.dead = true;
+    b.dead = true; KG.track('zaps', 1);
     const G = geom(b), cx = G.x, cy = G.y + bh / 2;
     aimAt(G); recoil = 1;
     lasers.push({ x: cx, y: cy, t: 0, dur: .18, c: b.color, w: 4 });

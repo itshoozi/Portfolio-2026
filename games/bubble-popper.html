@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:#eaf5ff;cursor:crosshair;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -17,7 +17,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas></main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -140,7 +140,7 @@
     lastPop = elapsed;
     const bonus = combo >= 3 ? Math.min(combo - 2, 3) : 0;
     const pts = (b.gold ? 5 : 1) + bonus;
-    score += pts; popped++;
+    score += pts; popped++; KG.track('pops', 1);
     KG.stat('score', score);
     // Smaller bubbles make a higher pop.
     const f = Math.max(420, Math.min(1400, 1700 - b.r * 16));

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=3">
+<link rel="stylesheet" href="kit.css?v=4">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair}
   .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -19,6 +19,11 @@
   .tgt.dbl::before{content:'2×';position:absolute;top:-10px;right:-10px;background:var(--text);color:#fff;font-weight:800;font-size:13px;
     width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
   .tgt.half{outline:5px solid rgba(255,255,255,.9);outline-offset:3px}
+  .tgt.decoy{background:#c7ccd4 !important;cursor:not-allowed}
+  .tgt.decoy::after{border-color:rgba(0,0,0,.12)}
+  .tgt.decoy.shake{animation:dShake .35s}
+  @keyframes dShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-58%,-50%)}75%{transform:translate(-42%,-50%)}}
+  .tgt.fading{transition:opacity var(--fade) linear;opacity:.25}
   .tgt.hit{animation:tOut .3s ease-in forwards;pointer-events:none}
   @keyframes tIn{to{transform:translate(-50%,-50%) scale(1)}}
   @keyframes tOut{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
@@ -32,21 +37,33 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=5"></script>
+<script src="kit.js?v=6"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
   const COLORS = ['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de', '#30b0c7'];
   const FACES = ['⭐', '🍎', '🐞', '🎈', '🐟', '🌼', '🍪', '🐢'];
-  const PER_LEVEL = 10;
+  let PER_LEVEL = 10;
+  const dblTip = KG.isTouch ? 'Tap twice, quickly, on the same circle.' : 'Click twice, quickly, without moving the mouse.';
   const LEVELS = [
     { name: 'Big and still', tip: 'Move the mouse onto the circle and click once.', size: [130, 150] },
+    { name: 'A bit smaller', tip: 'A little smaller now. Move slowly, then click.', size: [100, 115] },
     { name: 'Smaller', tip: 'These are smaller. Move slowly, then click.', size: [72, 90] },
-    { name: 'On the move', tip: 'These drift around. Follow one, then click it.', size: [90, 105], move: 1.1 },
-    { name: 'Double-click', tip: KG.isTouch ? 'Tap twice, quickly, on the same circle.' : 'Click twice, quickly, without moving the mouse.', size: [110, 130], dbl: true },
-    { name: 'Tiny and quick', tip: 'The last one! Small circles that move.', size: [52, 64], move: 1.6 }
+    { name: 'Slow movers', tip: 'These drift slowly. Follow one, then click it.', size: [100, 115], move: .7 },
+    { name: 'On the move', tip: 'These drift around. Follow one, then click it.', size: [85, 100], move: 1.1 },
+    { name: 'Double-click', tip: dblTip, size: [110, 130], dbl: true },
+    { name: 'Not the gray ones', tip: 'Gray circles are sleeping. Click only the bright one!', size: [100, 120], decoy: 2 },
+    { name: 'Quick, before it fades', tip: 'Each circle fades away and jumps. Click it before it goes!', size: [100, 115], fade: 3000 },
+    { name: 'Small and moving', tip: 'Small circles that drift. Take your time.', size: [62, 76], move: 1.1 },
+    { name: 'Double-click movers', tip: dblTip + ' These ones move slowly.', size: [100, 115], dbl: true, move: .6 },
+    { name: 'Lots of gray', tip: 'More sleeping circles now. Find the bright one.', size: [80, 95], decoy: 4 },
+    { name: 'Fast fade', tip: 'These fade faster. Be quick!', size: [80, 95], fade: 2000 },
+    { name: 'Tiny', tip: 'Tiny circles. Slow and steady wins.', size: [46, 56] },
+    { name: 'Moving with gray ones', tip: 'Everything moves, and the gray ones are mixed in.', size: [75, 90], move: 1, decoy: 3 },
+    { name: 'Tiny and quick', tip: 'The last one! Small circles that move fast.', size: [50, 60], move: 1.6, per: 12 }
   ];
-  let level = 0, hits = 0, clicks = 0, totalHits = 0, totalClicks = 0, startT = 0, target = null, raf = 0, playing = false;
+  const GROUPS = [{ name: 'Getting started', from: 0, to: 5 }, { name: 'New tricks', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }];
+  let decoys = [], fadeT = 0, level = 0, hits = 0, clicks = 0, totalHits = 0, totalClicks = 0, startT = 0, target = null, raf = 0, playing = false;
 
   KG.mount({ title: 'Mouse Clicking', game: 'mouse-clicking', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'aim', label: 'Aim', value: '—' }], onRestart: intro });
 
@@ -57,20 +74,39 @@
   function aim(){ return totalClicks ? Math.round(totalHits / totalClicks * 100) : 100; }
 
   function intro(){
-    stop(); level = 0; totalHits = totalClicks = 0;
+    stop(); totalHits = totalClicks = 0;
     KG.stat('level', 1); KG.stat('aim', '—');
-    const best = KG.getBest('click-time');
-    KG.panel({ emoji: '🖱️', title: 'Mouse Clicking', text: 'Click the friendly circles. There are 5 levels, from big and easy to tiny and quick.',
-      how: ['Move the mouse so the arrow is on a circle.', 'Press the left button once to click.', 'Missing is fine. Try again!'],
-      buttons: [{ label: 'Start', onClick: () => startLevel(0) }],
-      best: best ? `Best time: ${best}s` : '' });
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), best = KG.getBest('click-time');
+    KG.panel({ emoji: '🖱️', title: 'Mouse Clicking', text: `Click the friendly circles. ${LEVELS.length} levels, from big and easy to tiny and quick, with gray sleepers and fading circles on the way.`,
+      how: ['Move the mouse so the arrow is on a circle.', 'Press the left button once to click.', 'Missing is fine. Fewer misses earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
+      best: best ? `Best time for all levels: ${best}s` : '' });
   }
+  function chooser(){ KG.levelMap({ emoji: '🎯', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: i => { totalHits = totalClicks = 0; startLevel(i); }, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function startLevel(i){
-    level = i; hits = 0; clicks = 0; playing = true;
+    level = i; hits = 0; clicks = 0; playing = true; PER_LEVEL = LEVELS[i].per || 10;
     if(i === 0) startT = performance.now();
     KG.stat('level', i + 1);
     document.getElementById('lvlName').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
     setProgress(); KG.toast(LEVELS[i].tip); spawn();
+  }
+  function makeDecoys(L){
+    decoys.forEach(d => d.el.remove()); decoys = [];
+    const w = stage.clientWidth, h = stage.clientHeight;
+    for(let k = 0; k < (L.decoy || 0); k++){
+      const s = KG.rand(L.size[0], L.size[1]), pad = s / 2 + 12, el = document.createElement('div');
+      el.className = 'tgt decoy'; el.style.width = el.style.height = el.style.fontSize = s + 'px'; el.innerHTML = '<span>😴</span>';
+      let x, y, tries = 0;
+      do { x = KG.rand(pad, w - pad); y = KG.rand(pad + 40, h - pad - 30); tries++; }
+      while([target, ...decoys].some(o => o && Math.hypot(x - o.x, y - o.y) < (s + o.s) / 2 + 20) && tries < 40);
+      const ang = KG.rand(0, Math.PI * 2), d = { el, x, y, s, vx: Math.cos(ang) * (L.move || 0) * .8, vy: Math.sin(ang) * (L.move || 0) * .8 };
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.addEventListener('pointerdown', e => {
+        if(!playing) return; e.stopPropagation(); clicks++; totalClicks++; KG.stat('aim', aim() + '%');
+        KG.sfx('bad'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); KG.float(d.x, d.y - s / 2, 'Shh, sleeping');
+      });
+      decoys.push(d); stage.appendChild(el);
+    }
   }
   function spawn(){
     const L = LEVELS[level];
@@ -89,6 +125,15 @@
     target = { el, x, y, s, vx: Math.cos(ang) * (L.move || 0), vy: Math.sin(ang) * (L.move || 0), taps: 0, lastTap: 0 };
     place(); stage.appendChild(el);
     el.addEventListener('pointerdown', onTarget);
+    makeDecoys(L);
+    clearTimeout(fadeT);
+    if(L.fade){
+      // The circle fades out, then jumps somewhere new. That counts as a miss.
+      el.style.setProperty('--fade', L.fade + 'ms');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('fading')));
+      const me = target;
+      fadeT = setTimeout(() => { if(playing && target === me && !KG.panelOpen()){ clicks++; totalClicks++; KG.stat('aim', aim() + '%'); KG.sfx('tick'); me.el.remove(); target = null; spawn(); } }, L.fade);
+    }
     if(L.move){ cancelAnimationFrame(raf); raf = requestAnimationFrame(drift); }
   }
   function place(){ target.el.style.left = target.x + 'px'; target.el.style.top = target.y + 'px'; }
@@ -99,7 +144,14 @@
     if(target.x < r || target.x > w - r) target.vx *= -1;
     if(target.y < r + 40 || target.y > h - r - 30) target.vy *= -1;
     target.x = Math.max(r, Math.min(w - r, target.x)); target.y = Math.max(r + 40, Math.min(h - r - 30, target.y));
-    place(); raf = requestAnimationFrame(drift);
+    place();
+    decoys.forEach(d => {
+      d.x += d.vx; d.y += d.vy;
+      if(d.x < d.s / 2 || d.x > w - d.s / 2) d.vx *= -1;
+      if(d.y < d.s / 2 + 40 || d.y > h - d.s / 2 - 30) d.vy *= -1;
+      d.el.style.left = d.x + 'px'; d.el.style.top = d.y + 'px';
+    });
+    raf = requestAnimationFrame(drift);
   }
   function onTarget(e){
     if(!playing || e.button > 0) return;
@@ -115,7 +167,7 @@
     hit();
   }
   function hit(){
-    const t = target; hits++; totalHits++;
+    const t = target; hits++; totalHits++; clearTimeout(fadeT); KG.track('clicks', 1);
     t.el.classList.add('hit'); setTimeout(() => t.el.remove(), 320);
     KG.sfx('pop'); KG.float(t.x, t.y - t.s / 2, '+1');
     KG.stat('aim', aim() + '%'); setProgress();
@@ -133,24 +185,28 @@
   stage.addEventListener('contextmenu', e => e.preventDefault());
 
   function levelDone(){
-    playing = false; cancelAnimationFrame(raf);
+    playing = false; cancelAnimationFrame(raf); clearTimeout(fadeT); decoys.forEach(d => d.el.remove()); decoys = [];
     const acc = clicks ? Math.round(hits / clicks * 100) : 100;
     const n = acc >= 90 ? 3 : acc >= 70 ? 2 : 1, stars = '⭐'.repeat(n);
-    KG.stars('L' + level, n); KG.xp(15 + hits, `level ${level + 1}`);
+    KG.stars('L' + level, n); KG.xp(15 + level * 2 + hits, `level ${level + 1}`);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     if(level === LEVELS.length - 1){ finish(); return; }
     KG.sfx('good');
-    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks. Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalClicks -= clicks; startLevel(level); } }] });
+    const more = n < 3 ? ` Miss fewer clicks for ${n + 1} stars.` : '';
+    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks.${more} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalClicks -= clicks; startLevel(level); } }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function finish(){
-    const secs = Math.round((performance.now() - startT) / 1000);
-    const b = KG.best('click-time', secs, false);
-    KG.sfx('win'); KG.confetti(); KG.badge('click-done'); KG.xp(40, 'all 5 levels');
-    KG.panel({ emoji: '🏆', wait: 1500, title: 'You finished all 5!', text: `${secs} seconds, with ${aim()}% of your clicks on target.${b.isNew ? ' That\'s a new best time!' : ''}`,
-      buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Best time: ${b.best}s` : '' });
+    const secs = Math.round((performance.now() - startT) / 1000), full = startT && totalClicks >= LEVELS.length * 10;
+    const b = full ? KG.best('click-time', secs, false) : { isNew: false, best: KG.getBest('click-time') };
+    KG.sfx('win'); KG.confetti(); KG.badge('click-done'); KG.xp(40, 'every level');
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, text: `${aim()}% of your clicks were on target.${full ? ` All levels in ${secs} seconds.` : ''}${b.isNew ? ' That\'s a new best time!' : ''} Go back for 3 stars on every level.`,
+      buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Start from level 1', alt: true, onClick: () => { totalHits = totalClicks = 0; startLevel(0); } }], best: b.best !== null && b.best !== undefined ? `Best time: ${b.best}s` : '' });
   }
-  function stop(){ playing = false; cancelAnimationFrame(raf); stage.querySelectorAll('.tgt').forEach(t => t.remove()); target = null; document.getElementById('lvlName').textContent = ''; hits = 0; setProgress(); }
+  function stop(){ playing = false; cancelAnimationFrame(raf); clearTimeout(fadeT); decoys.forEach(d => d.el.remove()); decoys = []; stage.querySelectorAll('.tgt').forEach(t => t.remove()); target = null; document.getElementById('lvlName').textContent = ''; hits = 0; setProgress(); }
   addEventListener('resize', () => { if(target){ target.x = Math.min(target.x, stage.clientWidth - target.s / 2); target.y = Math.min(target.y, stage.clientHeight - target.s / 2); place(); } });
+  // Old saves kept the level count elsewhere; open the matching spot on the new map.
+  if(!KG.unlocked()){ const had = [0,1,2,3,4].filter(i => KG.getStars('L' + i)).length; if(had) KG.unlock([0, 2, 4, 5, 14][had - 1] || 0); }
   intro();
 })();
 </script>
