@@ -20,17 +20,31 @@
   .pad.l{left:max(14px,env(safe-area-inset-left))}
   .pad.r{right:max(14px,env(safe-area-inset-right))}
   .pad.on{transform:scale(.88);background:rgba(255,255,255,.9)}
-  body.touch #stage.playing .pad{display:flex}
+  body.touch #stage.playing .pad,body.ctl-letters #stage.playing .pad{display:flex}
+  body.ctl-arrows #stage .pad{display:none!important}
+  .pad b{display:none;font-size:2.4rem;font-weight:800;color:var(--text);text-transform:uppercase;line-height:1}
+  body.ctl-letters .pad{background:#fff;width:96px;height:96px;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.12),0 12px 28px rgba(0,0,0,.12)}
+  body.ctl-letters .pad svg{position:absolute;top:8px;width:18px;height:18px;color:var(--text3)}
+  body.ctl-letters .pad b{display:block;margin-top:10px}
+  body.ctl-letters .pad.new b{animation:padNew .35s var(--spring)}
+  @keyframes padNew{from{transform:scale(.4)}}
+  .pad.bad{background:#ffd9d6!important}
+  .ctl{margin-top:1rem;text-align:left}
+  .ctl p{font-size:.8rem!important;font-weight:700;color:var(--text3)!important;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
+  .ctl-row{display:flex;gap:.4rem;flex-wrap:wrap}
+  .ctl-row button{flex:1 1 0;min-width:88px;padding:.55rem .5rem;border-radius:14px;background:var(--bg);font-weight:700;font-size:.85rem;border:2px solid transparent}
+  .ctl-row button span{display:block;font-size:1.2rem;margin-bottom:.1rem}
+  .ctl-row button.on{border-color:var(--blue);background:#e8f2ff;color:var(--blue)}
   @media (max-height:520px){.pad{width:64px;height:64px;bottom:max(10px,env(safe-area-inset-bottom))}.pad svg{width:30px;height:30px}}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area">
   <canvas id="cv"></canvas>
-  <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
-  <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
+  <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b id="keyL"></b></div>
+  <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><b id="keyR"></b></div>
 </main>
-<script src="kit.js?v=4"></script>
+<script src="kit.js?v=5"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -44,6 +58,26 @@
   const BEST_KEY = 'avoider';
   if(TOUCH) document.body.classList.add('touch');
   stage.tabIndex = -1;
+  // How to steer: changing letter keys, arrow keys, or clicking/tapping the sides. Saved on this device.
+  const CTL = {
+    letters: { icon: '🔤', name: 'Letters', how: 'Press the letter on the left button to go left, and the letter on the right button to go right. The letters change every time!' },
+    arrows:  { icon: '⬅️', name: 'Arrow keys', how: 'Press the <b>←</b> arrow key to move left and <b>→</b> to move right.' },
+    click:   { icon: TOUCH ? '👆' : '🖱️', name: TOUCH ? 'Tap' : 'Click', how: TOUCH ? 'Tap the left side of the screen to move left, the right side to move right.' : 'Click the left side of the road to move left, the right side to move right.' }
+  };
+  let ctl = KG.store.get('avoider:ctl', TOUCH ? 'click' : 'letters');
+  if(!CTL[ctl]) ctl = 'click';
+  const LEFT_KEYS = 'qwertasdfgzxcvb', RIGHT_KEYS = 'yuiophjklnm';
+  let keyL = 'f', keyR = 'j';
+  function setCtl(c){
+    ctl = c; KG.store.set('avoider:ctl', c);
+    document.body.classList.remove('ctl-letters', 'ctl-arrows', 'ctl-click'); document.body.classList.add('ctl-' + c);
+  }
+  function newLetters(){
+    let a, b; do { a = KG.pick([...LEFT_KEYS]); } while(a === keyL); do { b = KG.pick([...RIGHT_KEYS]); } while(b === keyR);
+    keyL = a; keyR = b;
+    [['keyL', a, padL], ['keyR', b, padR]].forEach(([id, k, pad]) => { document.getElementById(id).textContent = k; pad.classList.remove('new'); void pad.offsetWidth; pad.classList.add('new'); });
+  }
+  setCtl(ctl);
 
   // Layout (pixels, recomputed on resize)
   let W = 1, H = 1, roadX = 0, roadW = 1, laneW = 1, carW = 1, carH = 1, carY = 0, objS = 1;
@@ -73,7 +107,7 @@
     roadW = Math.min(W - 24, 480, Math.max(280, H * .8));
     roadX = (W - roadW) / 2; laneW = roadW / 3;
     carW = Math.min(laneW * .5, 60, H * .1); carH = carW * 1.6;
-    const bottom = TOUCH ? (H <= 520 ? 84 : 116) : Math.max(28, H * .06);
+    const bottom = (TOUCH || ctl === 'letters') ? (H <= 520 ? 84 : 124) : Math.max(28, H * .06);
     carY = Math.max(H * .55, H - bottom - carH / 2);
     objS = Math.min(laneW * .62, 68, H * .12);
     carX = laneX(lane);
@@ -185,17 +219,31 @@
     const k = e.key;
     if(k === 'Escape'){ if(state === 'play'){ e.preventDefault(); pause(); } return; }
     let d = 0;
-    if(k === 'ArrowLeft' || k === 'a' || k === 'A') d = -1;
-    else if(k === 'ArrowRight' || k === 'd' || k === 'D') d = 1;
+    if(ctl === 'arrows'){
+      if(k === 'ArrowLeft') d = -1; else if(k === 'ArrowRight') d = 1;
+    } else if(ctl === 'letters'){
+      const c = k.length === 1 ? k.toLowerCase() : '';
+      if(c === keyL) d = -1; else if(c === keyR) d = 1;
+      else if(c && /[a-z]/.test(c) && state === 'play' && !e.repeat){
+        // A wrong letter: a soft buzz and a hint, but no crash.
+        KG.sfx('bad'); [padL, padR].forEach(p => { p.classList.add('bad'); setTimeout(() => p.classList.remove('bad'), 200); });
+        KG.toast(`That was ${c.toUpperCase()}. Look for ${keyL.toUpperCase()} or ${keyR.toUpperCase()}`); return;
+      }
+    }
     if(!d || state !== 'play') return;
     e.preventDefault();
     if(e.repeat) return;
     move(d);
+    if(ctl === 'letters') newLetters();
   });
   stage.addEventListener('pointerdown', e => {
     if(state !== 'play' || e.target.closest('.kg-overlay')) return;
+    // Clicks steer in click mode. On a touch screen, taps on the two letter buttons also work in letter mode.
+    if(ctl === 'arrows') return;
+    if(ctl === 'letters' && !(TOUCH || e.pointerType === 'touch')) return;
     const r = stage.getBoundingClientRect();
     move(e.clientX - r.left < W / 2 ? -1 : 1);
+    if(ctl === 'letters') newLetters();
   });
   stage.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -303,14 +351,23 @@
     stopLoop(); reset(); state = 'intro'; stage.classList.remove('playing'); draw();
     const best = KG.getBest(BEST_KEY);
     KG.panel({ emoji: '🚙', title: 'Obstacle Avoider', text: 'Drive down the road, steer around the bumps and grab the stars!',
-      how: [TOUCH ? 'Tap the left side of the screen to move left, the right side to move right.' : 'Press the <b>←</b> arrow key to move left and <b>→</b> to move right.',
+      html: ctlPicker(),
+      how: [CTL[ctl].how,
         'Go around 🪨 🚧 🌵.', 'Drive over ⭐ for 10 points.', 'You have 3 hearts, so a bump is okay!'],
       buttons: [{ label: 'Start', onClick: start }],
       best: best !== null ? `Best score: ${best}` : '' });
   }
+  function ctlPicker(){
+    return `<div class="ctl"><p>Steer with</p><div class="ctl-row">${Object.entries(CTL).map(([k, c]) => `<button data-ctl="${k}" class="${k === ctl ? 'on' : ''}" aria-pressed="${k === ctl}"><span>${c.icon}</span>${c.name}</button>`).join('')}</div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ctl]'); if(!b || state !== 'intro') return;
+    e.stopPropagation(); setCtl(b.dataset.ctl); KG.sfx('tick'); intro();
+  });
   function start(){
-    focusStage(); reset(); state = 'play'; stage.classList.add('playing');
-    KG.toast(TOUCH ? 'Tap left or right to steer!' : 'Use ← and → to steer!');
+    focusStage(); layout(); reset(); state = 'play'; stage.classList.add('playing');
+    if(ctl === 'letters') newLetters();
+    KG.toast(ctl === 'letters' ? 'Press the letters on the buttons to steer!' : ctl === 'arrows' ? 'Use ← and → to steer!' : TOUCH ? 'Tap left or right to steer!' : 'Click left or right to steer!');
     startLoop();
   }
   function showGameOver(){

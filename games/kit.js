@@ -144,7 +144,8 @@
     'obstacle-avoider': { name: 'Obstacle Avoider', emoji: '🚙', stars: 3 },
     'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 15 },
     'bubble-popper':    { name: 'Bubble Popper', emoji: '🫧', stars: 9 },
-    'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 3 }
+    'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 3 },
+    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 15 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -152,7 +153,7 @@
   ];
   const BADGES = [
     { id: 'first-game',  emoji: '🎮', name: 'First game',      how: 'Play any game' },
-    { id: 'all-games',   emoji: '🌈', name: 'Tried them all',  how: 'Play all 8 games' },
+    { id: 'all-games',   emoji: '🌈', name: 'Tried them all',  how: 'Play all 9 games' },
     { id: 'streak-3',    emoji: '🔥', name: '3 day streak',    how: 'Play 3 days in a row' },
     { id: 'streak-7',    emoji: '📅', name: 'Week streak',     how: 'Play 7 days in a row' },
     { id: 'stars-25',    emoji: '⭐', name: 'Star collector',  how: 'Earn 25 stars' },
@@ -162,6 +163,7 @@
     { id: 'combo-25',    emoji: '⚡', name: 'On fire',          how: 'Get a 25 key combo in Easy Typing' },
     { id: 'click-done',  emoji: '🎯', name: 'Sharp shooter',   how: 'Finish all 5 Mouse Clicking levels' },
     { id: 'drag-done',   emoji: '✋', name: 'Sorter',           how: 'Finish all 4 drag levels' },
+    { id: 'dragon-done', emoji: '🐲', name: 'Dragon friend',    how: 'Finish all 5 Dragon Drop levels' },
     { id: 'maze-done',   emoji: '🧀', name: 'Maze master',     how: 'Beat all 5 mazes' },
     { id: 'sand-art',    emoji: '🏖️', name: 'Sand artist',     how: 'Pour sand and shake it' },
     { id: 'drive-200',   emoji: '🚙', name: 'Road trip',        how: 'Score 200 in Obstacle Avoider' },
