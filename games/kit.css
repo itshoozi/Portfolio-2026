@@ -1,0 +1,62 @@
+/* Shared shell for the Teach Kids games. Each game page links this file and
+   games/kit.js, then draws inside #stage. Light, calm, big tap targets. */
+:root{
+  --bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--text2:#515154;--text3:#86868b;
+  --border:rgba(0,0,0,.08);--blue:#0071e3;--green:#34c759;--red:#ff3b30;
+  --yellow:#ffcc00;--orange:#ff9500;--purple:#af52de;--pink:#ff2d55;--teal:#30b0c7;
+  --radius:18px;--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;overflow:hidden;display:flex;flex-direction:column;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+
+.kg-bar{flex:0 0 auto;display:flex;align-items:center;gap:.75rem;padding:.7rem clamp(.75rem,3vw,1.5rem);
+  padding-top:max(.7rem,env(safe-area-inset-top));background:rgba(255,255,255,.92);border-bottom:1px solid var(--border);z-index:10}
+.kg-back{display:flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:600;color:var(--text2);text-decoration:none;
+  padding:.45rem .8rem;border-radius:100px;white-space:nowrap}
+.kg-back:hover{background:rgba(0,0,0,.05);color:var(--text)}
+.kg-title{font-weight:700;font-size:1.05rem;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kg-spacer{flex:1}
+.kg-stats{display:flex;gap:.4rem}
+.kg-chip{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:.25rem .6rem;border-radius:12px;background:var(--bg)}
+.kg-chip b{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.kg-chip span{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.kg-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+.kg-btn:hover{background:rgba(0,0,0,.05);color:var(--text)}
+.kg-btn svg{width:20px;height:20px}
+@media (max-width:560px){.kg-title{display:none}.kg-chip{min-width:46px;padding:.2rem .45rem}.kg-back .kg-back-t{display:none}}
+
+#stage{position:relative;flex:1 1 auto;overflow:hidden;touch-action:none}
+
+/* Start / level / finish panels */
+.kg-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.25rem;
+  background:rgba(245,245,247,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20;
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
+.kg-overlay.on{opacity:1;pointer-events:auto}
+.kg-panel{background:var(--card);border-radius:28px;padding:clamp(1.5rem,4vw,2.5rem);max-width:440px;width:100%;text-align:center;
+  box-shadow:0 30px 80px rgba(0,0,0,.12);transform:scale(.92) translateY(10px);transition:transform .4s var(--spring)}
+.kg-overlay.on .kg-panel{transform:none}
+.kg-emoji{font-size:3.25rem;line-height:1;margin-bottom:.75rem}
+.kg-panel h2{font-size:clamp(1.5rem,5vw,2rem);letter-spacing:-.03em;margin-bottom:.5rem}
+.kg-panel p{color:var(--text2);line-height:1.5;font-size:1rem}
+.kg-panel .kg-how{margin-top:1rem;text-align:left;background:var(--bg);border-radius:14px;padding:.85rem 1rem;font-size:.9rem;color:var(--text2);line-height:1.55}
+.kg-panel .kg-how li{margin-left:1.1rem}
+.kg-choices{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1.25rem}
+.kg-go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 1.6rem;border-radius:100px;
+  background:var(--blue);color:#fff;font-weight:700;font-size:1.05rem;transition:transform .2s var(--spring)}
+.kg-go:hover{transform:scale(1.04)}
+.kg-go:active{transform:scale(.97)}
+.kg-go.alt{background:var(--bg);color:var(--text)}
+.kg-best{margin-top:.75rem;font-size:.85rem;color:var(--text3)}
+
+/* Little floating "+1" text */
+.kg-float{position:absolute;pointer-events:none;font-weight:800;font-size:1.3rem;color:var(--green);
+  animation:kgFloat .8s var(--ease) forwards;z-index:15;transform:translate(-50%,-50%)}
+@keyframes kgFloat{to{opacity:0;transform:translate(-50%,-150%)}}
+.kg-toast{position:absolute;left:50%;top:1rem;transform:translateX(-50%);background:var(--text);color:#fff;padding:.5rem 1rem;
+  border-radius:100px;font-weight:600;font-size:.9rem;z-index:25;opacity:0;transition:opacity .2s}
+.kg-toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

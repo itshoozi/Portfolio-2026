@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dragging and Dropping Practice — Free Kids Game | Jeremy Pringle</title>
+<meta name="description" content="A free drag and drop game for young kids. Press, hold, move and let go to match shadows, sort colors and put things where they belong. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/drag-and-drop.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem;letter-spacing:.01em}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+
+  .tray{position:absolute;border-radius:28px;background:rgba(255,255,255,.55);border:2px dashed rgba(0,0,0,.07)}
+
+  .item{position:absolute;left:0;top:0;width:calc(var(--s)*1px);height:calc(var(--s)*1px);cursor:grab;will-change:transform;z-index:4;touch-action:none}
+  .item .face{width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    transform:scale(var(--sc,1));transition:transform .25s var(--spring),filter .25s var(--ease);
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.14));animation:pop .45s var(--spring) backwards}
+  .item .emo{font-size:calc(var(--s)*.72px);line-height:1}
+  .item.lift{z-index:12;cursor:grabbing}
+  .item.lift .face{transform:scale(1.18);filter:drop-shadow(0 18px 16px rgba(0,0,0,.24))}
+  .item.back{transition:transform .4s var(--ease)}
+  .item.snap{transition:transform .32s var(--spring)}
+  .item.done{cursor:default;z-index:3}
+  @keyframes pop{from{transform:scale(0)}}
+
+  .shp{display:block;width:76%;height:76%;background-image:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%)}
+  .shp.circle{border-radius:50%}
+  .shp.square{border-radius:20%}
+  .shp.triangle{width:84%;height:84%;clip-path:polygon(50% 5%,97% 92%,3% 92%)}
+  .shp.star{width:92%;height:92%;clip-path:polygon(50% 2%,62% 36%,98% 36%,69% 58%,80% 93%,50% 72%,20% 93%,31% 58%,2% 36%,38% 36%)}
+  .shp.diamond{width:84%;height:84%;clip-path:polygon(50% 2%,98% 50%,50% 98%,2% 50%)}
+
+  .slot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(0,0,0,.17);background:rgba(255,255,255,.7);
+    display:flex;align-items:center;justify-content:center;transition:border-color .25s,background-color .25s;z-index:2}
+  .slot .sil{font-size:calc(var(--s)*.72px);line-height:1;filter:brightness(0);opacity:.17;transition:opacity .25s}
+  .slot.filled{border-style:solid;border-color:rgba(52,199,89,.75);background:rgba(52,199,89,.1)}
+  .slot.filled .sil{opacity:0}
+  .slot.glow{border-color:var(--yellow);animation:glow 0.9s ease-out 3}
+  .slot.nope{animation:nopeS .32s ease}
+  @keyframes nopeS{25%{transform:translate(calc(-50% - 6px),-50%)}75%{transform:translate(calc(-50% + 6px),-50%)}}
+
+  .bin{position:absolute;border-radius:26px;border:3px solid;z-index:2}
+  .bin .lab{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:.45rem;font-weight:800;
+    font-size:clamp(.85rem,2.6vw,1.1rem);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
+  .bin .lab span{font-size:1.3em}
+  .bin .dot{display:inline-block;width:18px;height:18px;border-radius:50%}
+  .bin.bump{animation:bump .42s var(--spring)}
+  .bin.glow{animation:glow 0.9s ease-out 3}
+  .bin.nope{animation:nopeB .32s ease}
+  @keyframes bump{40%{transform:scale(1.035)}}
+  @keyframes nopeB{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes glow{from{box-shadow:0 0 0 0 rgba(255,204,0,.75)}to{box-shadow:0 0 0 18px rgba(255,204,0,0)}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
+
+  // Pictures with clear, different outlines for the shadow-matching levels.
+  const PICS = ['🍎', '🍌', '🐟', '⭐', '🚗', '🐘', '🎈', '🦋', '🍄', '🐢', '🌙', '☂️', '🐌', '✈️', '🐳', '🦒', '🌵', '🎸', '🐙', '🚲', '🥕', '⚓', '🔑', '🦆'];
+  const COLORS = [
+    { key: 'red', word: 'Red', c: '#ff3b30', ink: '#d62d23' },
+    { key: 'blue', word: 'Blue', c: '#0071e3', ink: '#0062c4' },
+    { key: 'yellow', word: 'Yellow', c: '#ffcc00', ink: '#a88600' },
+    { key: 'green', word: 'Green', c: '#34c759', ink: '#248a3d' }
+  ];
+  const SHAPES = ['circle', 'square', 'triangle', 'star', 'diamond'];
+  const CATS = [
+    { key: 'animal', word: 'Animals', icon: '🐾', c: '#ff9500', ink: '#c46f00', items: ['🐶', '🐱', '🐰', '🐸', '🐻', '🐵', '🐷', '🐮', '🦁', '🐔'] },
+    { key: 'food', word: 'Food', icon: '🍽️', c: '#ff2d55', ink: '#d1193f', items: ['🍎', '🍌', '🍕', '🥕', '🍪', '🧀', '🍇', '🍞', '🍉', '🥦'] },
+    { key: 'go', word: 'Things that go', icon: '🚦', c: '#0071e3', ink: '#0062c4', items: ['🚗', '🚲', '🚂', '✈️', '🚀', '🚌', '⛵', '🚜', '🚁'] }
+  ];
+  const LEVELS = [
+    { name: 'Find the shadow', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 4, size: 104, slotK: 1.22, tol: .7 },
+    { name: 'Sort by color', tip: 'Drag each shape into the box with the same color.', type: 'color', n: 6, size: 88 },
+    { name: 'Where does it go?', tip: '', type: 'cat', n: 8, size: 80 },
+    { name: 'Lots of shadows', tip: 'More pictures and smaller shadows. Take your time!', type: 'slot', n: 8, size: 68, slotK: 1.08, tol: .5 }
+  ];
+  const PRAISE = ['Yes!', 'Great!', 'Nice!', 'You got it!', 'Super!', 'Well done!'];
+
+  let level = 0, moves = 0, total = 0, placed = 0, playing = false, S = 80;
+  let items = [], targets = [], drag = null, trayEl = null, doneT = 0, hinted = false;
+
+  KG.mount({ title: 'Dragging and Dropping', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const inset = (r, d) => ({ x: r.x + d, y: r.y + d, w: Math.max(1, r.w - d * 2), h: Math.max(1, r.h - d * 2) });
+  function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+
+  // Best square-ish grid for n things in a rectangle. Returns cell centers (last row centered).
+  function fitGrid(r, n){
+    let best = null;
+    for(let cols = 1; cols <= n; cols++){
+      const rows = Math.ceil(n / cols), cw = r.w / cols, ch = r.h / rows, cell = Math.min(cw, ch);
+      if(!best || cell > best.cell) best = { cols, rows, cw, ch, cell };
+    }
+    best.centers = [];
+    for(let i = 0; i < n; i++){
+      const row = Math.floor(i / best.cols), col = i % best.cols;
+      const inRow = row === best.rows - 1 ? n - row * best.cols : best.cols;
+      const off = (best.cols - inRow) * best.cw / 2;
+      best.centers.push({ x: r.x + off + best.cw * (col + .5), y: r.y + best.ch * (row + .5) });
+    }
+    return best;
+  }
+
+  /* ---------- building a level ---------- */
+  function clearBoard(){
+    clearTimeout(doneT); drag = null; playing = false;
+    stage.querySelectorAll('.item,.slot,.bin,.tray').forEach(el => el.remove());
+    items = []; targets = []; placed = 0; trayEl = null;
+  }
+  function makeItem(key, look){
+    const el = document.createElement('div'); el.className = 'item';
+    const face = document.createElement('div'); face.className = 'face';
+    face.innerHTML = look.emoji ? `<span class="emo">${look.emoji}</span>` : `<span class="shp ${look.shape}" style="background-color:${look.color}"></span>`;
+    el.appendChild(face); stage.appendChild(el);
+    const it = { el, face, key, x: 0, y: 0, hx: 0, hy: 0, jx: KG.rand(-1, 1), jy: KG.rand(-1, 1), placed: false, target: null, misses: 0 };
+    el.addEventListener('pointerdown', e => down(e, it));
+    el.addEventListener('pointermove', e => move(e, it));
+    el.addEventListener('pointerup', e => up(e, it, false));
+    el.addEventListener('pointercancel', e => up(e, it, true));
+    el.addEventListener('lostpointercapture', e => up(e, it, true));
+    el.addEventListener('transitionend', e => { if(e.target === el && e.propertyName === 'transform') el.classList.remove('back', 'snap'); });
+    return it;
+  }
+  function makeSlot(pic){
+    const el = document.createElement('div'); el.className = 'slot';
+    el.innerHTML = `<span class="sil">${pic}</span>`; stage.appendChild(el);
+    return { kind: 'slot', el, key: pic, x: 0, y: 0, d: 0, filled: false };
+  }
+  function makeBin(key, label, color, ink, cap){
+    const el = document.createElement('div'); el.className = 'bin';
+    el.style.borderColor = rgba(color, .55); el.style.background = rgba(color, .08);
+    el.innerHTML = `<div class="lab" style="color:${ink}">${label}</div>`; stage.appendChild(el);
+    return { kind: 'bin', el, key, cap, placed: [], rect: null, cells: [], sc: 1 };
+  }
+
+  function startLevel(i){
+    clearBoard(); level = i; moves = 0; playing = true; hinted = false;
+    const L = LEVELS[i];
+    KG.stat('level', i + 1); KG.stat('moves', 0);
+    trayEl = document.createElement('div'); trayEl.className = 'tray'; stage.appendChild(trayEl);
+    let tip = L.tip;
+    if(L.type === 'slot'){
+      const pics = KG.shuffle(PICS).slice(0, L.n);
+      targets = KG.shuffle(pics).map(makeSlot);
+      items = KG.shuffle(pics).map(p => makeItem(p, { emoji: p }));
+    } else if(L.type === 'color'){
+      const cols = KG.shuffle(COLORS).slice(0, 3), list = [];
+      targets = cols.map(c => makeBin(c.key, `<i class="dot" style="background:${c.c}"></i>${c.word}`, c.c, c.ink, 2));
+      cols.forEach(c => KG.shuffle(SHAPES).slice(0, 2).forEach(sh => list.push({ key: c.key, look: { shape: sh, color: c.c } })));
+      items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
+    } else {
+      const cats = KG.shuffle(CATS).slice(0, 2), list = [];
+      targets = cats.map(c => makeBin(c.key, `<span>${c.icon}</span>${c.word}`, c.c, c.ink, 4));
+      cats.forEach(c => KG.shuffle(c.items).slice(0, 4).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
+      items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
+      tip = `Put the ${cats[0].word.toLowerCase()} in one box and the ${cats[1].word.toLowerCase()} in the other.`;
+    }
+    items.forEach((it, k) => { it.face.style.animationDelay = (120 + k * 60) + 'ms'; });
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = tip;
+    layout();
+    KG.toast(i === 0 ? (KG.isTouch ? 'Hold a picture with your finger and slide it!' : 'Hold the button down on a picture and move!') : L.name + '!');
+  }
+
+  /* ---------- layout (runs on start and on every resize) ---------- */
+  function layout(){
+    if(!items.length) return;
+    const w = stage.clientWidth, h = stage.clientHeight, L = LEVELS[level];
+    const small = h < 480;
+    tipEl.style.display = small ? 'none' : '';
+    const top = small ? 46 : 70, pad = 14;
+    let tz, gz;
+    if(w > h * 1.1){
+      const tw = Math.round((w - pad * 3) * .42);
+      tz = { x: pad, y: top, w: tw, h: h - top - pad };
+      gz = { x: pad * 2 + tw, y: top, w: w - tw - pad * 3, h: h - top - pad };
+    } else {
+      const gh = Math.round((h - top - pad * 3) * .54);
+      gz = { x: pad, y: top, w: w - pad * 2, h: gh };
+      tz = { x: pad, y: top + gh + pad, w: w - pad * 2, h: h - top - gh - pad * 2 };
+    }
+    Object.assign(trayEl.style, { left: tz.x + 'px', top: tz.y + 'px', width: tz.w + 'px', height: tz.h + 'px' });
+
+    const tg = fitGrid(inset(tz, 10), items.length);
+    let s = Math.min(L.size, tg.cell * .8), sg = null;
+    if(L.type === 'slot'){ sg = fitGrid(inset(gz, 6), targets.length); s = Math.min(s, sg.cell * .9 / L.slotK); }
+    S = Math.max(34, Math.floor(s));
+    stage.style.setProperty('--s', S);
+
+    // where each thing waits in the tray (a little wobble so it feels hand-placed)
+    items.forEach((it, i) => {
+      const c = tg.centers[i];
+      it.hx = c.x + it.jx * Math.max(0, tg.cw - S) * .22;
+      it.hy = c.y + it.jy * Math.max(0, tg.ch - S) * .22;
+    });
+
+    if(sg){
+      targets.forEach((t, i) => {
+        t.x = sg.centers[i].x; t.y = sg.centers[i].y; t.d = Math.round(S * L.slotK);
+        Object.assign(t.el.style, { left: t.x + 'px', top: t.y + 'px', width: t.d + 'px', height: t.d + 'px' });
+      });
+    } else {
+      const K = targets.length, rowMin = Math.min(gz.w / K, gz.h), colMin = Math.min(gz.w, gz.h / K);
+      const asRow = rowMin >= colMin;
+      targets.forEach((t, i) => {
+        const cw = asRow ? gz.w / K : gz.w, ch = asRow ? gz.h : gz.h / K;
+        const bw = Math.min(cw - 14, 440), bh = Math.min(ch - 14, 440);
+        const cx = gz.x + (asRow ? cw * (i + .5) : cw / 2), cy = gz.y + (asRow ? ch / 2 : ch * (i + .5));
+        const r = { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh };
+        const hh = clamp(r.h * .2, 34, 46);
+        t.rect = r;
+        Object.assign(t.el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+        t.el.querySelector('.lab').style.height = hh + 'px';
+        const ig = fitGrid({ x: r.x + 8, y: r.y + hh, w: r.w - 16, h: r.h - hh - 8 }, t.cap);
+        t.cells = ig.centers; t.sc = Math.min(1, ig.cell * .9 / S);
+      });
+    }
+
+    items.forEach(it => {
+      it.el.classList.remove('back', 'snap');
+      if(it.placed) placeAt(it);
+      else if(drag && drag.it === it) setPos(it, clamp(it.x, 0, w), clamp(it.y, 0, h));
+      else setPos(it, it.hx, it.hy);
+    });
+  }
+
+  function setPos(it, x, y){ it.x = x; it.y = y; it.el.style.transform = `translate3d(${x - S / 2}px,${y - S / 2}px,0)`; }
+  function placeAt(it){
+    const t = it.target;
+    if(t.kind === 'slot'){ setPos(it, t.x, t.y); return; }
+    const c = t.cells[t.placed.indexOf(it)];
+    it.el.style.setProperty('--sc', t.sc); setPos(it, c.x, c.y);
+  }
+  function sendHome(it){ it.el.classList.add('back'); setPos(it, it.hx, it.hy); }
+
+  /* ---------- pointer: press, hold, move, let go ---------- */
+  function stagePt(e){ const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function down(e, it){
+    if(!playing || drag || it.placed || KG.panelOpen()) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try{ it.el.setPointerCapture(e.pointerId); }catch(_){}
+    if(it.el.classList.contains('back')){
+      // grabbed while still sliding home: start from where it really is on screen
+      const r = it.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+      it.el.classList.remove('back');
+      setPos(it, r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2);
+    }
+    const p = stagePt(e);
+    drag = { it, id: e.pointerId, ox: p.x - it.x, oy: p.y - it.y, sx: it.x, sy: it.y };
+    it.el.classList.add('lift');
+    KG.tone(440, .08, 'triangle', .1, 0, 660);
+  }
+  function move(e, it){
+    if(!drag || drag.it !== it || drag.id !== e.pointerId) return;
+    const p = stagePt(e), w = stage.clientWidth, h = stage.clientHeight;
+    setPos(it, clamp(p.x - drag.ox, S * .3, w - S * .3), clamp(p.y - drag.oy, S * .3, h - S * .3));
+  }
+  function up(e, it, cancelled){
+    if(!drag || drag.it !== it || drag.id !== e.pointerId) return;
+    const d = drag; drag = null;
+    it.el.classList.remove('lift');
+    if(!playing) return;
+    const movedFar = Math.hypot(it.x - d.sx, it.y - d.sy) > 10;
+    if(cancelled || !movedFar){ sendHome(it); return; }
+    moves++; total++; KG.stat('moves', moves);
+    const t = findTarget(it);
+    if(!t){ sendHome(it); return; }
+    const fits = t.key === it.key && !(t.kind === 'slot' && t.filled) && !(t.kind === 'bin' && t.placed.length >= t.cap);
+    if(fits) place(it, t); else wrong(it, t);
+  }
+  function findTarget(it){
+    const L = LEVELS[level];
+    if(L.type === 'slot'){
+      let best = null, bd = Infinity;
+      targets.forEach(t => { const dd = Math.hypot(it.x - t.x, it.y - t.y); if(dd < bd){ bd = dd; best = t; } });
+      return best && bd < best.d * L.tol ? best : null;
+    }
+    const m = 12;
+    return targets.find(t => it.x > t.rect.x - m && it.x < t.rect.x + t.rect.w + m && it.y > t.rect.y - m && it.y < t.rect.y + t.rect.h + m) || null;
+  }
+  function flash(el, cls, ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
+
+  function place(it, t){
+    it.placed = true; it.target = t; placed++;
+    it.el.classList.remove('back'); it.el.classList.add('done', 'snap');
+    if(t.kind === 'slot'){ t.filled = true; t.el.classList.add('filled'); t.el.classList.remove('glow'); }
+    else { t.placed.push(it); flash(t.el, 'bump', 450); }
+    placeAt(it);
+    KG.sfx('drop');
+    KG.float(it.x, it.y - S * .65, KG.pick(PRAISE));
+    if(placed === items.length){ playing = false; doneT = setTimeout(levelDone, 700); }
+  }
+  function wrong(it, t){
+    it.misses++;
+    KG.sfx('bad');
+    flash(t.el, 'nope', 340);
+    sendHome(it);
+    if(it.misses >= 2){
+      const good = targets.find(x => x.key === it.key && !(x.kind === 'slot' && x.filled));
+      if(good){ flash(good.el, 'glow', 2700); if(!hinted){ hinted = true; KG.toast('Look for the glowing spot ✨'); } }
+    } else {
+      KG.toast(KG.pick(['Not that one. Try another spot!', 'Almost! Try a different spot.', 'Good try! Look again.']));
+    }
+  }
+
+  /* ---------- panels ---------- */
+  function levelDone(){
+    const n = items.length, extra = moves - n;
+    const stars = extra <= 1 ? 3 : extra <= Math.ceil(n / 2) ? 2 : 1;
+    if(level === LEVELS.length - 1){ finish(); return; }
+    KG.sfx('good');
+    const cheer = stars === 3 ? 'Perfect dragging!' : stars === 2 ? 'Really good!' : 'You did it! It gets easier every time.';
+    KG.panel({ emoji: '⭐'.repeat(stars), title: `Level ${level + 1} done!`, text: `You put away ${n} things in ${moves} moves. ${cheer} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { total -= moves; startLevel(level); } }] });
+  }
+  function finish(){
+    const b = KG.best('drag-moves', total, false);
+    KG.sfx('win'); KG.confetti();
+    KG.panel({ emoji: '🏆', title: 'You finished all 4!', text: `Matching, sorting and lots of shadows, all done in ${total} moves.${b.isNew ? ' That is a new best!' : ''}`,
+      buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Fewest moves: ${b.best}` : '' });
+  }
+  function intro(){
+    clearBoard(); level = 0; total = 0; moves = 0;
+    KG.stat('level', 1); KG.stat('moves', 0);
+    nameEl.textContent = ''; tipEl.textContent = '';
+    const best = KG.getBest('drag-moves');
+    KG.panel({ emoji: '✋', title: 'Dragging and Dropping', text: 'Pick things up and put them where they belong. 4 levels, from matching shadows to sorting.',
+      how: [KG.isTouch ? 'Put your finger on a picture and keep it pressed.' : 'Move the arrow onto a picture. Press the button and keep holding it.',
+        KG.isTouch ? 'Slide your finger to move the picture.' : 'Keep holding and move the mouse.',
+        'Let go when it is on the right spot.',
+        'If it slides back, that is okay. Try another spot!'],
+      buttons: [{ label: 'Start', onClick: () => startLevel(0) }],
+      best: best !== null ? `Fewest moves: ${best}` : '' });
+  }
+
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', layout);
+  intro();
+})();
+</script>
+</body>
+</html>

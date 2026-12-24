@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bubble Popper — Free Kids Clicking Game | Jeremy Pringle</title>
+<meta name="description" content="A free bubble popping game for young kids. Click or tap the floating bubbles in 60 seconds, with easy, medium and hard levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/bubble-popper.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:#eaf5ff;cursor:crosshair;outline:none}
+  #cv{position:absolute;left:0;top:0;display:block}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><canvas id="cv"></canvas></main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('cv');
+  const g = cv.getContext('2d');
+  const TAU = Math.PI * 2;
+  const EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const FONT = "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  const FACES = ['🐟', '🐠', '🐙', '🦀', '🐢', '🍓', '🐸', '🦋', '🌸', '🍋', '🐳', '🐞', '🍩', '🌈'];
+  const LETTERS = 'ABCDEFGHIJKLMNOPRSTUVWYZ';
+  const HUES = [200, 170, 280, 330, 25, 120, 230];
+  const ROUND = 60;
+  // r: radius range at the start (px, scaled to the screen), shrink: how much smaller by the end,
+  // rise: screen heights per second at start and end, every: seconds between bubbles at start and end.
+  const DIFF = {
+    easy:   { label: 'Easy',   r: [54, 76], shrink: .22, rise: [.11, .17], wob: [10, 22], every: [.95, .62], gold: .1 },
+    medium: { label: 'Medium', r: [42, 60], shrink: .28, rise: [.15, .24], wob: [14, 28], every: [.78, .48], gold: .08 },
+    hard:   { label: 'Hard',   r: [32, 48], shrink: .3,  rise: [.2, .34],  wob: [18, 34], every: [.62, .38], gold: .07 }
+  };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  stage.tabIndex = -1;
+
+  let W = 1, H = 1, K = 1, sky = null;
+  let state = 'intro', raf = 0, lastT = 0, diff = 'easy';
+  let elapsed = 0, score = 0, popped = 0, combo = 0, lastPop = -9, spawnT = 0, lastSec = ROUND;
+  let bubbles = [], fx = [], drops = [];
+  const bg = Array.from({ length: 22 }, () => ({ xf: Math.random(), yf: Math.random(), r: KG.rand(3, 9), sp: KG.rand(.015, .04), ph: Math.random() * TAU }));
+
+  KG.mount({ title: 'Bubble Popper', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'time', label: 'Time', value: ROUND }], onRestart: intro });
+
+  function layout(){
+    const r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    K = Math.max(.62, Math.min(1.2, Math.min(W, H) / 680));
+    sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#f6fbff'); sky.addColorStop(1, '#dcefff');
+  }
+
+  /* ---------- loop ---------- */
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
+    lastT = t;
+    if(state === 'play') update(dt);
+    draw();
+  }
+  function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
+  function stopLoop(){ cancelAnimationFrame(raf); raf = 0; }
+
+  const progress = () => Math.min(1, elapsed / ROUND);
+  const bx = b => b.xf * W + Math.sin(b.t * b.wf + b.ph) * b.wob;
+
+  function update(dt){
+    elapsed += dt;
+    const left = Math.max(0, ROUND - elapsed), sec = Math.ceil(left);
+    if(sec !== lastSec){
+      lastSec = sec; KG.stat('time', sec);
+      if(sec <= 5 && sec > 0) KG.sfx('tick');
+      if(sec === 10) KG.toast('10 seconds left!');
+    }
+    if(left <= 0){ endRound(); return; }
+    const D = DIFF[diff];
+    spawnT -= dt;
+    if(spawnT <= 0 && bubbles.length < 16){ spawn(); spawnT = lerp(D.every[0], D.every[1], progress()) * KG.rand(.75, 1.25); }
+    for(const b of bubbles){ b.t += dt; b.yf -= b.rise * dt; }
+    // Bubbles that reach the top just float away. No penalty.
+    bubbles = bubbles.filter(b => !b.dead && b.yf * H > -b.r - 10);
+    for(const f of fx) f.t += dt;
+    fx = fx.filter(f => f.t < f.dur);
+    for(const d of drops){ d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 520 * K * dt; d.life -= dt; }
+    drops = drops.filter(d => d.life > 0);
+    for(const p of bg){ p.yf -= p.sp * dt; if(p.yf < -.05) { p.yf = 1.05; p.xf = Math.random(); } }
+  }
+
+  function spawn(startYf){
+    const D = DIFF[diff], p = progress();
+    const gold = Math.random() < D.gold;
+    const r = Math.max(KG.isTouch ? 26 : 20, KG.rand(D.r[0], D.r[1]) * K * (1 - D.shrink * p));
+    const wob = KG.rand(D.wob[0], D.wob[1]) * K;
+    const minX = r + wob + 6, maxX = W - r - wob - 6;
+    let x = W / 2;
+    if(maxX > minX){
+      let tries = 0;
+      do { x = KG.rand(minX, maxX); tries++; }
+      while(tries < 8 && bubbles.some(o => o.yf * H > H - o.r * 3 && Math.abs(o.xf * W - x) < o.r + r + 8));
+    }
+    const letter = !gold && Math.random() < .45;
+    bubbles.push({
+      xf: x / W, yf: startYf !== undefined ? startYf : 1 + (r + 4) / H, r, wob, wf: KG.rand(1.2, 2.2), ph: Math.random() * TAU,
+      rise: lerp(D.rise[0], D.rise[1], p) * KG.rand(.85, 1.15) * (gold ? 1.1 : 1),
+      hue: KG.pick(HUES), gold, letter, txt: gold ? '⭐' : letter ? KG.pick(LETTERS) : KG.pick(FACES), t: 0
+    });
+  }
+
+  /* ---------- popping ---------- */
+  stage.addEventListener('pointerdown', e => {
+    if(state !== 'play' || e.target.closest('.kg-overlay')) return;
+    const rc = stage.getBoundingClientRect();
+    const px = e.clientX - rc.left, py = e.clientY - rc.top;
+    const slop = e.pointerType === 'mouse' ? 4 : 12;
+    let best = null, bd = Infinity;
+    for(const b of bubbles){
+      if(b.dead) continue;
+      const d = Math.hypot(px - bx(b), py - b.yf * H);
+      if(d < b.r + slop && d / b.r < bd){ bd = d / b.r; best = b; }
+    }
+    if(best) pop(best);
+    else fx.push({ kind: 'tap', x: px, y: py, t: 0, dur: .35 });
+  });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+
+  function pop(b){
+    b.dead = true;
+    const x = bx(b), y = b.yf * H;
+    combo = elapsed - lastPop < .9 ? combo + 1 : 1;
+    lastPop = elapsed;
+    const bonus = combo >= 3 ? Math.min(combo - 2, 3) : 0;
+    const pts = (b.gold ? 5 : 1) + bonus;
+    score += pts; popped++;
+    KG.stat('score', score);
+    // Smaller bubbles make a higher pop.
+    const f = Math.max(420, Math.min(1400, 1700 - b.r * 16));
+    KG.tone(f, .11, 'triangle', .2, 0, f * 1.9);
+    if(b.gold) KG.sfx('good');
+    const col = b.gold ? '#f0b400' : `hsl(${b.hue},75%,55%)`;
+    fx.push({ kind: 'ring', x, y, r: b.r, t: 0, dur: .38, col });
+    fx.push({ kind: 'txt', x, y, r: b.r, t: 0, dur: .32, b });
+    const n = Math.round(8 + b.r / 8);
+    for(let i = 0; i < n; i++){
+      const a = i / n * TAU + KG.rand(-.2, .2), sp = KG.rand(90, 200) * K;
+      drops.push({ x: x + Math.cos(a) * b.r * .8, y: y + Math.sin(a) * b.r * .8, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60 * K, life: KG.rand(.35, .6), max: .6, r: KG.rand(2.5, 5) * K, col });
+    }
+    KG.float(x, y - b.r * .2, '+' + pts, b.gold ? '#e6a000' : col);
+    if(combo >= 3) KG.float(x, y - b.r - 22, `Combo ×${combo}!`, '#ff9500');
+  }
+
+  /* ---------- drawing ---------- */
+  function drawBubble(b){
+    const x = bx(b), y = b.yf * H, r = b.r;
+    const sq = 1 + Math.sin(b.t * 2.4 + b.ph) * .035;
+    g.save(); g.translate(x, y); g.scale(sq, 2 - sq);
+    const gr = g.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
+    if(b.gold){
+      gr.addColorStop(0, 'rgba(255,252,230,.6)'); gr.addColorStop(.65, 'rgba(255,214,90,.42)'); gr.addColorStop(1, 'rgba(236,165,10,.78)');
+    } else {
+      gr.addColorStop(0, `hsla(${b.hue},90%,97%,.35)`); gr.addColorStop(.65, `hsla(${b.hue},85%,82%,.28)`); gr.addColorStop(1, `hsla(${b.hue},80%,62%,.62)`);
+    }
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+    g.lineWidth = Math.max(1.5, r * .045);
+    g.strokeStyle = b.gold ? 'rgba(214,145,0,.75)' : `hsla(${b.hue},75%,52%,.55)`; g.stroke();
+    // what's inside
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if(b.letter){ g.font = `800 ${r * .95}px ${FONT}`; g.fillStyle = `hsl(${b.hue},60%,38%)`; g.fillText(b.txt, 0, r * .06); }
+    else { g.globalAlpha = .95; g.font = `${r * .9}px ${EF}`; g.fillText(b.txt, 0, r * .06); g.globalAlpha = 1; }
+    // shine
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    g.beginPath(); g.ellipse(-r * .4, -r * .42, r * .22, r * .11, -.75, 0, TAU); g.fill();
+    g.beginPath(); g.arc(-r * .1, -r * .64, r * .05, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = r * .05; g.lineCap = 'round';
+    g.beginPath(); g.arc(0, 0, r * .8, .25, 1.15); g.stroke();
+    if(b.gold){
+      const tw = (Math.sin(b.t * 6) + 1) / 2;
+      g.fillStyle = `rgba(255,255,255,${.4 + tw * .6})`;
+      star4(r * .62, -r * .55, r * (.08 + tw * .06)); star4(-r * .7, r * .5, r * (.06 + (1 - tw) * .05));
+    }
+    g.restore();
+  }
+  function star4(x, y, s){
+    g.beginPath(); g.moveTo(x, y - s * 2); g.quadraticCurveTo(x, y, x + s * 2, y); g.quadraticCurveTo(x, y, x, y + s * 2);
+    g.quadraticCurveTo(x, y, x - s * 2, y); g.quadraticCurveTo(x, y, x, y - s * 2); g.fill();
+  }
+  function draw(){
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(0,113,227,.13)'; g.lineWidth = 1.5;
+    for(const p of bg){ g.beginPath(); g.arc(p.xf * W + Math.sin(p.yf * 12 + p.ph) * 8, p.yf * H, p.r, 0, TAU); g.stroke(); }
+    for(const b of bubbles) if(!b.dead) drawBubble(b);
+    for(const f of fx){
+      const k = f.t / f.dur;
+      if(f.kind === 'ring'){
+        g.globalAlpha = 1 - k; g.strokeStyle = f.col; g.lineWidth = Math.max(1, 4 * (1 - k));
+        g.beginPath(); g.arc(f.x, f.y, f.r * (1 + k * .7), 0, TAU); g.stroke();
+      } else if(f.kind === 'txt'){
+        const b = f.b, s = 1 + k * .6;
+        g.globalAlpha = 1 - k; g.textAlign = 'center'; g.textBaseline = 'middle';
+        if(b.letter){ g.font = `800 ${b.r * .95 * s}px ${FONT}`; g.fillStyle = `hsl(${b.hue},60%,38%)`; }
+        else g.font = `${b.r * .9 * s}px ${EF}`;
+        g.fillText(b.txt, f.x, f.y);
+      } else {
+        g.globalAlpha = (1 - k) * .6; g.strokeStyle = '#86868b'; g.lineWidth = 2;
+        g.beginPath(); g.arc(f.x, f.y, 8 + k * 18, 0, TAU); g.stroke();
+      }
+    }
+    for(const d of drops){ g.globalAlpha = Math.max(0, d.life / d.max); g.fillStyle = d.col; g.beginPath(); g.arc(d.x, d.y, d.r, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+
+  /* ---------- flow ---------- */
+  function focusStage(){
+    if(document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    stage.focus({ preventScroll: true });
+  }
+  function resetRound(){
+    elapsed = 0; score = 0; popped = 0; combo = 0; lastPop = -9; spawnT = .25; lastSec = ROUND;
+    bubbles = []; fx = []; drops = [];
+    KG.stat('score', 0); KG.stat('time', ROUND);
+  }
+  function bestLine(){
+    const parts = Object.keys(DIFF).map(k => { const v = KG.getBest('bubble-' + k); return v !== null ? `${DIFF[k].label} ${v}` : null; }).filter(Boolean);
+    return parts.length ? 'Best: ' + parts.join(' · ') : '';
+  }
+  function intro(){
+    stopLoop(); state = 'intro'; resetRound(); draw();
+    const verb = KG.isTouch ? 'Tap' : 'Click';
+    KG.panel({ emoji: '🐳', title: 'Bubble Popper', text: `Bubbles are floating up! Pop as many as you can in ${ROUND} seconds.`,
+      how: [`${verb} a bubble to pop it.`, 'Gold ⭐ bubbles are worth 5 points!', 'Pop them quickly, one after another, for a combo bonus.', 'Missed bubbles just float away. No worries!'],
+      buttons: [{ label: 'Easy', onClick: () => start('easy') }, { label: 'Medium', alt: true, onClick: () => start('medium') }, { label: 'Hard', alt: true, onClick: () => start('hard') }],
+      best: bestLine() });
+  }
+  function start(d){
+    focusStage(); diff = d; resetRound(); state = 'play';
+    // A few bubbles already on the way up so there is something to pop right away.
+    spawn(.78); spawn(.95);
+    KG.toast(KG.isTouch ? 'Tap the bubbles!' : 'Click the bubbles!');
+    startLoop();
+  }
+  function endRound(){
+    state = 'over'; stopLoop(); draw();
+    const D = DIFF[diff], b = KG.best('bubble-' + diff, score);
+    const great = b.isNew || (b.prev === null && score > 0);
+    if(great){ KG.sfx('win'); KG.confetti(); } else KG.sfx('good');
+    KG.panel({ emoji: b.isNew ? '🏆' : '🎉', title: b.isNew ? 'New best!' : 'Time\'s up!',
+      text: popped ? `You popped ${popped} bubble${popped === 1 ? '' : 's'} and scored ${score} point${score === 1 ? '' : 's'}. Great popping!` : 'The bubbles floated away this time. Try popping one next round!',
+      buttons: [{ label: 'Play again', onClick: () => start(diff) }, { label: 'Change level', alt: true, onClick: intro }],
+      best: `Best on ${D.label}: ${b.best}` });
+  }
+  function pause(){
+    if(state !== 'play') return;
+    state = 'paused'; stopLoop();
+    KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. The bubbles will wait for you!',
+      buttons: [{ label: 'Keep popping', onClick: resume }, { label: 'Start over', alt: true, onClick: intro }] });
+  }
+  function resume(){
+    if(state !== 'paused') return;
+    focusStage(); state = 'play'; startLoop();
+  }
+  document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
+  addEventListener('blur', pause);
+  addEventListener('keydown', e => { if(e.key === 'Escape' && state === 'play'){ e.preventDefault(); pause(); } });
+
+  function onResize(){ layout(); if(!raf) draw(); }
+  if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
+  else addEventListener('resize', onResize);
+
+  layout();
+  intro();
+})();
+</script>
+</body>
+</html>

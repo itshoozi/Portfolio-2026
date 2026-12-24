@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mouse Clicking Practice — Free Kids Game | Jeremy Pringle</title>
+<meta name="description" content="A free mouse clicking game for young kids. Click the friendly targets, from big and still to small, moving and double-click. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/mouse-clicking.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair}
+  .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transform:translate(-50%,-50%) scale(0);animation:tIn .35s var(--spring) forwards;box-shadow:0 10px 24px rgba(0,0,0,.14),inset 0 -6px 0 rgba(0,0,0,.12)}
+  .tgt::after{content:'';position:absolute;inset:14%;border-radius:50%;border:3px dashed rgba(255,255,255,.7)}
+  .tgt span{font-size:45%;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  .tgt.dbl::before{content:'2×';position:absolute;top:-10px;right:-10px;background:var(--text);color:#fff;font-weight:800;font-size:13px;
+    width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .tgt.half{outline:5px solid rgba(255,255,255,.9);outline-offset:3px}
+  .tgt.hit{animation:tOut .3s ease-in forwards;pointer-events:none}
+  @keyframes tIn{to{transform:translate(-50%,-50%) scale(1)}}
+  @keyframes tOut{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+  .ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--text3);pointer-events:none;animation:rip .45s ease-out forwards}
+  @keyframes rip{from{transform:scale(.3);opacity:.8}to{transform:scale(1.8);opacity:0}}
+  .progress{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+  .progress i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.1);transition:background .2s,transform .3s var(--spring)}
+  .progress i.on{background:var(--green);transform:scale(1.2)}
+  .lvl-name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const COLORS = ['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de', '#30b0c7'];
+  const FACES = ['⭐', '🍎', '🐞', '🎈', '🐟', '🌼', '🍪', '🐢'];
+  const PER_LEVEL = 10;
+  const LEVELS = [
+    { name: 'Big and still', tip: 'Move the mouse onto the circle and click once.', size: [130, 150] },
+    { name: 'Smaller', tip: 'These are smaller. Move slowly, then click.', size: [72, 90] },
+    { name: 'On the move', tip: 'These drift around. Follow one, then click it.', size: [90, 105], move: 1.1 },
+    { name: 'Double-click', tip: KG.isTouch ? 'Tap twice, quickly, on the same circle.' : 'Click twice, quickly, without moving the mouse.', size: [110, 130], dbl: true },
+    { name: 'Tiny and quick', tip: 'The last one! Small circles that move.', size: [52, 64], move: 1.6 }
+  ];
+  let level = 0, hits = 0, clicks = 0, totalHits = 0, totalClicks = 0, startT = 0, target = null, raf = 0, playing = false;
+
+  KG.mount({ title: 'Mouse Clicking', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'aim', label: 'Aim', value: '—' }], onRestart: intro });
+
+  function setProgress(){
+    const p = document.getElementById('progress');
+    p.innerHTML = Array.from({ length: PER_LEVEL }, (_, i) => `<i class="${i < hits ? 'on' : ''}"></i>`).join('');
+  }
+  function aim(){ return totalClicks ? Math.round(totalHits / totalClicks * 100) : 100; }
+
+  function intro(){
+    stop(); level = 0; totalHits = totalClicks = 0;
+    KG.stat('level', 1); KG.stat('aim', '—');
+    const best = KG.getBest('click-time');
+    KG.panel({ emoji: '🖱️', title: 'Mouse Clicking', text: 'Click the friendly circles. There are 5 levels, from big and easy to tiny and quick.',
+      how: ['Move the mouse so the arrow is on a circle.', 'Press the left button once to click.', 'Missing is fine. Try again!'],
+      buttons: [{ label: 'Start', onClick: () => startLevel(0) }],
+      best: best ? `Best time: ${best}s` : '' });
+  }
+  function startLevel(i){
+    level = i; hits = 0; clicks = 0; playing = true;
+    if(i === 0) startT = performance.now();
+    KG.stat('level', i + 1);
+    document.getElementById('lvlName').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
+    setProgress(); KG.toast(LEVELS[i].tip); spawn();
+  }
+  function spawn(){
+    const L = LEVELS[level];
+    const s = KG.rand(L.size[0], L.size[1]);
+    const w = stage.clientWidth, h = stage.clientHeight, pad = s / 2 + 12;
+    const el = document.createElement('div');
+    el.className = 'tgt' + (L.dbl ? ' dbl' : '');
+    el.style.width = el.style.height = s + 'px';
+    el.style.fontSize = s + 'px';
+    el.style.background = KG.pick(COLORS);
+    el.innerHTML = `<span>${KG.pick(FACES)}</span>`;
+    let x, y, tries = 0;
+    do { x = KG.rand(pad, w - pad); y = KG.rand(pad + 40, h - pad - 30); tries++; }
+    while(target && Math.hypot(x - target.x, y - target.y) < 160 && tries < 20);
+    const ang = KG.rand(0, Math.PI * 2);
+    target = { el, x, y, s, vx: Math.cos(ang) * (L.move || 0), vy: Math.sin(ang) * (L.move || 0), taps: 0, lastTap: 0 };
+    place(); stage.appendChild(el);
+    el.addEventListener('pointerdown', onTarget);
+    if(L.move){ cancelAnimationFrame(raf); raf = requestAnimationFrame(drift); }
+  }
+  function place(){ target.el.style.left = target.x + 'px'; target.el.style.top = target.y + 'px'; }
+  function drift(){
+    if(!target || !playing) return;
+    const w = stage.clientWidth, h = stage.clientHeight, r = target.s / 2;
+    target.x += target.vx; target.y += target.vy;
+    if(target.x < r || target.x > w - r) target.vx *= -1;
+    if(target.y < r + 40 || target.y > h - r - 30) target.vy *= -1;
+    target.x = Math.max(r, Math.min(w - r, target.x)); target.y = Math.max(r + 40, Math.min(h - r - 30, target.y));
+    place(); raf = requestAnimationFrame(drift);
+  }
+  function onTarget(e){
+    if(!playing || e.button > 0) return;
+    e.stopPropagation(); clicks++; totalClicks++;
+    const t = target, L = LEVELS[level];
+    if(L.dbl){
+      const now = performance.now();
+      if(t.taps === 1 && now - t.lastTap < 600){ hit(); }
+      else { t.taps = 1; t.lastTap = now; t.el.classList.add('half'); KG.sfx('tick'); setTimeout(() => { if(target === t && t.taps === 1 && performance.now() - t.lastTap >= 600){ t.taps = 0; t.el.classList.remove('half'); } }, 650); }
+      KG.stat('aim', aim() + '%');
+      return;
+    }
+    hit();
+  }
+  function hit(){
+    const t = target; hits++; totalHits++;
+    t.el.classList.add('hit'); setTimeout(() => t.el.remove(), 320);
+    KG.sfx('pop'); KG.float(t.x, t.y - t.s / 2, '+1');
+    KG.stat('aim', aim() + '%'); setProgress();
+    target = null;
+    if(hits >= PER_LEVEL){ levelDone(); return; }
+    setTimeout(() => { if(playing) spawn(); }, 180);
+  }
+  stage.addEventListener('pointerdown', e => {
+    if(!playing || KG.panelOpen() || e.target.closest('.tgt')) return;
+    const r = stage.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = 'ripple'; d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+    stage.appendChild(d); setTimeout(() => d.remove(), 500);
+    clicks++; totalClicks++; KG.stat('aim', aim() + '%');
+  });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+
+  function levelDone(){
+    playing = false; cancelAnimationFrame(raf);
+    const acc = clicks ? Math.round(hits / clicks * 100) : 100;
+    const stars = acc >= 90 ? '⭐⭐⭐' : acc >= 70 ? '⭐⭐' : '⭐';
+    if(level === LEVELS.length - 1){ finish(); return; }
+    KG.sfx('good');
+    KG.panel({ emoji: stars, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks. Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalClicks -= clicks; startLevel(level); } }] });
+  }
+  function finish(){
+    const secs = Math.round((performance.now() - startT) / 1000);
+    const b = KG.best('click-time', secs, false);
+    KG.sfx('win'); KG.confetti();
+    KG.panel({ emoji: '🏆', title: 'You finished all 5!', text: `${secs} seconds, with ${aim()}% of your clicks on target.${b.isNew ? ' That\'s a new best time!' : ''}`,
+      buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Best time: ${b.best}s` : '' });
+  }
+  function stop(){ playing = false; cancelAnimationFrame(raf); stage.querySelectorAll('.tgt').forEach(t => t.remove()); target = null; document.getElementById('lvlName').textContent = ''; hits = 0; setProgress(); }
+  addEventListener('resize', () => { if(target){ target.x = Math.min(target.x, stage.clientWidth - target.s / 2); target.y = Math.min(target.y, stage.clientHeight - target.s / 2); place(); } });
+  intro();
+})();
+</script>
+</body>
+</html>

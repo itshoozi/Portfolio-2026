@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sand Drawing — Free Kids Creative Toy | Jeremy Pringle</title>
+<meta name="description" content="A free falling sand toy for young kids. Hold and move to pour colorful sand that falls and piles up. Great practice for press, hold and move. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/sand.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:var(--bg)}
+  #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;background:linear-gradient(180deg,#fbfdff 0,#fdfaf3 60%,#f8f1e3 100%);cursor:crosshair;touch-action:none}
+  #cv{position:absolute;left:0;bottom:0;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+  #wrap.shake{animation:shake .32s ease-in-out 3}
+  @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-7px,2px) rotate(-.6deg)}75%{transform:translate(7px,-2px) rotate(.6deg)}}
+  .ring{position:absolute;left:0;top:0;border:2px solid rgba(0,0,0,.3);border-radius:50%;pointer-events:none;display:none;z-index:4}
+
+  .palette{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;
+    padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);border-top:1px solid var(--border);z-index:6}
+  .group{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+  .sw{width:44px;height:44px;border-radius:50%;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.13);transition:transform .2s var(--spring)}
+  .sw:hover{transform:scale(1.06)}
+  .sw.on{transform:scale(1.1)}
+  .sw.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--text)}
+  .sw.rainbow{background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#30b0c7,#0071e3,#af52de,#ff2d55,#ff3b30)}
+  .sep{width:1px;height:30px;background:rgba(0,0,0,.1);margin:0 2px}
+  .tool{height:44px;min-width:44px;padding:0 14px;border-radius:100px;background:var(--bg);font-weight:700;font-size:.9rem;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,color .2s,transform .2s var(--spring)}
+  .tool:hover{transform:scale(1.04)}
+  .tool.on{background:var(--text);color:#fff}
+  .tool .ic{font-size:1.15rem;line-height:1}
+  .bdot{display:inline-block;border-radius:50%;background:currentColor;transition:width .2s var(--spring),height .2s var(--spring)}
+  @media (max-width:640px){
+    .palette{gap:6px;padding:8px}.group{gap:6px}
+    .sw{width:36px;height:36px}.sw.on::after{inset:-5px}
+    .tool{height:40px;min-width:40px;padding:0 10px;font-size:.8rem}.tool .t{display:none}
+    .sep{display:none}
+  }
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Sand drawing area">
+  <div id="wrap"><canvas id="cv"></canvas><div class="ring" id="ring"></div></div>
+  <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
+</main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
+  const pal = document.getElementById('pal'), ring = document.getElementById('ring');
+  const g = cv.getContext('2d');
+  const COLORS = [['Sand', '#e2c48d'], ['Red', '#ff3b30'], ['Orange', '#ff9500'], ['Yellow', '#ffcc00'], ['Green', '#34c759'], ['Blue', '#0071e3'], ['Purple', '#af52de'], ['Pink', '#ff2d55']];
+  const RGB = COLORS.map(c => { const n = parseInt(c[1].slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; });
+  const MAX_CELLS = KG.isTouch ? 45000 : 90000;   // keeps phones fast: bigger screens get bigger grains
+  const BRUSH = { small: 9, big: 22 };            // brush radius in screen pixels
+
+  let CELL = 4, gw = 0, gh = 0, img = null, px = null, wake = null, grains = 0;
+  let color = 0, big = false, eraser = false, shaking = false, shakeMin = 0, shakeEnd = 0, raf = 0, dirty = false;
+  const pointers = new Map();
+
+  KG.mount({ title: 'Sand Drawing', stats: [], onRestart: intro });
+
+  /* ---------- colors ---------- */
+  // ImageData is RGBA bytes; on every common device a Uint32 view reads them as ABGR.
+  const pack = (r, gg, b) => ((255 << 24) | (b << 16) | (gg << 8) | r) >>> 0;
+  function hsl(h, s, l){
+    const a = s * Math.min(l, 1 - l);
+    const f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    return [f(0), f(8), f(4)];
+  }
+  function baseColor(){ return color === 'rainbow' ? hsl((performance.now() / 14) % 360, .85, .58) : RGB[color]; }
+  function grain(rgb){
+    const k = .86 + Math.random() * .22;   // tiny brightness changes make it look like real sand
+    return pack(Math.min(255, rgb[0] * k) | 0, Math.min(255, rgb[1] * k) | 0, Math.min(255, rgb[2] * k) | 0);
+  }
+
+  /* ---------- grid ---------- */
+  function resize(){
+    const W = stage.clientWidth, H = Math.max(40, stage.clientHeight - pal.offsetHeight);
+    wrap.style.height = H + 'px';
+    let cs = 4;
+    while((W / cs) * (H / cs) > MAX_CELLS) cs++;
+    const nw = Math.max(1, Math.ceil(W / cs)), nh = Math.max(1, Math.ceil(H / cs));
+    if(nw === gw && nh === gh && cs === CELL && px) return;
+    const old = px, ow = gw, oh = gh;
+    CELL = cs; gw = nw; gh = nh;
+    cv.width = gw; cv.height = gh;
+    cv.style.width = gw * CELL + 'px'; cv.style.height = gh * CELL + 'px';
+    img = g.createImageData(gw, gh); px = new Uint32Array(img.data.buffer); wake = new Uint8Array(gw); grains = 0;
+    if(old){
+      // keep the drawing, sitting on the floor
+      const w = Math.min(ow, gw);
+      for(let y = 0; y < oh; y++){
+        const ny = gh - oh + y; if(ny < 0) continue;
+        for(let x = 0; x < w; x++){ const v = old[y * ow + x]; if(v){ px[ny * gw + x] = v; grains++; } }
+      }
+    }
+    wake.fill(1); dirty = true; kick();
+  }
+  const radius = () => (big ? BRUSH.big : BRUSH.small) / CELL;
+  function mark(x){ wake[x] = 1; if(x > 0) wake[x - 1] = 1; if(x < gw - 1) wake[x + 1] = 1; }
+
+  function pour(cx, cy, n, r, rgb){
+    for(let k = 0; k < n; k++){
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
+      const x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d);
+      if(x < 0 || x >= gw || y < 0 || y >= gh) continue;
+      const i = y * gw + x;
+      if(px[i]) continue;
+      px[i] = grain(rgb); grains++; wake[x] = 1; dirty = true;
+    }
+  }
+  function erase(cx, cy, r){
+    const r2 = r * r, x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(gw - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(gh - 1, Math.ceil(cy + r));
+    for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+      const dx = x - cx, dy = y - cy, i = y * gw + x;
+      if(dx * dx + dy * dy <= r2 && px[i]){ px[i] = 0; grains--; dirty = true; }
+    }
+    for(let x = x0; x <= x1; x++) mark(x);
+  }
+  // Sand pours faster the longer you hold.
+  function rate(heldMs){ return .06 + Math.min(heldMs / 1000, 2) * .2; }
+  function stampLine(x0, y0, x1, y1, heldMs){
+    const r = radius(), d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / Math.max(1, r * .6));
+    const rgb = baseColor(), per = Math.max(1, Math.ceil(Math.PI * r * r * rate(heldMs) * .4));
+    for(let k = 1; k <= n; k++){
+      const t = k / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+      if(eraser) erase(x, y, r * 1.6); else pour(x, y, per, r, rgb);
+    }
+  }
+
+  /* ---------- falling sand ---------- */
+  // Only columns where something changed are looked at, so a quiet picture costs nothing.
+  function step(){
+    const list = [];
+    for(let x = 0; x < gw; x++) if(wake[x]){ list.push(x); wake[x] = 0; }
+    if(!list.length) return false;
+    const n = list.length, w = gw;
+    let moved = false;
+    if(shaking){
+      // the floor is open: the bottom row falls out of the picture
+      const b = (gh - 1) * w;
+      for(let k = 0; k < n; k++){ const i = b + list[k]; if(px[i]){ px[i] = 0; grains--; mark(list[k]); moved = true; } }
+    }
+    for(let y = gh - 2; y >= 0; y--){
+      const row = y * w, ltr = Math.random() < .5;
+      for(let k = 0; k < n; k++){
+        const x = list[ltr ? k : n - 1 - k], i = row + x, c = px[i];
+        if(!c) continue;
+        const b = i + w;
+        if(!px[b]){ px[b] = c; px[i] = 0; mark(x); moved = true; continue; }
+        const d = Math.random() < .5 ? -1 : 1;
+        if(x + d >= 0 && x + d < w && !px[b + d]){ px[b + d] = c; px[i] = 0; mark(x); mark(x + d); moved = true; continue; }
+        if(x - d >= 0 && x - d < w && !px[b - d]){ px[b - d] = c; px[i] = 0; mark(x); mark(x - d); moved = true; }
+      }
+    }
+    if(moved) dirty = true;
+    return moved;
+  }
+  function kick(){ if(!raf) raf = requestAnimationFrame(frame); }
+  function frame(){
+    raf = 0;
+    const now = performance.now();
+    if(!shaking && pointers.size){
+      const r = radius(), rgb = baseColor();
+      pointers.forEach(p => {
+        if(eraser) erase(p.x, p.y, r * 1.6);
+        else pour(p.x, p.y, Math.max(1, Math.round(Math.PI * r * r * rate(now - p.t0))), r, rgb);
+      });
+    }
+    let moved = false;
+    const steps = shaking ? 3 : 2;
+    for(let s = 0; s < steps; s++) if(step()) moved = true;
+    if(dirty){ g.putImageData(img, 0, 0); dirty = false; }
+    if(shaking && ((grains <= 0 && now > shakeMin) || now > shakeEnd)) endShake();
+    if(pointers.size || moved || shaking) kick();   // otherwise stop: no work until the next touch
+  }
+
+  /* ---------- shake to clear ---------- */
+  function shake(){
+    if(shaking) return;
+    if(grains <= 0){ KG.toast('Nothing to shake yet. Pour some sand!'); return; }
+    shaking = true; shakeMin = performance.now() + 950; shakeEnd = performance.now() + 2600; pointers.clear();
+    wake.fill(1);
+    wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+    KG.tone(320, .55, 'triangle', .09, 0, 90); KG.tone(180, .6, 'sine', .06, .1, 70);
+    kick();
+  }
+  function endShake(){
+    shaking = false; px.fill(0); grains = 0; dirty = true;
+    wrap.classList.remove('shake');
+    KG.sfx('pop'); KG.toast('All clean! Draw something new ✨');
+  }
+  function clearAll(){ if(px){ px.fill(0); grains = 0; dirty = true; kick(); } }
+
+  /* ---------- pointer ---------- */
+  function toGrid(e, r){ return { x: (e.clientX - r.left) / CELL, y: (e.clientY - r.top) / CELL }; }
+  function showRing(e){
+    if(e.pointerType !== 'mouse'){ ring.style.display = 'none'; return; }
+    const wr = wrap.getBoundingClientRect(), d = (big ? BRUSH.big : BRUSH.small) * (eraser ? 1.6 : 1) * 2;
+    ring.style.display = 'block'; ring.style.width = ring.style.height = d + 'px';
+    ring.style.borderStyle = eraser ? 'dashed' : 'solid';
+    ring.style.transform = `translate(${e.clientX - wr.left - d / 2}px,${e.clientY - wr.top - d / 2}px)`;
+  }
+  wrap.addEventListener('pointerdown', e => {
+    if(KG.panelOpen() || shaking) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
+    const p = toGrid(e, cv.getBoundingClientRect());
+    pointers.set(e.pointerId, { x: p.x, y: p.y, t0: performance.now() });
+    stampLine(p.x, p.y, p.x, p.y, 0);
+    kick();
+  });
+  wrap.addEventListener('pointermove', e => {
+    showRing(e);
+    const st = pointers.get(e.pointerId);
+    if(!st || shaking) return;
+    const r = cv.getBoundingClientRect(), held = performance.now() - st.t0;
+    const co = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    const list = co && co.length ? co : [e];
+    for(let i = 0; i < list.length; i++){ const p = toGrid(list[i], r); stampLine(st.x, st.y, p.x, p.y, held); st.x = p.x; st.y = p.y; }
+    kick();
+  });
+  const lift = e => { pointers.delete(e.pointerId); };
+  wrap.addEventListener('pointerup', lift);
+  wrap.addEventListener('pointercancel', lift);
+  wrap.addEventListener('lostpointercapture', lift);
+  wrap.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse') ring.style.display = 'none'; });
+  wrap.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- palette ---------- */
+  function btn(cls, label, html){
+    const b = document.createElement('button'); b.className = cls; b.type = 'button';
+    b.setAttribute('aria-label', label); b.title = label; if(html) b.innerHTML = html; return b;
+  }
+  const colorGroup = document.createElement('div'); colorGroup.className = 'group';
+  const toolGroup = document.createElement('div'); toolGroup.className = 'group';
+  const swatches = COLORS.map((c, i) => {
+    const b = btn('sw', c[0] + ' sand'); b.style.background = c[1];
+    b.onclick = () => { color = i; eraser = false; ui(); KG.sfx('tick'); };
+    colorGroup.appendChild(b); return b;
+  });
+  const rainbow = btn('sw rainbow', 'Rainbow sand');
+  rainbow.onclick = () => { color = 'rainbow'; eraser = false; ui(); KG.sfx('tick'); };
+  colorGroup.appendChild(rainbow);
+  const sizeBtn = btn('tool', 'Brush size', '<i class="bdot"></i><span class="t"></span>');
+  sizeBtn.onclick = () => { big = !big; ui(); KG.sfx('tick'); };
+  const eraseBtn = btn('tool', 'Eraser', '<span class="ic">🧽</span><span class="t">Eraser</span>');
+  eraseBtn.onclick = () => { eraser = !eraser; ui(); KG.sfx('tick'); };
+  const shakeBtn = btn('tool', 'Shake to clear', '<span class="ic">🌀</span><span class="t">Shake</span>');
+  shakeBtn.onclick = shake;
+  const sep = document.createElement('div'); sep.className = 'sep';
+  toolGroup.append(sizeBtn, eraseBtn, shakeBtn);
+  pal.append(colorGroup, sep, toolGroup);
+
+  function ui(){
+    swatches.forEach((b, i) => b.classList.toggle('on', !eraser && color === i));
+    rainbow.classList.toggle('on', !eraser && color === 'rainbow');
+    eraseBtn.classList.toggle('on', eraser);
+    eraseBtn.setAttribute('aria-pressed', eraser);
+    const dot = sizeBtn.querySelector('.bdot'); dot.style.width = dot.style.height = (big ? 18 : 8) + 'px';
+    sizeBtn.querySelector('.t').textContent = big ? 'Big' : 'Small';
+    sizeBtn.setAttribute('aria-label', big ? 'Brush size: big' : 'Brush size: small');
+  }
+
+  function intro(){
+    pointers.clear();
+    if(shaking){ shaking = false; wrap.classList.remove('shake'); }
+    clearAll();
+    color = 0; big = false; eraser = false; ui();
+    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: 'Pour colorful sand and watch it fall and pile up. There is no wrong way to play!',
+      how: [KG.isTouch ? 'Press your finger down and move it to pour sand.' : 'Hold the mouse button down and move to pour sand.',
+        'Stay in one spot to make a big pile.',
+        'Tap a color at the bottom to change it. 🌈 makes a rainbow!',
+        'Press Shake to make it all fall away and start fresh.'],
+      buttons: [{ label: 'Start', onClick: () => KG.toast(KG.isTouch ? 'Press and move your finger!' : 'Hold the button and move!') }] });
+  }
+
+  if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe(pal); }
+  addEventListener('resize', resize);
+  ui(); resize(); intro();
+})();
+</script>
+</body>
+</html>

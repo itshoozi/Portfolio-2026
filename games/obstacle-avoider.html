@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Obstacle Avoider — Free Kids Arrow Keys Game | Jeremy Pringle</title>
+<meta name="description" content="A free arrow keys game for young kids. Steer a little car around rocks and cones and collect stars. Works with a keyboard or a touch screen. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/obstacle-avoider.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:#cdeac0;outline:none}
+  #cv{position:absolute;left:0;top:0;display:block}
+  .pad{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));width:84px;height:84px;border-radius:50%;display:none;
+    align-items:center;justify-content:center;background:rgba(255,255,255,.55);box-shadow:0 8px 24px rgba(0,0,0,.12);
+    pointer-events:none;z-index:5;transition:transform .14s var(--spring),background .14s}
+  .pad svg{width:40px;height:40px;color:var(--text2)}
+  .pad.l{left:max(14px,env(safe-area-inset-left))}
+  .pad.r{right:max(14px,env(safe-area-inset-right))}
+  .pad.on{transform:scale(.88);background:rgba(255,255,255,.9)}
+  body.touch #stage.playing .pad{display:flex}
+  @media (max-height:520px){.pad{width:64px;height:64px;bottom:max(10px,env(safe-area-inset-bottom))}.pad svg{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <canvas id="cv"></canvas>
+  <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+  <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
+</main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('cv');
+  const g = cv.getContext('2d');
+  const padL = document.getElementById('padL'), padR = document.getElementById('padR');
+  const TAU = Math.PI * 2;
+  const EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const OBST = ['🪨', '🚧', '🌵'];
+  const TOUCH = KG.isTouch;
+  const BEST_KEY = 'avoider';
+  if(TOUCH) document.body.classList.add('touch');
+  stage.tabIndex = -1;
+
+  // Layout (pixels, recomputed on resize)
+  let W = 1, H = 1, roadX = 0, roadW = 1, laneW = 1, carW = 1, carH = 1, carY = 0, objS = 1;
+  // Game state. Object positions are stored as fractions of the screen height so a resize keeps them in place.
+  let state = 'intro', raf = 0, lastT = 0;
+  let lane = 1, carX = 0, tilt = 0, hearts = 3, inv = 0, score = 0, stars = 0, dist = 0, speed = .3;
+  let nextRow = 0, lastDouble = false, nextMilestone = 100, shake = 0, wiggle = 0, endT = 0;
+  let items = [], bits = [];
+  const decor = Array.from({ length: 28 }, (_, i) => ({
+    side: i % 2 ? 1 : -1, xf: Math.random(), yf: Math.random(),
+    kind: Math.random() < .3 ? 'tree' : Math.random() < .5 ? 'flower' : 'tuft',
+    col: KG.pick(['#ff6b8a', '#ffd23f', '#ffffff', '#c58bff'])
+  }));
+
+  const heartText = () => '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(3 - Math.max(0, hearts));
+  KG.mount({ title: 'Obstacle Avoider', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'stars', label: 'Stars', value: 0 }, { id: 'hearts', label: 'Hearts', value: heartText() }], onRestart: intro });
+
+  const laneX = i => roadX + laneW * (i + .5);
+
+  function layout(){
+    const r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    roadW = Math.min(W - 24, 480, Math.max(280, H * .8));
+    roadX = (W - roadW) / 2; laneW = roadW / 3;
+    carW = Math.min(laneW * .5, 60, H * .1); carH = carW * 1.6;
+    const bottom = TOUCH ? (H <= 520 ? 84 : 116) : Math.max(28, H * .06);
+    carY = Math.max(H * .55, H - bottom - carH / 2);
+    objS = Math.min(laneW * .62, 68, H * .12);
+    carX = laneX(lane);
+  }
+
+  /* ---------- loop ---------- */
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
+    lastT = t;
+    if(state === 'play') update(dt); else if(state === 'ending') updateEnding(dt);
+    draw();
+  }
+  function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
+  function stopLoop(){ cancelAnimationFrame(raf); raf = 0; }
+
+  function update(dt){
+    speed = Math.min(.78, .3 + dist * .0055);   // screen heights per second, rises slowly with distance
+    dist += speed * dt;
+    if(dist >= nextRow){ spawnRow(); nextRow = dist + Math.max(.42, .8 - dist * .006); }
+    moveCar(dt);
+    inv = Math.max(0, inv - dt);
+    for(const it of items){
+      it.yf += speed * dt; it.t += dt;
+      if(it.done) continue;
+      const x = laneX(it.lane), y = it.yf * H;
+      const dx = Math.abs(x - carX), dy = Math.abs(y - carY);
+      if(it.kind === 'star'){
+        if(dx < laneW * .45 && dy < objS * .45 + carH * .5) collect(it, x, y);
+      } else if(inv <= 0 && dx < objS * .36 + carW * .36 && dy < objS * .34 + carH * .42){
+        crash(it, x, y);
+        if(state !== 'play') return;
+      }
+    }
+    items = items.filter(it => !it.done && it.yf * H < H + objS);
+    updateBits(dt);
+    const s = Math.floor(dist * 4) + stars * 10;
+    if(s !== score){ score = s; KG.stat('score', score); }
+    if(score >= nextMilestone){
+      nextMilestone += 100;
+      KG.toast(KG.pick(['Great driving! 🎉', 'Super steering!', 'You\'re a road star! ⭐', 'Keep it up! 🚙']));
+    }
+  }
+  // After the last heart: the car rolls to a stop before the score panel shows.
+  function updateEnding(dt){
+    endT += dt; speed *= Math.exp(-dt * 3); dist += speed * dt;
+    items.forEach(it => { it.yf += speed * dt; it.t += dt; });
+    moveCar(dt); updateBits(dt);
+    if(endT > .9) showGameOver();
+  }
+  function moveCar(dt){
+    const tx = laneX(lane);
+    carX += (tx - carX) * (1 - Math.exp(-dt * 16));
+    wiggle = Math.max(0, wiggle - dt);
+    shake = Math.max(0, shake - dt);
+    tilt = Math.max(-1, Math.min(1, (tx - carX) / laneW)) * .32 + Math.sin(wiggle * 50) * wiggle * .6;
+  }
+  function updateBits(dt){
+    for(const b of bits){ b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 300 * dt; b.life -= dt; }
+    bits = bits.filter(b => b.life > 0);
+  }
+
+  function spawnRow(){
+    const order = KG.shuffle([0, 1, 2]);
+    // Two blocked lanes only after a while, never twice in a row, and one lane is always open.
+    const two = !lastDouble && dist > 16 && Math.random() < Math.min(.4, (dist - 16) * .012);
+    lastDouble = two;
+    const n = two ? 2 : 1;
+    for(let i = 0; i < n; i++) items.push({ kind: 'obs', lane: order[i], yf: -.08, t: 0, e: KG.pick(OBST) });
+    const r = Math.random();
+    if(r < .18){ const l = order[n]; for(let k = 0; k < 3; k++) items.push({ kind: 'star', lane: l, yf: -.08 - k * .11, t: k * .3 }); }
+    else if(r < .7) items.push({ kind: 'star', lane: KG.pick(order.slice(n)), yf: -.08, t: 0 });
+  }
+
+  function burst(x, y, cols, n){
+    for(let i = 0; i < n; i++){
+      const a = Math.random() * TAU, sp = KG.rand(60, 220);
+      bits.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: KG.rand(.35, .7), max: .7, c: KG.pick(cols), r: KG.rand(3, 6) });
+    }
+  }
+  function collect(it, x, y){
+    it.done = true; stars++; KG.stat('stars', stars);
+    burst(x, y, ['#ffcc00', '#ffe066', '#ff9500'], 12);
+    KG.sfx('good'); KG.float(x, y - objS * .4, '+10', '#ff9500');
+  }
+  function crash(it, x, y){
+    it.done = true; hearts--; KG.stat('hearts', heartText());
+    inv = 1.6; shake = .35;
+    burst(x, y, ['#b8b8be', '#d6d6db', '#8e8e93', '#ffffff'], 16);
+    KG.sfx('bad');
+    if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(e){} }
+    if(hearts <= 0){ state = 'ending'; endT = 0; stage.classList.remove('playing'); return; }
+    KG.toast(KG.pick(['Bump! Keep going!', 'Oops! You\'ve got this.', 'That\'s okay, keep driving!']));
+  }
+
+  /* ---------- input ---------- */
+  function move(d){
+    const nl = Math.max(0, Math.min(2, lane + d));
+    flashPad(d);
+    if(nl === lane){ wiggle = .25; return; }
+    lane = nl; KG.tone(d < 0 ? 520 : 620, .07, 'triangle', .07);
+  }
+  function flashPad(d){
+    const p = d < 0 ? padL : padR;
+    p.classList.add('on'); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove('on'), 140);
+  }
+  addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if(k === 'Escape'){ if(state === 'play'){ e.preventDefault(); pause(); } return; }
+    let d = 0;
+    if(k === 'ArrowLeft' || k === 'a' || k === 'A') d = -1;
+    else if(k === 'ArrowRight' || k === 'd' || k === 'D') d = 1;
+    if(!d || state !== 'play') return;
+    e.preventDefault();
+    if(e.repeat) return;
+    move(d);
+  });
+  stage.addEventListener('pointerdown', e => {
+    if(state !== 'play' || e.target.closest('.kg-overlay')) return;
+    const r = stage.getBoundingClientRect();
+    move(e.clientX - r.left < W / 2 ? -1 : 1);
+  });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- drawing ---------- */
+  function rrect(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function drawDecor(){
+    const span = H + 120, off = dist * H;
+    const sideW = roadX - 6;
+    if(sideW < 10) return;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for(const d of decor){
+      const x = d.side < 0 ? 6 + d.xf * (sideW - 12) + 6 : roadX + roadW + 6 + d.xf * (sideW - 12) + 6;
+      const y = ((d.yf * span + off) % span) - 60;
+      if(d.kind === 'tree' && sideW > 40){
+        const s = Math.min(sideW * .7, 46);
+        g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.ellipse(x, y + s * .42, s * .36, s * .12, 0, 0, TAU); g.fill();
+        g.font = `${s}px ${EF}`; g.fillText('🌳', x, y);
+      } else if(d.kind === 'flower'){
+        g.fillStyle = d.col;
+        for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; g.beginPath(); g.arc(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5, 2.6, 0, TAU); g.fill(); }
+        g.fillStyle = '#ffb300'; g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill();
+      } else {
+        g.strokeStyle = '#9fd18c'; g.lineWidth = 2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x - 6, y - 3); g.moveTo(x, y + 4); g.lineTo(x, y - 5); g.moveTo(x + 4, y + 4); g.lineTo(x + 6, y - 3); g.stroke();
+      }
+    }
+  }
+  function drawCar(x, y, w, h, rot, alpha){
+    g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = alpha;
+    g.fillStyle = 'rgba(0,0,0,.2)'; rrect(-w / 2 + 3, -h / 2 + 7, w, h, w * .32); g.fill();
+    // wheels
+    g.fillStyle = '#2c2c30';
+    const ww = w * .2, wh = h * .22;
+    for(const sy of [-.28, .28]) for(const sx of [-1, 1]) { rrect(sx * w / 2 - ww / 2 + sx * ww * .12, sy * h - wh / 2, ww, wh, ww * .4); g.fill(); }
+    // body
+    g.fillStyle = '#0a7cff'; rrect(-w / 2, -h / 2, w, h, w * .34); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)'; rrect(-w * .38, -h * .46, w * .3, h * .5, w * .15); g.fill();
+    // windshield, roof, back window
+    g.fillStyle = '#d7ecff'; rrect(-w * .36, -h * .22, w * .72, h * .17, w * .12); g.fill();
+    g.fillStyle = '#3d97ff'; rrect(-w * .33, -h * .04, w * .66, h * .3, w * .14); g.fill();
+    g.fillStyle = '#d7ecff'; rrect(-w * .3, h * .3, w * .6, h * .09, w * .08); g.fill();
+    // headlights and tail lights
+    g.fillStyle = '#fff3b0';
+    g.beginPath(); g.arc(-w * .27, -h * .44, w * .09, 0, TAU); g.arc(w * .27, -h * .44, w * .09, 0, TAU); g.fill();
+    g.fillStyle = '#ff6159';
+    rrect(-w * .38, h * .44, w * .18, h * .05, 2); g.fill(); rrect(w * .2, h * .44, w * .18, h * .05, 2); g.fill();
+    g.restore();
+  }
+  function draw(){
+    g.save();
+    if(shake > 0){ const m = shake * 14; g.translate(KG.rand(-m, m), KG.rand(-m, m) * .5); }
+    g.fillStyle = '#cdeac0'; g.fillRect(-20, -20, W + 40, H + 40);
+    drawDecor();
+    // road and edges
+    g.fillStyle = '#a3aab3'; g.fillRect(roadX, -20, roadW, H + 40);
+    g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(roadX, -20, 10, H + 40); g.fillRect(roadX + roadW - 10, -20, 10, H + 40);
+    g.fillStyle = '#f5f5f7'; g.fillRect(roadX - 3, -20, 6, H + 40); g.fillRect(roadX + roadW - 3, -20, 6, H + 40);
+    // moving lane dashes
+    const period = Math.max(70, H * .14), dl = period * .45, off = (dist * H) % period;
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    for(let i = 1; i < 3; i++){
+      const x = roadX + laneW * i;
+      for(let y = off - period; y < H + period; y += period){ rrect(x - 3, y, 6, dl, 3); g.fill(); }
+    }
+    // obstacles and stars
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for(const it of items){
+      if(it.done) continue;
+      const x = laneX(it.lane), y = it.yf * H;
+      if(it.kind === 'star'){
+        const s = objS * (.82 + Math.sin(it.t * 6) * .06);
+        g.save(); g.translate(x, y); g.rotate(Math.sin(it.t * 3) * .15);
+        g.fillStyle = 'rgba(255,204,0,.28)'; g.beginPath(); g.arc(0, 0, s * .55, 0, TAU); g.fill();
+        g.font = `${s * .78}px ${EF}`; g.fillText('⭐', 0, s * .04);
+        g.restore();
+      } else {
+        g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x, y + objS * .38, objS * .42, objS * .13, 0, 0, TAU); g.fill();
+        g.font = `${objS * .9}px ${EF}`; g.fillText(it.e, x, y);
+      }
+    }
+    const blink = inv > 0 && Math.floor(inv * 8) % 2 === 1;
+    drawCar(carX, carY, carW, carH, tilt, blink ? .3 : 1);
+    for(const b of bits){ g.globalAlpha = Math.max(0, b.life / b.max); g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  /* ---------- flow ---------- */
+  function focusStage(){
+    if(document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    stage.focus({ preventScroll: true });
+  }
+  function reset(){
+    lane = 1; hearts = 3; inv = 0; score = 0; stars = 0; dist = 0; speed = .3; nextRow = .9;
+    lastDouble = false; nextMilestone = 100; shake = 0; wiggle = 0; tilt = 0; endT = 0;
+    items = []; bits = []; carX = laneX(1);
+    KG.stat('score', 0); KG.stat('stars', 0); KG.stat('hearts', heartText());
+  }
+  function intro(){
+    stopLoop(); reset(); state = 'intro'; stage.classList.remove('playing'); draw();
+    const best = KG.getBest(BEST_KEY);
+    KG.panel({ emoji: '🚙', title: 'Obstacle Avoider', text: 'Drive down the road, steer around the bumps and grab the stars!',
+      how: [TOUCH ? 'Tap the left side of the screen to move left, the right side to move right.' : 'Press the <b>←</b> arrow key to move left and <b>→</b> to move right.',
+        'Go around 🪨 🚧 🌵.', 'Drive over ⭐ for 10 points.', 'You have 3 hearts, so a bump is okay!'],
+      buttons: [{ label: 'Start', onClick: start }],
+      best: best !== null ? `Best score: ${best}` : '' });
+  }
+  function start(){
+    focusStage(); reset(); state = 'play'; stage.classList.add('playing');
+    KG.toast(TOUCH ? 'Tap left or right to steer!' : 'Use ← and → to steer!');
+    startLoop();
+  }
+  function showGameOver(){
+    state = 'over'; stopLoop(); draw();
+    const b = KG.best(BEST_KEY, score);
+    if(b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
+    KG.panel({ emoji: b.isNew ? '🏆' : '🏁', title: b.isNew ? 'New best score!' : KG.pick(['Great driving!', 'Nice job!', 'What a ride!']),
+      text: `You scored ${score} points and picked up ${stars} star${stars === 1 ? '' : 's'}.`,
+      buttons: [{ label: 'Drive again', onClick: start }, { label: 'Menu', alt: true, onClick: intro }],
+      best: `Best score: ${b.best}` });
+  }
+  function pause(){
+    if(state !== 'play') return;
+    state = 'paused'; stopLoop(); stage.classList.remove('playing');
+    KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. Your car will wait for you!',
+      buttons: [{ label: 'Keep driving', onClick: resume }, { label: 'Start over', alt: true, onClick: intro }] });
+  }
+  function resume(){
+    if(state !== 'paused') return;
+    focusStage(); state = 'play'; stage.classList.add('playing'); startLoop();
+  }
+  document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
+  addEventListener('blur', pause);
+
+  function onResize(){ layout(); if(!raf) draw(); }
+  if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
+  else addEventListener('resize', onResize);
+
+  layout();
+  intro();
+})();
+</script>
+</body>
+</html>

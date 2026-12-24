@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Easy Typing — Free First Keyboard Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="A calm, no-time-limit typing game for young kids. Find each letter on the keyboard, starting with F and J and building up to short words.">
+<link rel="canonical" href="https://jeremypringle.com/games/easy-typing.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
+  .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
+  .lvl{font-weight:700;color:var(--text3);font-size:.9rem}
+  .prompt{display:flex;gap:.35rem}
+  .ch{width:clamp(64px,18vw,130px);height:clamp(80px,22vw,160px);border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(3rem,13vw,6.5rem);font-weight:800;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.08),inset 0 -6px 0 rgba(0,0,0,.05);transition:transform .2s var(--spring),background .2s,color .2s}
+  .ch.word{width:clamp(48px,13vw,100px);height:clamp(64px,17vw,130px);font-size:clamp(2.2rem,9vw,5rem)}
+  .ch.done{background:var(--green);color:#fff;transform:translateY(-6px)}
+  .ch.next{outline:4px solid var(--blue);outline-offset:4px}
+  .ch.shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .hint{color:var(--text2);font-size:1rem;min-height:1.5em;text-align:center;padding:0 1rem}
+  .hint b{color:var(--blue)}
+  .balloon{position:absolute;font-size:3rem;pointer-events:none;animation:up 1.6s ease-in forwards;z-index:4}
+  .balloon span{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:1.1rem;font-weight:800;color:#fff}
+  @keyframes up{to{transform:translateY(-70vh) rotate(8deg);opacity:0}}
+  .bar{display:flex;gap:4px;margin-top:.25rem}
+  .bar i{width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.1)}
+  .bar i.on{background:var(--green)}
+  /* keyboard */
+  .kb{flex:0 0 auto;padding:.6rem .5rem max(.75rem,env(safe-area-inset-bottom));background:rgba(255,255,255,.75);border-top:1px solid var(--border);
+    display:flex;flex-direction:column;align-items:center;gap:6px}
+  .row{display:flex;gap:6px}
+  .k{position:relative;width:clamp(26px,8.4vw,58px);height:clamp(40px,10vw,56px);border-radius:10px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(.8rem,3.4vw,1.15rem);text-transform:uppercase;color:var(--text2);transition:transform .1s,background .15s}
+  .k.bump::after{content:'';position:absolute;bottom:7px;width:12px;height:2px;border-radius:2px;background:var(--text3)}
+  .k.dim{opacity:.35}
+  .k.want{background:var(--yellow);color:var(--text);animation:pulse 1.2s infinite}
+  .k.good{background:var(--green);color:#fff;transform:translateY(2px)}
+  .k.bad{background:#ffd9d6;transform:translateY(2px)}
+  .k.space{width:clamp(140px,40vw,300px)}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,204,0,.35)}}
+  .finger{font-size:.8rem;color:var(--text3);min-height:1.2em}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="sky" id="sky">
+    <div class="lvl" id="lvl"></div>
+    <div class="prompt" id="prompt" aria-live="polite"></div>
+    <div class="hint" id="hint"></div>
+    <div class="bar" id="bar"></div>
+  </div>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+</main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
+  // Which finger presses each key (for touch typing hints).
+  const FINGER = {};
+  [['qaz', 'left pinky'], ['wsx', 'left ring finger'], ['edc', 'left middle finger'], ['rfvtgb', 'left pointer finger'],
+   ['yhnujm', 'right pointer finger'], ['ik', 'right middle finger'], ['ol', 'right ring finger'], ['p;', 'right pinky']]
+    .forEach(([keys, f]) => [...keys].forEach(k => FINGER[k] = f));
+  const WORDS = ['cat', 'dog', 'sun', 'hat', 'map', 'red', 'bed', 'fox', 'cup', 'pig', 'bus', 'jam', 'kid', 'zoo', 'web', 'yes', 'run', 'fish', 'frog', 'cake', 'moon', 'star', 'tree', 'jump'];
+  const LEVELS = [
+    { name: 'F and J', keys: 'fj', tip: 'F and J have little bumps. Rest your pointer fingers on them.' },
+    { name: 'Home row', keys: 'asdfjkl;', tip: 'Keep your fingers on the middle row. That row is home.' },
+    { name: 'Top row', keys: 'qwertyuiopasdfjkl', tip: 'Reach up for the top row, then come back home.' },
+    { name: 'Every letter', keys: 'abcdefghijklmnopqrstuvwxyz', tip: 'Every letter now. Take your time.' },
+    { name: 'Little words', words: true, tip: 'Type each word one letter at a time.' }
+  ];
+  const PER = 12;
+  const BALLOONS = ['🎈'];
+  const COLORS = ['#ff2d55', '#0071e3', '#34c759', '#ff9500', '#af52de'];
+  let level = 0, done = 0, item = '', pos = 0, keys = 0, right = 0, playing = false, last = '';
+  const $ = id => document.getElementById(id);
+  const keyEl = {};
+
+  KG.mount({ title: 'Easy Typing', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'aim', label: 'Right', value: '—' }], onRestart: intro });
+
+  // Build the on-screen keyboard once.
+  const kb = $('kb');
+  ROWS.forEach(r => {
+    const row = document.createElement('div'); row.className = 'row';
+    [...r].forEach(c => { const k = document.createElement('div'); k.className = 'k' + (c === 'f' || c === 'j' ? ' bump' : ''); k.textContent = c; k.dataset.k = c; keyEl[c] = k; row.appendChild(k); });
+    kb.appendChild(row);
+  });
+  const fl = document.createElement('div'); fl.className = 'finger'; fl.id = 'finger'; kb.appendChild(fl);
+  // Taps on the on-screen keys type too, so it works on a phone or tablet.
+  kb.addEventListener('pointerdown', e => { const k = e.target.closest('.k'); if(k){ e.preventDefault(); press(k.dataset.k); } });
+
+  function intro(){
+    playing = false; level = 0; keys = right = 0; KG.stat('level', 1); KG.stat('aim', '—');
+    $('prompt').innerHTML = ''; $('hint').textContent = ''; $('lvl').textContent = ''; $('bar').innerHTML = ''; clearKeys();
+    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: 'Find each letter on the keyboard and press it. There is no clock, so take as long as you need.',
+      how: ['Look at the big letter.', 'Find the glowing key and press it.', 'Each right key sends a balloon up!'],
+      buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Pick a level', alt: true, onClick: chooser }] });
+  }
+  function chooser(){
+    KG.panel({ emoji: '🎯', title: 'Pick a level', buttons: LEVELS.map((L, i) => ({ label: `${i + 1}. ${L.name}`, alt: i > 0, onClick: () => start(i) })) });
+  }
+  function start(i){
+    level = i; done = 0; playing = true; KG.stat('level', i + 1);
+    $('lvl').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
+    const L = LEVELS[i];
+    const allowed = L.words ? null : new Set(L.keys);
+    Object.entries(keyEl).forEach(([c, el]) => el.classList.toggle('dim', !!allowed && !allowed.has(c)));
+    KG.toast(L.tip); next();
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function next(){
+    const L = LEVELS[level];
+    do { item = L.words ? KG.pick(WORDS) : KG.pick([...L.keys]); } while(item === last && (L.words || L.keys.length > 1));
+    last = item; pos = 0; render(); bar();
+  }
+  function render(){
+    const word = item.length > 1;
+    $('prompt').innerHTML = [...item].map((c, i) => `<div class="ch${word ? ' word' : ''}${i < pos ? ' done' : ''}${i === pos && word ? ' next' : ''}">${c === ';' ? ';' : c.toUpperCase()}</div>`).join('');
+    const want = item[pos];
+    clearKeys(); if(keyEl[want]) keyEl[want].classList.add('want');
+    $('finger').textContent = FINGER[want] ? `Use your ${FINGER[want]}` : '';
+    $('hint').innerHTML = word ? `Type <b>${item.toUpperCase()}</b>` : `Press <b>${want === ';' ? ';' : want.toUpperCase()}</b>`;
+  }
+  function bar(){ $('bar').innerHTML = Array.from({ length: PER }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join(''); }
+  function clearKeys(){ Object.values(keyEl).forEach(k => k.classList.remove('want', 'good', 'bad')); }
+  function flash(k, cls){ const el = keyEl[k]; if(!el) return; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 180); }
+
+  function press(k){
+    if(!playing || KG.panelOpen() || pos >= item.length) return;
+    keys++;
+    const want = item[pos];
+    if(k === want){
+      right++; flash(k, 'good'); pos++;
+      if(pos >= item.length){ done++; KG.sfx('good'); balloon(); if(done >= PER){ setTimeout(levelDone, 300); render(); return; } setTimeout(() => playing && next(), 250); render(); keyEl[item[pos - 1]].classList.remove('want'); }
+      else { KG.sfx('pop'); render(); }
+    } else {
+      flash(k, 'bad'); KG.sfx('bad');
+      const box = $('prompt').children[pos]; if(box){ box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
+      $('hint').innerHTML = `That was <b>${k === ';' ? ';' : k.toUpperCase()}</b>. Look for the yellow key.`;
+    }
+    KG.stat('aim', Math.round(right / keys * 100) + '%');
+  }
+  function balloon(){
+    const sky = $('sky'); const b = document.createElement('div'); b.className = 'balloon';
+    b.style.left = KG.rand(10, 85) + '%'; b.style.bottom = '0';
+    b.style.filter = `hue-rotate(${KG.randInt(0, 300)}deg)`;
+    b.innerHTML = `${KG.pick(BALLOONS)}<span>${item.length === 1 ? item.toUpperCase() : ''}</span>`;
+    sky.appendChild(b); setTimeout(() => b.remove(), 1700);
+  }
+  function levelDone(){
+    playing = false; clearKeys();
+    const pct = keys ? Math.round(right / keys * 100) : 100;
+    if(level === LEVELS.length - 1){
+      KG.sfx('win'); KG.confetti();
+      const b = KG.best('typing-right', pct, true);
+      KG.panel({ emoji: '🏆', title: 'You can type words!', text: `You finished every level, and ${pct}% of your key presses were right.`, buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Best: ${b.best}% right` : '' });
+      return;
+    }
+    KG.sfx('win'); KG.confetti(60);
+    KG.panel({ emoji: pct >= 90 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : '⭐', title: `Level ${level + 1} done!`, text: `Next: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => start(level + 1) }, { label: 'Play this again', alt: true, onClick: () => start(level) }] });
+  }
+  addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : '';
+    if(!k || !(/[a-z;]/.test(k))) return;
+    if(!playing || KG.panelOpen()) return;
+    e.preventDefault(); if(e.repeat) return; press(k);
+  });
+  intro();
+})();
+</script>
+</body>
+</html>

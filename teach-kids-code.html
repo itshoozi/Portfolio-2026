@@ -459,6 +459,17 @@
     color: #000;
   }
 
+  /* In-site versions of the games. "Local" shows while Jeremy tests one;
+     once he okays it (approved: true below) it becomes the only Play link. */
+  .modal-link-btn.local { background: var(--blue); color: #fff; }
+  .res-meta-r { display: flex; align-items: center; gap: .5rem; }
+  .res-local {
+    display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 100px;
+    background: var(--blue); color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+    text-decoration: none; position: relative; z-index: 2;
+  }
+  .res-local::after { content: ''; position: absolute; inset: -8px; }
+
   @media (max-width: 1024px) {
     .modal-container {
       grid-template-columns: 1fr;
@@ -959,7 +970,7 @@ function renderContent() {
       <div class="res-card-body">
         <div class="res-meta">
           <span class="res-tag">${r.Type}</span>
-          <span class="res-age-tag">Ages ${r['Focus Age']}</span>
+          <span class="res-meta-r">${LOCAL_GAMES[r.Title] ? `<a class="res-local" href="${LOCAL_GAMES[r.Title].file}" onclick="event.stopPropagation()">${LOCAL_GAMES[r.Title].approved ? 'Play' : 'Local'}</a>` : ''}<span class="res-age-tag">Ages ${r['Focus Age']}</span></span>
         </div>
         <div class="res-title">${r.Title}</div>
         <div class="res-card-desc">${r['What am I learning']}</div>
@@ -974,6 +985,19 @@ function renderContent() {
   // Re-run animation observer
   
 }
+
+// Games rebuilt to run on this site. approved:false shows a "Local" button
+// next to the outside link for testing; approved:true swaps the outside link out.
+const LOCAL_GAMES = {
+  'Easy Typing':           { file: 'games/easy-typing.html',      approved: false },
+  'Mouse Clicking':        { file: 'games/mouse-clicking.html',   approved: false },
+  'Dragging and Dropping': { file: 'games/drag-and-drop.html',    approved: false },
+  'This is Sand':          { file: 'games/sand.html',             approved: false },
+  'Wild Kratts Avoider':   { file: 'games/obstacle-avoider.html', approved: false },
+  'Mouse Maze':            { file: 'games/mouse-maze.html',       approved: false },
+  'Pickle Bubble Popper':  { file: 'games/bubble-popper.html',    approved: false },
+  'Keyboard Jab':          { file: 'games/keyboard-jab.html',     approved: false }
+};
 
 function openModal(r) {
   const modal = document.getElementById('videoModal');
@@ -1005,7 +1029,12 @@ function openModal(r) {
   });
 
   let linksHtml = '';
-  if(r['Website Link']) linksHtml += `<a href="${r['Website Link']}" target="_blank" class="modal-link-btn">Visit Website</a>`;
+  const local = LOCAL_GAMES[r.Title];
+  if(local && local.approved) linksHtml += `<a href="${local.file}" class="modal-link-btn local">Play now</a>`;
+  else {
+    if(local) linksHtml += `<a href="${local.file}" class="modal-link-btn local">Local</a>`;
+    if(r['Website Link']) linksHtml += `<a href="${r['Website Link']}" target="_blank" class="modal-link-btn">Visit Website</a>`;
+  }
   if(r['Apple']) linksHtml += `<a href="${r['Apple']}" target="_blank" class="modal-link-btn alt">App Store</a>`;
   if(r['Android']) linksHtml += `<a href="${r['Android']}" target="_blank" class="modal-link-btn alt">Google Play</a>`;
 

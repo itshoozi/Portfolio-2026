@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Keyboard Jab — Free Kids Typing Game | Jeremy Pringle</title>
+<meta name="description" content="A free typing game for kids 9 to 12. Zap falling letter blocks by typing them, from the home row to the whole keyboard and short words. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/keyboard-jab.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=1">
+<style>
+  #stage{background:#eef4ff;outline:none}
+  #cv{position:absolute;left:0;top:0;display:block}
+  .kb{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;
+    padding:10px 6px max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);border-top:1px solid var(--border)}
+  .kb-in{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gap,6px)}
+  .kb-row{display:flex;gap:var(--gap,6px)}
+  .kb-row.r1{padding-left:calc(var(--u,40px) * .25)}
+  .kb-row.r2{padding-left:calc(var(--u,40px) * .75)}
+  .key{position:relative;width:var(--kw,40px);height:var(--kh,40px);border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);font-weight:700;font-size:calc(var(--kw,40px) * .4);color:var(--text2);
+    text-transform:uppercase;cursor:default;transition:background .15s,color .15s,opacity .2s,transform .14s var(--spring),box-shadow .15s}
+  .key.home{background:#e6f0ff}
+  .key.bump::after{content:'';position:absolute;bottom:16%;left:50%;width:28%;height:3px;margin-left:-14%;border-radius:2px;background:currentColor;opacity:.45}
+  .key.dim{opacity:.38}
+  .key.hint{background:var(--yellow);color:var(--text);opacity:1;box-shadow:0 0 0 3px rgba(255,204,0,.35),inset 0 -2px 0 rgba(0,0,0,.1);animation:hintPulse 1s ease-in-out infinite}
+  .key.ok{background:var(--green);color:#fff;transform:scale(.9);animation:none}
+  .key.no{background:#ffdcd9;color:var(--red);transform:scale(.94);animation:none}
+  @keyframes hintPulse{50%{box-shadow:0 0 0 6px rgba(255,204,0,.2),inset 0 -2px 0 rgba(0,0,0,.1)}}
+  body.touch .key{cursor:pointer}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
+<script src="kit.js?v=1"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const cv = document.getElementById('cv');
+  const g = cv.getContext('2d');
+  const kb = document.getElementById('kb');
+  const TAU = Math.PI * 2;
+  const FONT = "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  const COLORS = ['#0a6cd8', '#2c9f4f', '#e88300', '#e5354f', '#9a4cc9', '#1d97b0'];
+  const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
+  const HOME = 'asdfjkl;';
+  const WORDS3 = 'cat dog sun hat run fox cup map red big fun jam owl bee ant egg pig cow bus box bat web zip yes top hop sky ice'.split(' ');
+  const WORDS4 = 'frog fish star moon tree cake ball kite jump duck bird lion bear rain snow leaf ship game code play milk nest ring sock wave blue pink gold lamp book fast'.split(' ');
+  // fall: seconds from top to ground (start of wave, end of wave). every: seconds between new blocks.
+  const WAVES = [
+    { name: 'Home row', keys: HOME, count: 12, fall: [9.5, 8], every: [2.3, 1.7] },
+    { name: 'Top row', keys: 'qwertyuiop', count: 14, fall: [9, 7.5], every: [2.1, 1.6] },
+    { name: 'Bottom row', keys: 'zxcvbnm', count: 12, fall: [9, 7.5], every: [2.1, 1.6] },
+    { name: 'All the letters', keys: 'abcdefghijklmnopqrstuvwxyz', count: 16, fall: [8.5, 7], every: [1.9, 1.4] },
+    { name: 'Words', words: true, count: 12, fall: [12, 10.5], every: [3.4, 2.6] }
+  ];
+  const MAX_LANDED = 5;
+  const TOUCH = KG.isTouch;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  if(TOUCH) document.body.classList.add('touch');
+  stage.tabIndex = -1;
+
+  let W = 1, H = 1, PH = 1, groundY = 1, bh = 44, baseX = 0, baseY = 0, sky = null;
+  let state = 'intro', raf = 0, lastT = 0;
+  let wave = 0, spawned = 0, spawnT = 0, banner = null, waveClear = false;
+  let blocks = [], landed = [], lasers = [], parts = [], target = null;
+  let score = 0, correct = 0, keys = 0, streak = 0, misses = 0, playTime = 0, landedN = 0;
+  let aim = -Math.PI / 2, recoil = 0, baseWob = 0, lastChar = '', recentWords = [], hintKey = '', mouseTold = false;
+  const clouds = Array.from({ length: 4 }, (_, i) => ({ xf: i / 4 + Math.random() * .15, yf: KG.rand(.08, .4), s: KG.rand(.7, 1.2), sp: KG.rand(6, 14) }));
+
+  KG.mount({ title: 'Keyboard Jab', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Wave', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
+
+  /* ---------- on-screen keyboard ---------- */
+  const keyEls = {};
+  const kbIn = document.createElement('div'); kbIn.className = 'kb-in'; kb.appendChild(kbIn);
+  ROWS.forEach((row, ri) => {
+    const r = document.createElement('div'); r.className = 'kb-row r' + ri;
+    for(const ch of row){
+      const k = document.createElement('div');
+      k.className = 'key' + (HOME.includes(ch) ? ' home' : '') + (ch === 'f' || ch === 'j' ? ' bump' : '');
+      k.textContent = ch; k.dataset.k = ch;
+      k.setAttribute('role', 'button'); k.setAttribute('aria-label', ch === ';' ? 'semicolon' : ch);
+      keyEls[ch] = k; r.appendChild(k);
+    }
+    kbIn.appendChild(r);
+  });
+  kb.addEventListener('pointerdown', e => {
+    const k = e.target.closest('.key');
+    if(!k || state !== 'play') return;
+    e.preventDefault();
+    // Touch and pen can tap the keys (phones have no keyboard). With a mouse, we nudge them to the real keyboard.
+    if(e.pointerType === 'mouse'){ if(!mouseTold){ mouseTold = true; KG.toast('Type on your real keyboard! ⌨️'); } return; }
+    press(k.dataset.k);
+  });
+  function flashKey(ch, cls){
+    const k = keyEls[ch]; if(!k) return;
+    k.classList.remove('ok', 'no'); void k.offsetWidth;
+    if(cls) k.classList.add(cls);
+    clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('ok', 'no'), 180);
+  }
+  function setHint(ch){
+    if(ch === hintKey) return;
+    if(hintKey && keyEls[hintKey]) keyEls[hintKey].classList.remove('hint');
+    hintKey = ch || '';
+    if(hintKey && keyEls[hintKey]) keyEls[hintKey].classList.add('hint');
+  }
+  function setDim(){
+    const Wv = state === 'intro' ? null : WAVES[wave];
+    for(const ch in keyEls) keyEls[ch].classList.toggle('dim', !!(Wv && !Wv.words && !Wv.keys.includes(ch)));
+  }
+
+  /* ---------- layout ---------- */
+  function layout(){
+    const r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    const gap = W < 500 ? 4 : 6;
+    const kw = Math.floor(Math.max(24, Math.min(54, (W - 14 - 9 * gap) / 10.3)));
+    const kh = Math.round(Math.min(kw * 1.08, 52, Math.max(30, H * .075)));
+    kb.style.setProperty('--kw', kw + 'px'); kb.style.setProperty('--kh', kh + 'px');
+    kb.style.setProperty('--gap', gap + 'px'); kb.style.setProperty('--u', (kw + gap) + 'px');
+    PH = Math.max(120, H - kb.offsetHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(PH * dpr);
+    cv.style.width = W + 'px'; cv.style.height = PH + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    groundY = PH - 16;
+    bh = Math.round(Math.max(34, Math.min(52, PH * .1)));
+    baseX = W / 2; baseY = groundY;
+    sky = g.createLinearGradient(0, 0, 0, PH);
+    sky.addColorStop(0, '#e4eeff'); sky.addColorStop(1, '#f8faff');
+  }
+
+  /* ---------- blocks ---------- */
+  const blockFont = () => `800 ${Math.round(bh * .5)}px ${FONT}`;
+  const shown = b => b.text.length === 1 ? b.text.toUpperCase() : b.text;
+  function textW(t){ let w = 0; for(const c of t) w += g.measureText(c).width; return w; }
+  function blockW(b){ if(b.text.length === 1) return bh; g.font = blockFont(); return textW(b.text) + bh * .7; }
+  function geom(b){
+    const w = blockW(b), top = -bh - 4;
+    const x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, b.xf * W));
+    return { x, y: top + Math.min(1, b.p) * (groundY - bh - top), w };
+  }
+  function spawn(){
+    const Wv = WAVES[wave], prog = spawned / Wv.count;
+    const live = blocks.filter(b => !b.dead);
+    let text;
+    if(Wv.words){
+      const pool = spawned < 5 ? WORDS3 : WORDS3.concat(WORDS4, WORDS4);
+      const firsts = new Set(live.map(b => b.text[0]));
+      // Words on screen never share a first letter, so the first key always picks one clear target.
+      let cand = pool.filter(w => !firsts.has(w[0]) && !recentWords.includes(w));
+      if(!cand.length) cand = pool.filter(w => !firsts.has(w[0]));
+      if(!cand.length) cand = pool;
+      text = KG.pick(cand);
+      recentWords.push(text); if(recentWords.length > 12) recentWords.shift();
+    } else {
+      const used = new Set(live.map(b => b.text));
+      let cand = [...Wv.keys].filter(c => !used.has(c) && c !== lastChar);
+      if(!cand.length) cand = [...Wv.keys].filter(c => c !== lastChar);
+      text = KG.pick(cand); lastChar = text;
+    }
+    const b = { text, xf: .5, p: 0, t: 0, typed: 0, dead: false, color: KG.pick(COLORS),
+      fall: lerp(Wv.fall[0], Wv.fall[1], prog) + (text.length > 3 ? 1.5 : 0) };
+    const w = blockW(b);
+    let x = W / 2;
+    for(let i = 0; i < 10; i++){
+      x = KG.rand(w / 2 + 8, Math.max(w / 2 + 9, W - w / 2 - 8));
+      if(!live.some(o => { const og = geom(o); return og.y < bh * 2.4 && Math.abs(og.x - x) < (og.w + w) / 2 + 10; })) break;
+    }
+    b.xf = x / W;
+    blocks.push(b); spawned++;
+  }
+  function startWave(){
+    const Wv = WAVES[wave];
+    spawned = 0; spawnT = 2.3; waveClear = false; lastChar = '';
+    banner = { title: `Wave ${wave + 1}: ${Wv.name}`, sub: Wv.words ? 'Type each word, one letter at a time' : [...Wv.keys].map(c => c.toUpperCase()).join('  '), t: 0, dur: 2.3 };
+    KG.stat('wave', wave + 1); setDim();
+  }
+  const lowest = arr => arr.reduce((a, b) => (!a || b.p > a.p) ? b : a, null);
+  function hintBlock(){ return target && !target.dead ? target : lowest(blocks.filter(b => !b.dead)); }
+
+  /* ---------- typing ---------- */
+  function press(ch){
+    if(state !== 'play') return;
+    const live = blocks.filter(b => !b.dead);
+    if(!live.length){ flashKey(ch, ''); return; }   // nothing to aim at (between waves): don't count it
+    keys++;
+    if(!WAVES[wave].words){
+      const m = lowest(live.filter(b => b.text === ch));
+      if(m){ good(ch); zap(m); } else miss(ch);
+      return;
+    }
+    if(target && target.dead) target = null;
+    if(target){
+      if(target.text[target.typed] === ch){
+        good(ch); target.typed++;
+        if(target.typed >= target.text.length){ zap(target); target = null; } else blip(target);
+      } else miss(ch);
+    } else {
+      const m = lowest(live.filter(b => b.text[0] === ch));
+      if(m){ good(ch); target = m; m.typed = 1; blip(m); } else miss(ch);
+    }
+  }
+  function good(ch){
+    correct++; streak++; misses = 0; flashKey(ch, 'ok');
+    if(streak % 10 === 0) KG.toast(`${streak} in a row! 🔥`);
+  }
+  function miss(ch){
+    streak = 0; misses++; flashKey(ch, 'no'); baseWob = .3;
+    KG.tone(240, .09, 'triangle', .07);
+    if(misses === 3) KG.toast('Look for the yellow key 👇');
+  }
+  function tipOf(){ const L = Math.max(18, bh * .5) * 1.45; return { x: baseX + Math.cos(aim) * L, y: baseY - 6 + Math.sin(aim) * L }; }
+  function aimAt(G){ aim = clampAim(Math.atan2(G.y + bh / 2 - (baseY - 6), G.x - baseX)); }
+  const clampAim = a => Math.max(-Math.PI + .2, Math.min(-.2, a));
+  function blip(b){
+    const G = geom(b); aimAt(G);
+    lasers.push({ x: G.x, y: G.y + bh / 2, t: 0, dur: .1, c: b.color, w: 2 });
+    score += 2; KG.stat('score', score);
+    KG.tone(900 + b.typed * 90, .05, 'triangle', .08);
+  }
+  function zap(b){
+    b.dead = true;
+    const G = geom(b), cx = G.x, cy = G.y + bh / 2;
+    aimAt(G); recoil = 1;
+    lasers.push({ x: cx, y: cy, t: 0, dur: .18, c: b.color, w: 4 });
+    const n = b.text.length > 1 ? 24 : 14;
+    for(let i = 0; i < n; i++){
+      const a = Math.random() * TAU, sp = KG.rand(80, 260);
+      parts.push({ x: cx + KG.rand(-G.w / 3, G.w / 3), y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: KG.rand(.35, .7), max: .7, c: Math.random() < .3 ? '#ffe066' : b.color, r: KG.rand(2.5, 5.5) });
+    }
+    parts.push({ ring: true, x: cx, y: cy, life: .3, max: .3, c: b.color, r: G.w * .5 });
+    const pts = b.text.length > 1 ? b.text.length * 10 : 10;
+    score += pts; KG.stat('score', score);
+    KG.float(cx, G.y, '+' + pts, b.color);
+    KG.tone(1300, .14, 'triangle', .12, 0, 420);
+    if(b.text.length > 1) KG.sfx('good');
+  }
+  function land(b){
+    b.dead = true;
+    if(target === b) target = null;
+    const G = geom(b);
+    let level = 0;
+    for(const l of landed) if(Math.abs(l.xf * W - G.x) < (l.w + G.w) / 2 - 4) level = Math.max(level, l.level + 1);
+    landed.push({ xf: G.x / W, w: G.w, text: shown(b), color: b.color, level });
+    landedN++; KG.stat('ground', `${landedN}/${MAX_LANDED}`);
+    for(let i = 0; i < 10; i++) parts.push({ x: G.x + KG.rand(-G.w / 2, G.w / 2), y: groundY - 2, vx: KG.rand(-60, 60), vy: KG.rand(-120, -40), life: KG.rand(.3, .5), max: .5, c: '#c9b79c', r: KG.rand(2, 4) });
+    KG.tone(180, .25, 'triangle', .12, 0, 110);
+    if(landedN >= MAX_LANDED){ endGame(false); return; }
+    if(landedN === 1) KG.toast('One landed. Zap them before they touch the ground!');
+    else if(landedN === MAX_LANDED - 1) KG.toast('Careful! One more fills the ground.');
+  }
+
+  addEventListener('keydown', e => {
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key === 'Escape'){ if(state === 'play'){ e.preventDefault(); pause(); } return; }
+    if(state !== 'play' || e.key.length !== 1) return;
+    const k = e.key.toLowerCase();
+    if(!/^[a-z;]$/.test(k)) return;
+    e.preventDefault();
+    if(e.repeat) return;
+    press(k);
+  });
+
+  /* ---------- loop ---------- */
+  function frame(t){
+    raf = requestAnimationFrame(frame);
+    const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
+    lastT = t;
+    if(state === 'play') update(dt);
+    draw();
+  }
+  function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
+  function stopLoop(){ cancelAnimationFrame(raf); raf = 0; }
+
+  function update(dt){
+    playTime += dt;
+    if(banner){ banner.t += dt; if(banner.t >= banner.dur) banner = null; }
+    const Wv = WAVES[wave];
+    if(spawned < Wv.count){
+      spawnT -= dt;
+      if(!banner && spawnT > .5 && !blocks.some(b => !b.dead)) spawnT = .5;   // screen is empty: send the next one soon
+      if(spawnT <= 0){ spawn(); spawnT = lerp(Wv.every[0], Wv.every[1], spawned / Wv.count) * KG.rand(.85, 1.15); }
+    }
+    for(const b of blocks){
+      if(b.dead) continue;
+      b.t += dt; b.p += dt / b.fall;
+      if(b.p >= 1){ land(b); if(state !== 'play') return; }
+    }
+    blocks = blocks.filter(b => !b.dead);
+    for(const l of lasers) l.t += dt;
+    lasers = lasers.filter(l => l.t < l.dur);
+    for(const p of parts){ p.life -= dt; if(!p.ring){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; } }
+    parts = parts.filter(p => p.life > 0);
+    recoil = Math.max(0, recoil - dt * 5); baseWob = Math.max(0, baseWob - dt);
+    const hb = hintBlock();
+    const ta = hb ? (() => { const G = geom(hb); return clampAim(Math.atan2(G.y + bh / 2 - (baseY - 6), G.x - baseX)); })() : -Math.PI / 2;
+    aim += (ta - aim) * (1 - Math.exp(-dt * 8));
+    setHint(hb ? (hb === target ? hb.text[hb.typed] : hb.text[0]) : '');
+    if(spawned >= Wv.count && !blocks.length && !waveClear){
+      waveClear = true;
+      if(wave >= WAVES.length - 1){ endGame(true); return; }
+      KG.sfx('good'); KG.confetti(50);
+      KG.toast(KG.pick(['Wave cleared! 🎉', 'Nice work! ⭐', 'Awesome typing! 🚀']));
+      wave++; startWave();
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function rrect(x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function drawBlock(b){
+    const G = geom(b);
+    const x = G.x + (b.p > .8 ? Math.sin(b.t * 30) * 1.2 : 0), y = G.y, w = G.w;
+    g.fillStyle = 'rgba(0,0,0,.12)'; rrect(x - w / 2, y + 4, w, bh, 12); g.fill();
+    g.fillStyle = b.color; rrect(x - w / 2, y, w, bh, 12); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)'; rrect(x - w / 2 + 3, y + 3, w - 6, bh * .42, 9); g.fill();
+    if(b === target){ g.lineWidth = 3; g.strokeStyle = '#ffcc00'; rrect(x - w / 2 - 4, y - 4, w + 8, bh + 8, 15); g.stroke(); }
+    g.font = blockFont(); g.textBaseline = 'middle';
+    const ty = y + bh * .53;
+    if(b.text.length === 1){ g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(shown(b), x, ty); return; }
+    g.textAlign = 'left';
+    let cx = x - textW(b.text) / 2;
+    for(let i = 0; i < b.text.length; i++){
+      const ch = b.text[i], cw = g.measureText(ch).width;
+      g.fillStyle = i < b.typed ? '#ffe066' : '#fff';
+      g.fillText(ch, cx, ty);
+      if(i < b.typed){ g.fillRect(cx + 1, y + bh * .8, cw - 2, 3); }
+      cx += cw;
+    }
+  }
+  function drawCloud(x, y, s){
+    g.beginPath();
+    g.arc(x, y, 22 * s, 0, TAU); g.arc(x + 24 * s, y - 10 * s, 26 * s, 0, TAU); g.arc(x + 50 * s, y, 20 * s, 0, TAU);
+    g.rect(x, y, 50 * s, 20 * s); g.fill();
+  }
+  function drawBase(){
+    const br = Math.max(18, bh * .5);
+    g.save(); g.translate(baseX + Math.sin(baseWob * 40) * baseWob * 8, baseY - 6);
+    // barrel
+    g.save(); g.rotate(aim);
+    g.fillStyle = '#3a3a3e'; rrect(br * .1 - recoil * 6, -5, br * 1.35, 10, 5); g.fill();
+    g.fillStyle = '#ffcc00'; g.beginPath(); g.arc(br * 1.42 - recoil * 6, 0, 4, 0, TAU); g.fill();
+    g.restore();
+    // dome with friendly eyes
+    g.fillStyle = '#0071e3'; g.beginPath(); g.arc(0, 0, br, Math.PI, 0); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(-br * .35, -br * .5, br * .18, 0, TAU); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(-br * .3, -br * .35, br * .16, 0, TAU); g.arc(br * .3, -br * .35, br * .16, 0, TAU); g.fill();
+    g.fillStyle = '#1d1d1f';
+    const lx = Math.cos(aim) * br * .06, ly = Math.sin(aim) * br * .06;
+    g.beginPath(); g.arc(-br * .3 + lx, -br * .35 + ly, br * .08, 0, TAU); g.arc(br * .3 + lx, -br * .35 + ly, br * .08, 0, TAU); g.fill();
+    g.fillStyle = '#5f6368'; rrect(-br * 1.25, 0, br * 2.5, 8, 4); g.fill();
+    g.restore();
+  }
+  function draw(){
+    g.fillStyle = sky; g.fillRect(0, 0, W, PH);
+    g.fillStyle = 'rgba(255,255,255,.75)';
+    for(const c of clouds){ const span = W + 160; drawCloud(((c.xf * span + playTime * c.sp) % span) - 80, c.yf * PH, c.s * Math.min(1, PH / 500)); }
+    // ground, with an orange band that fills as blocks land
+    g.fillStyle = '#d4ebc7'; g.fillRect(0, groundY, W, PH - groundY);
+    g.fillStyle = 'rgba(255,149,0,.4)'; g.fillRect(0, groundY, W * landedN / MAX_LANDED, PH - groundY);
+    g.fillStyle = '#a8d398'; g.fillRect(0, groundY, W, 3);
+    g.fillStyle = 'rgba(0,0,0,.12)';
+    for(let i = 1; i < MAX_LANDED; i++) g.fillRect(W * i / MAX_LANDED - 1, groundY + 5, 2, PH - groundY - 8);
+    // landed blocks rest on the ground
+    const lh = bh * .55;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for(const l of landed){
+      const x = Math.max(l.w / 2, Math.min(W - l.w / 2, l.xf * W)), y = groundY - lh * (l.level + 1);
+      g.globalAlpha = .5; g.fillStyle = l.color; rrect(x - l.w / 2, y, l.w, lh, 8); g.fill();
+      g.globalAlpha = .8; g.fillStyle = '#fff'; g.font = `800 ${Math.round(lh * .6)}px ${FONT}`; g.fillText(l.text, x, y + lh * .54);
+      g.globalAlpha = 1;
+    }
+    for(const b of blocks) if(!b.dead) drawBlock(b);
+    // lasers
+    const tip = tipOf();
+    g.lineCap = 'round';
+    for(const l of lasers){
+      const a = 1 - l.t / l.dur;
+      g.globalAlpha = a * .35; g.strokeStyle = l.c; g.lineWidth = l.w * 3;
+      g.beginPath(); g.moveTo(tip.x, tip.y); g.lineTo(l.x, l.y); g.stroke();
+      g.globalAlpha = a; g.strokeStyle = '#fff'; g.lineWidth = l.w;
+      g.beginPath(); g.moveTo(tip.x, tip.y); g.lineTo(l.x, l.y); g.stroke();
+    }
+    g.globalAlpha = 1;
+    drawBase();
+    for(const p of parts){
+      const a = Math.max(0, p.life / p.max);
+      if(p.ring){ g.globalAlpha = a; g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r * (1.6 - a * .6), 0, TAU); g.stroke(); }
+      else { g.globalAlpha = a; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
+    }
+    g.globalAlpha = 1;
+    if(banner){
+      const t = banner.t, a = Math.max(0, Math.min(1, t / .25, (banner.dur - t) / .35));
+      const fs = Math.round(Math.max(22, Math.min(40, W * .06)));
+      g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `800 ${fs}px ${FONT}`;
+      const tw = Math.max(g.measureText(banner.title).width, 200);
+      g.font = `600 ${Math.round(fs * .5)}px ${FONT}`;
+      const sw = g.measureText(banner.sub).width;
+      const bw = Math.min(W - 24, Math.max(tw, sw) + 48), cy = PH * .38;
+      g.fillStyle = 'rgba(255,255,255,.92)'; rrect(W / 2 - bw / 2, cy - fs * 1.1, bw, fs * 2.3, 20); g.fill();
+      g.fillStyle = '#1d1d1f'; g.font = `800 ${fs}px ${FONT}`; g.fillText(banner.title, W / 2, cy - fs * .25, W - 40);
+      g.fillStyle = '#515154'; g.font = `600 ${Math.round(fs * .5)}px ${FONT}`; g.fillText(banner.sub, W / 2, cy + fs * .62, W - 40);
+      g.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- flow ---------- */
+  function focusStage(){
+    if(document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+    stage.focus({ preventScroll: true });
+  }
+  function reset(){
+    blocks = []; landed = []; lasers = []; parts = []; target = null; banner = null; waveClear = false;
+    score = 0; correct = 0; keys = 0; streak = 0; misses = 0; playTime = 0; landedN = 0;
+    spawned = 0; spawnT = 0; recentWords = []; lastChar = ''; aim = -Math.PI / 2; recoil = 0; baseWob = 0;
+    setHint(''); for(const ch in keyEls) keyEls[ch].classList.remove('ok', 'no');
+    KG.stat('score', 0); KG.stat('ground', `0/${MAX_LANDED}`);
+  }
+  function intro(){
+    stopLoop(); reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
+    const best = KG.getBest('jab-score');
+    const how = ['Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the little bumps on F and J?',
+      'Type the letter on the lowest block to zap it. The <b>yellow key</b> shows where it is.',
+      'Later you will type whole words, one letter at a time.',
+      `If ${MAX_LANDED} blocks land on the ground, the game ends.`];
+    if(TOUCH) how.push('No keyboard? Tap the keys at the bottom of the screen.');
+    KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Letter blocks are falling! Type each letter to zap it with your laser.', how,
+      buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Skip to words', alt: true, onClick: () => start(WAVES.length - 1) }],
+      best: best !== null ? `Best score: ${best}` : '' });
+  }
+  function start(w){
+    focusStage(); reset(); wave = w; state = 'play'; startWave(); startLoop();
+  }
+  function endGame(won){
+    state = 'over'; stopLoop(); setHint(''); draw();
+    const acc = keys ? Math.round(correct / keys * 100) : 100;
+    const lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
+    const b = KG.best('jab-score', score);
+    if(won || b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
+    const buttons = [{ label: 'Play again', onClick: () => start(0) }];
+    if(!won && wave > 0) buttons.push({ label: `Try wave ${wave + 1} again`, alt: true, onClick: () => start(wave) });
+    KG.panel({ emoji: won ? '🏆' : b.isNew ? '🌟' : '⌨️',
+      title: won ? 'You cleared every wave!' : b.isNew ? 'New best score!' : correct ? 'Nice typing!' : 'Good try!',
+      text: won ? 'Home row, top row, bottom row, every letter and whole words. Amazing!' : `You made it to wave ${wave + 1}: ${WAVES[wave].name.toLowerCase()}. Keep practicing and you'll get even faster!`,
+      how: [`Score: <b>${score}</b>${b.isNew ? ' (new best!)' : ''}`, `Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`],
+      buttons, best: `Best score: ${b.best}` });
+  }
+  function pause(){
+    if(state !== 'play') return;
+    state = 'paused'; stopLoop();
+    KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. The blocks will wait for you!',
+      buttons: [{ label: 'Keep playing', onClick: resume }, { label: 'Start over', alt: true, onClick: intro }] });
+  }
+  function resume(){
+    if(state !== 'paused') return;
+    focusStage(); state = 'play'; startLoop();
+  }
+  document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
+  addEventListener('blur', pause);
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+
+  function onResize(){ layout(); if(!raf) draw(); }
+  if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
+  else addEventListener('resize', onResize);
+
+  layout();
+  intro();
+})();
+</script>
+</body>
+</html>
