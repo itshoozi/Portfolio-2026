@@ -31,7 +31,7 @@
   .tree{position:absolute;transform:translate(-50%,-50%);width:200px;height:200px;z-index:2;touch-action:none}
   .tree .who{position:absolute;left:50%;top:30%;font-size:96px;transform:translate(-50%,40px) scale(.3);opacity:0;transition:transform .4s var(--spring),opacity .2s;pointer-events:none}
   .tree .leaf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:170px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));pointer-events:none}
-  .tree.peek .who{transform:translate(-50%,-90px) scale(1);opacity:1}
+  .tree.peek .who{transform:translate(-50%,-140px) scale(1.1);opacity:1}
   .tree.peek .leaf{transform:translate(-50%,-50%) scale(.9) rotate(-5deg);transition:transform .2s}
   .follower{position:absolute;transform:translate(-50%,-50%);font-size:96px;pointer-events:none;z-index:4;transition:left .1s linear,top .1s linear}
   .hand{position:absolute;font-size:72px;line-height:1;pointer-events:none;z-index:7;opacity:0;transform:translate(-30%,-10%);transition:left .9s ease-in-out,top .9s ease-in-out,opacity .3s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
@@ -100,7 +100,7 @@
     }
   }
   function softMiss(p){ const s = el('sp soft', p.x, p.y, '✨', 36); setTimeout(() => s.remove(), 620); KG.sfx('tick'); showHint(0); }
-  function cheer(k, x, y){ burst(x, y); KG.sfx('pop'); KG.tone(523 + k * 90, .18, 'triangle', .12, .05); fillDot(k); }
+  function cheer(k, x, y){ clearTimeout(hintT); hideHand(); burst(x, y); KG.sfx('pop'); KG.tone(523 + k * 90, .18, 'triangle', .12, .05); fillDot(k); }
 
   /* ---------- the helping hand ---------- */
   // fn returns the path to show: a list of points. One point means "tap here".
@@ -176,7 +176,7 @@
   function pop(done){
     const need = 5; let n = 0, b = null, glow = null; dots(need);
     const add = () => {
-      const r = Math.min(110, W() * .2), p = spot(r, b && b.p), hue = KG.randInt(0, 360);
+      const r = Math.min(110, W() * .2), p = spot(r, b && b.p), hue = KG.pick([0, 25, 200, 230, 275, 320]);
       glow = el('glow', p.x, p.y, ''); glow.style.width = glow.style.height = r * 3.2 + 'px';
       b = el('t pulse', p.x, p.y, '🎈', r * 1.9); b.p = p; b.style.filter = `hue-rotate(${hue}deg) drop-shadow(0 10px 12px rgba(0,0,0,.15))`;
       b.addEventListener('pointerdown', e => {
@@ -205,7 +205,7 @@
       if(!playing || !t || t.found) return;
       if(Math.abs(q.x - t.p.x) < 100 && Math.abs(q.y - t.p.y) < 100){
         t.found = true; t.classList.remove('pulse'); t.classList.add('peek'); glow.remove();
-        cheer(n, t.p.x, t.p.y - 90); n++;
+        cheer(n, t.p.x, t.p.y - 150); n++;
         const old = t;
         setTimeout(() => { old.classList.add('hit'); setTimeout(() => old.remove(), 460); }, 1100);
         if(n >= need){ playing = false; setTimeout(done, 1300); } else setTimeout(() => { if(playing){ add(); hint(() => [t.p]); } }, 1300);
