@@ -30,6 +30,8 @@
   .train span{display:block;transform:scaleX(-1)}
   .smoke{position:absolute;font-size:calc(var(--t)*.25px);pointer-events:none;animation:smoke 1s ease-out forwards;z-index:3}
   @keyframes smoke{to{transform:translate(-14px,-30px) scale(1.8);opacity:0}}
+  .rider{position:absolute;left:3px;top:1px;font-style:normal;font-size:calc(var(--t)*.34px);line-height:1;z-index:2;transition:transform .35s var(--spring),opacity .35s;pointer-events:none}
+  .rider.gone{transform:translateY(-18px) scale(.4);opacity:0}
   .tile.hint{animation:hint .8s ease-in-out 3}
   @keyframes hint{50%{background:#ffe08a}}
   /* Dark mode: the board turns into a moonlit field. */
@@ -49,24 +51,29 @@
   // Directions: 0 up, 1 right, 2 down, 3 left. A piece lists the sides it joins before turning.
   const BASE = { straight: [0, 2], curve: [0, 1] };
   const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  // Each level adds one new idea: bends, zig zags, bolts, riders to pick up,
+  // tracks that double back, and then all of them together on big boards.
+  // turns = fewest corners the track must have, shift = rows between station and flag,
+  // back = the track must go left somewhere, stops = riders the train must pick up.
   const LEVELS = [
     { name: 'First track', c: 3, r: 2, tip: 'Tap a track piece to turn it. Join the train to the station!' },
-    { name: 'Little loop', c: 3, r: 3, tip: 'Tap pieces until the track goes all the way across.' },
-    { name: 'Over the hill', c: 4, r: 3 },
-    { name: 'Bolted down', c: 4, r: 3, lock: 2, tip: 'Pieces with a bolt 🔩 can\'t turn. Use them as clues!' },
-    { name: 'Long track', c: 5, r: 3 },
-    { name: 'Farm line', c: 5, r: 4, extra: .25 },
-    { name: 'Wiggly way', c: 5, r: 4, wind: true },
-    { name: 'Busy town', c: 6, r: 4, lock: 3 },
-    { name: 'River bend', c: 6, r: 4, wind: true },
-    { name: 'Big station', c: 6, r: 5, extra: .3 },
-    { name: 'Mountain pass', c: 7, r: 5, wind: true },
-    { name: 'Lots of bolts', c: 7, r: 5, lock: 5 },
-    { name: 'Express line', c: 7, r: 6, wind: true },
-    { name: 'City subway', c: 8, r: 6, extra: .35 },
-    { name: 'Grand railway', c: 8, r: 6, wind: true, lock: 4 }
+    { name: 'First bend', max: 2, c: 3, r: 3, turns: 2, shift: 1, tip: 'The flag is on another row. Curved pieces turn the corner!' },
+    { name: 'Zig zag', max: 4, c: 4, r: 3, turns: 4, tip: 'This track turns 4 times. Find every curve!' },
+    { name: 'Bolted down', max: 4, c: 4, r: 3, turns: 2, lock: 2, tip: 'Pieces with a bolt 🔩 can\'t turn. Use them as clues!' },
+    { name: 'Pick up a friend', max: 4, c: 4, r: 4, turns: 2, stops: 1, tip: 'Drive the train past 🧒 to pick them up on the way.' },
+    { name: 'Up the hill', max: 6, c: 5, r: 4, turns: 4, shift: 3, tip: 'Climb from the bottom to the top of the board.' },
+    { name: 'Double back', max: 6, c: 5, r: 4, turns: 4, back: true, tip: 'This track has to go back left before it can go on.' },
+    { name: 'Busy farm', max: 6, c: 5, r: 4, turns: 4, lock: 2, stops: 1, extra: .3 },
+    { name: 'Snake line', c: 6, r: 4, turns: 6, tip: '6 corners! Follow the yellow track from the station.' },
+    { name: 'Two friends', c: 6, r: 5, turns: 4, stops: 2, tip: 'Two riders are waiting. The train has to reach both.' },
+    { name: 'Mountain pass', c: 6, r: 5, turns: 6, back: true, lock: 3 },
+    { name: 'Lots of bolts', c: 7, r: 5, turns: 6, lock: 5, shift: 2 },
+    { name: 'Express line', c: 7, r: 6, turns: 8, back: true, stops: 1 },
+    { name: 'City subway', c: 8, r: 6, turns: 8, back: true, stops: 2, extra: .35 },
+    { name: 'Grand railway', c: 8, r: 6, turns: 10, back: true, lock: 4, stops: 2 }
   ];
   const GROUPS = [{ name: 'Little trains', from: 0, to: 5 }, { name: 'Big trains', from: 5, to: 10 }, { name: 'Engineer', from: 10, to: 15 }];
+  const RIDERS = ['🧒', '👧', '👦', '🧑', '👵', '🐶'];
   const DECO = ['🌳', '🌲', '🌷', '🪨', '🐄', '🐑', '🌻', '🏡'];
   let level = 0, cols = 3, rows = 2, grid = [], startR = 0, endR = 0, taps = 0, minTaps = 0, playing = false, T = 70, board = null, train = null, misses = 0;
 
@@ -77,19 +84,33 @@
 
   /* ---------- making a puzzle ---------- */
   // A random path from the left edge to the right edge that never crosses itself.
+  // Makes lots of random tracks and keeps the one that best fits the level's rules.
   function makePath(L){
-    const minLen = L.wind ? cols + rows + 1 : cols;
-    for(let tries = 0; tries < 400; tries++){
-      const sr = KG.randInt(0, rows - 1), seen = new Set([`0,${sr}`]), path = [{ x: 0, y: sr }];
+    const want = { turns: L.turns || 0, shift: L.shift || 0, back: !!L.back };
+    const score = path => {
+      let turns = 0, back = false;
+      // The train comes in from the left and leaves to the right, so count corners on the whole run.
+      const D = [1]; for(let i = 1; i < path.length; i++){ const d = dirTo(path[i - 1], path[i]); D.push(d); if(d === 3) back = true; } D.push(1);
+      for(let i = 1; i < D.length; i++) if(D[i] !== D[i - 1]) turns++;
+      const shift = Math.abs(path[0].y - path[path.length - 1].y);
+      // Miss nothing = 0. Too many corners for the board is fine; too few is not.
+      return Math.max(0, want.turns - turns) * 2 + Math.max(0, want.shift - shift) * 3 + (want.back && !back ? 6 : 0) + (want.turns === 0 && turns > 0 ? turns : 0) + (L.max ? Math.max(0, turns - L.max) * 2 : 0);
+    };
+    let best = null, bestScore = 1e9;
+    for(let tries = 0; tries < 300 && bestScore > 0; tries++){
+      const sr = want.shift ? (Math.random() < .5 ? 0 : rows - 1) : KG.randInt(0, rows - 1);
+      const seen = new Set([`0,${sr}`]), path = [{ x: 0, y: sr }];
+      const wiggle = want.turns > 0;
       let steps = 0;
       const walk = () => {
-        if(++steps > 4000) return false;
+        if(++steps > 3000) return false;
         const p = path[path.length - 1];
-        if(p.x === cols - 1 && path.length >= minLen && (!L.wind || Math.random() < .5 || path.length > minLen + 4)) return true;
+        if(p.x === cols - 1 && path.length >= cols && (Math.random() < .35 || path.length > cols + want.turns * 2)) return true;
         let dirs = KG.shuffle([0, 1, 2, 3]);
-        if(!L.wind) dirs.sort((a, b) => (b === 1) - (a === 1)); // easy levels lean to the right
+        if(!wiggle) dirs = [1, 0, 2];
         for(const d of dirs){
-          if(d === 3 && !L.wind && Math.random() < .8) continue;
+          if(d === 3 && !want.back) continue;
+          if(d === 3 && Math.random() < .5) continue;
           const nx = p.x + DX[d], ny = p.y + DY[d], k = `${nx},${ny}`;
           if(nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(k)) continue;
           seen.add(k); path.push({ x: nx, y: ny });
@@ -98,9 +119,11 @@
         }
         return false;
       };
-      if(walk()) return path;
+      if(!walk()) continue;
+      const sc = score(path);
+      if(sc < bestScore){ bestScore = sc; best = path.slice(); }
     }
-    return Array.from({ length: cols }, (_, x) => ({ x, y: 0 }));
+    return best || Array.from({ length: cols }, (_, x) => ({ x, y: 0 }));
   }
   function build(L){
     cols = L.c; rows = L.r;
@@ -123,6 +146,8 @@
     // Bolt some path pieces in place, then mix up every other piece.
     const onPath = KG.shuffle(path.slice(1, -1));
     onPath.slice(0, L.lock || 0).forEach(p => grid[p.y][p.x].lock = true);
+    // Riders wait on track pieces the train has to pass.
+    KG.shuffle(path.slice(1, -1)).slice(0, L.stops || 0).forEach(p => grid[p.y][p.x].stop = KG.pick(RIDERS));
     minTaps = 0;
     path.forEach(p => {
       const c = grid[p.y][p.x];
@@ -158,6 +183,7 @@
       else {
         el.className = 'tile' + (c.lock ? ' lock' : ' turn');
         el.innerHTML = svg(c.type); c.turns = c.rot; el.firstChild.style.transform = `rotate(${c.rot * 90}deg)`;
+        if(c.stop){ const r = document.createElement('i'); r.className = 'rider'; r.textContent = c.stop; el.appendChild(r); }
         if(!c.lock){ el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Turn this track piece'); el.onclick = () => turn(c); }
       }
       board.appendChild(el);
@@ -194,7 +220,7 @@
       if(!c || !has(c, from)) return null;
       route.push({ x, y, from });
       const out = sides(c).find(d => d !== from);
-      if(x === cols - 1 && y === endR && out === 1) return route;
+      if(x === cols - 1 && y === endR && out === 1) return grid.flat().every(g => !g.stop || route.some(q => grid[q.y][q.x] === g)) ? route : null;
       x += DX[out]; y += DY[out]; from = (out + 2) % 4;
       if(route.some(p => p.x === x && p.y === y)) return null;
     }
@@ -230,7 +256,10 @@
       const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
       setTrain(x, y, ang); train.firstChild.style.transform = Math.abs(ang) > 90 ? 'scaleX(-1) scaleY(-1)' : 'scaleX(-1)';
       if(now - smokeAt > 220){ smokeAt = now; const s = document.createElement('div'); s.className = 'smoke'; s.textContent = '💨'; s.style.left = x + 'px'; s.style.top = (y - T * .3) + 'px'; board.appendChild(s); setTimeout(() => s.remove(), 1000); }
-      if(k >= 1){ i++; t0 = now; if(i % 2 === 0) KG.tone(1100, .03, 'square', .03); }
+      if(k >= 1){ i++; t0 = now; if(i % 2 === 0) KG.tone(1100, .03, 'square', .03);
+        const cell = route[Math.floor(i / 2) - 1], g = cell && grid[cell.y][cell.x];
+        if(g && g.stop && !g.picked){ g.picked = true; const r = g.el.querySelector('.rider'); if(r) r.classList.add('gone'); KG.sfx('good'); KG.float(x, y, '+ ' + g.stop); }
+      }
       if(i < pts.length - 1) requestAnimationFrame(step); else done();
     };
     requestAnimationFrame(step);
