@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mouse Practice — Free Kids Game | Jeremy Pringle</title>
+<meta name="description" content="A free mouse skills workout for kids: hover, click, double-click, right-click, press and hold, drag and scroll. 18 levels, no ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/mouse-practice.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=4">
+<style>
+  #stage{background:radial-gradient(circle at 80% 12%,#efe8ff 0,transparent 45%),radial-gradient(circle at 12% 88%,#e6f7ee 0,transparent 45%),var(--bg)}
+  .lvl-name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;white-space:nowrap}
+  .ask{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:.5rem;
+    background:#fff;border:1px solid var(--border);border-radius:100px;padding:.5rem 1rem .5rem .55rem;font-weight:700;font-size:1rem;
+    box-shadow:0 6px 18px rgba(0,0,0,.06);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+  .ask i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--bg);font-size:1rem;flex:0 0 auto}
+  .ask.pop{animation:askPop .35s var(--spring)}
+  @keyframes askPop{from{transform:translateX(-50%) scale(.85)}to{transform:translateX(-50%) scale(1)}}
+  .progress{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:5}
+  .progress i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.1);transition:background .2s,transform .3s var(--spring)}
+  .progress i.on{background:var(--green);transform:scale(1.2)}
+
+  /* Every task piece sits on the stage by its center. */
+  .pc{position:absolute;transform:translate(-50%,-50%) scale(0);animation:pcIn .35s var(--spring) forwards;display:flex;align-items:center;justify-content:center}
+  @keyframes pcIn{to{transform:translate(-50%,-50%) scale(1)}}
+  .pc.done{animation:pcOut .3s ease-in forwards;pointer-events:none}
+  @keyframes pcOut{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+  .pc.shake{animation:pcShake .35s}
+  @keyframes pcShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
+
+  .bulb{border-radius:50%;background:#e4e4ea;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08);font-size:44%}
+  .bulb span{opacity:.45;transition:opacity .2s,transform .2s}
+  .bulb .fill{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--yellow) calc(var(--p,0)*1turn),transparent 0);opacity:.85}
+  .bulb.lit{background:var(--yellow);box-shadow:0 0 40px rgba(255,204,0,.7)}
+  .bulb.lit span{opacity:1;transform:scale(1.15)}
+
+  .btn{border-radius:22px;color:#fff;font-weight:800;box-shadow:0 10px 22px rgba(0,0,0,.14),inset 0 -6px 0 rgba(0,0,0,.14);cursor:pointer;flex-direction:column;gap:.1em;font-size:16px}
+  .btn b{font-size:2.1em;line-height:1}
+  .btn small{font-size:.8em;opacity:.9;letter-spacing:.02em}
+  .btn.half{outline:5px solid rgba(255,255,255,.95);outline-offset:3px}
+  .btn .ring{position:absolute;inset:-8px;border-radius:28px;background:conic-gradient(rgba(255,255,255,.9) calc(var(--p,0)*1turn),transparent 0);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:6px;pointer-events:none}
+
+  .dot{width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--border);font-weight:800;font-size:1.05rem;color:var(--text2);transition:background .2s,color .2s,border-color .2s}
+  .dot.next{border-color:var(--blue);color:var(--blue);animation:pcIn .35s var(--spring) forwards,dotPulse 1.2s ease-in-out .4s infinite}
+  @keyframes dotPulse{50%{box-shadow:0 0 0 10px rgba(0,113,227,.15)}}
+  .dot.got{background:var(--blue);border-color:var(--blue);color:#fff}
+  svg.trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  svg.trail line{stroke:var(--blue);stroke-width:5;stroke-linecap:round;opacity:.5}
+
+  .ball{width:var(--s);height:var(--s);border-radius:50%;cursor:grab;touch-action:none;z-index:3;box-shadow:0 10px 22px rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.14);font-size:calc(var(--s)*.45)}
+  .ball.grab{cursor:grabbing;box-shadow:0 18px 30px rgba(0,0,0,.22);animation:none;transform:translate(-50%,-50%) scale(1.08)}
+  .box{border:4px dashed currentColor;border-radius:24px;background:rgba(255,255,255,.6);font-size:.85rem;font-weight:800;align-items:flex-end;padding-bottom:8px;letter-spacing:.04em;text-transform:uppercase}
+  .box.over{background:rgba(255,255,255,.95);transform:translate(-50%,-50%) scale(1.05);animation:none}
+
+  .scrollbox{width:min(340px,82vw);height:min(300px,46vh);background:#fff;border:1px solid var(--border);border-radius:24px;overflow-y:auto;overflow-x:hidden;
+    touch-action:pan-y;box-shadow:0 10px 30px rgba(0,0,0,.08);display:block;scrollbar-width:auto}
+  .scrollbox .inner{position:relative;height:1500px}
+  .scrollbox .deco{position:absolute;font-size:30px;opacity:.55;pointer-events:none}
+  .scrollbox .find{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;
+    font-size:38px;cursor:pointer;box-shadow:0 8px 18px rgba(255,149,0,.35)}
+  .scrollbox .find.half{outline:5px solid var(--orange);outline-offset:4px}
+  .scrollbox .hint{position:sticky;top:0;display:block;text-align:center;padding:.6rem;font-weight:700;color:var(--text3);background:linear-gradient(#fff 60%,rgba(255,255,255,0));z-index:2}
+  .scrollbox .hint b{display:inline-block;animation:bob 1s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(5px)}}
+
+  .shape{cursor:pointer;width:var(--s);height:var(--s);filter:drop-shadow(0 8px 12px rgba(0,0,0,.14))}
+  .shape.circle{border-radius:50%}
+  .shape.square{border-radius:14px}
+  .shape.triangle{clip-path:polygon(50% 4%,96% 92%,4% 92%)}
+  .shape.star{clip-path:polygon(50% 2%,62% 36%,98% 38%,70% 60%,80% 96%,50% 75%,20% 96%,30% 60%,2% 38%,38% 36%)}
+  .shape.diamond{clip-path:polygon(50% 2%,96% 50%,50% 98%,4% 50%)}
+
+  .ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--text3);pointer-events:none;animation:rip .45s ease-out forwards}
+  @keyframes rip{from{transform:scale(.3);opacity:.8}to{transform:scale(1.8);opacity:0}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="ask" id="ask" hidden></div><div class="progress" id="progress"></div></main>
+<script src="kit.js?v=10"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), askEl = document.getElementById('ask');
+  const T = KG.isTouch;
+  const COLORS = ['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de', '#30b0c7'];
+  const FACES = ['⭐', '🍎', '🐞', '🎈', '🐟', '🌼', '🍪', '🐢', '🚀', '🦋'];
+  const HOLD_MS = 1000, RIGHT_HOLD_MS = 650, HOVER_MS = 450, DBL_MS = 600;
+
+  // What each task asks, worded for a mouse or a touch screen.
+  const ASK = {
+    hover:  T ? ['👆', 'Slide your finger onto the light'] : ['💡', 'Hover over the light. No clicking!'],
+    click:  T ? ['👆', 'Tap the button'] : ['🖱️', 'Click the button'],
+    dbl:    T ? ['✌️', 'Tap twice, quickly'] : ['✌️', 'Double-click the button'],
+    right:  T ? ['✋', 'Press and hold the button'] : ['👉', 'Right-click the button'],
+    hold:   T ? ['⏳', 'Hold until the ring fills'] : ['⏳', 'Hold the mouse button down until the ring fills'],
+    drag:   T ? ['✋', 'Drag the ball into the box'] : ['✋', 'Drag the ball into the box'],
+    match:  ['🎨', 'Drag the ball into the box that matches'],
+    scroll: T ? ['📜', 'Swipe up in the box to find the orange star'] : ['📜', 'Scroll down in the box to find the orange star'],
+    trail:  T ? ['🔢', 'Slide onto the dots in order: 1, 2, 3…'] : ['🔢', 'Move onto the dots in order: 1, 2, 3…'],
+    pick:   null
+  };
+  const LEVELS = [
+    { name: 'Light them up', tip: T ? 'Slide your finger onto each light and keep it there.' : 'Move the arrow onto each light and keep it still. No clicking needed!', tasks: ['hover'], size: [130, 150] },
+    { name: 'Push the buttons', tip: T ? 'Tap each button once.' : 'Move onto each button and click once.', tasks: ['click'], size: [120, 140] },
+    { name: 'Connect the dots', tip: 'Go to dot 1, then 2, then 3. A line follows you.', tasks: ['trail'], dots: 5, n: 3 },
+    { name: 'Double-click', tip: T ? 'Tap twice, quickly, on the same button.' : 'Click twice, quickly, without moving the mouse.', tasks: ['dbl'], size: [120, 140] },
+    { name: 'Press and hold', tip: T ? 'Keep your finger on the button until the ring goes all the way around.' : 'Press the mouse button and keep holding until the ring goes all the way around.', tasks: ['hold'], size: [120, 140] },
+    { name: 'Warm-up mix', tip: 'A bit of everything so far. Read the card at the top each time.', tasks: ['hover', 'click', 'dbl', 'hold'], size: [105, 125] },
+    { name: 'Right-click', tip: T ? 'Phones have no right button, so press and hold instead.' : 'The right button does different things on a computer. Press the RIGHT button on each one.', tasks: ['right'], size: [120, 140] },
+    { name: 'Drag to the box', tip: 'Press on the ball, keep holding, move it into the box, then let go.', tasks: ['drag'], size: [80, 90], box: 150 },
+    { name: 'Scroll to find it', tip: T ? 'Some boxes hold more than you can see. Swipe up inside the box to look further down.' : 'Some boxes hold more than you can see. Roll the mouse wheel, or drag the bar on the side, to look further down.', tasks: ['scroll'], n: 5 },
+    { name: 'Smaller buttons', tip: 'Smaller now. Move slowly, then click.', tasks: ['click'], size: [70, 85] },
+    { name: 'Match the colors', tip: 'Each ball goes into the box with the same color.', tasks: ['match'], size: [75, 85], box: 130 },
+    { name: 'Tricky mix', tip: 'Right-click, drag and hold, all mixed up. Read the card first!', tasks: ['right', 'drag', 'hold', 'dbl'], size: [95, 110], box: 130 },
+    { name: 'Find the shape', tip: 'Read the card and click only the shape it names.', tasks: ['pick'], size: [80, 95] },
+    { name: 'Longer dots', tip: 'More dots, closer together. Steady does it.', tasks: ['trail'], dots: 8, n: 3, dotR: 22 },
+    { name: 'Tiny box', tip: 'A smaller box this time. Drop the ball right inside.', tasks: ['drag', 'match'], size: [60, 70], box: 100 },
+    { name: 'Scroll and double-click', tip: 'Find the star, then double-click it.', tasks: ['scroll'], dbl: true, n: 5 },
+    { name: 'Speed round', tip: 'Everything, a little faster. Try to finish in under a minute!', tasks: ['hover', 'click', 'dbl', 'right', 'hold', 'drag', 'pick'], size: [85, 100], box: 120, par: 60, n: 10 },
+    { name: 'Mouse master', tip: 'The final test: small pieces and every move you know.', tasks: ['hover', 'click', 'dbl', 'right', 'hold', 'drag', 'match', 'pick', 'scroll', 'trail'], size: [65, 80], box: 110, dots: 6, dotR: 22, n: 12 }
+  ];
+  const GROUPS = [{ name: 'Warm up', from: 0, to: 6 }, { name: 'New moves', from: 6, to: 12 }, { name: 'Pro', from: 12, to: 18 }];
+
+  let level = 0, done = 0, misses = 0, per = 8, playing = false, startT = 0, task = null, raf = 0, pointer = null, lastKind = '';
+  let runStart = 0, runMiss = 0, pausedAt = 0;
+
+  KG.mount({ title: 'Mouse Practice', game: 'mouse-practice',
+    stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'miss', label: 'Misses', value: 0 }, { id: 'time', label: 'Time', value: '0s' }],
+    onRestart: intro, onPause: () => { if(playing){ playing = false; pausedAt = performance.now(); } }, onResume: () => { if(pausedAt){ startT += performance.now() - pausedAt; pausedAt = 0; playing = true; } } });
+  setInterval(() => { if(playing) KG.stat('time', Math.round((performance.now() - startT) / 1000) + 's'); }, 500);
+
+  function setProgress(){ document.getElementById('progress').innerHTML = Array.from({ length: per }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join(''); }
+  function setAsk(icon, text){ askEl.hidden = false; askEl.innerHTML = `<i>${icon}</i>${text}`; askEl.classList.remove('pop'); void askEl.offsetWidth; askEl.classList.add('pop'); }
+  function W(){ return stage.clientWidth; } function H(){ return stage.clientHeight; }
+  function spot(s, avoid){
+    // A free place for a piece of size s, away from the card at the top and the dots at the bottom.
+    const pad = s / 2 + 14, top = 110 + s / 2, bot = H() - s / 2 - 44;
+    let x, y, n = 0;
+    do { x = KG.rand(pad, W() - pad); y = KG.rand(top, Math.max(top, bot)); n++; }
+    while((avoid || []).some(o => Math.hypot(x - o.x, y - o.y) < (s + o.s) / 2 + 30) && n < 60);
+    return { x, y };
+  }
+  function miss(x, y, why){
+    misses++; runMiss++; KG.stat('miss', misses); KG.sfx('bad');
+    if(why) KG.float(x, y, why);
+  }
+  function piece(cls, x, y, html){
+    const el = document.createElement('div'); el.className = 'pc ' + cls; el.style.left = x + 'px'; el.style.top = y + 'px';
+    if(html) el.innerHTML = html; stage.appendChild(el); return el;
+  }
+  function clear(){ cancelAnimationFrame(raf); stage.querySelectorAll('.pc,svg.trail').forEach(e => e.remove()); task = null; }
+
+  function intro(){
+    stop();
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), best = KG.getBest('practice-time');
+    KG.panel({ emoji: '🕹️', title: 'Mouse Practice', text: `A workout for every mouse move: hovering, clicking, double-clicking, right-clicking, holding, dragging and scrolling. ${LEVELS.length} levels.`,
+      how: ['Read the card at the top. It says which move to make.', T ? 'On a phone, "right-click" is a long press.' : 'Some levels use the right mouse button and the scroll wheel.', 'Fewer misses earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
+      best: best ? `Best time for all levels: ${best}s` : '' });
+  }
+  function chooser(){ KG.levelMap({ emoji: '🕹️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: i => { runStart = 0; startLevel(i); }, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+
+  function startLevel(i){
+    clear(); level = i; done = 0; misses = 0; playing = true; pausedAt = 0; lastKind = '';
+    const L = LEVELS[i]; per = L.n || 8;
+    if(i === 0){ runStart = performance.now(); runMiss = 0; }
+    startT = performance.now();
+    KG.stat('level', i + 1); KG.stat('miss', 0); KG.stat('time', '0s');
+    document.getElementById('lvlName').textContent = `Level ${i + 1}: ${L.name}`;
+    setProgress(); KG.toast(L.tip);
+    setTimeout(() => { if(playing && level === i && !task) next(); }, 250);
+  }
+  function next(){
+    clear();
+    const L = LEVELS[level];
+    let kinds = L.tasks.slice();
+    if(kinds.length > 1) kinds = kinds.filter(k => k !== lastKind); // never the same move twice in a row in a mix
+    const kind = KG.pick(kinds); lastKind = kind;
+    ({ hover, click: button, dbl: button, right: button, hold: button, drag, match: drag, scroll, trail, pick })[kind](kind, L);
+  }
+  function taskDone(x, y){
+    if(!task) return;
+    const t = task; task = null; done++; setProgress();
+    KG.sfx('pop'); KG.float(x, y, '+1'); KG.track('moves', 1);
+    (t.els || []).forEach(e => e.classList.add('done'));
+    if(done >= per){ setTimeout(levelDone, 350); return; }
+    setTimeout(() => { if(playing) next(); }, 380);
+  }
+
+  /* ---------- hover: keep the pointer on the light until it fills ---------- */
+  function hover(kind, L){
+    const s = KG.rand(L.size[0], L.size[1]), p = spot(s);
+    const el = piece('bulb', p.x, p.y, `<div class="fill"></div><span>💡</span>`);
+    el.style.width = el.style.height = el.style.fontSize = s + 'px';
+    task = { kind, x: p.x, y: p.y, s, els: [el], held: 0, last: performance.now() };
+    setAsk(...ASK.hover);
+    const loop = now => {
+      if(!task || task.kind !== 'hover') return;
+      const dt = now - task.last; task.last = now;
+      const inside = playing && pointer && Math.hypot(pointer.x - task.x, pointer.y - task.y) < task.s / 2;
+      task.held = inside ? task.held + dt : Math.max(0, task.held - dt * 2);
+      el.style.setProperty('--p', Math.min(1, task.held / HOVER_MS));
+      if(task.held >= HOVER_MS){ el.classList.add('lit'); KG.sfx('tick'); taskDone(task.x, task.y - s / 2); return; }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- buttons: click, double-click, right-click and hold ---------- */
+  function button(kind, L){
+    const s = KG.rand(L.size[0], L.size[1]), p = spot(s * 1.2);
+    const word = { click: T ? 'Tap' : 'Click', dbl: T ? 'Tap 2×' : 'Click 2×', right: T ? 'Hold' : 'Right', hold: 'Hold' }[kind];
+    const el = piece('btn', p.x, p.y, `<b>${KG.pick(FACES)}</b><small>${word}</small>${kind === 'hold' || (kind === 'right' && T) ? '<div class="ring"></div>' : ''}`);
+    el.style.width = s * 1.2 + 'px'; el.style.height = s + 'px'; el.style.fontSize = Math.max(12, s / 7) + 'px';
+    el.style.background = kind === 'right' ? '#5e5ce6' : KG.pick(COLORS);
+    task = { kind, x: p.x, y: p.y, s, els: [el], taps: 0, lastTap: 0 };
+    setAsk(...ASK[kind]);
+    const me = task, need = kind === 'hold' ? HOLD_MS : RIGHT_HOLD_MS;
+    let holdStart = 0, holdRaf = 0;
+    const fill = now => {
+      if(task !== me || !holdStart) return;
+      const p = Math.min(1, (now - holdStart) / need); el.style.setProperty('--p', p);
+      if(p >= 1){ holdStart = 0; taskDone(me.x, me.y - s / 2); return; }
+      holdRaf = requestAnimationFrame(fill);
+    };
+    const letGo = () => {
+      if(task !== me || !holdStart) return;
+      const p = (performance.now() - holdStart) / need; holdStart = 0; cancelAnimationFrame(holdRaf); el.style.setProperty('--p', 0);
+      if(p < 1) miss(me.x, me.y - s / 2, 'Keep holding!');
+    };
+    el.addEventListener('contextmenu', e => {
+      e.preventDefault(); e.stopPropagation();
+      if(task !== me || !playing || T) return;
+      if(kind === 'right') taskDone(me.x, me.y - s / 2);
+      else { miss(me.x, me.y - s / 2, 'That was the right button'); shake(el); }
+    });
+    el.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      if(task !== me || !playing) return;
+      if(e.button === 2) return; // right button is handled by contextmenu
+      if(kind === 'hold' || (kind === 'right' && T)){
+        el.setPointerCapture(e.pointerId); holdStart = performance.now(); KG.sfx('tick'); holdRaf = requestAnimationFrame(fill); return;
+      }
+      if(kind === 'right'){ miss(me.x, me.y - s / 2, 'Use the RIGHT button'); shake(el); return; }
+      if(kind === 'dbl'){
+        const now = performance.now();
+        if(me.taps === 1 && now - me.lastTap < DBL_MS){ el.classList.remove('half'); taskDone(me.x, me.y - s / 2); return; }
+        me.taps = 1; me.lastTap = now; el.classList.add('half'); KG.sfx('tick');
+        setTimeout(() => { if(task === me && me.taps === 1 && performance.now() - me.lastTap >= DBL_MS){ me.taps = 0; el.classList.remove('half'); miss(me.x, me.y - s / 2, 'Faster, two clicks'); } }, DBL_MS + 50);
+        return;
+      }
+      taskDone(me.x, me.y - s / 2);
+    });
+    el.addEventListener('pointerup', letGo);
+    el.addEventListener('pointercancel', letGo);
+    el.addEventListener('lostpointercapture', letGo);
+  }
+  function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  /* ---------- drag the ball into a box (or the box with its color) ---------- */
+  function drag(kind, L){
+    const s = KG.rand(L.size[0], L.size[1]), bs = L.box || 140;
+    const pal = KG.shuffle(['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de']).slice(0, kind === 'match' ? (level >= 14 ? 3 : 2) : 1);
+    const boxes = [];
+    pal.forEach(c => {
+      const p = spot(bs, boxes);
+      const el = piece('box', p.x, p.y, kind === 'match' ? '' : 'Drop here');
+      el.style.width = el.style.height = bs + 'px'; el.style.color = c;
+      boxes.push({ el, x: p.x, y: p.y, s: bs, c });
+    });
+    const color = KG.pick(pal), bp = spot(s, boxes.map(b => ({ x: b.x, y: b.y, s: b.s + 60 })));
+    const ball = piece('ball', bp.x, bp.y, KG.pick(FACES)); ball.style.setProperty('--s', s + 'px'); ball.style.background = color;
+    task = { kind, x: bp.x, y: bp.y, s, els: [ball, ...boxes.map(b => b.el)] };
+    setAsk(...ASK[kind]);
+    const me = task; let grab = null;
+    const boxAt = (x, y) => boxes.find(b => Math.abs(x - b.x) < b.s / 2 && Math.abs(y - b.y) < b.s / 2);
+    ball.addEventListener('pointerdown', e => {
+      e.stopPropagation(); if(task !== me || !playing || e.button > 0) return;
+      const r = stage.getBoundingClientRect(); ball.setPointerCapture(e.pointerId); ball.classList.add('grab'); KG.sfx('tick');
+      grab = { dx: e.clientX - r.left - me.x, dy: e.clientY - r.top - me.y, ox: me.x, oy: me.y };
+    });
+    ball.addEventListener('pointermove', e => {
+      if(!grab) return; const r = stage.getBoundingClientRect();
+      me.x = Math.max(0, Math.min(W(), e.clientX - r.left - grab.dx)); me.y = Math.max(0, Math.min(H(), e.clientY - r.top - grab.dy));
+      ball.style.left = me.x + 'px'; ball.style.top = me.y + 'px';
+      const over = boxAt(me.x, me.y); boxes.forEach(b => b.el.classList.toggle('over', b === over));
+    });
+    const drop = () => {
+      if(!grab || task !== me) return; ball.classList.remove('grab');
+      const b = boxAt(me.x, me.y), back = grab; grab = null; boxes.forEach(x => x.el.classList.remove('over'));
+      if(b && b.c === color){ ball.style.left = b.x + 'px'; ball.style.top = b.y + 'px'; taskDone(b.x, b.y - bs / 2); return; }
+      if(b) miss(me.x, me.y - s / 2, 'Other color!');
+      else if(Math.hypot(me.x - back.ox, me.y - back.oy) > 30) miss(me.x, me.y - s / 2, 'Into a box');
+      me.x = back.ox; me.y = back.oy; ball.style.transition = 'left .3s var(--ease),top .3s var(--ease)';
+      ball.style.left = me.x + 'px'; ball.style.top = me.y + 'px'; setTimeout(() => ball.style.transition = '', 320);
+    };
+    ball.addEventListener('pointerup', drop); ball.addEventListener('pointercancel', drop);
+  }
+
+  /* ---------- scroll inside a box to find the star ---------- */
+  function scroll(kind, L){
+    const cx = W() / 2, cy = Math.max(110 + 150, (H() + 60) / 2);
+    const el = piece('scrollbox', cx, cy, '');
+    const inner = document.createElement('div'); inner.className = 'inner';
+    const DECO = ['🍃', '☁️', '🌙', '🪐', '🐚', '🌸', '🍄', '🎈', '🐟', '⚽'];
+    let html = `<span class="hint">${T ? 'Swipe up' : 'Scroll down'} <b>↓</b></span>`;
+    for(let k = 0; k < 22; k++) html += `<span class="deco" style="left:${KG.randInt(6, 80)}%;top:${KG.randInt(60, 1440)}px">${KG.pick(DECO)}</span>`;
+    const fy = KG.randInt(520 + level * 20, 1400);
+    html += `<span class="find" style="left:${KG.randInt(25, 75)}%;top:${fy}px">⭐</span>`;
+    inner.innerHTML = html; el.appendChild(inner);
+    task = { kind, x: cx, y: cy, s: 300, els: [el], taps: 0, lastTap: 0 };
+    setAsk(...ASK.scroll);
+    if(L.dbl) setTimeout(() => { if(task && task.kind === 'scroll') setAsk('✌️', T ? 'Find the star, then tap it twice' : 'Find the star, then double-click it'); }, 10);
+    const me = task, star = inner.querySelector('.find');
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    star.addEventListener('pointerdown', e => {
+      e.stopPropagation(); if(task !== me || !playing || e.button > 0) return;
+      if(!L.dbl){ taskDone(me.x, me.y - 150); return; }
+      const now = performance.now();
+      if(me.taps === 1 && now - me.lastTap < DBL_MS){ taskDone(me.x, me.y - 150); return; }
+      me.taps = 1; me.lastTap = now; star.classList.add('half'); KG.sfx('tick');
+      setTimeout(() => { if(task === me && me.taps === 1 && performance.now() - me.lastTap >= DBL_MS){ me.taps = 0; star.classList.remove('half'); } }, DBL_MS + 50);
+    });
+  }
+
+  /* ---------- connect the dots in order by moving over them ---------- */
+  function trail(kind, L){
+    const n = L.dots || 5, r = L.dotR || 23, pts = [];
+    for(let k = 0; k < n; k++){
+      const p = spot(r * 2 + (n > 6 ? 10 : 40), pts.map(q => ({ x: q.x, y: q.y, s: r * 2 + (n > 6 ? 10 : 40) })));
+      pts.push(p);
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'trail'); stage.appendChild(svg);
+    const dots = pts.map((p, k) => { const el = piece('dot', p.x, p.y, k + 1); el.style.width = el.style.height = r * 2 + 'px'; return el; });
+    dots[0].classList.add('next');
+    task = { kind, x: pts[0].x, y: pts[0].y, s: r * 2, els: dots, at: 0 };
+    setAsk(...ASK.trail);
+    const me = task;
+    const loop = () => {
+      if(task !== me) return;
+      if(playing && pointer){
+        const p = pts[me.at];
+        if(Math.hypot(pointer.x - p.x, pointer.y - p.y) < r + 6){
+          dots[me.at].classList.remove('next'); dots[me.at].classList.add('got'); KG.sfx('tick');
+          if(me.at > 0){
+            const a = pts[me.at - 1], ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y); ln.setAttribute('x2', p.x); ln.setAttribute('y2', p.y); svg.appendChild(ln);
+          }
+          me.at++;
+          if(me.at >= n){ setTimeout(() => svg.remove(), 300); taskDone(p.x, p.y - r); return; }
+          dots[me.at].classList.add('next');
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- click only the shape the card names ---------- */
+  const SHAPES = ['circle', 'square', 'triangle', 'star', 'diamond'];
+  const NAMED = [['red', '#ff3b30'], ['blue', '#0071e3'], ['green', '#34c759'], ['orange', '#ff9500'], ['purple', '#af52de']];
+  function pick(kind, L){
+    const count = level >= 16 ? 6 : 4, used = new Set(), items = [];
+    while(items.length < count){
+      const sh = KG.pick(SHAPES), co = KG.pick(NAMED), key = sh + co[0];
+      if(used.has(key)) continue; used.add(key);
+      const s = KG.rand(L.size[0], L.size[1]), p = spot(s, items);
+      const el = piece('shape ' + sh, p.x, p.y, ''); el.style.setProperty('--s', s + 'px'); el.style.background = co[1];
+      items.push({ el, x: p.x, y: p.y, s, name: `${co[0]} ${sh}` });
+    }
+    const goal = KG.pick(items);
+    task = { kind, x: goal.x, y: goal.y, s: goal.s, els: items.map(i => i.el) };
+    setAsk('🔎', `${T ? 'Tap' : 'Click'} the ${goal.name}`);
+    const me = task;
+    items.forEach(it => it.el.addEventListener('pointerdown', e => {
+      e.stopPropagation(); if(task !== me || !playing || e.button > 0) return;
+      if(it === goal) taskDone(it.x, it.y - it.s / 2);
+      else { miss(it.x, it.y - it.s / 2, `That's the ${it.name}`); shake(it.el); }
+    }));
+  }
+
+  /* ---------- the pointer, for hover and dots ---------- */
+  const where = e => { const r = stage.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  stage.addEventListener('pointermove', where);
+  stage.addEventListener('pointerdown', e => {
+    where(e);
+    if(!playing || KG.panelOpen() || !task) return;
+    // A click on empty space is a miss, except while hovering or tracing, where clicks don't matter.
+    if(task.kind === 'hover' || task.kind === 'trail' || e.target.closest('.pc')) return;
+    const d = document.createElement('div'); d.className = 'ripple'; d.style.left = pointer.x + 'px'; d.style.top = pointer.y + 'px';
+    stage.appendChild(d); setTimeout(() => d.remove(), 500);
+    miss(pointer.x, pointer.y - 20);
+  });
+  stage.addEventListener('pointerleave', () => { pointer = null; });
+  stage.addEventListener('pointerup', e => { if(e.pointerType === 'touch') pointer = null; });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+
+  function levelDone(){
+    playing = false; pausedAt = 0; clear(); askEl.hidden = true;
+    const L = LEVELS[level], secs = Math.round((performance.now() - startT) / 1000);
+    let n = misses <= 1 ? 3 : misses <= 4 ? 2 : 1;
+    if(L.par && secs > L.par) n = Math.max(1, n - 1);
+    const stars = '⭐'.repeat(n), b = KG.best('mp-L' + level, secs, false);
+    KG.stars('L' + level, n); KG.xp(20 + level * 2 + per, `level ${level + 1}`);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(level === LEVELS.length - 1){ finish(); return; }
+    KG.sfx('good');
+    const tipMore = n < 3 ? (L.par && secs > L.par ? ` Finish in ${L.par}s with few misses for 3 stars.` : ` Miss fewer for ${n + 1} stars.`) : '';
+    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`,
+      text: `${secs} seconds, ${misses} ${misses === 1 ? 'miss' : 'misses'}.${b.isNew ? ' New best time!' : ''}${tipMore} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function finish(){
+    const full = runStart > 0, secs = Math.round((performance.now() - runStart) / 1000);
+    const b = full ? KG.best('practice-time', secs, false) : { isNew: false, best: KG.getBest('practice-time') };
+    KG.sfx('win'); KG.confetti(); KG.badge('practice-done'); KG.xp(50, 'every level');
+    KG.panel({ emoji: '🏆', wait: 1500, title: `Mouse master! All ${LEVELS.length} done`,
+      text: `${full ? `All levels in ${secs} seconds with ${runMiss} misses.` : 'You can hover, click, double-click, right-click, hold, drag and scroll.'}${b.isNew ? ' That\'s a new best time!' : ''} Go back for 3 stars on every level.`,
+      buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Start from level 1', alt: true, onClick: () => startLevel(0) }],
+      best: b.best !== null && b.best !== undefined ? `Best time: ${b.best}s` : '' });
+  }
+  function stop(){ playing = false; clear(); askEl.hidden = true; document.getElementById('lvlName').textContent = ''; done = 0; setProgress(); }
+  intro();
+})();
+</script>
+</body>
+</html>

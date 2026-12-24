@@ -148,7 +148,9 @@
     'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 },
     'train-tracks':     { name: 'Train Tracks', emoji: '🚂', stars: 45 },
     'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 },
-    'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 }
+    'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 },
+    'mouse-practice':   { name: 'Mouse Practice',  emoji: '🕹️', stars: 54 },
+    'toddler-mouse':    { name: 'Toddler Mouse',   emoji: '🧸', stars: 18 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -181,7 +183,9 @@
     { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear every wave in Keyboard Jab' },
     { id: 'train-done',  emoji: '🚂', name: 'Engineer',         how: 'Build all 15 Train Tracks' },
     { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 15 Picture Puzzles' },
-    { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 15 Typing Races in the top 3' }
+    { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 15 Typing Races in the top 3' },
+    { id: 'practice-done', emoji: '🕹️', name: 'Mouse master',   how: 'Finish all 18 Mouse Practice levels' },
+    { id: 'toddler-stickers', emoji: '📒', name: 'Sticker book', how: 'Collect all 30 Toddler Mouse stickers' }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -246,7 +250,9 @@
     { id: 'sand',    ev: 'sand',    n: 2,   text: 'Make 2 sand pictures', game: 'sand' },
     { id: 'tracks',  ev: 'tracks',  n: 3,   text: 'Build 3 train tracks', game: 'train-tracks' },
     { id: 'pieces',  ev: 'pieces',  n: 40,  text: 'Place 40 puzzle pieces', game: 'picture-puzzles' },
-    { id: 'races',   ev: 'races',   n: 3,   text: 'Finish 3 typing races', game: 'typing-race' }
+    { id: 'races',   ev: 'races',   n: 3,   text: 'Finish 3 typing races', game: 'typing-race' },
+    { id: 'moves',   ev: 'moves',   n: 30,  text: 'Do 30 mouse moves', game: 'mouse-practice' },
+    { id: 'scenes',  ev: 'scenes',  n: 3,   text: 'Finish 3 toddler games', game: 'toddler-mouse' }
   ];
   const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
   // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.
