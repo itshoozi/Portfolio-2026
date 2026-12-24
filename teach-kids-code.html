@@ -13,6 +13,26 @@
     <link rel="canonical" href="https://jeremypringle.com/teach-kids-code">
     <meta name="twitter:card" content="summary_large_image">
 
+<meta name="theme-color" content="#f5f5f7">
+<script>
+// Dark mode for this page. It shares one setting with the games: it follows the
+// device until someone taps the moon button, then remembers their choice.
+(function(){
+  var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function get(){ try{ return JSON.parse(localStorage.getItem('kg:theme')) || 'auto'; }catch(e){ return 'auto'; } }
+  function isDark(){ var t = get(); return t === 'dark' || (t === 'auto' && !!(mq && mq.matches)); }
+  function apply(){
+    var d = isDark(); document.documentElement.classList.toggle('kg-dark', d);
+    var m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? '#181c3c' : '#f5f5f7';
+    var b = document.getElementById('tkcTheme'); if(b){ b.setAttribute('aria-pressed', d); b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); }
+  }
+  window.tkcToggleTheme = function(){ try{ localStorage.setItem('kg:theme', JSON.stringify(isDark() ? 'light' : 'dark')); }catch(e){} apply(); };
+  window.tkcApplyTheme = apply;
+  if(mq && mq.addEventListener) mq.addEventListener('change', apply);
+  addEventListener('storage', function(e){ if(e.key === 'kg:theme') apply(); });
+  apply();
+})();
+</script>
     <!-- Fonts & Styles -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -573,6 +593,58 @@
     .modal-container { border-radius: 0; height: 100vh; height: 100dvh; max-height: 100dvh; }
     .modal-info-side { padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   }
+  /* DARK MODE: deep navy and soft purple, matching the games. */
+  .tkc-theme { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--res-border); background: var(--res-card);
+    color: var(--res-text); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent; transition: transform .2s var(--spring-sm), background .2s; padding: 0; }
+  .tkc-theme svg { width: 18px; height: 18px; }
+  .tkc-theme .sun, html.kg-dark .tkc-theme .moon { display: none; }
+  html.kg-dark .tkc-theme .sun { display: block; }
+  @media (hover:hover){ .tkc-theme:hover { transform: rotate(-12deg) scale(1.06); } }
+  .tkc-theme:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .res-nav-r { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+  nav.scrolled .tkc-theme { width: 34px; height: 34px; }
+  @media (max-width: 600px) { .tkc-theme { width: 34px; height: 34px; } .res-nav-r { gap: .4rem; } }
+  @media (max-width: 400px) { .res-nav .nav-cta { padding: 0 .8rem; } .res-nav-l { gap: .45rem; } }
+
+  html.kg-dark {
+    color-scheme: dark;
+    --res-bg: #181c3c; --res-card: #232a52; --res-text: #eef0ff; --res-text2: #c4c8ee;
+    --res-border: rgba(255,255,255,0.09); --blue: #4c9cff; --modal-bg: rgba(35,42,82,0.96);
+    --bg: #181c3c; --surface: #232a52; --surface2: #262d57; --surface3: #2c3462;
+    --text: #eef0ff; --text2: rgba(238,240,255,0.72); --text3: rgba(238,240,255,0.5);
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14); --border3: rgba(255,255,255,0.2);
+    background: #181c3c;
+  }
+  html.kg-dark body.light-mode {
+    background: radial-gradient(900px 520px at 12% -6%, rgba(98,84,214,.32), transparent 65%) no-repeat,
+                radial-gradient(800px 480px at 105% 18%, rgba(40,120,200,.22), transparent 65%) no-repeat, var(--res-bg);
+  }
+  html.kg-dark .res-nav { background: rgba(24,28,60,0.82); }
+  @media (pointer:coarse) { html.kg-dark .res-nav { background: rgba(24,28,60,0.96); } }
+  html.kg-dark nav.res-nav.scrolled { background: rgba(35,42,82,0.9); border-color: rgba(255,255,255,0.08); box-shadow: 0 8px 32px rgba(0,0,0,0.35); }
+  html.kg-dark .res-nav .nav-back { background: rgba(255,255,255,0.07); color: var(--res-text2); }
+  html.kg-dark .res-warning { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.07); }
+  html.kg-dark .vcat-chip[aria-selected="true"] { color: var(--res-bg); }
+  @media (hover:hover){ html.kg-dark .vcat-chip:hover { border-color: rgba(255,255,255,.28); } }
+  html.kg-dark .res-card { box-shadow: 0 6px 24px rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.05); }
+  @media (hover:hover){ html.kg-dark .res-card:hover { box-shadow: 0 30px 60px rgba(0,0,0,0.45); } }
+  html.kg-dark .res-tag { background: rgba(76,156,255,0.14); }
+  html.kg-dark .res-thumb[style*="#fff"] { background: #2b3262 !important; }
+  html.kg-dark .res-thumb[style*="--res-bg"] { background: linear-gradient(160deg, #2f2b6e, #1e2550) !important; }
+  html.kg-dark .modal-container, html.kg-dark .modal-info-side { background: var(--res-card); }
+  html.kg-dark .vm-close { background: var(--res-card); color: var(--res-text); box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+  @media (hover:hover){ html.kg-dark .vm-close:hover { background: #2c3462; } }
+  html.kg-dark .vm-close svg { stroke: var(--res-text); }
+  html.kg-dark .vm-back, html.kg-dark .modal-link-btn { color: var(--res-bg); }
+  @media (hover:hover){ html.kg-dark .vm-back:hover { background: #fff; } }
+  html.kg-dark .vm-back svg { stroke: var(--res-bg); }
+  html.kg-dark .modal-link-btn.alt { background: rgba(255,255,255,0.08); color: var(--res-text); }
+  html.kg-dark .modal-link-btn.local, html.kg-dark .res-local { color: #fff; }
+  html.kg-dark .kg-strip { background: var(--res-card); color: var(--res-text); border-color: rgba(255,255,255,.06); box-shadow: 0 6px 24px rgba(0,0,0,.28); }
+  html.kg-dark .kg-strip .t small { color: var(--res-text2); }
+  html.kg-dark .kg-strip .xp { background: rgba(255,255,255,.1); }
+  html.kg-dark .kg-strip .go { color: var(--blue); }
 </style>
 
 </head>
@@ -587,8 +659,12 @@
     </a>
     <a href="index.html#work" class="nav-back" aria-label="All work"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nb-t">All work</span></a>
   </div>
-  <a href="mailto:hey@jeremypringle.com" class="nav-cta">Say Hello</a>
+  <div class="res-nav-r">
+    <button class="tkc-theme" id="tkcTheme" type="button" onclick="tkcToggleTheme()" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <a href="mailto:hey@jeremypringle.com" class="nav-cta">Say Hello</a>
+  </div>
 </nav>
+<script>tkcApplyTheme();</script>
 
 <header class="res-hero">
   <div class="hero-brand" style="justify-content:center; margin-bottom: 2rem;">Resource Hub <span>/ 2026</span></div>

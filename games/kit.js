@@ -39,10 +39,33 @@
   // Sound has three settings: music and sounds, sounds only, or quiet.
   let soundMode = store.get('sound', store.get('muted', false) ? 'off' : 'all');
   let muted = soundMode === 'off';
+  // iPhones mute web sounds when the ring switch is on silent. Marking the sound as
+  // "playback" (like a video) lets the game be heard; the speaker button still mutes it.
+  function playback(){ try{ if(navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }catch(e){} }
   function ac(){
-    if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ctx = new C(); }
-    if(ctx.state === 'suspended') ctx.resume();
+    if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; playback(); ctx = new C(); }
+    if(ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume().catch(() => {});
     return ctx;
+  }
+  // Older iPhones have no audioSession: a silent looping clip moves sound off the ring switch.
+  const SILENT = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  let silentEl = null, woke = false;
+  const oldIOS = () => !navigator.audioSession && /iP(hone|ad|od)/.test(navigator.userAgent) || (!navigator.audioSession && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function wake(c){
+    playback();
+    // One silent sample inside the tap tells iOS that sound is allowed from now on.
+    try{ const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); }catch(e){}
+    if(oldIOS() && !silentEl){ try{ silentEl = new Audio(SILENT); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); silentEl.play().catch(() => {}); }catch(e){} }
+    woke = true;
+  }
+  // Runs on every tap and key press: cheap once sound is running, and it brings the
+  // sound back if the phone paused it (a call, the lock screen, another app).
+  function unlockAudio(){
+    if(muted && woke) return;
+    const c = ac(); if(!c) return;
+    if(!woke || c.state !== 'running') wake(c);
+    if(c.state !== 'running') c.resume().then(() => musicStart()).catch(() => {});
+    musicStart();
   }
   function tone(freq, dur, type = 'sine', vol = .18, when = 0, slideTo){
     const c = ac(); if(!c || muted) return;
@@ -88,7 +111,7 @@
     music.on = true;
     if(!music.gain){ music.gain = c.createGain(); music.gain.connect(c.destination); }
     music.gain.gain.cancelScheduledValues(c.currentTime);
-    music.gain.gain.setValueAtTime(0.0001, c.currentTime); music.gain.gain.exponentialRampToValueAtTime(1, c.currentTime + 2.5);
+    music.gain.gain.setValueAtTime(0.0001, c.currentTime); music.gain.gain.exponentialRampToValueAtTime(1.7, c.currentTime + 2.5);
     music.next = c.currentTime + .1; newTune();
     clearInterval(music.timer); music.timer = setInterval(schedule, 100); schedule();
   }
@@ -96,7 +119,10 @@
     if(!music.on) return; music.on = false; clearInterval(music.timer);
     const c = ctx; if(c && music.gain){ music.gain.gain.cancelScheduledValues(c.currentTime); music.gain.gain.setValueAtTime(music.gain.gain.value || .5, c.currentTime); music.gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + .4); }
   }
-  document.addEventListener('visibilitychange', () => { if(document.hidden) musicStop(); else if(ctx && ctx.state !== 'closed') musicStart(); });
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){ musicStop(); if(silentEl) silentEl.pause(); }
+    else { if(silentEl) silentEl.play().catch(() => {}); if(ctx && ctx.state !== 'closed') musicStart(); }
+  });
   KG.music = on => on ? musicStart() : musicStop();
 
   const SFX = {
@@ -140,7 +166,7 @@
       soundMode = { all: 'fx', fx: 'off', off: 'all' }[soundMode] || 'all';
       muted = soundMode === 'off'; store.set('sound', soundMode); store.set('muted', muted);
       $('#kg-sound').innerHTML = soundIcon();
-      if(soundMode === 'all') musicStart(); else musicStop();
+      unlockAudio(); if(soundMode === 'all') musicStart(); else musicStop();
       if(!muted) KG.sfx('tick');
       KG.toast({ all: '🎵 Music and sounds on', fx: '🔈 Sounds on, music off', off: '🔇 All quiet' }[soundMode]);
     };
@@ -151,8 +177,8 @@
     const fb = $('#kg-full');
     if(fb) fb.onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
     // Unlock audio on the first touch or key press (browsers block sound before that).
-    const unlock = () => { ac(); musicStart(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
-    addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+    // iPhones only allow sound from touchend and click, not pointerdown, so listen for all of them.
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(e => addEventListener(e, unlockAudio, { capture: true, passive: true }));
     breakWatch(opts);
   };
 
