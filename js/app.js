@@ -437,6 +437,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </div>
       </div>
+      <button class="lb-nav lb-prev" type="button" aria-label="Previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="lb-nav lb-next" type="button" aria-label="Next picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <div class="lb-count" aria-live="polite"></div>
       <div class="lb-hint">Click the picture to zoom · Drag to pan · Click outside to close</div>
     `;
     document.body.appendChild(overlay);
@@ -444,6 +447,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const lbImg = overlay.querySelector('.lb-img');
     const lbClose = overlay.querySelector('#lbClose');
     const lbDownload = overlay.querySelector('#lbDownload');
+    const lbStage = overlay.querySelector('.lb-stage');
+    const lbPrev = overlay.querySelector('.lb-prev');
+    const lbNext = overlay.querySelector('.lb-next');
+    const lbCount = overlay.querySelector('.lb-count');
+    let group = [], idx = 0, sliding = false;
 
     let scale = 1, panX = 0, panY = 0, dragging = false, startX = 0, startY = 0;
 
@@ -456,12 +464,38 @@ document.addEventListener('DOMContentLoaded', () => {
       applyTransform();
     };
 
-    const openLightbox = (src, alt) => {
+    const setImage = (src, alt) => {
       lbImg.src = src;
       lbImg.alt = alt || '';
       lbDownload.href = src;
       lbDownload.download = (alt || 'image').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase() || 'image';
       resetZoom();
+      const many = group.length > 1;
+      overlay.classList.toggle('lb-many', many);
+      lbCount.textContent = many ? `${idx + 1} / ${group.length}` : '';
+    };
+
+    // Pictures that sit together (a row of phones, a grid, or failing that
+    // the same section) form a gallery you can swipe or arrow through.
+    const isShown = el => el.offsetParent !== null && el.getClientRects().length > 0;
+    const groupFor = (img) => {
+      const tight = img.closest('.phone-row, .case-img-grid, .tv-grid, .store-row');
+      const wide = img.closest('.prose-section, section, .case-body');
+      for (const box of [tight, wide]) {
+        if (!box) continue;
+        const list = [...box.querySelectorAll('img.lb-zoomable')].filter(isShown);
+        if (list.length > 1) return list;
+      }
+      return [img];
+    };
+
+    const openLightbox = (src, alt, img) => {
+      group = img ? groupFor(img) : [];
+      idx = Math.max(0, group.indexOf(img));
+      setImage(src, alt);
+      lbStage.style.transition = 'none';
+      lbStage.style.transform = '';
+      lbStage.style.opacity = '';
       overlay.classList.add('active');
       document.body.classList.add('modal-open');
     };
@@ -485,14 +519,72 @@ document.addEventListener('DOMContentLoaded', () => {
       img.classList.add('lb-zoomable');
       img.addEventListener('click', (e) => {
         e.stopPropagation();
-        openLightbox(img.currentSrc || img.src, img.alt);
+        openLightbox(img.currentSrc || img.src, img.alt, img);
       });
     });
+
+    // Slide the current picture out and the next one in from the other side.
+    const go = (dir) => {
+      if (group.length < 2 || sliding) return;
+      sliding = true;
+      idx = (idx + dir + group.length) % group.length;
+      const next = group[idx];
+      const ease = 'transform .24s cubic-bezier(.4,0,.2,1), opacity .24s ease';
+      lbStage.style.transition = ease;
+      lbStage.style.transform = `translateX(${-dir * 35}%)`;
+      lbStage.style.opacity = '0';
+      setTimeout(() => {
+        setImage(next.currentSrc || next.src, next.alt);
+        const slideIn = () => {
+          lbStage.style.transition = 'none';
+          lbStage.style.transform = `translateX(${dir * 35}%)`;
+          void lbStage.offsetWidth;
+          lbStage.style.transition = ease;
+          lbStage.style.transform = '';
+          lbStage.style.opacity = '';
+          setTimeout(() => { sliding = false; }, 250);
+        };
+        (lbImg.decode ? lbImg.decode() : Promise.resolve()).catch(() => {}).then(slideIn);
+      }, 220);
+    };
+    lbPrev.addEventListener('click', (e) => { e.stopPropagation(); go(-1); });
+    lbNext.addEventListener('click', (e) => { e.stopPropagation(); go(1); });
+
+    // Swipe side to side when the picture isn't zoomed. The picture follows
+    // the finger, and a short swipe springs back.
+    let swX = 0, swY = 0, swiping = false, swDx = 0;
+    lbStage.addEventListener('pointerdown', (e) => {
+      if (scale !== 1 || group.length < 2 || sliding) return;
+      swiping = true; swX = e.clientX; swY = e.clientY; swDx = 0;
+      lbStage.style.transition = 'none';
+    });
+    lbStage.addEventListener('pointermove', (e) => {
+      if (!swiping) return;
+      swDx = e.clientX - swX;
+      if (Math.abs(swDx) > 6) moved = true;
+      lbStage.style.transform = `translateX(${swDx}px)`;
+      lbStage.style.opacity = String(Math.max(0.4, 1 - Math.abs(swDx) / 600));
+    });
+    const endSwipe = (e) => {
+      if (!swiping) return;
+      swiping = false;
+      const dy = e && e.clientY != null ? Math.abs(e.clientY - swY) : 0;
+      if (Math.abs(swDx) > 50 && Math.abs(swDx) > dy) { go(swDx < 0 ? 1 : -1); return; }
+      lbStage.style.transition = 'transform .2s ease, opacity .2s ease';
+      lbStage.style.transform = '';
+      lbStage.style.opacity = '';
+    };
+    lbStage.addEventListener('pointerup', endSwipe);
+    lbStage.addEventListener('pointercancel', endSwipe);
+    lbStage.addEventListener('pointerleave', endSwipe);
 
     lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
     lbDownload.addEventListener('click', (e) => e.stopPropagation());
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && overlay.classList.contains('active')) closeLightbox();
+      if (!overlay.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'ArrowLeft') go(-1);
     });
 
     // One tap handler for the whole viewer. It checks where the tap landed
@@ -500,7 +592,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // picture closes the viewer and only a tap on the picture zooms.
     let moved = false, downX = 0, downY = 0;
     overlay.addEventListener('click', (e) => {
-      if (!overlay.classList.contains('active') || e.target.closest('.lb-bar')) return;
+      if (!overlay.classList.contains('active') || e.target.closest('.lb-bar, .lb-nav')) return;
       if (moved) { moved = false; return; }
       const r = lbImg.getBoundingClientRect();
       const onImage = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;

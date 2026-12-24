@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>SocialFlow: AI Social Media for Small Businesses | Jeremy Pringle</title>
-<meta name="description" content="SocialFlow learns how a small business writes, drafts a month of posts across 13 platforms and lets the owner approve each one. Designed and built by Jeremy Pringle.">
+<title>SocialFlow: Social Media That Plans Before It Writes | Jeremy Pringle</title>
+<meta name="description" content="SocialFlow picks when each post should go out from a brand&#x27;s own results, writes in its voice, checks every draft and waits for the owner&#x27;s yes. Designed and built by Jeremy Pringle.">
 <meta name="author" content="Jeremy Pringle">
 <link rel="canonical" href="https://jeremypringle.com/socialflow">
 <meta property="og:type" content="article">
-<meta property="og:title" content="SocialFlow: your brand, posting itself">
-<meta property="og:description" content="SocialFlow learns how a small business writes, drafts a month of posts across 13 platforms and lets the owner approve each one. Designed and built by Jeremy Pringle.">
+<meta property="og:title" content="SocialFlow: it plans the week before it writes a word">
+<meta property="og:description" content="SocialFlow picks when each post should go out from a brand&#x27;s own results, writes in its voice, checks every draft and waits for the owner&#x27;s yes. Designed and built by Jeremy Pringle.">
 <meta property="og:url" content="https://jeremypringle.com/socialflow">
 <meta property="og:image" content="https://jeremypringle.com/img/projects/socialflow-home.jpg">
 <meta property="og:site_name" content="Jeremy Pringle">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SocialFlow: your brand, posting itself">
-<meta name="twitter:description" content="SocialFlow learns how a small business writes, drafts a month of posts across 13 platforms and lets the owner approve each one. Designed and built by Jeremy Pringle.">
+<meta name="twitter:title" content="SocialFlow: it plans the week before it writes a word">
+<meta name="twitter:description" content="SocialFlow picks when each post should go out from a brand&#x27;s own results, writes in its voice, checks every draft and waits for the owner&#x27;s yes. Designed and built by Jeremy Pringle.">
 <meta name="twitter:image" content="https://jeremypringle.com/img/projects/socialflow-home.jpg">
 <link rel="icon" type="image/x-icon" href="img/bitmoji.png">
 <script type="application/ld+json">{
@@ -30,14 +30,14 @@
     {
       "@type": "Article",
       "@id": "https://jeremypringle.com/socialflow#article",
-      "headline": "SocialFlow: your brand, posting itself",
-      "description": "SocialFlow learns how a small business writes, drafts a month of posts across 13 platforms and lets the owner approve each one. Designed and built by Jeremy Pringle.",
+      "headline": "SocialFlow: it plans the week before it writes a word",
+      "description": "SocialFlow picks when each post should go out from a brand's own results, writes in its voice, checks every draft and waits for the owner's yes. Designed and built by Jeremy Pringle.",
       "author": {
         "@id": "https://jeremypringle.com/#person"
       },
       "dateModified": "2026-12-24",
       "image": "https://jeremypringle.com/img/projects/socialflow-home.jpg",
-      "about": "AI social media scheduling"
+      "about": "AI social media planning and scheduling"
     }
   ]
 }</script>
@@ -45,9 +45,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=26">
+<link rel="stylesheet" href="css/style.css?v=27">
 <style>
   .case-h1 em{color:#8b5cf6;font-style:italic}
+  .sf-slot{margin:2.5rem 0;border-radius:22px;background:#0f0d1a;color:#F5F5F7;padding:clamp(1.25rem,4vw,2rem);position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(30,20,60,.22)}
+  .sf-slot::before{content:'';position:absolute;inset:-50% -10% auto 40%;height:130%;background:radial-gradient(circle,rgba(139,92,246,.38),transparent 65%);pointer-events:none}
+  .sf-slot>*{position:relative}
+  .sf-s-top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+  .sf-chip{font:600 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;padding:.45rem .65rem;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(235,235,245,.85)}
+  .sf-chip.on{background:#8b5cf6;color:#fff}
+  .sf-s-time{font:700 clamp(1.5rem,5vw,2.1rem)/1.1 'Geist',sans-serif;letter-spacing:-.02em;margin-bottom:.35rem}
+  .sf-s-sub{color:rgba(235,235,245,.6);margin-bottom:1.25rem;font-size:.95rem}
+  .sf-why{border-top:1px solid rgba(255,255,255,.1);padding-top:1rem}
+  .sf-why-h{font:600 .7rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa;margin-bottom:.75rem}
+  .sf-why ul{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
+  .sf-why li{padding-left:1.4rem;position:relative;font-size:.95rem;line-height:1.5;color:rgba(235,235,245,.9)}
+  .sf-why li::before{content:'';position:absolute;left:0;top:.55em;width:.5rem;height:.5rem;border-radius:50%;background:#8b5cf6}
 
 </style>
 </head>
@@ -76,26 +89,26 @@
       <div class="tag-dot" style="background:#8b5cf6"></div>
       <span>SaaS · AI · Social Media</span>
     </div>
-    <h1 class="case-h1">Your brand,<br><em>posting itself.</em></h1>
-    <p class="case-sub">SocialFlow is a social media tool for small businesses. It learns how a brand writes from a few of its posts, drafts a month of content across platforms, and lets the owner review and approve every post before it goes out.</p>
+    <h1 class="case-h1">It plans the week<br><em>before it writes a word.</em></h1>
+    <p class="case-sub">SocialFlow is a social media tool for small businesses. It decides when each post should go out from the brand&#39;s own results, writes in the brand&#39;s voice, checks every draft before the owner sees it and waits for a yes before anything posts.</p>
     <div class="case-meta-row">
       <div class="case-meta"><span class="case-meta-label">Client</span><span class="case-meta-val">My own product</span></div>
       <div class="case-meta"><span class="case-meta-label">Role</span><span class="case-meta-val">Founder, design and development</span></div>
-      <div class="case-meta"><span class="case-meta-label">Scope</span><span class="case-meta-val">Web app, AI drafting, scheduling, billing</span></div>
+      <div class="case-meta"><span class="case-meta-label">Scope</span><span class="case-meta-val">Planning, AI writing, review, inbox, publishing</span></div>
       <div class="case-meta"><span class="case-meta-label">Status</span><span class="case-meta-val">Live, early access</span></div>
     </div>
   </div>
 </header>
 
 <div class="stat-banner" role="region" aria-label="Key facts">
-  <div class="stat-cell"><span class="stat-num" style="color:#8b5cf6">13</span><span class="stat-lbl">Platforms from<br>one workflow</span></div>
-  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">3 posts</span><span class="stat-lbl">To learn how<br>a brand writes</span></div>
-  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">No signup</span><span class="stat-lbl">Try the demo<br>without an account</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:#8b5cf6">Time first</span><span class="stat-lbl">Every slot is chosen<br>before a post is written</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">30 days</span><span class="stat-lbl">For a past post&#39;s weight<br>to drop by half</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">13</span><span class="stat-lbl">Platforms from<br>one workflow</span></div>
   <div class="stat-cell"><span class="stat-num" style="color:var(--text)">Approve first</span><span class="stat-lbl">Nothing posts<br>without a yes</span></div>
 </div>
 
 <div class="case-top-img reveal">
-  <img width="1389" height="868" decoding="async" src="img/projects/socialflow-home.jpg" alt="SocialFlow home page: Your brand, posting itself">
+  <img width="1389" height="868" decoding="async" src="img/projects/socialflow-home.jpg" alt="SocialFlow home page">
 </div>
 
 <main class="case-body" id="main-content">
@@ -103,29 +116,72 @@
   <div class="prose-section reveal">
     <div class="prose-sidebar"><div class="section-label">The Problem</div><div class="section-num">01</div></div>
     <div class="prose-content">
-      <h2>Small businesses know they should post. They don&#39;t have the hours.</h2>
-      <p>A restaurant owner, a fitness studio or a solo consultant can tell you exactly what makes them different. Turning that into a steady stream of posts on every platform is a part-time job most of them can&#39;t take on, and generic AI tools make everyone sound the same.</p>
+      <h2>Most AI tools write first and figure out the timing later</h2>
+      <p>A typical AI posting tool writes a pile of posts, then drops them into &quot;best times&quot; taken from a blog post about everyone else. The posts sound like every other brand, they sometimes invent details, and the owner has no idea why anything went out when it did.</p>
+      <p>A bakery doesn&#39;t need more words. It needs the right post, at the time its own customers are looking, sounding like the person behind the counter.</p>
 
     </div>
   </div>
 
   <div class="prose-section reveal">
-    <div class="prose-sidebar"><div class="section-label">The Build</div><div class="section-num">02</div></div>
+    <div class="prose-sidebar"><div class="section-label">Plan First</div><div class="section-num">02</div></div>
     <div class="prose-content">
-      <h2>Brand voice first, then a calendar</h2>
-      <p>SocialFlow starts by reading a brand&#39;s existing posts and website and building a voice profile: the words, sentence lengths and emoji that make it sound like them. From there it drafts posts for each platform&#39;s format and suggests times to post. The owner reviews each draft as a card and approves, edits or reschedules it.</p>
-      <p>A public demo lets anyone pick a business type, describe what they sell, choose platforms and get three sample posts, with no account needed.</p>
+      <h2>The calendar comes before the copy</h2>
+      <p>SocialFlow builds the week&#39;s plan before any post is written. Each slot gets a platform, a time, a format and a theme, and every pick comes with a plain reason the owner can read under &quot;Why this time?&quot;</p>
+      <p>Times are scored on a 7-day by 24-hour grid built from the brand&#39;s own posts. Recent results count most: a post from 30 days ago counts half as much as one from today. Until a brand has about eight scored posts, the plan leans on what&#39;s normal for each platform, and then the brand&#39;s own data takes over. It also tries a few busy times the brand rarely uses, avoids inviting people in on days the business is closed and plans around dates coming up.</p>
+      <div class="sf-slot reveal" role="img" aria-label="Example SocialFlow plan slot with the reasons it picked that time">
+        <div class="sf-s-top"><span class="sf-chip on">Instagram</span><span class="sf-chip">Reel</span><span class="sf-chip">Behind the counter</span></div>
+        <div class="sf-s-time">Friday, 7:00 PM</div>
+        <div class="sf-s-sub">Planned before a word is written</div>
+        <div class="sf-why">
+          <div class="sf-why-h">Why this time?</div>
+          <ul>
+            <li>Your Instagram posts on Friday evenings do better than your usual post, mostly based on your own results.</li>
+            <li>Reels do better than your typical Instagram post.</li>
+            <li>In the lead-up to Valentine&#39;s Day.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="shot-note">An example slot for a made-up bakery, worded the way SocialFlow explains its picks.</p>
+
+    </div>
+  </div>
+
+  <div class="prose-section reveal">
+    <div class="prose-sidebar"><div class="section-label">Write, Then Check</div><div class="section-num">03</div></div>
+    <div class="prose-content">
+      <h2>Their voice, and nothing made up</h2>
+      <p>Each post is written from the brand&#39;s best past posts, the corrections the owner made in earlier reviews and a list of words they never use. A polish pass then makes it read less like AI, and that pass is only kept if SocialFlow&#39;s own check says the post got better.</p>
+      <p>Before a person sees anything, every draft is checked for facts that aren&#39;t in the brand&#39;s own list, platform limits, banned words and common AI habits. A draft that fails gets one rewrite that names exactly what to fix. If it still fails, it reaches the owner marked with the reason.</p>
+      <div class="step-list">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">Plan</div><div class="step-desc">Pick each slot&#39;s time, platform, format and theme, with a reason for each.</div></div></div>
+        <div class="step"><div class="step-num">2</div><div><div class="step-title">Write</div><div class="step-desc">Draft every post in the brand&#39;s voice, for the slot it will fill.</div></div></div>
+        <div class="step"><div class="step-num">3</div><div><div class="step-title">Check</div><div class="step-desc">Catch made-up facts, platform limits, banned words and AI habits.</div></div></div>
+        <div class="step"><div class="step-num">4</div><div><div class="step-title">Approve</div><div class="step-desc">The owner swipes through the week and approves it, or edits what needs it.</div></div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="prose-section reveal">
+    <div class="prose-sidebar"><div class="section-label">Review</div><div class="section-num">04</div></div>
+    <div class="prose-content">
+      <h2>A week of posts, reviewed in minutes</h2>
+      <p>From the dashboard, one tap generates the week. The owner reviews the posts as cards, swiping or using the keyboard, and can approve the whole week and schedule it at once, with an undo. Every edit is kept with its history and teaches the voice for next time.</p>
       <div class="case-img-grid reveal">
-        <div class="case-img"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/socialflow-demo.jpg" alt="SocialFlow demo: try it without signing up"></div>
+        <div class="case-img"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/socialflow-demo.jpg" alt="SocialFlow public demo that writes sample posts without an account"></div>
       </div>
       <p class="shot-note">Only public pages are shown. Customer accounts and their posts stay private.</p>
-      <div class="step-list">
-        <div class="step"><div class="step-num">1</div><div><div class="step-title">Voice profile</div><div class="step-desc">Learns how a brand writes from its own posts and site.</div></div></div>
-        <div class="step"><div class="step-num">2</div><div><div class="step-title">Multi-platform drafts</div><div class="step-desc">One idea, rewritten for each platform&#39;s format and culture.</div></div></div>
-        <div class="step"><div class="step-num">3</div><div><div class="step-title">Review cards</div><div class="step-desc">Approve, edit or reschedule each post with one tap.</div></div></div>
-        <div class="step"><div class="step-num">4</div><div><div class="step-title">Plans and billing</div><div class="step-desc">Starter, Growth and Agency plans with a free trial.</div></div></div>
-      </div>
-      <div class="stack-row"><span class="stag">Node.js</span><span class="stag">Express</span><span class="stag">EJS</span><span class="stag">Tailwind CSS</span><span class="stag">Appwrite</span><span class="stag">Stripe</span><span class="stag">Gemini</span></div>
+
+    </div>
+  </div>
+
+  <div class="prose-section reveal">
+    <div class="prose-sidebar"><div class="section-label">After It Posts</div><div class="section-num">05</div></div>
+    <div class="prose-content">
+      <h2>It watches results and says when to slow down</h2>
+      <p>Once posts go out, SocialFlow keeps score. If a brand&#39;s last ten posts did more than 15% worse than the ten before, it suggests posting a little less for a while instead of more. Comments, messages and reviews land in one inbox with suggested replies, and agencies can send clients a link to approve posts themselves.</p>
+      <div class="stack-row"><span class="stag">Node.js</span><span class="stag">Express</span><span class="stag">EJS</span><span class="stag">Tailwind CSS</span><span class="stag">Appwrite</span><span class="stag">Stripe</span><span class="stag">OpenRouter</span></div>
 
     </div>
   </div>
@@ -146,7 +202,7 @@
       <div class="nc-text">
         <div class="next-label">Next</div>
         <div class="next-title">Arcade Booking Platform</div>
-        <div class="next-sub">Booking, waivers, leagues and a CRM for an arcade.</div>
+        <div class="next-sub">Booking for an arcade and axe-throwing venue.</div>
       </div>
       <a href="arcade-booking.html" class="btn-p">Read →</a>
     </div>
@@ -163,7 +219,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/app.js?v=9"></script>
 <script src="js/contact-modal.js?v=4"></script>
 </body>
 </html>
