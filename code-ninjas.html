@@ -53,7 +53,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/style.css?v=25">
 
 </head>
 
@@ -61,17 +61,13 @@
 <a class="skip-link" href="#main-content">Skip to content</a>
   <div id="cur" aria-hidden="true"></div>
 
-  <div class="scene" aria-hidden="true">
-    <div class="orb"
-      style="width:600px;height:600px;background:#ffd60a;opacity:.11;top:-150px;left:-80px;animation:breathe 18s ease-in-out infinite">
-    </div>
-    <div class="orb"
-      style="width:420px;height:420px;background:#ff6b35;opacity:.09;top:220px;right:-60px;animation:breathe 22s ease-in-out infinite 5s reverse">
-    </div>
-    <div class="orb"
-      style="width:480px;height:480px;background:#4f9eff;opacity:.06;bottom:-60px;left:40%;animation:breathe 20s ease-in-out infinite 9s">
-    </div>
-  </div>
+  <div class="scene" aria-hidden="true" style="--c1:#ffd60a;--c2:#ff6b35;--c3:#4f9eff">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="mesh"></div>
+  <div class="grain"></div>
+</div>
   <nav>
     <a href="index.html" class="nav-logo">Jeremy Pringle</a>
     <div style="display:flex;align-items:center;gap:.5rem">
@@ -288,23 +284,8 @@
     </div>
   </footer>
 
-  <script>
-
-    const orbs = document.querySelectorAll('.orb');
-    let mx = 0, my = 0, cx = 0, cy = 0, sy = 0, csy = 0;
-    window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5 });
-    window.addEventListener('scroll', () => sy = window.scrollY);
-    const dirs = [{ x: 35, y: 28, s: 0.15 }, { x: -28, y: -22, s: 0.22 }, { x: 18, y: -14, s: 0.12 }];
-    (function loop() {
-      cx += (mx - cx) * .04; cy += (my - cy) * .04; csy += (sy - csy) * .07;
-      orbs.forEach((o, i) => { const d = dirs[i] || dirs[0]; o.style.transform = `translate(${cx * d.x}px,${cy * d.y - csy * d.s}px)` });
-      requestAnimationFrame(loop);
-    })();
-
-  </script>
-
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=7"></script>
   <script src="js/contact-modal.js?v=4"></script>
 </body>
 

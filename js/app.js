@@ -57,7 +57,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // PARALLAX MOTION LOGIC
   const heroVisual = document.querySelector('.hero-visual');
-  const orbs = document.querySelectorAll('.orb');
   const ctaOrbs = document.querySelectorAll('.cta-orb');
   
   let scrollY = window.scrollY;
@@ -82,12 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function tick() {
     scrollY += (targetScrollY - scrollY) * 0.1;
-
-    // Parallax global orbs (subtle background drift)
-    for (let i = 0; i < orbs.length; i++) {
-        const depth = 0.04 + (i * 0.02);
-        orbs[i].style.transform = `translate3d(0, ${scrollY * -depth}px, 0)`;
-    }
 
     // Parallax CTA orbs (localized to footer section)
     for (let i = 0; i < ctaOrbs.length; i++) {
