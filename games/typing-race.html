@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Typing Race — Free Kids Typing Game | Jeremy Pringle</title>
+<meta name="description" content="A free typing race for kids. Type the words to drive your car past three other racers. 15 races that get faster as you go. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/typing-race.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=4">
+<style>
+  #stage{background:linear-gradient(#e8f4ff,#f6f9ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.8rem,3vh,1.6rem);padding:1rem}
+  .track{width:min(900px,100%);background:#6b7480;border-radius:18px;padding:8px 0;box-shadow:0 14px 30px rgba(0,0,0,.12);position:relative;overflow:hidden}
+  .lane{position:relative;height:clamp(44px,8vh,62px);border-bottom:2px dashed rgba(255,255,255,.35)}
+  .lane:last-child{border-bottom:0}
+  .lane.me{background:rgba(255,255,255,.08)}
+  .finish{position:absolute;top:0;bottom:0;right:44px;width:14px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/14px 14px;opacity:.9}
+  .car{position:absolute;left:8px;top:50%;font-size:clamp(28px,5.4vh,42px);line-height:1;transform:translateY(-50%);transition:left .12s linear}
+  .car span{display:inline-block;transform:scaleX(-1)}
+  .car small{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font-size:.75rem;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:8px;padding:1px 6px;white-space:nowrap}
+  .lane.me .car small{background:var(--blue)}
+  .words{width:min(900px,100%);background:#fff;border-radius:18px;padding:clamp(1rem,3vw,1.6rem);font-size:clamp(1.3rem,3.4vw,2rem);line-height:1.6;letter-spacing:.02em;box-shadow:0 10px 26px rgba(0,0,0,.06);
+    font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;word-break:break-word;min-height:4.6em}
+  .words .ok{color:#34c759}
+  .words .cur{background:#ffe08a;border-radius:4px;box-shadow:0 3px 0 var(--orange)}
+  .words .bad{background:#ffd0cc;box-shadow:0 3px 0 var(--red)}
+  .words .todo{color:#86868b}
+  .info{display:flex;gap:1.2rem;color:var(--text2);font-weight:600;font-size:.95rem}
+  .lights{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(4rem,14vw,7rem);font-weight:800;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;z-index:9}
+  #kb{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .tapkb{display:none}
+  .touch .tapkb{display:inline-flex}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="track" id="track"></div>
+  <div class="words" id="words" aria-live="polite"></div>
+  <div class="info"><span id="wpm">0 words a minute</span><span id="acc">100% right</span><button class="kg-go alt tapkb" id="tapkb" style="min-height:40px">Show keyboard</button></div>
+  <input id="kb" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type here">
+</main>
+<script src="kit.js?v=9"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const track = $('track'), wordsEl = $('words'), kb = $('kb');
+  if(KG.isTouch) document.body.classList.add('touch');
+  const W = {
+    home: 'a sad lad dad has all ask fall glass flask salad lass add jag',
+    homeplus: 'she had his ask did kid fish dish half shelf glad slide jail',
+    top: 'the we are you it up our pet tree type rope quiet write true power',
+    short: 'cat dog sun run fun big red hop sit map bus cup hat pig zoo jam box fox',
+    mid: 'happy apple robot rocket jump smile water green purple tiger zebra pizza music train beach',
+    long: 'dragon puzzle rainbow computer keyboard dinosaur adventure butterfly mountain treasure'
+  };
+  const SENT = [
+    'the cat sat on a mat', 'i like to play in the sun', 'a big red bus goes up the hill', 'my dog can jump and run fast',
+    'we found a shell at the beach', 'the robot likes to dance', 'a frog sat on a green log', 'fish swim in the deep blue sea',
+    'the rocket flew up to the moon', 'my friend and i built a fort', 'the tiger has black stripes', 'we had pizza for dinner',
+    'a dragon ate all the cookies', 'the train goes choo choo down the track', 'bees make sweet honey'
+  ];
+  const SENT2 = [
+    'The sun is hot today.', 'My cat likes to nap.', 'We went to the park.', 'Can you see the bird?', 'I love to read books.',
+    'The dog ran home fast.', 'Look at that big truck!', 'Dad made pancakes.', 'Our class has a pet fish.', 'Sam kicked the ball.'
+  ];
+  const LEVELS = [
+    { name: 'Home row warm up', src: 'home', n: 6, cps: [.35, .45, .55], tip: 'Type the letters you see. Your car moves when you get them right!' },
+    { name: 'Home row race', src: 'homeplus', n: 7, cps: [.45, .55, .7] },
+    { name: 'Top row', src: 'top', n: 7, cps: [.5, .65, .8] },
+    { name: 'Little words', src: 'short', n: 8, cps: [.6, .75, .9] },
+    { name: 'More little words', src: 'short', n: 10, cps: [.7, .85, 1] },
+    { name: 'Bigger words', src: 'mid', n: 7, cps: [.8, 1, 1.15] },
+    { name: 'Mixed words', src: 'mix', n: 9, cps: [.9, 1.1, 1.3] },
+    { name: 'First sentence', src: 'sent', n: 1, cps: [.9, 1.1, 1.3], tip: 'Now type a whole sentence. Spaces count too!' },
+    { name: 'Long words', src: 'long', n: 6, cps: [1, 1.2, 1.4] },
+    { name: 'Two sentences', src: 'sent', n: 2, cps: [1.1, 1.3, 1.5] },
+    { name: 'Capitals', src: 'sent2', n: 1, cps: [1, 1.2, 1.4], tip: 'Hold Shift to make a capital letter. Periods count too!' },
+    { name: 'Speedway', src: 'sent', n: 2, cps: [1.3, 1.5, 1.8] },
+    { name: 'Capitals race', src: 'sent2', n: 2, cps: [1.3, 1.5, 1.8] },
+    { name: 'Turbo', src: 'sent', n: 3, cps: [1.5, 1.8, 2.1] },
+    { name: 'Grand prix', src: 'sent2', n: 3, cps: [1.7, 2, 2.4] }
+  ];
+  const GROUPS = [{ name: 'Rookie', from: 0, to: 5 }, { name: 'Racer', from: 5, to: 10 }, { name: 'Champion', from: 10, to: 15 }];
+  const RIVALS = [['🚗', 'Zip'], ['🚙', 'Moss'], ['🚕', 'Taxi Ted']];
+  let level = 0, text = '', pos = 0, wrong = false, mistakes = 0, typed = 0, t0 = 0, racing = false, rivals = [], me = null, raf = 0, place = 0;
+
+  KG.mount({ title: 'Typing Race', game: 'typing-race', stats: [{ id: 'level', label: 'Race', value: 1 }, { id: 'place', label: 'Place', value: '–' }], onRestart: intro });
+
+  function makeText(L){
+    const pick = (src, n) => { const w = W[src].split(' '); let out = []; while(out.length < n) out.push(KG.pick(w)); return out.join(' '); };
+    if(L.src === 'sent') return KG.shuffle(SENT).slice(0, L.n).join(' ');
+    if(L.src === 'sent2') return KG.shuffle(SENT2).slice(0, L.n).join(' ');
+    if(L.src === 'mix') return KG.shuffle([...pick('short', 5).split(' '), ...pick('mid', 4).split(' ')]).join(' ');
+    return pick(L.src, L.n);
+  }
+  function drawTrack(){
+    const mine = KG.equipped('car');
+    track.innerHTML = [...RIVALS.map((r, i) => `<div class="lane" data-i="${i}"><div class="finish"></div><div class="car"><span>${r[0]}</span><small>${r[1]}</small></div></div>`),
+      `<div class="lane me"><div class="finish"></div><div class="car"><span>🏎️</span><small>You</small></div></div>`].join('');
+    if(mine && mine.value){ const c = track.querySelector('.me .car span'); c.style.filter = `drop-shadow(0 0 6px ${mine.value}) drop-shadow(0 0 2px ${mine.value})`; }
+  }
+  function setCar(el, k){ const lane = el.parentNode, w = lane.clientWidth - 110; el.style.left = (8 + Math.min(1, k) * w) + 'px'; }
+  function drawWords(){
+    const esc = c => c === ' ' ? '&nbsp;' : c.replace('<', '&lt;');
+    wordsEl.innerHTML = [...text].map((c, i) => `<span class="${i < pos ? 'ok' : i === pos ? (wrong ? 'bad' : 'cur') : 'todo'}">${esc(c)}</span>`).join('').replace(/&nbsp;<\/span><span/g, '&nbsp;</span><wbr><span');
+  }
+  function stats(){
+    const mins = Math.max(1 / 60, (performance.now() - t0) / 60000);
+    const wpm = Math.round(pos / 5 / mins), acc = typed ? Math.round(100 * (typed - mistakes) / typed) : 100;
+    $('wpm').textContent = `${wpm} words a minute`; $('acc').textContent = `${acc}% right`;
+    return { wpm, acc };
+  }
+  function start(i){
+    level = i; const L = LEVELS[i];
+    text = makeText(L); pos = 0; wrong = false; mistakes = 0; typed = 0; place = 0; racing = false;
+    drawTrack(); drawWords();
+    me = track.querySelector('.me .car');
+    rivals = [...track.querySelectorAll('.lane[data-i] .car')].map((el, k) => ({ el, cps: L.cps[k] * KG.rand(.9, 1.1), d: 0, done: 0 }));
+    [me, ...rivals.map(r => r.el)].forEach(el => setCar(el, 0));
+    KG.stat('level', i + 1); KG.stat('place', '–'); $('wpm').textContent = '0 words a minute'; $('acc').textContent = '100% right';
+    if(L.tip) KG.toast(L.tip);
+    countdown();
+  }
+  function countdown(){
+    const lt = document.createElement('div'); lt.className = 'lights'; track.appendChild(lt);
+    let n = 3;
+    const tick = () => {
+      if(n > 0){ lt.textContent = n; KG.tone(440, .15, 'square', .08); n--; setTimeout(tick, 700); }
+      else { lt.textContent = 'GO!'; KG.tone(880, .3, 'square', .1); setTimeout(() => lt.remove(), 500); racing = true; t0 = performance.now(); focusKb(); loop(); }
+    };
+    tick();
+  }
+  function loop(){
+    cancelAnimationFrame(raf);
+    let last = performance.now();
+    const step = now => {
+      if(!racing) return;
+      const dt = (now - last) / 1000; last = now;
+      rivals.forEach(r => {
+        if(r.done) return;
+        r.d += r.cps * dt * KG.rand(.6, 1.4);
+        const k = r.d / text.length; setCar(r.el, k);
+        if(k >= 1){ r.done = now; }
+      });
+      stats();
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function key(c){
+    if(!racing) return;
+    typed++;
+    if(c === text[pos]){
+      pos++; wrong = false; KG.tone(600 + pos % 5 * 40, .03, 'triangle', .05);
+      setCar(me, pos / text.length); KG.track('letters', 1);
+      if(pos >= text.length) return finish();
+    } else { wrong = true; mistakes++; KG.sfx('bad'); }
+    drawWords();
+  }
+  function finish(){
+    racing = false; cancelAnimationFrame(raf); drawWords();
+    place = 1 + rivals.filter(r => r.done).length;
+    KG.stat('place', ['1st', '2nd', '3rd', '4th'][place - 1]);
+    const { wpm, acc } = stats();
+    const stars = place === 1 ? (acc >= 90 ? 3 : 2) : place === 2 ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(10 + level * 3 + (place === 1 ? 10 : 0), `race ${level + 1}`); KG.track('races', 1);
+    KG.best('typing-race-wpm', wpm);
+    if(place <= 3) KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    place === 1 ? (KG.sfx('win'), KG.confetti(70)) : KG.sfx(place <= 3 ? 'good' : 'lose');
+    const last = level === LEVELS.length - 1 && place === 1;
+    if(last){ KG.badge('race-done'); KG.xp(40, 'grand prix'); }
+    const best = KG.getBest('typing-race-wpm');
+    KG.panel({ emoji: ['🏆', '🥈', '🥉', '🏁'][place - 1], wait: 1200,
+      title: last ? 'Grand prix champion!' : place === 1 ? 'You won!' : place <= 3 ? `${['', '', '2nd', '3rd'][place]} place!` : 'Keep practicing!',
+      text: `${'⭐'.repeat(stars)}<br>${wpm} words a minute, ${acc}% right.${place === 1 && acc < 90 ? ' Get 90% right for 3 stars.' : ''}${place === 4 ? ' Finish in the top 3 to open the next race.' : ''}`,
+      best: best ? `Fastest: ${best} words a minute` : '',
+      buttons: place <= 3 && level < LEVELS.length - 1
+        ? [{ label: 'Next race', onClick: () => start(level + 1) }, { label: 'Race again', alt: true, onClick: () => start(level) }, { label: 'All races', alt: true, onClick: chooser }]
+        : [{ label: 'Race again', onClick: () => start(level) }, { label: 'All races', alt: true, onClick: chooser }] });
+  }
+  addEventListener('keydown', e => {
+    if(KG.panelOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.key.length === 1){ e.preventDefault(); key(e.key); }
+  });
+  // Phones and tablets: a hidden text box brings up the on-screen keyboard.
+  kb.addEventListener('input', () => { const v = kb.value; kb.value = ''; [...v].forEach(c => key(c)); });
+  function focusKb(){ if(KG.isTouch){ kb.focus(); } }
+  $('tapkb').onclick = () => kb.focus();
+  wordsEl.onclick = () => focusKb();
+
+  function chooser(){ racing = false; KG.levelMap({ emoji: '🏎️', title: 'Races', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    racing = false; cancelAnimationFrame(raf); drawTrack(); text = 'get ready to race'; pos = 0; wrong = false; drawWords();
+    KG.stat('level', 1); KG.stat('place', '–');
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🏎️', title: 'Typing Race', text: `Type fast and right to beat the other cars! ${LEVELS.length} races, from home row letters to whole sentences.`,
+      how: ['Type the letter that is lit up yellow.', 'Every right letter moves your car.', 'A wrong letter turns red. Type the right one to keep going.', 'Finish in the top 3 to open the next race.', ...(KG.isTouch ? ['On a phone or tablet, tap Show keyboard.'] : [])],
+      best: KG.getBest('typing-race-wpm') ? `Fastest: ${KG.getBest('typing-race-wpm')} words a minute` : '',
+      buttons: [{ label: at ? `Keep going: race ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All races', alt: true, onClick: chooser }] });
+  }
+  addEventListener('resize', () => { if(me){ setCar(me, pos / Math.max(1, text.length)); rivals.forEach(r => setCar(r.el, r.d / text.length)); } });
+  intro();
+})();
+</script>
+</body>
+</html>

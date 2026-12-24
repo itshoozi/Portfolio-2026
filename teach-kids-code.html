@@ -143,6 +143,34 @@
     gap: 2.5rem;
   }
 
+  /* VIDEO TOPICS */
+  .vcat-chips {
+    display: flex; flex-wrap: wrap; gap: .6rem; margin: -20px 0 48px;
+  }
+  .vcat-chip {
+    display: inline-flex; align-items: center; gap: .45rem; height: 40px; padding: 0 16px;
+    border-radius: 100px; border: 1px solid var(--res-border); background: var(--res-card);
+    color: var(--res-text); font: 600 .9rem/1 inherit; font-family: inherit; cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vcat-chip .n { font-weight: 500; opacity: .55; font-size: .8rem; }
+  @media (hover:hover){.vcat-chip:hover{ border-color: rgba(0,0,0,.2); transform: translateY(-1px); }}
+  .vcat-chip[aria-selected="true"] { background: var(--res-text); color: #fff; border-color: var(--res-text); }
+  .vcat-chip[aria-selected="true"] .n { opacity: .7; }
+  .vcat-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .vcat-group { margin-bottom: 72px; }
+  .vcat-group[hidden] { display: none; }
+  .vcat-h { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; margin-bottom: .35rem; }
+  .vcat-h h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0; }
+  .vcat-h span { font-size: .85rem; color: var(--res-text2); opacity: .7; }
+  .vcat-desc { color: var(--res-text2); font-weight: 300; margin-bottom: 1.75rem; max-width: 640px; line-height: 1.55; }
+  @media (max-width: 600px) {
+    .vcat-chips { flex-wrap: nowrap; overflow-x: auto; margin: -20px calc(-1 * clamp(1.25rem, 5vw, 3rem)) 36px; padding: 2px clamp(1.25rem, 5vw, 3rem) 6px; scrollbar-width: none; }
+    .vcat-chips::-webkit-scrollbar { display: none; }
+    .vcat-chip { flex: 0 0 auto; }
+  }
+
   /* CARDS */
   .res-card {
     background: var(--res-card);
@@ -291,11 +319,15 @@
     pointer-events: auto;
   }
 
-  .modal-overlay {
+  /* vm- names on purpose: css/style.css styles .modal-overlay and .modal-close for the
+     contact form, which hid this backdrop and made it impossible to tap outside to close. */
+  .vm-overlay {
     position: absolute;
     inset: 0;
     background: rgba(0,0,0,0.85);
     backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    cursor: pointer;
   }
 
   .modal-container {
@@ -340,32 +372,36 @@
     border-left: 1px solid var(--res-border);
   }
 
-  .modal-close {
+  .vm-close {
     position: absolute;
-    top: 24px;
-    right: 24px;
-    width: 44px;
-    height: 44px;
-    background: rgba(0,0,0,0.05);
+    top: 20px;
+    right: 20px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: none;
+    background: #fff;
+    color: #111;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.3s;
-    z-index: 10;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    transition: transform 0.2s, background 0.2s;
+    z-index: 20;
+    -webkit-tap-highlight-color: transparent;
   }
-
-  @media (hover:hover){.modal-close:hover{
-    background: rgba(0,0,0,0.1);
-  }}
-
-  .modal-close svg {
+  @media (hover:hover){.vm-close:hover{ transform: scale(1.06); background: #f2f2f4; }}
+  .vm-close:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .vm-close svg {
     width: 20px;
     height: 20px;
-    stroke: #000;
-    stroke-width: 2.5;
+    stroke: #111;
+    stroke-width: 2.6;
+    fill: none;
   }
+  .vm-close-bottom { cursor: pointer; border: none; font-family: inherit; width: 100%; }
 
   .modal-h {
     font-size: 1.8rem;
@@ -485,9 +521,12 @@
     }
   }
 
+  @media (max-width: 1024px) {
+    .vm-close { top: max(12px, calc(env(safe-area-inset-top) + 8px)); right: 12px; }
+  }
   @media (max-width: 600px) {
     #videoModal { padding: 0; }
-    .modal-container { border-radius: 0; height: 100vh; }
+    .modal-container { border-radius: 0; height: 100vh; height: 100dvh; }
   }
 </style>
 
@@ -518,9 +557,10 @@
 <section class="res-section" id="v-section">
   <div class="res-section-h">
     <h2>Explore Videos</h2>
-    <p>Core concepts explained simply for future engineers.</p>
+    <p>Core concepts explained simply for future engineers. Each video comes with questions to talk through together.</p>
   </div>
-  <div class="res-grid" id="videoGrid"></div>
+  <div class="vcat-chips" id="vcatChips" role="tablist" aria-label="Video topics"></div>
+  <div id="videoGroups"></div>
 </section>
 
 <section class="res-section" id="a-section">
@@ -570,11 +610,11 @@
 
 <!-- MODAL -->
 <div id="videoModal">
-  <div class="modal-overlay" onclick="closeModal()"></div>
-  <div class="modal-container">
-    <div class="modal-close" onclick="closeModal()">
+  <div class="vm-overlay" onclick="closeModal()"></div>
+  <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+    <button type="button" class="vm-close" onclick="closeModal()" aria-label="Close video">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </div>
+    </button>
     <div class="modal-video-side" id="modalVideo"></div>
     <div class="modal-info-side">
       <div id="modalContent"></div>
@@ -596,6 +636,7 @@ const resources = [
     "Slug": "who-invented-computers",
     "Title": "Who Invented Computers",
     "Type": "Video",
+    "Category": "history",
     "Link": "https://www.youtube.com/watch?v=vzRqNTX6xgA",
     "Focus Age": "4-8",
     "What am I learning": "Modern computers are capable of performing billions of calculations per second, whereas early computers could take hours or even days. This increase in processing power allows for advanced functions like AI and high-definition graphics.",
@@ -610,6 +651,7 @@ const resources = [
     "Slug": "binary-basics",
     "Title": "Binary Basics",
     "Type": "Video",
+    "Category": "computers",
     "Link": "https://www.youtube.com/watch?v=2Z03p3yhGmk",
     "Focus Age": "4-8",
     "What am I learning": "A simple introduction to the language of computers—binary—using just 0s and 1s.",
@@ -624,6 +666,7 @@ const resources = [
     "Slug": "invention-of-computer-programming-language",
     "Title": "History of Programming",
     "Type": "Video",
+    "Category": "history",
     "Link": "https://youtu.be/Wchru8alhaE",
     "Focus Age": "4-8",
     "What am I learning": "How Grace Hopper, an American computer scientist and Navy officer, developed the first compiler for computer programming.",
@@ -638,6 +681,7 @@ const resources = [
     "Slug": "invention-of-software-programming",
     "Title": "Apollo: Software in Space",
     "Type": "Video",
+    "Category": "history",
     "Link": "https://youtu.be/UPAkeZBxb0I",
     "Focus Age": "4-8",
     "What am I learning": "The critical role Margaret Hamilton played in development of the software that enabled the Apollo spacecraft to land on the moon successfully.",
@@ -652,6 +696,7 @@ const resources = [
     "Slug": "learn-to-code-invention-of-video-games",
     "Title": "Invention of Video Games",
     "Type": "Video",
+    "Category": "history",
     "Link": "https://youtu.be/VlhlGk_9X4A",
     "Focus Age": "4-8",
     "What am I learning": "How Ralph Baer recognized the opportunity to create video games for television and successfully patented his invention, the first home video game system.",
@@ -666,6 +711,7 @@ const resources = [
     "Slug": "coding-for-beginner-kids",
     "Title": "Coding for Beginner Kids",
     "Type": "Video",
+    "Category": "coding",
     "Link": "https://www.youtube.com/watch?v=j-3eArinB7E",
     "Focus Age": "4-8",
     "What am I learning": "An intro to coding languages like C++, Java, and Python, and how visual block coding lets you snap blocks together like puzzles.",
@@ -887,6 +933,7 @@ const resources = [
     "Slug": "coding-for-kids-recipe",
     "Title": "The Recipe for Coding",
     "Type": "Video",
+    "Category": "coding",
     "Link": "https://www.youtube.com/watch?v=g1J4181W8ss",
     "Focus Age": "4-8",
     "What am I learning": "Coding is like a recipe book, illustrating how it tells a computer what to do, just like a recipe outlines steps for a dish.",
@@ -901,6 +948,7 @@ const resources = [
     "Slug": "hardware-vs-software-song",
     "Title": "Hardware vs Software",
     "Type": "Video",
+    "Category": "computers",
     "Link": "https://www.youtube.com/watch?v=xZKMmk8JSUk",
     "Focus Age": "4-8",
     "What am I learning": "Learn the difference between physical hardware (the parts you can touch) and invisible software (the code).",
@@ -915,6 +963,7 @@ const resources = [
     "Slug": "computer-network-basics",
     "Title": "How Networks Work",
     "Type": "Video",
+    "Category": "internet",
     "Link": "https://www.youtube.com/watch?v=1VPkXhVPOPo",
     "Focus Age": "4-8",
     "What am I learning": "A network is a group of connected individuals or computers that share information. The Internet is a collection of these networks.",
@@ -929,6 +978,7 @@ const resources = [
     "Slug": "what-is-coding-song",
     "Title": "What is Coding?",
     "Type": "Video",
+    "Category": "coding",
     "Link": "https://www.youtube.com/watch?v=lpeyoRSpMNg",
     "Focus Age": "4-8",
     "What am I learning": "Coding involves solving problems, inventing new things, using imagination, and collaborating with others.",
@@ -943,6 +993,7 @@ const resources = [
     "Slug": "what-is-programming-bridge",
     "Title": "What Is Programming?",
     "Type": "Video",
+    "Category": "coding",
     "Link": "https://www.youtube.com/watch?v=KJXd73u1g2c",
     "Focus Age": "4-8",
     "What am I learning": "Programming acts as a bridge between human intentions and machine actions. Learn how algorithms guide machines.",
@@ -957,6 +1008,7 @@ const resources = [
     "Slug": "programming-basics-pt1",
     "Title": "Basic Concepts (Pt 1)",
     "Type": "Video",
+    "Category": "coding",
     "Link": "https://www.youtube.com/watch?v=_j4Lj-BT00g",
     "Focus Age": "4-8",
     "What am I learning": "Programming is a special language that helps machines understand what we want them to do.",
@@ -971,6 +1023,7 @@ const resources = [
       "Slug": "what-are-algorithms",
       "Title": "What Are Algorithms?",
       "Type": "Video",
+      "Category": "coding",
       "Link": "https://www.youtube.com/watch?v=578hB0E6y4o",
       "Focus Age": "4-8",
       "What am I learning": "An algorithm is a list of steps, in order, that solves a problem. Getting dressed, brushing your teeth and following a recipe are all algorithms.",
@@ -985,6 +1038,7 @@ const resources = [
       "Slug": "what-are-loops",
       "Title": "What Are Loops?",
       "Type": "Video",
+      "Category": "coding",
       "Link": "https://www.youtube.com/watch?v=1i7OnF7FVxY",
       "Focus Age": "4-8",
       "What am I learning": "A loop tells a computer to repeat steps again and again, so you don't have to write the same instruction many times.",
@@ -999,6 +1053,7 @@ const resources = [
       "Slug": "what-are-conditions",
       "Title": "What Are Conditions?",
       "Type": "Video",
+      "Category": "coding",
       "Link": "https://www.youtube.com/watch?v=dJYIRcsdHWg",
       "Focus Age": "4-8",
       "What am I learning": "Conditions let a program make choices. IF something is true, THEN do one thing, ELSE do another.",
@@ -1013,6 +1068,7 @@ const resources = [
       "Slug": "what-makes-a-computer",
       "Title": "What Makes a Computer a Computer?",
       "Type": "Video",
+      "Category": "computers",
       "Link": "https://www.youtube.com/watch?v=mCq8-xTH7jA",
       "Focus Age": "9-12",
       "What am I learning": "Every computer, from a phone to a game console, does four things: takes input, stores information, processes it, and gives output.",
@@ -1027,6 +1083,7 @@ const resources = [
       "Slug": "how-computers-work-intro",
       "Title": "How Computers Work: Intro",
       "Type": "Video",
+      "Category": "computers",
       "Link": "https://www.youtube.com/watch?v=OAx_6-wdslM",
       "Focus Age": "9-12",
       "What am I learning": "The start of a video series that opens up computers to show what is really going on inside them, with help from the people who build them.",
@@ -1041,6 +1098,7 @@ const resources = [
       "Slug": "cpu-memory-input-output",
       "Title": "CPU, Memory, Input & Output",
       "Type": "Video",
+      "Category": "computers",
       "Link": "https://www.youtube.com/watch?v=DKGZlaPlVLY",
       "Focus Age": "9-12",
       "What am I learning": "Meet the parts inside a computer: the CPU is the brain that processes, memory holds information, and input and output let it talk with us.",
@@ -1055,6 +1113,7 @@ const resources = [
       "Slug": "circuits-and-logic",
       "Title": "Circuits & Logic",
       "Type": "Video",
+      "Category": "computers",
       "Link": "https://www.youtube.com/watch?v=ZoqMiFKspAA",
       "Focus Age": "9-12",
       "What am I learning": "Inside a computer, tiny circuits turn electricity on and off to stand for 1s and 0s, and logic gates combine them to make decisions.",
@@ -1069,6 +1128,7 @@ const resources = [
       "Slug": "pixels-and-rgb",
       "Title": "Images, Pixels & RGB",
       "Type": "Video",
+      "Category": "computers",
       "Link": "https://www.youtube.com/watch?v=15aqFQQVBWU",
       "Focus Age": "9-12",
       "What am I learning": "Every picture on a screen is made of tiny squares called pixels. Each pixel mixes red, green and blue light to make its color.",
@@ -1083,6 +1143,7 @@ const resources = [
       "Slug": "internet-wires-wifi",
       "Title": "The Internet: Wires, Cables & WiFi",
       "Type": "Video",
+      "Category": "internet",
       "Link": "https://www.youtube.com/watch?v=ZhEf7e4kopM",
       "Focus Age": "9-12",
       "What am I learning": "Information travels across the internet as 1s and 0s, sent through copper wires, light in fiber optic cables, and radio waves for WiFi.",
@@ -1097,6 +1158,7 @@ const resources = [
       "Slug": "internet-packets-routing",
       "Title": "The Internet: Packets & Routing",
       "Type": "Video",
+      "Category": "internet",
       "Link": "https://www.youtube.com/watch?v=AYdF7b3nMto",
       "Focus Age": "9-12",
       "What am I learning": "Big messages are split into small packets. Each packet can take a different path across the internet, then they're put back together at the end.",
@@ -1111,6 +1173,7 @@ const resources = [
       "Slug": "what-is-machine-learning",
       "Title": "What Is Machine Learning?",
       "Type": "Video",
+      "Category": "ai",
       "Link": "https://www.youtube.com/watch?v=KHbwOetbmbs",
       "Focus Age": "9-12",
       "What am I learning": "Instead of being told every rule, a computer can learn by looking at lots of examples and finding patterns. This is how a lot of AI works.",
@@ -1120,6 +1183,261 @@ const resources = [
       "Answer 2": "If the examples are wrong or one-sided, the computer learns the wrong patterns.",
       "Question 3": "",
       "Answer 3": ""
+  },
+  {
+      "Slug": "what-are-computer-bugs",
+      "Title": "What Are Computer Bugs?",
+      "Type": "Video",
+      "Category": "coding",
+      "Link": "https://www.youtube.com/watch?v=3Du6_WKt47g",
+      "Focus Age": "4-8",
+      "What am I learning": "A bug is a mistake in a program that makes it do something we didn't expect. Finding and fixing bugs is called debugging, and every coder does it.",
+      "Question 1": "What is a bug in a computer program?",
+      "Answer 1": "A mistake in the instructions that makes the program do the wrong thing.",
+      "Question 2": "What do we call finding and fixing bugs?",
+      "Answer 2": "Debugging.",
+      "Question 3": "Is it bad to have bugs in your code?",
+      "Answer 3": "No. Every coder makes mistakes. The skill is finding them, one step at a time."
+  },
+  {
+      "Slug": "thinking-like-a-computer",
+      "Title": "Thinking Like a Computer",
+      "Type": "Video",
+      "Category": "coding",
+      "Link": "https://www.youtube.com/watch?v=TF9XAoxQ-hA",
+      "Focus Age": "4-8",
+      "What am I learning": "Computers do exactly what they're told, in order, and nothing more. To code well, we break a job into small, clear steps a computer can follow.",
+      "Question 1": "Can a computer guess what you meant?",
+      "Answer 1": "No. It follows the exact steps you give it, in order.",
+      "Question 2": "Why do we break big jobs into small steps?",
+      "Answer 2": "Small, clear steps are easy for a computer to follow and easy for us to check.",
+      "Question 3": "What happens if one step is missing?",
+      "Answer 3": "The computer skips it and the result comes out wrong."
+  },
+  {
+      "Slug": "binary-and-data",
+      "Title": "Binary & Data",
+      "Type": "Video",
+      "Category": "computers",
+      "Link": "https://www.youtube.com/watch?v=USCBCmwMCDA",
+      "Focus Age": "9-12",
+      "What am I learning": "Computers store everything, numbers, letters, pictures and sound, as patterns of 1s and 0s called binary. Each 1 or 0 is one bit.",
+      "Question 1": "What is a bit?",
+      "Answer 1": "A single 1 or 0, the smallest piece of information a computer stores.",
+      "Question 2": "How can 1s and 0s stand for a letter?",
+      "Answer 2": "Each letter is given its own number, and that number is stored in binary.",
+      "Question 3": "Why do computers use only two digits?",
+      "Answer 3": "A circuit is easy to keep in one of two states, on or off."
+  },
+  {
+      "Slug": "internet-ip-dns",
+      "Title": "The Internet: IP Addresses & DNS",
+      "Type": "Video",
+      "Category": "internet",
+      "Link": "https://www.youtube.com/watch?v=5o8CwafCxnU",
+      "Focus Age": "9-12",
+      "What am I learning": "Every device on the internet has an address, called an IP address, so information knows where to go. DNS is like a phone book that turns names like a website's into those numbers.",
+      "Question 1": "What is an IP address?",
+      "Answer 1": "A number that works like a home address for a device on the internet.",
+      "Question 2": "What does DNS do?",
+      "Answer 2": "It looks up a website's name and finds the IP address that matches it.",
+      "Question 3": "Why don't we just type IP addresses?",
+      "Answer 3": "Names are much easier for people to remember than long numbers."
+  },
+  {
+      "Slug": "internet-http-html",
+      "Title": "The Internet: HTTP & HTML",
+      "Type": "Video",
+      "Category": "internet",
+      "Link": "https://www.youtube.com/watch?v=kBXQZMmiA4s",
+      "Focus Age": "9-12",
+      "What am I learning": "When you open a web page, your browser asks a server for it using HTTP. The page comes back written in HTML, a language that tells the browser what to show.",
+      "Question 1": "What does HTTP do?",
+      "Answer 1": "It's the set of rules a browser uses to ask a server for a page and get it back.",
+      "Question 2": "What is HTML?",
+      "Answer 2": "The language web pages are written in. It describes headings, text, pictures and links.",
+      "Question 3": "What is a server?",
+      "Answer 3": "A computer that stores web pages and sends them out when someone asks."
+  },
+  {
+      "Slug": "internet-encryption",
+      "Title": "The Internet: Encryption & Public Keys",
+      "Type": "Video",
+      "Category": "internet",
+      "Link": "https://www.youtube.com/watch?v=ZghMPWGXexs",
+      "Focus Age": "13-18",
+      "What am I learning": "Encryption scrambles a message so only the right person can read it. Public keys let two strangers on the internet share secrets safely.",
+      "Question 1": "What does encryption do?",
+      "Answer 1": "It scrambles a message so anyone who grabs it along the way can't read it.",
+      "Question 2": "What is a key in encryption?",
+      "Answer 2": "The secret recipe used to lock (scramble) or unlock (unscramble) a message.",
+      "Question 3": "Where do you use encryption every day?",
+      "Answer 3": "Whenever a website shows a lock icon, like when signing in or buying something."
+  },
+  {
+      "Slug": "cybersecurity-and-crime",
+      "Title": "Cybersecurity & Crime",
+      "Type": "Video",
+      "Category": "safety",
+      "Link": "https://www.youtube.com/watch?v=AuYNXgO_f3Y",
+      "Focus Age": "9-12",
+      "What am I learning": "Some people try to break into computers or trick us into giving away information. Cybersecurity is how we protect our devices and accounts from them.",
+      "Question 1": "What is cybersecurity?",
+      "Answer 1": "Keeping computers, accounts and information safe from people who want to misuse them.",
+      "Question 2": "What is phishing?",
+      "Answer 2": "A trick message pretending to be someone you trust, to get you to share a password or click a bad link.",
+      "Question 3": "What is one simple way to stay safer?",
+      "Answer 3": "Use strong, different passwords and keep your apps updated."
+  },
+  {
+      "Slug": "what-is-a-password",
+      "Title": "What Is a Password?",
+      "Type": "Video",
+      "Category": "safety",
+      "Link": "https://www.youtube.com/watch?v=WTUTz7wlqTs",
+      "Focus Age": "4-8",
+      "What am I learning": "A password is a secret word or phrase that keeps your account safe. Only you, and a grown-up you trust, should know it.",
+      "Question 1": "Who should know your password?",
+      "Answer 1": "Only you and a trusted grown-up, like a parent.",
+      "Question 2": "Why do we use passwords?",
+      "Answer 2": "To stop other people from getting into our accounts and games.",
+      "Question 3": "Should you use the same password everywhere?",
+      "Answer 3": "No. If someone learns one, they could get into everything."
+  },
+  {
+      "Slug": "strong-passwords",
+      "Title": "Strong Passwords for Kids",
+      "Type": "Video",
+      "Category": "safety",
+      "Link": "https://www.youtube.com/watch?v=95tM0YIeGR8",
+      "Focus Age": "4-8",
+      "What am I learning": "A strong password is long and hard to guess. Mixing words, numbers and symbols makes it much harder for someone to break in.",
+      "Question 1": "What makes a password strong?",
+      "Answer 1": "It's long, hard to guess, and mixes letters, numbers and symbols.",
+      "Question 2": "Is your pet's name a good password?",
+      "Answer 2": "No. Things people know about you are easy to guess.",
+      "Question 3": "What's an easy way to make a long password?",
+      "Answer 3": "String together a few random words you'll remember, like a silly sentence."
+  },
+  {
+      "Slug": "internet-safety-song",
+      "Title": "Internet Safety Song",
+      "Type": "Video",
+      "Category": "safety",
+      "Link": "https://www.youtube.com/watch?v=y3e7ZX81aaw",
+      "Focus Age": "4-8",
+      "What am I learning": "A song about staying safe online: keep personal information private, be kind, and tell a grown-up if something online feels wrong.",
+      "Question 1": "What information should you keep private online?",
+      "Answer 1": "Your full name, address, school, phone number and passwords.",
+      "Question 2": "What should you do if something online makes you uncomfortable?",
+      "Answer 2": "Stop, and tell a grown-up you trust right away.",
+      "Question 3": "Is everyone online who they say they are?",
+      "Answer 3": "Not always. That's why we don't share private things with people we don't know."
+  },
+  {
+      "Slug": "ai-training-data-bias",
+      "Title": "AI: Training Data & Bias",
+      "Type": "Video",
+      "Category": "ai",
+      "Link": "https://www.youtube.com/watch?v=x2mRoFNm22g",
+      "Focus Age": "9-12",
+      "What am I learning": "AI learns from examples called training data. If the examples leave people or things out, the AI can make unfair mistakes. This is called bias.",
+      "Question 1": "What is training data?",
+      "Answer 1": "The examples an AI looks at to learn patterns.",
+      "Question 2": "What is bias in AI?",
+      "Answer 2": "When an AI treats some people or things unfairly because its examples were one-sided.",
+      "Question 3": "How can people reduce bias?",
+      "Answer 3": "Use lots of different, fair examples and test the AI on everyone it will be used for."
+  },
+  {
+      "Slug": "how-neural-networks-work",
+      "Title": "How Neural Networks Work",
+      "Type": "Video",
+      "Category": "ai",
+      "Link": "https://www.youtube.com/watch?v=JrXazCEACVo",
+      "Focus Age": "13-18",
+      "What am I learning": "A neural network is a kind of AI made of many tiny math steps connected in layers, loosely inspired by the brain. It gets better by adjusting itself after each mistake.",
+      "Question 1": "What is a neural network made of?",
+      "Answer 1": "Lots of small connected units arranged in layers that pass numbers to each other.",
+      "Question 2": "How does a neural network learn?",
+      "Answer 2": "It makes a guess, checks how wrong it was, and adjusts its connections a little.",
+      "Question 3": "Why does it need so many examples?",
+      "Answer 3": "Each example nudges it a tiny bit, so it needs many to get good."
+  },
+  {
+      "Slug": "generative-ai-neural-networks",
+      "Title": "Generative AI: Processing & Neural Networks",
+      "Type": "Video",
+      "Category": "ai",
+      "Link": "https://www.youtube.com/watch?v=Z7Mes_Ej69Y",
+      "Focus Age": "13-18",
+      "What am I learning": "Generative AI makes new things, like text or pictures, by predicting what should come next based on patterns it learned from huge amounts of examples.",
+      "Question 1": "What does generative AI do?",
+      "Answer 1": "It creates new text, images or sounds based on patterns it learned.",
+      "Question 2": "Does generative AI always tell the truth?",
+      "Answer 2": "No. It predicts what sounds right, so it can be wrong. Always double-check.",
+      "Question 3": "Where do its patterns come from?",
+      "Answer 3": "From the huge collection of examples it was trained on."
+  },
+  {
+      "Slug": "robot-challenge",
+      "Title": "The Robot Challenge",
+      "Type": "Video",
+      "Category": "ai",
+      "Link": "https://www.youtube.com/watch?v=0GMBJFqgHfc",
+      "Focus Age": "9-12",
+      "What am I learning": "Engineers design robots by first asking what problem the robot needs to solve, then planning, building and testing it.",
+      "Question 1": "What's the first step in designing a robot?",
+      "Answer 1": "Figure out the problem the robot needs to solve.",
+      "Question 2": "Why do engineers test and change their designs?",
+      "Answer 2": "The first try rarely works perfectly. Testing shows what to improve.",
+      "Question 3": "Can a robot do anything it isn't programmed to do?",
+      "Answer 3": "No. It follows the program and the parts it was built with."
+  },
+  {
+      "Slug": "what-is-a-robot",
+      "Title": "What Is a Robot?",
+      "Type": "Video",
+      "Category": "ai",
+      "Link": "https://www.youtube.com/watch?v=17VvGuMtEwM",
+      "Focus Age": "4-8",
+      "What am I learning": "A robot is a machine that can sense the world around it, decide what to do with a computer program, and then move or act.",
+      "Question 1": "What three things do most robots do?",
+      "Answer 1": "Sense what's around them, think with a program, and act by moving.",
+      "Question 2": "What are a robot's sensors for?",
+      "Answer 2": "They're like eyes and ears that tell the robot what's around it.",
+      "Question 3": "Name a robot you might see at home.",
+      "Answer 3": "A robot vacuum is one example."
+  },
+  {
+      "Slug": "how-video-games-are-made",
+      "Title": "How Are Video Games Made?",
+      "Type": "Video",
+      "Category": "games",
+      "Link": "https://www.youtube.com/watch?v=23Lp1-983rs",
+      "Focus Age": "4-8",
+      "What am I learning": "A video game takes a team: designers plan the rules and levels, artists draw the world, programmers write the code, and testers play it to find bugs.",
+      "Question 1": "What does a game designer do?",
+      "Answer 1": "Plans how the game works: the rules, goals and levels.",
+      "Question 2": "What does a programmer do on a game?",
+      "Answer 2": "Writes the code that makes everything move and respond to the player.",
+      "Question 3": "Why do games get tested so much?",
+      "Answer 3": "To find bugs and make sure the game is fun before people play it."
+  },
+  {
+      "Slug": "mit-make-a-video-game",
+      "Title": "How To Make a Video Game",
+      "Type": "Video",
+      "Category": "games",
+      "Link": "https://www.youtube.com/watch?v=Ex1ktxOxVgI",
+      "Focus Age": "9-12",
+      "What am I learning": "Making a game starts with an idea, then a simple version you can play, then lots of testing and improving. Every big game began small.",
+      "Question 1": "Why start with a simple version of a game?",
+      "Answer 1": "So you can test the idea quickly and see if it's fun.",
+      "Question 2": "What is a game loop?",
+      "Answer 2": "Code that runs over and over: check what the player did, update the game, then draw the screen.",
+      "Question 3": "What can you use to start making games?",
+      "Answer 3": "Block coding tools like MakeCode Arcade or Scratch are a great first step."
   }
 ];
 
@@ -1130,7 +1448,7 @@ function getYoutubeId(url) {
 }
 
 function renderContent() {
-  const vGrid = document.getElementById('videoGrid');
+  const vByCat = {};
   const aGrid = document.getElementById('appGrid');
   const gGrid = document.getElementById('gameGrid');
 
@@ -1161,13 +1479,66 @@ function renderContent() {
       </div>
     `;
 
-    if(r.Type === 'Video') vGrid.appendChild(card);
+    if(r.Type === 'Video') (vByCat[r.Category || 'coding'] = vByCat[r.Category || 'coding'] || []).push(card);
     else if(r.Type === 'App') aGrid.appendChild(card);
     else gGrid.appendChild(card);
   });
   
-  // Re-run animation observer
-  
+  renderVideoGroups(vByCat);
+}
+
+// Video topics, in the order they show. Each video's "Category" picks its group.
+const VIDEO_CATS = [
+  { id: 'coding',    name: 'Coding basics',       emoji: '🧩', desc: 'What coding is, and the big ideas behind every program: steps, loops, choices and fixing bugs.' },
+  { id: 'computers', name: 'How computers work',  emoji: '💻', desc: 'What is really inside a computer, and how 1s and 0s turn into pictures, sound and games.' },
+  { id: 'internet',  name: 'The internet',        emoji: '🌐', desc: 'How a message gets from one device to another across the world, and how websites reach you.' },
+  { id: 'ai',        name: 'AI and robots',       emoji: '🤖', desc: 'How machines learn from examples, how robots sense and act, and why fair data matters.' },
+  { id: 'safety',    name: 'Staying safe online', emoji: '🔒', desc: 'Passwords, private information, and what to do when something online feels wrong.' },
+  { id: 'games',     name: 'Making games',        emoji: '🎮', desc: 'How a video game goes from an idea to something people play, and who builds it.' },
+  { id: 'history',   name: 'Computer history',    emoji: '🏛️', desc: 'The people and inventions that got us here, from the first computers to the Moon landing.' }
+];
+
+function renderVideoGroups(vByCat) {
+  const wrap = document.getElementById('videoGroups');
+  const chips = document.getElementById('vcatChips');
+  const cats = VIDEO_CATS.filter(c => (vByCat[c.id] || []).length);
+  const total = cats.reduce((n, c) => n + vByCat[c.id].length, 0);
+  const groups = {};
+  cats.forEach(c => {
+    const g = document.createElement('div');
+    g.className = 'vcat-group';
+    g.dataset.cat = c.id;
+    const n = vByCat[c.id].length;
+    g.innerHTML = `<div class="vcat-h"><h3>${c.emoji} ${c.name}</h3><span>${n} video${n === 1 ? '' : 's'}</span></div><p class="vcat-desc">${c.desc}</p><div class="res-grid"></div>`;
+    vByCat[c.id].forEach(card => g.querySelector('.res-grid').appendChild(card));
+    wrap.appendChild(g);
+    groups[c.id] = g;
+  });
+  const chipBtn = (id, label, n) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'vcat-chip'; b.setAttribute('role', 'tab'); b.dataset.cat = id;
+    b.innerHTML = `${label} <span class="n">${n}</span>`;
+    b.onclick = () => pick(id, true);
+    chips.appendChild(b);
+  };
+  chipBtn('all', 'All videos', total);
+  cats.forEach(c => chipBtn(c.id, `${c.emoji} ${c.name}`, vByCat[c.id].length));
+  function pick(id, user) {
+    if (id !== 'all' && !groups[id]) id = 'all';
+    chips.querySelectorAll('.vcat-chip').forEach(b => b.setAttribute('aria-selected', b.dataset.cat === id ? 'true' : 'false'));
+    Object.entries(groups).forEach(([k, g]) => {
+      g.hidden = !(id === 'all' || id === k);
+      if (!g.hidden) g.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    });
+    try { sessionStorage.setItem('tkc-vcat', id); } catch (e) {}
+    if (user) {
+      const top = document.getElementById('vcatChips').getBoundingClientRect().top + window.scrollY - 90;
+      if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+    }
+  }
+  let saved = 'all';
+  try { saved = sessionStorage.getItem('tkc-vcat') || 'all'; } catch (e) {}
+  pick(saved, false);
 }
 
 // Games rebuilt to run on this site. approved:false shows a "Local" button
@@ -1183,7 +1554,8 @@ const LOCAL_GAMES = {
   'Keyboard Jab':          { file: 'games/keyboard-jab.html',     approved: false },
   'Dragon Drop':           { file: 'games/dragon-drop.html',      approved: false },
   'Train Track Engineer':  { file: 'games/train-tracks.html',     approved: false },
-  'National Geographic Puzzles': { file: 'games/picture-puzzles.html', approved: false }
+  'National Geographic Puzzles': { file: 'games/picture-puzzles.html', approved: false },
+  'NitroType':             { file: 'games/typing-race.html',      approved: false }
 };
 
 function openModal(r) {
@@ -1227,7 +1599,7 @@ function openModal(r) {
 
   modalContent.innerHTML = `
     <span class="modal-section-t">${r.Type}</span>
-    <h2 class="modal-h">${r.Title}</h2>
+    <h2 class="modal-h" id="vmTitle">${r.Title}</h2>
     
     <div class="modal-section">
       <span class="modal-section-t">What am I learning?</span>
@@ -1236,20 +1608,27 @@ function openModal(r) {
 
     ${questionsHtml ? `<div class="modal-section"><span class="modal-section-t">Discovery Questions</span>${questionsHtml}</div>` : ''}
     
-    <div class="modal-links">${linksHtml}</div>
+    <div class="modal-links">${linksHtml}<button type="button" class="modal-link-btn alt vm-close-bottom" onclick="closeModal()">Close</button></div>
   `;
 
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
+  // Lets the phone's back button or swipe close the window instead of leaving the page.
+  if (!(history.state && history.state.vm)) history.pushState({ vm: 1 }, '');
+  setTimeout(() => { const b = modal.querySelector('.vm-close'); if (b) b.focus({ preventScroll: true }); }, 50);
 }
 
-function closeModal() {
+function closeModal(fromHistory) {
   const modal = document.getElementById('videoModal');
+  if (!modal.classList.contains('active')) return;
   const modalVideo = document.getElementById('modalVideo');
   modal.classList.remove('active');
   modalVideo.innerHTML = ''; // Stop video
-  document.body.style.overflow = 'auto';
+  document.body.style.overflow = '';
+  if (fromHistory !== true && history.state && history.state.vm) history.back();
 }
+window.addEventListener('popstate', () => closeModal(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 renderContent();
 

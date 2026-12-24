@@ -147,7 +147,8 @@
     'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 3 },
     'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 },
     'train-tracks':     { name: 'Train Tracks', emoji: '🚂', stars: 45 },
-    'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 }
+    'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 },
+    'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -179,7 +180,8 @@
     { id: 'bubble-hard', emoji: '🫧', name: 'Bubble pro',       how: 'Score 60 on Hard in Bubble Popper' },
     { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear every wave in Keyboard Jab' },
     { id: 'train-done',  emoji: '🚂', name: 'Engineer',         how: 'Build all 15 Train Tracks' },
-    { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 15 Picture Puzzles' }
+    { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 15 Picture Puzzles' },
+    { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 15 Typing Races in the top 3' }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -243,7 +245,8 @@
     { id: 'zaps',    ev: 'zaps',    n: 60,  text: 'Zap 60 letter blocks', game: 'keyboard-jab' },
     { id: 'sand',    ev: 'sand',    n: 2,   text: 'Make 2 sand pictures', game: 'sand' },
     { id: 'tracks',  ev: 'tracks',  n: 3,   text: 'Build 3 train tracks', game: 'train-tracks' },
-    { id: 'pieces',  ev: 'pieces',  n: 40,  text: 'Place 40 puzzle pieces', game: 'picture-puzzles' }
+    { id: 'pieces',  ev: 'pieces',  n: 40,  text: 'Place 40 puzzle pieces', game: 'picture-puzzles' },
+    { id: 'races',   ev: 'races',   n: 3,   text: 'Finish 3 typing races', game: 'typing-race' }
   ];
   const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
   // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.
