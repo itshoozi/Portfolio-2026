@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </div>
       </div>
-      <div class="lb-hint">Scroll or double-click to zoom · Drag to pan</div>
+      <div class="lb-hint">Click the picture to zoom · Drag to pan · Click outside to close</div>
     `;
     document.body.appendChild(overlay);
 
@@ -489,20 +489,22 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    lbClose.addEventListener('click', closeLightbox);
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeLightbox();
-    });
-    overlay.querySelector('.lb-stage').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeLightbox();
-    });
+    lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+    lbDownload.addEventListener('click', (e) => e.stopPropagation());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && overlay.classList.contains('active')) closeLightbox();
     });
 
-    // Click-to-zoom toggle
-    lbImg.addEventListener('click', (e) => {
-      e.stopPropagation();
+    // One tap handler for the whole viewer. It checks where the tap landed
+    // against the picture's visible box, so a tap anywhere outside the
+    // picture closes the viewer and only a tap on the picture zooms.
+    let moved = false, downX = 0, downY = 0;
+    overlay.addEventListener('click', (e) => {
+      if (!overlay.classList.contains('active') || e.target.closest('.lb-bar')) return;
+      if (moved) { moved = false; return; }
+      const r = lbImg.getBoundingClientRect();
+      const onImage = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!onImage) { closeLightbox(); return; }
       if (scale === 1) {
         scale = 2.2;
         lbImg.classList.add('zoomed');
@@ -511,7 +513,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       applyTransform();
     });
-    lbImg.addEventListener('dblclick', (e) => { e.stopPropagation(); resetZoom(); });
 
     // Scroll-wheel zoom
     overlay.addEventListener('wheel', (e) => {
@@ -527,6 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lbImg.addEventListener('pointerdown', (e) => {
       if (scale === 1) return;
       dragging = true;
+      moved = false; downX = e.clientX; downY = e.clientY;
       lbImg.classList.add('dragging');
       startX = e.clientX - panX;
       startY = e.clientY - panY;
@@ -534,6 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     lbImg.addEventListener('pointermove', (e) => {
       if (!dragging) return;
+      if (Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 6) moved = true;
       panX = e.clientX - startX;
       panY = e.clientY - startY;
       applyTransform();
