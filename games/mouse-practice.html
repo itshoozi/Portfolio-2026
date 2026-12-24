@@ -423,7 +423,9 @@
       best: b.best !== null && b.best !== undefined ? `Best time: ${b.best}s` : '' });
   }
   function stop(){ playing = false; clear(); askEl.hidden = true; document.getElementById('lvlName').textContent = ''; done = 0; setProgress(); }
-  intro();
+  // A link ending in #lv=7 opens that level straight away, for trying one out.
+  const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
+  if(jump >= 1 && jump <= LEVELS.length) startLevel(jump - 1); else intro();
 })();
 </script>
 </body>
