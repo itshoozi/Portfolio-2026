@@ -289,7 +289,8 @@
 
   /* ---------- drawing ---------- */
   function rr(x, y, w, h, r){ g.beginPath(); if(g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
-  function emoji(ch, x, y, size){ g.font = `${size}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, x, y); }
+  // Emoji take on the see-through part of the fill color, so always paint them with a solid one.
+  function emoji(ch, x, y, size){ g.font = `${size}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
   const px = p => ({ x: ox + p.x * cell, y: oy + p.y * cell });
 
   function draw(now, t){
