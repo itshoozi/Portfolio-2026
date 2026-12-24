@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css?v=4">
 <style>
-  #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;cursor:pointer}
+  #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;overflow:clip;cursor:pointer}
   #stage.meadow{background:linear-gradient(#e9f8ff,#f4fff2 55%,#bfe8b0)}
   #stage.pond{background:linear-gradient(#e9f8ff 0,#f2fbff 45%,#bfe6ff 46%,#9fd6fb 100%)}
   .dots{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px;z-index:5;pointer-events:none}
@@ -284,7 +284,7 @@
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round';
     const PICS = [['#ffcc00', '🌞'], ['#ff3b30', '🍎'], ['#34c759', '🐢']];
     const need = PICS.length; let n = 0, sh = null, last = null; dots(need);
-    const BR = 34;
+    const BR = 46;
     const add = () => {
       const r = Math.min(W(), H() - 120) * .3, x = W() / 2, y = 70 + (H() - 70) / 2;
       sh = el('shape', x, y, `<b>${PICS[n][1]}</b>`); sh.style.width = sh.style.height = r * 2 + 'px';
@@ -301,7 +301,7 @@
       o.pts.forEach(q => { if(!q.on){ const d = segDist(q, a, p); if(d < BR){ q.on = true; hit++; } } });
       if(hit) showHint(2200);
       const f = o.pts.filter(q => q.on).length / o.pts.length;
-      if(f > .6 && !sh.done){
+      if(f > .45 && !sh.done){
         sh.done = true; sh.classList.add('done'); cheer(n, o.x, o.y); n++;
         hint(null);
         const old = sh;
@@ -326,6 +326,7 @@
   }
 
   stage.addEventListener('contextmenu', e => e.preventDefault());
+  stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0; });
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
   if(jump >= 1 && jump <= SCENES.length){ auto = false; start(jump - 1); } else home();
 })();
