@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /portfolio-concept
+Disallow: /project-template
 
 Sitemap: https://jeremypringle.com/sitemap.xml

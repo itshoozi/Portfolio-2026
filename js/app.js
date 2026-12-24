@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fineMotion = window.matchMedia('(pointer:fine)').matches && !reduceMotion;
+
   // IMAGE FADE-IN — pairs with the img[loading="lazy"] opacity rule in
   // style.css so images resolve smoothly instead of popping in on slow wifi
   document.querySelectorAll('img[loading="lazy"]').forEach(img => {
@@ -46,7 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     rootMargin: '0px 0px -5% 0px' 
   });
   
-  document.querySelectorAll('.reveal').forEach(el => rio.observe(el));
+  if (reduceMotion) {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => rio.observe(el));
+  }
 
   // PARALLAX MOTION LOGIC
   const heroVisual = document.querySelector('.hero-visual');
@@ -62,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // settles, so the main thread is free the rest of the time.
   let parallaxRunning = false;
   function startParallax() {
+    if (reduceMotion) return;
     if (!parallaxRunning) { parallaxRunning = true; requestAnimationFrame(tick); }
   }
 
@@ -177,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // tilt"). :not(.inline) also keeps this off the plain-text footer
   // "Hire me"/email links — they share the .nav-cta class but shouldn't
   // drag-and-scale like a real button.
-  if (window.matchMedia('(pointer:fine)').matches) {
+  if (fineMotion) {
     const magneticItems = document.querySelectorAll('.btn-p, .btn-g, .nav-cta:not(.inline)');
     magneticItems.forEach(btn => {
       btn.addEventListener('mousemove', (e) => {
@@ -207,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // That's what made the old version feel laggy/jumpy: no interpolation,
   // and it fought the card's CSS hover transition by setting inline
   // style dozens of times a second.
-  if (window.matchMedia('(pointer:fine)').matches) {
+  if (fineMotion) {
     const tiltCards = Array.from(document.querySelectorAll('.bento .bc'));
     if (tiltCards.length) {
       const state = tiltCards.map(() => ({ tx: 0, ty: 0, tlift: 0, cx: 0, cy: 0, clift: 0, active: false }));
@@ -301,6 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const el = entry.target;
         const target = parseInt(el.dataset.target);
         const suffix = el.dataset.suffix || '';
+        if (reduceMotion) { el.innerText = target + suffix; counterObserver.unobserve(el); return; }
         let count = 0;
         const duration = 2000; // 2 seconds
         const step = target / (duration / 16);
@@ -346,8 +355,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const qlLink = document.getElementById('qlLink');
   
   if (qlOverlay) {
+    let qlTrigger = null;
     document.querySelectorAll('.modal-trigger').forEach(card => {
+      if (card.tagName !== 'A' && card.tagName !== 'BUTTON') {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        if (!card.hasAttribute('aria-label') && card.dataset.title) card.setAttribute('aria-label', `${card.dataset.title}: quick look`);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+        });
+      }
       card.addEventListener('click', () => {
+        qlTrigger = card;
         const title = card.getAttribute('data-title');
         const desc = card.getAttribute('data-desc');
         const imgs = card.getAttribute('data-imgs')?.split(',').map(s => s.trim()).filter(Boolean);
@@ -386,13 +405,18 @@ document.addEventListener('DOMContentLoaded', () => {
         
         qlOverlay.classList.add('active');
         document.body.classList.add('modal-open');
+        document.getElementById('qlClose')?.focus({ preventScroll: true });
       });
     });
 
     const closeQL = () => {
       qlOverlay.classList.remove('active');
       document.body.classList.remove('modal-open');
+      if (qlTrigger) qlTrigger.focus({ preventScroll: true });
     };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && qlOverlay.classList.contains('active')) closeQL();
+    });
 
     document.getElementById('qlClose')?.addEventListener('click', closeQL);
     document.getElementById('qlCloseBtn')?.addEventListener('click', closeQL);
@@ -526,3 +550,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   })();
 });
+
+// Archive: show the first few projects, reveal the rest on request
+(function(){
+  const btn = document.getElementById('archMore');
+  const list = document.querySelector('.arch-list');
+  if (!btn || !list) return;
+  const label = btn.textContent;
+  btn.addEventListener('click', () => {
+    const open = list.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Show fewer' : label;
+    if (open) list.querySelectorAll('.arch-extra').forEach(el => el.classList.add('in'));
+  });
+})();

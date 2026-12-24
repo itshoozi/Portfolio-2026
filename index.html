@@ -7,21 +7,24 @@
   <title>Jeremy Pringle — Designer & Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="fonts/Les-Flos-Sans.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=21">
-  <meta name="description" content="Jeremy Pringle is a designer and developer in Rochester, MN. He builds websites, apps, and internal tools.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+  <link rel="stylesheet" href="css/style.css?v=22">
+  <meta name="description" content="Jeremy Pringle is a designer and developer in Rochester, MN who builds websites, apps and internal tools, including OnDeck, SocialFlow and Houseband.">
   <meta property="og:title" content="Jeremy Pringle — Designer & Developer">
   <meta property="og:description" content="I build websites, apps, and internal tools, with hands-on experience running the businesses that use them.">
-  <meta property="og:image" content="img/seo-main.png">
+  <meta property="og:image" content="https://jeremypringle.com/img/seo-main.png">
+  <meta property="og:url" content="https://jeremypringle.com/">
+  <link rel="canonical" href="https://jeremypringle.com/">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Jeremy Pringle — Designer & Developer">
   <meta name="twitter:description" content="I build websites, apps, and internal tools, with hands-on experience running the businesses that use them.">
-  <meta name="twitter:image" content="img/seo-main.png">
+  <meta name="twitter:image" content="https://jeremypringle.com/img/seo-main.png">
   <link rel="icon" type="image/x-icon" href="img/bitmoji.png">
   <script type="application/ld+json">
 {
@@ -49,6 +52,7 @@
 </head>
 
 <body>
+<a class="skip-link" href="#home">Skip to content</a>
   <div id="cur" aria-hidden="true">
     <div class="cur-img"></div>
   </div>
@@ -350,12 +354,12 @@
 
         <div class="svc-item reveal d5">
           <!-- Number removed -->
-          <h3 class="svc-title">Security & Privacy</h3>
+          <h3 class="svc-title">Data &amp; Privacy</h3>
           <div class="svc-body">
-            Privacy and security planning for healthcare-adjacent products, especially teams working near the Mayo Clinic.
+            Sensible data handling for small businesses: choosing trusted, compliant tools, keeping customer data to what you need, and setting up who can see what.
             <div class="svc-tools">
-              <span class="tool-tag">HIPAA</span>
-              <span class="tool-tag">Compliance</span>
+              <span class="tool-tag">Privacy</span>
+              <span class="tool-tag">Data handling</span>
               <span class="tool-tag">Strategy</span>
             </div>
           </div>
@@ -383,40 +387,43 @@
     <div class="wrap">
       <div class="work-hd">
         <h2 class="sec-h reveal d1">Selected <em>Work.</em></h2>
-        <p class="sec-sub reveal d2">Client work, side projects, and a few experiments. Some made money, some reached thousands of people, and some were just fun to build.</p>
+        <p class="sec-sub reveal d2">Apps I&#39;ve built and shipped, client work for local businesses, and a few experiments. Older projects are in the archive below.</p>
       </div>
-      <div class="wgrid"><a href="old-school-arcade.html" class="wcard feat reveal d1" style="--cc:#30d158">
+      <div class="wgrid"><a href="ondeck.html" class="wcard feat reveal d1" style="--cc:#14b8a6">
+          <div class="wcard-img"><img width="1600" height="579" loading="lazy" decoding="async" src="img/projects/ondeck-panorama.jpg" alt="OnDeck scheduling app screens"><span class="wcard-arr" aria-hidden="true">↗</span></div>
+          <div>
+            <div class="wcard-title">OnDeck</div>
+            <div class="wcard-body">A scheduling app for swim schools. Managers see gaps the moment someone calls out, pick the best sub in one tap and plan coverage weeks ahead, on the web or a phone.</div>
+            <div class="wtags"><span class="wtag">Product</span><span class="wtag">Web + Mobile</span><span class="wtag">Scheduling</span></div>
+          </div>
+        </a>
+        <a href="arcade-booking.html" class="wcard reveal d1" style="--cc:#ff5a1f">
+          <div class="wcard-img"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/arcade-booking-datetime.jpg" alt="Arcade booking flow with date and time picker"><span class="wcard-arr" aria-hidden="true">↗</span></div>
+          <div class="wcard-title">Arcade Booking Platform</div>
+          <div class="wcard-body">Booking, digital waivers, leagues, a customer CRM and email and SMS campaigns for the arcade and axe-throwing business I help run.</div>
+          <div class="wtags"><span class="wtag">Next.js</span><span class="wtag">Booking</span><span class="wtag">CRM</span></div>
+        </a>
+        <a href="socialflow.html" class="wcard reveal d2" style="--cc:#8b5cf6">
+          <div class="wcard-img"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/socialflow-home.jpg" alt="SocialFlow home page"><span class="wcard-arr" aria-hidden="true">↗</span></div>
+          <div class="wcard-title">SocialFlow</div>
+          <div class="wcard-body">A social media tool that learns how a small business writes, drafts posts for 13 platforms and waits for the owner&#39;s approval before anything goes out.</div>
+          <div class="wtags"><span class="wtag">SaaS</span><span class="wtag">AI</span><span class="wtag">Stripe</span></div>
+        </a>
+        <a href="old-school-arcade.html" class="wcard feat reveal d1" style="--cc:#30d158">
           <div class="wcard-img"><img width="1024" height="683" loading="lazy" decoding="async" src="img/projects/arcade-responsive-mockup.jpg" alt="Old School Arcade Mockup"><span class="wcard-arr">↗</span>
           </div>
           <div>
             <div class="wcard-title">Old School Arcade</div>
-            <div class="wcard-body">Not just a website — I run this place. As GM I grew revenue +$55k (+22%) in under a
-              year, cut ad spend 65%, rebuilt the site from scratch, and navigated city planning to secure a liquor
-              license previously denied.</div>
+            <div class="wcard-body">I manage one of Old School Arcade&#39;s four locations. In under a year I grew revenue +$55k (+22%), cut ad spend 65%, rebuilt the website from scratch and worked with city planning to win a liquor license that had been denied before.</div>
             <div class="wtags"><span class="wtag">GM & Ops</span><span class="wtag">Web Dev</span><span
                 class="wtag">Growth</span><span class="wtag">Ads</span></div>
           </div>
         </a>
-        <a href="science-geek-games.html" class="wcard reveal d2" style="--cc:#4f9eff">
-          <div class="wcard-img"><img width="1024" height="928" loading="lazy" decoding="async" src="img/projects/science-geek-mockup-opt.jpg" alt="Science Geek Games Mockup"><span class="wcard-arr">↗</span></div>
-          <div class="wcard-title">Science Geek Games</div>
-          <div class="wcard-body">Website launch with an interactive card game demo. Consulted on Amazon seller
-            compliance to significantly reduce fees.</div>
-          <div class="wtags"><span class="wtag">Web</span><span class="wtag">Strategy</span><span
-              class="wtag">SEO</span></div>
-        </a>
-        <a href="the-scoops-udder-place.html" class="wcard reveal d1" style="--cc:#ff4081">
-          <div class="wcard-img"><img width="273" height="1024" loading="lazy" decoding="async" src="img/scoops-mockup-opt.jpg" alt="The Scoop's Udder Place Mockup"><span class="wcard-arr">↗</span></div>
-          <div class="wcard-title">The Scoop's Udder Place</div>
-            <div class="wcard-body">A new website for a local ice cream shop, with a better menu, party bookings, and a "Build Your Own" sundae interaction.</div>
-          <div class="wtags"><span class="wtag">UI/UX</span><span class="wtag">Motion Design</span><span
-              class="wtag">Branding</span></div>
-        </a>
-        <a href="valia.html" class="wcard reveal d1" style="--cc:#7c4dff">
-          <div class="wcard-img"><img width="1024" height="552" loading="lazy" decoding="async" src="img/valia-dash-1.png" alt="Valia Dashboard Mockup"><span class="wcard-arr">↗</span></div>
-          <div class="wcard-title">Valia</div>
-          <div class="wcard-body">A tool for turning unused domains into working websites, with automated content, SEO checks, and domain management in one place.</div>
-          <div class="wtags"><span class="wtag">AI Content</span><span class="wtag">Domain Engine</span><span class="wtag">SaaS</span></div>
+        <a href="houseband.html" class="wcard reveal d1" style="--cc:#f97316">
+          <div class="wcard-img"><img width="1280" height="720" loading="lazy" decoding="async" src="img/projects/houseband-tv-now-playing.jpg" alt="Houseband TV player showing the song now playing"><span class="wcard-arr" aria-hidden="true">↗</span></div>
+          <div class="wcard-title">Houseband</div>
+          <div class="wcard-body">Licensed music from independent artists for venues. Every play prints a signed ticket, with players for Apple TV, Android TV, Fire TV and Roku. In development.</div>
+          <div class="wtags"><span class="wtag">Product</span><span class="wtag">TV Apps</span><span class="wtag">Music</span></div>
         </a>
         <a href="code-ninjas.html" class="wcard reveal d1" style="--cc:#ffd60a">
           <div class="wcard-img"><img width="1024" height="682" loading="lazy" decoding="async" src="img/projects/code-ninjas-mockup-opt.jpg" alt="Code Ninjas Mockup"><span class="wcard-arr">↗</span></div>
@@ -435,16 +442,6 @@
             <div class="wtags"><span class="wtag">Web Dev</span><span class="wtag">Software</span><span
                 class="wtag">Revenue</span></div>
           </div>
-        </a>
-        <a href="discsender.html" class="wcard reveal d1" style="--cc:#5865F2">
-          <div class="wcard-top">
-            <div class="wcard-ico">📨</div><span class="wcard-arr">↗</span>
-          </div>
-          <div class="wcard-title">DiscSender</div>
-          <div class="wcard-body">Simple webhooks made powerful. I led the product from a basic web form to a native
-            Flutter app with custom embeds and saved configurations.</div>
-          <div class="wtags"><span class="wtag">Flutter</span><span class="wtag">Dart</span><span
-              class="wtag">Product</span></div>
         </a>
         <a href="advice-bot.html" class="wcard reveal d2" style="--cc:#5865F2">
           <div class="wcard-top">
@@ -466,16 +463,6 @@
           <div class="wtags"><span class="wtag">Open Source</span><span class="wtag">Node.js</span><span
               class="wtag">DevTools</span></div>
         </a>
-        <a href="goldfish-swim-school.html" class="wcard reveal d2" style="--cc:#0ea5e9">
-          <div class="wcard-top">
-            <div class="wcard-ico">🐟</div><span class="wcard-arr">↗</span>
-          </div>
-          <div class="wcard-title">Goldfish Swim School</div>
-          <div class="wcard-body">Automated OpenSwim signups, a staff kiosk view, a custom form-builder tool, and
-            employee clock-in/absence tracking — with an ocean-themed design system.</div>
-          <div class="wtags"><span class="wtag">Automation</span><span class="wtag">Internal Tools</span><span
-              class="wtag">Web Design</span></div>
-        </a>
       </div>
     </div>
   </div>
@@ -486,6 +473,61 @@
         <h2 class="sec-h">The Archive</h2>
       </div>
       <div class="arch-list">
+        <a href="science-geek-games.html" class="arch-card arch-peek reveal" data-title="Science Geek Games"
+          data-desc="Website launch with an interactive card game demo, plus advice on Amazon seller rules that cut their fees."
+          data-imgs="img/projects/science-geek-mockup-opt.jpg" data-link="science-geek-games.html">
+          <div class="arch-icon">🧪</div>
+          <div class="arch-content">
+            <div class="arch-title">Science Geek Games</div>
+            <p class="arch-sub">A game website with an interactive card demo.</p>
+          </div>
+          <span class="arch-tag">Web · Strategy</span>
+        </a>
+
+        <a href="the-scoops-udder-place.html" class="arch-card arch-peek reveal" data-title="The Scoop&#39;s Udder Place"
+          data-desc="A new website for a local ice cream shop, with a better menu, party bookings and a Build Your Own sundae interaction."
+          data-imgs="img/scoops-mockup-opt.jpg" data-link="the-scoops-udder-place.html">
+          <div class="arch-icon">🍦</div>
+          <div class="arch-content">
+            <div class="arch-title">The Scoop&#39;s Udder Place</div>
+            <p class="arch-sub">An ice cream shop site with a build-your-own sundae.</p>
+          </div>
+          <span class="arch-tag">UI/UX · Motion</span>
+        </a>
+
+        <a href="valia.html" class="arch-card arch-peek reveal" data-title="Valia"
+          data-desc="A tool for turning unused domains into working websites, with automated content, SEO checks and domain management in one place."
+          data-imgs="img/valia-dash-1.png" data-link="valia.html">
+          <div class="arch-icon">🌐</div>
+          <div class="arch-content">
+            <div class="arch-title">Valia</div>
+            <p class="arch-sub">Turns unused domains into working websites.</p>
+          </div>
+          <span class="arch-tag">SaaS · SEO</span>
+        </a>
+
+        <a href="discsender.html" class="arch-card arch-peek reveal" data-title="DiscSender"
+          data-desc="Simple webhooks made powerful. I took it from a basic web form to a native Flutter app with custom embeds and saved setups."
+          data-imgs="" data-link="discsender.html">
+          <div class="arch-icon">📨</div>
+          <div class="arch-content">
+            <div class="arch-title">DiscSender</div>
+            <p class="arch-sub">A Flutter app for sending Discord webhooks.</p>
+          </div>
+          <span class="arch-tag">Flutter · Product</span>
+        </a>
+
+        <a href="goldfish-swim-school.html" class="arch-card arch-peek reveal" data-title="Goldfish Swim School"
+          data-desc="Automated open swim signups, a staff kiosk view, a form builder and staff clock-in and absence tracking."
+          data-imgs="" data-link="goldfish-swim-school.html">
+          <div class="arch-icon">🐟</div>
+          <div class="arch-content">
+            <div class="arch-title">Goldfish Swim School</div>
+            <p class="arch-sub">Internal tools and automation for a swim school.</p>
+          </div>
+          <span class="arch-tag">Automation · Internal Tools</span>
+        </a>
+
         <!-- On Time Services -->
         <div class="arch-card modal-trigger arch-peek reveal" data-title="On Time Services"
           data-desc="Built a brand and lead-generation site for a local Rochester service company. The business later closed, but the project gave them a clearer way to explain their services and collect inquiries."
@@ -527,7 +569,7 @@
         </div>
 
         <!-- Safe CDN -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Safe CDN" 
              data-desc="A small CDN built for kids' tech camps that needed a clean place to host files without ads, trackers, or unexpected content."
              data-imgs="img/cdn-mockup.png" 
@@ -541,7 +583,7 @@
         </div>
 
         <!-- Garden Membership Engine -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Garden Membership Engine" 
              data-desc="A custom membership tool for the skatepark. It handled check-ins, ticket validation, and staff permissions. The park later moved to a simpler Wix setup."
              data-imgs="img/garden-member-1.png,img/garden-member-2.png,img/garden-member-3.png,img/garden-member-4.png,img/garden-member-5.png,img/garden-member-6.png"
@@ -555,7 +597,7 @@
         </div>
 
         <!-- Vinvi.to -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Vinvi.to" 
              data-desc="A social writing platform with a markdown editor, a points system, and paid posts for authors."
              data-imgs="img/vinvi-1-opt.jpg,img/vinvi-2.png,img/vinvi-3-opt.jpg,img/vinvi-4.png" 
@@ -569,7 +611,7 @@
         </div>
 
         <!-- Formie.gg -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Formie.gg" 
              data-desc="A landing page for a Discord bot that helped server owners collect member applications. I built the page, interactions, and tracking."
              data-imgs="img/formie-mockup.png" 
@@ -583,7 +625,7 @@
         </div>
 
         <!-- Syte Agentic IDE -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Syte Agentic IDE" 
              data-desc="A code editor concept with built-in AI chat, an extension marketplace, and FTP deployment."
              data-imgs="img/agent-ide-1.png,img/agent-ide-2.png" 
@@ -597,7 +639,7 @@
         </div>
 
         <!-- The Cinema Collective -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="The Cinema Collective" 
              data-desc="A streaming site with synchronized playback, episode management, and a chat room for watching with friends."
              data-imgs="img/cinema-1.png,img/cinema-2.png,img/cinema-3-opt.jpg,img/cinema-4-opt.jpg,img/cinema-5-opt.jpg" 
@@ -611,7 +653,7 @@
         </div>
 
         <!-- Rhythm Hero -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Rhythm Hero" 
              data-desc="A browser-based rhythm game engine that reads .chart and .midi files, supports arcade controls, and runs on older hardware."
              data-imgs="img/rhythm-hero-1-opt.jpg,img/rhythm-hero-2-opt.png,img/rhythm-hero-3.jpg" 
@@ -625,9 +667,9 @@
         </div>
 
         <!-- Eastwood Caddyshack -->
-        <a href="eastwood-caddyshack.html" class="arch-card arch-peek reveal" data-title="Eastwood Caddyshack"
+        <a href="eastwood-caddyshack.html" class="arch-card arch-extra arch-peek reveal" data-title="Eastwood Caddyshack"
           data-desc="Built a new site for a Rochester restaurant and connected its first delivery system to the kitchen software. That system now drives about 15% of annual revenue."
-          data-imgs="img/projects/eastwood-mockup.png" data-link="eastwood-caddyshack.html">
+          data-imgs="" data-link="eastwood-caddyshack.html">
           <div class="arch-icon">🍕</div>
           <div class="arch-content">
             <div class="arch-title">Eastwood Caddyshack</div>
@@ -636,7 +678,7 @@
           <span class="arch-tag">Integration · Growth</span>
         </a>
 
-        <a href="beginning-experience.html" class="arch-card arch-peek reveal" data-title="Beginning Experience"
+        <a href="beginning-experience.html" class="arch-card arch-extra arch-peek reveal" data-title="Beginning Experience"
           data-desc="Redesigned the site for a Southeast Minnesota grief support network. Added event listings and RSVP, matched the national branding, and trained staff to manage it."
           data-imgs="" data-link="beginning-experience.html">
           <div class="arch-icon">🤝</div>
@@ -648,7 +690,7 @@
         </a>
 
         <!-- Teach Your Kid To Code -->
-        <a href="teach-kids-code.html" class="arch-card reveal" data-title="Teach Your Kid To Code"
+        <a href="teach-kids-code.html" class="arch-card arch-extra reveal" data-title="Teach Your Kid To Code"
           data-desc="A free collection of coding videos, apps, and games for kids who want to learn how things work."
           data-imgs="img/teach-kids-og.jpg" data-link="teach-kids-code.html">
           <div class="arch-icon">🎓</div>
@@ -660,7 +702,7 @@
         </a>
 
         <!-- Canva App Development -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Canva App Development" 
              data-desc="A Canva app experiment for warping and masking images with a grid. I built the deformation system with the Canva App SDK."
              data-imgs=""
@@ -675,7 +717,7 @@
         </div>
 
         <!-- Converse AI (Dialogflow) -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Conversational AI (Dialogflow)" 
              data-desc="A 2019 Dialogflow project with intent matching, multi-step conversations, and custom webhook logic."
              data-imgs=""
@@ -690,7 +732,7 @@
         </div>
 
         <!-- Roblox Game Development -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="Roblox Game Development" 
              data-desc="Built several Roblox games that reached more than 500,000 total plays, including a shooter and a hotel tycoon. I wrote the Lua scripts and made the 3D models."
              data-imgs=""
@@ -705,7 +747,7 @@
         </div>
 
         <!-- AR Effects -->
-        <div class="arch-card modal-trigger arch-peek reveal" 
+        <div class="arch-card arch-extra modal-trigger arch-peek reveal" 
              data-title="AR Filter Effects" 
              data-desc="Built AR filters for Snapchat, Instagram, and Facebook using Spark AR and Lens Studio. The filters reached more than 250,000 plays on Facebook and Instagram, plus 24,666 Snapchat plays."
              data-imgs=""
@@ -719,6 +761,7 @@
           <span class="arch-tag">AR · Spark AR · Snap Lens</span>
         </div>
       </div>
+      <button type="button" class="arch-more-btn" id="archMore" aria-expanded="false">Show all 22 projects</button>
     </div>
   </div>
 
@@ -735,7 +778,7 @@
             <div class="bc-status">Live in Rochester, MN</div>
           </div>
           <div class="bc-body">
-            I grew up in Florida, lived in Kentucky, and now live in Rochester, MN. I’ve been coding since I was a kid. I made an npm package that reached <strong>150,000 downloads</strong>, built Discord bots used by tens of thousands of people, and worked my way up to <strong>GM of a four-location arcade</strong>.
+            I grew up in Florida, lived in Kentucky, and now live in Rochester, MN. I’ve been coding since I was a kid. I made an npm package that reached <strong>150,000 downloads</strong>, built Discord bots used by tens of thousands of people, and worked my way up to <strong>general manager</strong> at one of Old School Arcade&#39;s four locations.
             <br><br>I’m finishing my degree at Winona State, taking on freelance work, and making music when I have time.
           </div>
         </div>
@@ -743,18 +786,18 @@
         <div class="bc bc-social reveal d2">
           <div class="bc-lbl"><i class="fas fa-compass"></i> Elsewhere</div>
           <div class="soc-row">
-            <a href="https://github.com/itshoozi" class="soc-link soc-gh" target="_blank" title="GitHub"><i
+            <a href="https://github.com/itshoozi" class="soc-link soc-gh" target="_blank" title="GitHub" aria-label="GitHub" rel="noopener"><i aria-hidden="true"
                 class="fab fa-github"></i></a>
             <a href="https://www.linkedin.com/in/jeremy-pringle-b69921238" class="soc-link soc-li" target="_blank"
-              title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="https://x.com/itshoozi" class="soc-link soc-x" target="_blank" title="X (Twitter)"><i
+              title="LinkedIn" aria-label="LinkedIn" rel="noopener"><i aria-hidden="true" class="fab fa-linkedin-in"></i></a>
+            <a href="https://x.com/itshoozi" class="soc-link soc-x" target="_blank" title="X (Twitter)" aria-label="X (Twitter)" rel="noopener"><i aria-hidden="true"
                 class="fab fa-x-twitter"></i></a>
-            <a href="https://www.instagram.com/itshoozi" class="soc-link soc-ig" target="_blank" title="Instagram"><i
+            <a href="https://www.instagram.com/itshoozi" class="soc-link soc-ig" target="_blank" title="Instagram" aria-label="Instagram" rel="noopener"><i aria-hidden="true"
                 class="fab fa-instagram"></i></a>
             <a href="https://open.spotify.com/artist/4PAznOu8fJAf7gd07lz9BP" class="soc-link soc-sp" target="_blank"
-              title="Spotify"><i class="fab fa-spotify"></i></a>
+              title="Spotify" aria-label="Spotify" rel="noopener"><i aria-hidden="true" class="fab fa-spotify"></i></a>
             <a href="https://music.apple.com/us/artist/jeremy-pringle/1513836223" class="soc-link soc-am" target="_blank"
-              title="Apple Music"><i class="fab fa-itunes-note"></i></a>
+              title="Apple Music" aria-label="Apple Music" rel="noopener"><i aria-hidden="true" class="fab fa-itunes-note"></i></a>
           </div>
         </div>
 
@@ -778,8 +821,8 @@
           <i class="fab fa-youtube bc-bg-icon"></i>
           <div class="yt-content">
             <div class="yt-row">
-              <div class="bc-num counter" data-target="23" data-suffix="k+" style="font-size: clamp(2rem, 4vw, 2.8rem);">0k+</div>
-              <div class="bc-num counter" data-target="3" data-suffix="M+" style="font-size: clamp(2rem, 4vw, 2.8rem); opacity: 0.75;">0M+</div>
+              <div class="bc-num counter" data-target="23" data-suffix="k+" style="font-size: clamp(2rem, 4vw, 2.8rem);">23k+</div>
+              <div class="bc-num counter" data-target="3" data-suffix="M+" style="font-size: clamp(2rem, 4vw, 2.8rem); opacity: 0.75;">3M+</div>
             </div>
             <div class="bc-sub">Subscribers and views across the education and editing channels I’ve run.</div>
           </div>
@@ -788,7 +831,7 @@
         <div class="bc bc-disc reveal d2">
           <i class="fas fa-music bc-bg-icon"></i>
           <div>
-            <div class="bc-num counter" data-target="250" data-suffix="k+">0k+</div>
+            <div class="bc-num counter" data-target="250" data-suffix="k+">250k+</div>
             <div class="bc-sub">Plays of my original music across streaming platforms.</div>
           </div>
         </div>
@@ -855,7 +898,7 @@
   <!-- Modals & Overlays -->
   <div class="ql-overlay" id="qlOverlay">
     <div class="ql-modal">
-      <div class="ql-close" id="qlClose"><i class="fas fa-times"></i></div>
+      <button type="button" class="ql-close" id="qlClose" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
       <div class="ql-img">
         <div class="ql-scroll" id="qlScroll"></div>
       </div>
@@ -871,8 +914,8 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <script src="js/app.js?v=5"></script>
-  <script src="js/contact-modal.js?v=3"></script>
+  <script src="js/app.js?v=6"></script>
+  <script src="js/contact-modal.js?v=4"></script>
 </body>
 
 </html>

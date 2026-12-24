@@ -6,8 +6,47 @@
   port = 8888
   publish = "."
 
+# Keyword URLs used as canonicals on some case studies
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/code-ninjas-rochester-mn"
+  to = "/code-ninjas.html"
   status = 200
-  force = false
+[[redirects]]
+  from = "/beginning-experience-se-mn"
+  to = "/beginning-experience.html"
+  status = 200
+[[redirects]]
+  from = "/discordbot-script-npm"
+  to = "/db-script.html"
+  status = 200
+[[redirects]]
+  from = "/the-garden-indoor-skatepark"
+  to = "/the-garden.html"
+  status = 200
+
+# Drafts that shouldn't be public
+[[redirects]]
+  from = "/project-template.html"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/project-template"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/portfolio-concept.html"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/portfolio-concept"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

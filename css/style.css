@@ -1,57 +1,23 @@
+/* Only the four fonts the site uses, as Latin-subset WOFF2 (originals stay in /fonts). */
 @font-face {
-  font-family: 'Rollcage';
-  src: url('../Rollcage.otf') format('opentype');
+  font-family: 'Les Flos';
+  src: url('../fonts/Les-Flos-Sans.woff2') format('woff2'), url('../fonts/Les-Flos-Sans.otf') format('opentype');
   font-weight: 400; font-display: swap;
 }
 @font-face {
-  font-family: 'Metroway';
-  src: url('../fonts/Metroway-Demo.otf') format('opentype');
-  font-weight: 400 800; font-display: swap;
+  font-family: 'Smirnoft';
+  src: url('../fonts/Smirnoft.woff2') format('woff2'), url('../fonts/Smirnoft.ttf') format('truetype');
+  font-weight: 400; font-display: swap;
 }
 @font-face {
-  font-family: 'Smirnoft';
-  src: url('../fonts/Smirnoft.ttf') format('truetype');
+  font-family: 'Rollcage';
+  src: url('../fonts/Rollcage.woff2') format('woff2'), url('../Rollcage.otf') format('opentype');
   font-weight: 400; font-display: swap;
 }
 @font-face {
   font-family: 'Boldone';
-  src: url('../fonts/Boldone.otf') format('opentype');
+  src: url('../fonts/Boldone.woff2') format('woff2'), url('../fonts/Boldone.otf') format('opentype');
   font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: 'Emirates';
-  src: url('../fonts/EmiratesEssentials-Regular.ttf') format('truetype');
-  font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: 'Emirates';
-  src: url('../fonts/EmiratesEssentials-SemiBold.ttf') format('truetype');
-  font-weight: 600; font-display: swap;
-}
-@font-face {
-  font-family: 'Emirates';
-  src: url('../fonts/EmiratesEssentials-Bold.ttf') format('truetype');
-  font-weight: 700; font-display: swap;
-}
-@font-face {
-  font-family: 'Les Flos';
-  src: url('../fonts/Les-Flos-Sans.otf') format('opentype');
-  font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: 'Les Flos Chaos';
-  src: url('../fonts/Les-Flos-Chaos.otf') format('opentype');
-  font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: 'Maqui';
-  src: url('../fonts/Maqui-Hv.otf') format('opentype');
-  font-weight: 800; font-display: swap;
-}
-@font-face {
-  font-family: 'Maqui';
-  src: url('../fonts/Maqui-Hv-It.otf') format('opentype');
-  font-weight: 800; font-style: italic; font-display: swap;
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -553,7 +519,7 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
 .case-img-caption{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem}
 @media(max-width:680px){.case-img-grid{grid-template-columns:1fr;gap:1.25rem}}
 .ql-body{padding:40px}
-.ql-close{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.ql-close{border:0;color:inherit;font:inherit;padding:0;position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.05);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
 .ql-close:hover{background:rgba(0,0,0,0.1)}
 .ql-title{font-size:1.8rem;font-weight:700;margin-bottom:12px;color:var(--text)}
 .ql-desc{color:var(--text2);line-height:1.7;margin-bottom:24px;font-size:1.05rem}
@@ -1431,3 +1397,23 @@ img:not([loading="lazy"]){opacity:1}
 .lb-hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font-size:.75rem;color:rgba(255,255,255,0.55);letter-spacing:.02em;pointer-events:none;transition:opacity .3s}
 @media(max-width:640px){.lb-hint{display:none}}
 
+
+/* ---------- Forms, focus and motion (Dec 2026) ---------- */
+.form-error{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:rgba(255,59,48,.08);color:#d70015;font-size:.85rem;line-height:1.5}
+.form-error[hidden]{display:none}
+a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue,#0071e3);outline-offset:3px;border-radius:6px}
+.wcard:focus-visible,.arch-card:focus-visible{outline-offset:4px;border-radius:20px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100000;background:#111;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-size:.9rem}
+.skip-link:focus{top:12px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1!important;transform:none!important}
+}
+.phone-row{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.75rem,2vw,1.5rem);margin:2.5rem 0}
+.phone-row .case-img{border-radius:28px}
+@media(max-width:560px){.phone-row{grid-template-columns:repeat(2,1fr)}.phone-row .case-img:nth-child(3){display:none}}
+.shot-note{font-size:.8rem!important;color:var(--text3)!important;margin-top:-1.5rem!important}
+.case-img-grid .case-img:only-child{grid-column:1/-1}
+.arch-list:not(.open) .arch-extra{display:none}
+.arch-more-btn{display:block;margin:1.75rem auto 0;padding:.8rem 1.4rem;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font:500 .95rem/1 'Geist',system-ui,sans-serif;cursor:pointer;transition:background .3s,border-color .3s}
+.arch-more-btn:hover{background:var(--surface2);border-color:var(--text3)}
