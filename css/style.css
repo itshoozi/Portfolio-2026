@@ -1279,7 +1279,8 @@ footer{
 .punch{font-family:var(--punch);font-weight:400;letter-spacing:.02em;}
 .section-label{font-family:var(--punch);font-weight:400;letter-spacing:.08em;}
 .pull-quote p{font-family:var(--punch)!important;font-style:normal!important;font-weight:400;}
-.next-sub{font-family:var(--punch);font-style:normal;}
+.next-sub{font-family:var(--sans);font-style:normal;font-size:.95rem;font-weight:400;line-height:1.5;color:var(--text2);opacity:1;max-width:34ch;margin:.45rem 0 0;text-wrap:balance}
+@media(max-width:768px){.next-sub{margin:.45rem auto 0}}
 
 /* ---- Smirnoft — genuinely short, single-line-only spots ----
    Eyebrows and buttons never wrap, so Smirnoft's chunky letterforms

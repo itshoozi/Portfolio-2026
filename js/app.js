@@ -33,22 +33,20 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(warmPeekCache, 1000);
   }
 
-  // SCROLL REVEAL - APPLE CALIBRATED
+  // SCROLL REVEAL: each element fades in once and then stays put, so
+  // nothing fades out while it is still on screen.
   const rio = new IntersectionObserver(entries => {
-    entries.forEach(e => { 
-      if (e.isIntersecting) { 
-        e.target.classList.add('in'); 
-      } else {
-        // Toggle out for a dynamic "living" feel if desired
-        // But let's check if the user wants it to RE-animate every time
-        e.target.classList.remove('in');
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        rio.unobserve(e.target);
       }
     });
-  }, { 
-    threshold: 0.15, 
-    rootMargin: '0px 0px -5% 0px' 
+  }, {
+    threshold: 0,
+    rootMargin: '0px 0px -8% 0px'
   });
-  
+
   if (reduceMotion) {
     document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
   } else {
