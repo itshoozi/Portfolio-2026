@@ -144,29 +144,41 @@
   }
 
   /* VIDEO TOPICS */
+  .vcat-label { margin: -20px 0 .75rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); }
   .vcat-chips {
-    display: flex; flex-wrap: wrap; gap: .6rem; margin: -20px 0 48px;
+    display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 48px;
   }
   .vcat-chip {
-    display: inline-flex; align-items: center; gap: .45rem; height: 40px; padding: 0 16px;
-    border-radius: 100px; border: 1px solid var(--res-border); background: var(--res-card);
-    color: var(--res-text); font: 600 .9rem/1 inherit; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: .5rem; height: 48px; padding: 0 20px;
+    border-radius: 100px; border: 1.5px solid rgba(0,0,0,.12); background: var(--res-card);
+    color: var(--res-text); font: 600 1rem/1 inherit; font-family: inherit; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
     transition: background .2s, color .2s, border-color .2s, transform .2s;
     -webkit-tap-highlight-color: transparent;
   }
   .vcat-chip .n { font-weight: 500; opacity: .55; font-size: .8rem; }
   @media (hover:hover){.vcat-chip:hover{ border-color: rgba(0,0,0,.2); transform: translateY(-1px); }}
-  .vcat-chip[aria-selected="true"] { background: var(--res-text); color: #fff; border-color: var(--res-text); }
+  .vcat-chip[aria-selected="true"] { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 6px 16px rgba(0,113,227,.3); }
   .vcat-chip[aria-selected="true"] .n { opacity: .7; }
   .vcat-chip:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .vcat-group { margin-bottom: 72px; }
+  /* Jump buttons under the page title, so games and apps are one tap away. */
+  .res-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 2.25rem; }
+  .res-jump a { display: inline-flex; align-items: center; gap: .55rem; height: 56px; padding: 0 26px; border-radius: 100px;
+    background: var(--res-card); color: var(--res-text); text-decoration: none; font-weight: 700; font-size: 1.05rem;
+    border: 1.5px solid rgba(0,0,0,.1); box-shadow: 0 4px 14px rgba(0,0,0,.06); transition: transform .2s, box-shadow .2s; }
+  .res-jump a.main { background: var(--blue); color: #fff; border-color: var(--blue); }
+  @media (hover:hover){.res-jump a:hover{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.1); }}
+  .res-jump a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  #v-section, #a-section, #g-section { scroll-margin-top: 90px; }
+  @media (max-width: 600px) { .res-jump a { flex: 1 1 100%; justify-content: center; } }
   .vcat-group[hidden] { display: none; }
   .vcat-h { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; margin-bottom: .35rem; }
   .vcat-h h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0; }
   .vcat-h span { font-size: .85rem; color: var(--res-text2); opacity: .7; }
   .vcat-desc { color: var(--res-text2); font-weight: 300; margin-bottom: 1.75rem; max-width: 640px; line-height: 1.55; }
   @media (max-width: 600px) {
-    .vcat-chips { flex-wrap: nowrap; overflow-x: auto; margin: -20px calc(-1 * clamp(1.25rem, 5vw, 3rem)) 36px; padding: 2px clamp(1.25rem, 5vw, 3rem) 6px; scrollbar-width: none; }
+    .vcat-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * clamp(1.25rem, 5vw, 3rem)) 36px; padding: 2px clamp(1.25rem, 5vw, 3rem) 6px; scrollbar-width: none; }
     .vcat-chips::-webkit-scrollbar { display: none; }
     .vcat-chip { flex: 0 0 auto; }
   }
@@ -401,7 +413,18 @@
     stroke-width: 2.6;
     fill: none;
   }
-  .vm-close-bottom { cursor: pointer; border: none; font-family: inherit; width: 100%; }
+  /* The big way out: first thing under the video, and it stays in view while the questions scroll. */
+  .vm-back {
+    position: sticky; top: 0; z-index: 5; flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; height: 60px;
+    margin: 0 0 2rem; border: none; border-radius: 100px; background: var(--res-text); color: #fff;
+    font: 700 1.1rem/1 inherit; font-family: inherit; cursor: pointer;
+    box-shadow: 0 0 0 1.25rem #fff, 0 10px 24px rgba(0,0,0,.18);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover:hover){.vm-back:hover{ background: #333; }}
+  .vm-back:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .vm-back svg { width: 22px; height: 22px; stroke: #fff; stroke-width: 2.6; }
 
   .modal-h {
     font-size: 1.8rem;
@@ -522,23 +545,16 @@
   }
 
   .vm-close-txt { display: none; }
-  /* Phones and tablets: the close button gets its own bar above the video, so it never
-     sits on YouTube's controls, and the window is sized to the visible screen (dvh), so
-     the browser's address bar can't cover the top of the video. */
+  /* Phones and tablets: the video sits at the top of the visible screen (dvh, so the
+     browser's address bar can't cover it) with the big back button right under it.
+     The small corner X is left off here, since it would sit on YouTube's controls. */
   @media (max-width: 1024px) {
     .modal-container {
       grid-template-rows: auto minmax(0, 1fr);
-      padding-top: calc(64px + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
     }
-    .vm-close {
-      top: calc(10px + env(safe-area-inset-top)); right: 12px;
-      width: auto; height: 44px; padding: 0 18px 0 14px; gap: 8px;
-      border-radius: 100px; background: #111; color: #fff;
-      font: 600 1rem/1 inherit; font-family: inherit;
-    }
-    @media (hover:hover){.vm-close:hover{ background: #333; }}
-    .vm-close svg { stroke: #fff; width: 18px; height: 18px; }
-    .vm-close-txt { display: inline; }
+    .vm-close { display: none; }
+    .modal-info-side > .vm-back { margin-bottom: 1.5rem; }
   }
   @media (max-width: 600px) {
     #videoModal { padding: 0; align-items: stretch; }
@@ -566,6 +582,11 @@
   <div class="hero-brand" style="justify-content:center; margin-bottom: 2rem;">Resource Hub <span>/ 2026</span></div>
   <h1>Teach Your Kid<br>To Code.</h1>
   <p>I believe in empowering the next generation to be builders, not just consumers. This is a collection of tools, logic games, and deep dives into how our world is built.</p>
+  <nav class="res-jump" aria-label="Jump to a section">
+    <a class="main" href="#g-section">🎮 Games</a>
+    <a href="#v-section">🎬 Videos</a>
+    <a href="#a-section">📱 Apps</a>
+  </nav>
   <div class="res-warning">
     <strong>Free for individuals.</strong> This collection is a gift to the community. It is illegal to use this sourcing for paid courses. For-profit educators must seek written permission first.
   </div>
@@ -576,6 +597,7 @@
     <h2>Explore Videos</h2>
     <p>Core concepts explained simply for future engineers. Each video comes with questions to talk through together.</p>
   </div>
+  <div class="vcat-label">Pick a topic</div>
   <div class="vcat-chips" id="vcatChips" role="tablist" aria-label="Video topics"></div>
   <div id="videoGroups"></div>
 </section>
@@ -634,6 +656,7 @@
     </button>
     <div class="modal-video-side" id="modalVideo"></div>
     <div class="modal-info-side">
+      <button type="button" class="vm-back" id="vmBack" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg><span>Back to all videos</span></button>
       <div id="modalContent"></div>
     </div>
   </div>
@@ -1538,8 +1561,8 @@ function renderVideoGroups(vByCat) {
     b.onclick = () => pick(id, true);
     chips.appendChild(b);
   };
-  chipBtn('all', 'All videos', total);
   cats.forEach(c => chipBtn(c.id, `${c.emoji} ${c.name}`, vByCat[c.id].length));
+  chipBtn('all', 'All videos', total);
   function pick(id, user) {
     if (id !== 'all' && !groups[id]) id = 'all';
     chips.querySelectorAll('.vcat-chip').forEach(b => b.setAttribute('aria-selected', b.dataset.cat === id ? 'true' : 'false'));
@@ -1553,8 +1576,9 @@ function renderVideoGroups(vByCat) {
       if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
     }
   }
-  let saved = 'all';
-  try { saved = sessionStorage.getItem('tkc-vcat') || 'all'; } catch (e) {}
+  // Open on one topic, not all 40 videos, so the games further down are easy to reach.
+  let saved = cats[0] ? cats[0].id : 'all';
+  try { saved = sessionStorage.getItem('tkc-vcat') || saved; } catch (e) {}
   pick(saved, false);
 }
 
@@ -1625,14 +1649,16 @@ function openModal(r) {
 
     ${questionsHtml ? `<div class="modal-section"><span class="modal-section-t">Discovery Questions</span>${questionsHtml}</div>` : ''}
     
-    <div class="modal-links">${linksHtml}<button type="button" class="modal-link-btn alt vm-close-bottom" onclick="closeModal()">Close</button></div>
+    ${linksHtml ? `<div class="modal-links">${linksHtml}</div>` : ''}
   `;
 
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
   // Lets the phone's back button or swipe close the window instead of leaving the page.
   if (!(history.state && history.state.vm)) history.pushState({ vm: 1 }, '');
-  setTimeout(() => { const b = modal.querySelector('.vm-close'); if (b) b.focus({ preventScroll: true }); }, 50);
+  document.querySelector('#vmBack span').textContent = r.Type === 'Video' ? 'Back to all videos' : r.Type === 'App' ? 'Back to all apps' : 'Back to all games';
+  modal.querySelector('.modal-info-side').scrollTop = 0;
+  setTimeout(() => { const b = document.getElementById('vmBack'); if (b) b.focus({ preventScroll: true }); }, 50);
 }
 
 function closeModal(fromHistory) {
