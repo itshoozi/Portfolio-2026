@@ -331,6 +331,7 @@
   }
 
   .modal-info-side {
+    min-width: 0;
     background: #fff;
     padding: 3rem;
     overflow-y: auto;
@@ -472,7 +473,7 @@
 
   @media (max-width: 1024px) {
     .modal-container {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       height: 95vh;
     }
     .modal-video-side {
