@@ -16,7 +16,7 @@
   .lvl-name{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-weight:700;color:#fff;font-size:.85rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.25)}
   #pad{position:absolute;left:0;right:0;bottom:0;display:none;gap:8px;justify-content:center;z-index:6;
     padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,0,0,.06)}
-  .touch #pad{display:flex}
+  .touch #pad{display:flex;box-sizing:border-box;height:calc(78px + env(safe-area-inset-bottom));align-items:flex-start}
   #pad button{flex:0 1 60px;min-width:44px;height:56px;border-radius:14px;background:#fff;color:#1d1d1f;font:800 1.5rem Geist,system-ui,sans-serif;
     box-shadow:0 3px 0 #d2d2d7,0 6px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   #pad button:active,#pad button.hit{transform:translateY(2px);box-shadow:0 1px 0 #d2d2d7}
@@ -146,7 +146,7 @@
       const dz = k * 7 - pos; if(dz < ZC * .8) continue;
       list.push({ dz, side: k });
     }
-    objs.forEach(o => { const dz = o.z - pos; if(dz > ZC * .7 && dz < FAR) list.push({ dz, o }); });
+    objs.forEach(o => { const dz = o.z - pos; if(dz > ZC * .93 && dz < FAR) list.push({ dz, o }); });
     list.sort((a, b) => b.dz - a.dz);
     const next = nextObj();
     for(const it of list){
