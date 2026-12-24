@@ -194,7 +194,7 @@
     shown.forEach((s, i) => {
       const el = document.createElement('button'); el.className = 'step' + (i === sel ? ' sel' : ''); el.dataset.i = i;
       el.innerHTML = `<span class="no">${i + 1}</span><span class="e">${s.e}</span><span>${s.t}</span>`;
-      el.setAttribute('aria-label', `Step ${i + 1}: ${s.t}. Tap if this step has the bug.`);
+      el.setAttribute('aria-label', `Step ${i + 1}: ${s.t.replace(/[.!?]+$/, "")}. Tap if this step has the bug.`);
       el.onclick = () => tapStep(i, el);
       box.appendChild(el);
     });
@@ -232,7 +232,7 @@
       };
       row.appendChild(b);
     });
-    const c = document.createElement('button'); c.className = 'done'; c.textContent = 'Cancel'; c.style.background = 'var(--text3)'; c.onclick = closePick;
+    const c = document.createElement('button'); c.className = 'done'; c.textContent = 'Cancel'; c.style.background = 'var(--bg)'; c.style.color = 'var(--text2)'; c.onclick = closePick;
     pick.appendChild(c);
     pick.hidden = false; pickAt = i;
   }
@@ -432,7 +432,6 @@
       parse(); buggy(); draw(); drawProg();
       tipEl.textContent = L.tip || `Find the bug${L.bugs.length > 1 ? 's' : ''} and fix ${L.bugs.length > 1 ? 'them' : 'it'}.`;
     }
-    if(L.tip) KG.toast(L.tip);
   }
   function hide(){ playing = false; dock.hidden = true; pick.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
   function chooser(){ hide(); KG.levelMap({ emoji: '🐞', title: 'Bug Hunt levels', levels: LEVELS, groups: GROUPS, onPick: go, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
