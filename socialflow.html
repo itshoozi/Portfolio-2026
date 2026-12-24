@@ -45,11 +45,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link rel="stylesheet" href="css/style.css?v=33">
 <style>
   .case-h1 em{color:#8b5cf6;font-style:italic}
   .sf-slot{margin:2.5rem 0;border-radius:22px;background:#0f0d1a;color:#F5F5F7;padding:clamp(1.25rem,4vw,2rem);position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(30,20,60,.22)}
-  .sf-slot::before{content:'';position:absolute;inset:-50% -10% auto 40%;height:130%;background:radial-gradient(circle,rgba(139,92,246,.38),transparent 65%);pointer-events:none}
+  .sf-slot::before{content:'';position:absolute;top:-9rem;right:-7rem;width:28rem;height:28rem;background:radial-gradient(closest-side,rgba(139,92,246,.38),transparent);pointer-events:none}
   .sf-slot>*{position:relative}
   .sf-s-top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
   .sf-chip{font:600 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;padding:.45rem .65rem;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(235,235,245,.85)}
@@ -58,9 +58,10 @@
   .sf-s-sub{color:rgba(235,235,245,.6);margin-bottom:1.25rem;font-size:.95rem}
   .sf-why{border-top:1px solid rgba(255,255,255,.1);padding-top:1rem}
   .sf-why-h{font:600 .7rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa;margin-bottom:.75rem}
-  .sf-why ul{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
-  .sf-why li{padding-left:1.4rem;position:relative;font-size:.95rem;line-height:1.5;color:rgba(235,235,245,.9)}
-  .sf-why li::before{content:'';position:absolute;left:0;top:.55em;width:.5rem;height:.5rem;border-radius:50%;background:#8b5cf6}
+  .prose-content .sf-why ul{margin:0;padding:0;list-style:none;display:grid;gap:.6rem}
+  /* .prose-content first, so these beat the shared arrow list in style.css */
+  .prose-content .sf-why li{padding-left:1.4rem;position:relative;font-size:.95rem;font-weight:400;line-height:1.5;color:rgba(235,235,245,.9)}
+  .prose-content .sf-why li::before{content:'';position:absolute;left:0;top:.5em;width:.5rem;height:.5rem;border-radius:50%;background:#8b5cf6}
 
 </style>
 </head>
@@ -108,7 +109,7 @@
 </div>
 
 <div class="case-top-img reveal">
-  <img width="1389" height="868" decoding="async" src="img/projects/socialflow-home.jpg" alt="SocialFlow home page">
+  <picture><source media="(max-width:560px)" srcset="img/projects/socialflow-home-m.jpg" width="937" height="1225"><img width="1389" height="868" decoding="async" src="img/projects/socialflow-home.jpg" alt="SocialFlow home page"></picture>
 </div>
 
 <main class="case-body" id="main-content">
@@ -169,7 +170,7 @@
       <h2>A week of posts, reviewed in minutes</h2>
       <p>From the dashboard, one tap generates the week. The owner reviews the posts as cards, swiping or using the keyboard, and can approve the whole week and schedule it at once, with an undo. Every edit is kept with its history and teaches the voice for next time.</p>
       <div class="case-img-grid reveal">
-        <div class="case-img"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/socialflow-demo.jpg" alt="SocialFlow public demo that writes sample posts without an account"></div>
+        <div class="case-img"><picture><source media="(max-width:560px)" srcset="img/projects/socialflow-demo-m.jpg" width="1041" height="1154"><img width="1389" height="868" loading="lazy" decoding="async" src="img/projects/socialflow-demo.jpg" alt="SocialFlow public demo that writes sample posts without an account"></picture></div>
       </div>
       <p class="shot-note">Only public pages are shown. Customer accounts and their posts stay private.</p>
 

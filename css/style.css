@@ -95,12 +95,12 @@ nav.scrolled{height:54px;top:12px;margin:0 24px;border-radius:100px;background:r
    soon as they're 50px down), so this was a continuous per-frame cost
    tied directly to scrolling itself — not something the animation-level
    fixes elsewhere in this file touch at all. Desktop GPUs shrug it off;
-   phone GPUs don't. Swapping to a solid near-opaque background on touch
+   phone GPUs don't. Swapping to a solid background on touch
    devices keeps the same "frosted pill" read without the live blur
    sample — desktop keeps the real glass effect unchanged. */
 @media (pointer:coarse) {
   nav.scrolled {
-    background: rgba(255,255,255,0.94);
+    background: #fff;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -773,7 +773,8 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
 .reveal.in {
   opacity: 1;
   transform: translate(0, 0) scale(1);
-  filter: blur(0);
+  /* none, not blur(0): a live filter makes iOS cut the shadow off square at the box */
+  filter: none;
 }
 
 .d0 { transition-delay: 0s; }
@@ -1016,7 +1017,7 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
 .divider{height:1px;background:var(--border);margin:clamp(2rem,4.5vw,3.5rem) 0}
 .next-case{position:relative;z-index:10;background:var(--surface);border-top:1px solid var(--border);padding:clamp(2.5rem,6vw,4.5rem) clamp(1.25rem,5vw,3rem)}
 .next-inner{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:stretch;gap:2rem;flex-wrap:wrap}
-.nc-col{flex:1;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding:1rem 0;min-width:300px}
+.nc-col{flex:1;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;padding:1rem 0;min-width:min(300px,100%)}
 .nc-prev{border-right:1px solid var(--border);padding-right:2rem}
 .nc-next{padding-left:2rem;flex-direction:row-reverse;text-align:right}
 @media(max-width:768px){.nc-col{flex-direction:column;text-align:center;justify-content:center;gap:1rem}.nc-next{flex-direction:column}.nc-prev{border-right:none;border-bottom:1px solid var(--border);padding-right:0;padding-bottom:2rem}.nc-next{padding-left:0;padding-top:2rem}}
@@ -1076,7 +1077,9 @@ footer{
   .fl { order: 1; }
 }
 
-.section-label,.section-label::before{color:var(--accent);background:var(--accent)}
+.section-label{color:var(--text)}
+/* No page sets --accent, so the dash drew nothing and only pushed the label in */
+.section-label::before{display:none}
 :root{
   --bg:#fcfcfc;--surface:#ffffff;--surface2:#fbfbfd;--surface3:#f5f5f7;
   --border:rgba(0,0,0,0.06);--border2:rgba(0,0,0,0.11);--border3:rgba(0,0,0,0.18);
@@ -1231,7 +1234,7 @@ footer{
 .counter { display: inline-block; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 480px) {
-  .bc-yt .yt-row { flex-direction: column; gap: 4px; }
+  .bc-yt .yt-row { flex-direction: column; align-items: center; gap: 4px; }
 }
 
 /* ============================================================
@@ -1351,7 +1354,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .case-top-img img,.case-img img,.case-body img,.project-image-large img{height:auto;max-width:100%;display:block}
 /* Review card */
 .review-card{margin:56px 0;padding:clamp(1.5rem,5vw,2.5rem);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.05);position:relative;overflow:hidden}
-.review-card::before{content:"\201C";position:absolute;top:-.15em;right:.2em;font:400 9rem/1 'Instrument Serif',serif;color:var(--text);opacity:.06;pointer-events:none}
+.review-card::before{content:"\201C";position:absolute;top:.02em;right:.2em;font:400 9rem/1 'Instrument Serif',serif;color:var(--text);opacity:.06;pointer-events:none}
 .review-card .rev-stars{color:#f5a623;margin:0 0 1rem;gap:3px}
 .review-card .rev-pull{margin:0 0 1.1rem;font:400 clamp(1.5rem,4.6vw,2rem)/1.2 'Instrument Serif',serif;color:var(--text);letter-spacing:-.01em}
 .prose-content .review-card .rev-body{font-size:.95rem!important;line-height:1.7!important;color:var(--text2);margin:0 0 1.5rem}
@@ -1443,3 +1446,64 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .wcard-top .wcard-arr{position:relative}
 .wcard.is-loading .wcard-arr::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;box-sizing:border-box;border:2px solid var(--border3);border-top-color:var(--text);border-radius:50%;animation:navSpin .7s linear infinite}
 @keyframes navSpin{to{transform:rotate(360deg)}}
+
+/* A review that opens with the name needs no line above it */
+.review-card .rev-hd:first-child{padding-top:0;border-top:0;margin-bottom:1rem}
+
+/* PHONE LAYOUT for project pages: closer spacing, softer shadows, and tall
+   phone screenshots shown at about their own size. Pictures that are too
+   detailed to shrink have a phone version in a <picture>. */
+@media(max-width:680px){
+  .case-top-img{margin:1.5rem auto 1.75rem}
+  .case-top-img img{border-radius:20px;box-shadow:0 14px 36px rgba(0,0,0,.1)}
+  .case-body{padding-top:2.25rem}
+  .case-top-img+.case-body{padding-top:1rem}
+  .stat-num{font-size:clamp(1.3rem,6.6vw,1.8rem)}
+  .prose-section{gap:1rem;margin-bottom:3rem}
+  .prose-section:last-child{margin-bottom:0}
+  .section-label{margin-bottom:.45rem}
+  .section-num{margin-top:0}
+  .divider{margin:0 0 2.25rem}
+  .prose-content .case-img-grid,.prose-content .phone-row,.prose-content .store-row,.prose-content .tv-grid,.prose-content .sf-slot,.prose-content .hb-ticket{margin:1.75rem 0}
+  .case-img{border-radius:20px;box-shadow:0 14px 34px rgba(0,0,0,.08)}
+  .case-img.tall{max-width:260px;margin:0 auto}
+  .shot-note{margin-top:-.75rem!important}
+  .prose-content>.review-card{margin:1.75rem 0}
+  .prose-content>.review-card:first-child{margin-top:.25rem}
+  .case-panel,.ab-loop{margin:1.5rem 1.25rem 1rem!important}
+}
+/* Homepage: the three numbers share the row, so the last one isn't cut off */
+@media(max-width:480px){
+  .hstat{min-width:0;padding:1.1rem .5rem}
+  .hstat-num{font-size:clamp(1.25rem,6vw,1.6rem)}
+  .hstat-lbl{letter-spacing:.06em}
+}
+
+/* Archive rows: the tag goes under the title, so a long one can't cover it */
+@media(max-width:600px){
+  .arch-card{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+  .arch-icon{grid-row:1 / span 2}
+  .arch-title{margin-bottom:0}
+  .arch-tag{grid-column:2;grid-row:2;justify-self:start}
+  .arch-card::after{grid-column:3;grid-row:1 / span 2}
+}
+
+/* Floating bar on phones: one line each for the name, All work and Hire me */
+.nav-logo,.nav-back,.nav-cta{white-space:nowrap}
+@media(max-width:600px){
+  nav.scrolled{margin:0 12px;padding:0 .6rem 0 1rem}
+  nav.scrolled .nav-logo{gap:.45rem}
+}
+@media(max-width:360px){
+  nav{padding:0 .9rem}
+  nav .nav-back{padding:.5rem .55rem}
+  nav .nav-cta,nav.scrolled .nav-cta{padding:0 .8rem}
+}
+@media(max-width:340px){
+  .nav-logo::before{display:none}
+  nav .nav-logo{font-size:.86rem}
+  nav .nav-back{padding:.5rem .3rem;font-size:.74rem;background:none}
+  nav .nav-cta,nav.scrolled .nav-cta{padding:0 .7rem;font-size:.76rem}
+}
+/* Tablets: four stats in a row, so the longest word still fits its cell */
+@media(min-width:641px) and (max-width:1000px){.stat-num{font-size:clamp(1.3rem,2.8vw,1.75rem)}}
