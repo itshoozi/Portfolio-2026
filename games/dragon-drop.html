@@ -69,7 +69,7 @@
   <div class="hill"></div>
   <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
 </main>
-<script src="kit.js?v=6"></script>
+<script src="kit.js?v=7"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -333,7 +333,7 @@
     }
     KG.sfx('win'); KG.confetti(50);
     KG.panel({ emoji: stars === 3 ? '🌟' : '🎉', wait: 1000, title: `Level ${level + 1} done!`,
-      text: `${sline}<br>${moves} moves for ${need} things.${stars < 3 ? ' Try it with no wrong drops for 3 stars.' : ' Perfect, no wrong drops!'} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+      text: `${sline}<br>${moves} moves for ${need} things.${stars < 3 ? ' Try it with no wrong drops for 3 stars.' : ' Perfect, no wrong drops!'} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
       buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   const totalStars = () => LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);

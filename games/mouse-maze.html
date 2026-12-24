@@ -18,7 +18,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=6"></script>
+<script src="kit.js?v=7"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -305,7 +305,7 @@
     if(level === LEVELS.length - 1){ finish(); return; }
     const secs = times[level];
     const note = fails === 0 ? ' And no bumps at all!' : ` Bump the walls ${stars === 1 ? '2 times or less' : 'zero times'} for ${stars + 1} stars.`;
-    KG.panel({ emoji: FOOD, wait: 1000, title: `Maze ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Found the ${FOOD} in ${secs} second${secs === 1 ? '' : 's'}.${note} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+    KG.panel({ emoji: FOOD, wait: 1000, title: `Maze ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Found the ${FOOD} in ${secs} second${secs === 1 ? '' : 's'}.${note} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
       buttons: [{ label: 'Next maze', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All mazes', alt: true, onClick: chooser }] });
   }
   function finish(){

@@ -180,7 +180,12 @@
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
   const P = {
-    load(){ const d = store.get('profile', null); return d && d.v === 1 ? d : { v: 1, xp: 0, name: '', games: {}, badges: {}, streak: { day: '', n: 0 } }; },
+    load(){
+      const d = store.get('profile', null);
+      if(!d || d.v !== 1) return { v: 1, xp: 0, coins: 0, name: '', games: {}, badges: {}, streak: { day: '', n: 0 } };
+      if(d.coins === undefined) d.coins = Math.ceil(d.xp / 4); // players from before coins existed get coins for the XP they already earned
+      return d;
+    },
     save(d){ store.set('profile', d); },
     // XP needed to reach each level: 0, 100, 250, 450, 700, ...
     need(l){ return 50 * (l - 1) * (l + 2) / 2 | 0; },

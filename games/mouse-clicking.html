@@ -37,7 +37,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=6"></script>
+<script src="kit.js?v=7"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -193,7 +193,7 @@
     if(level === LEVELS.length - 1){ finish(); return; }
     KG.sfx('good');
     const more = n < 3 ? ` Miss fewer clicks for ${n + 1} stars.` : '';
-    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks.${more} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks.${more} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
       buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalClicks -= clicks; startLevel(level); } }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function finish(){
