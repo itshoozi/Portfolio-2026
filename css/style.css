@@ -1417,3 +1417,5 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .arch-list:not(.open) .arch-extra{display:none}
 .arch-more-btn{display:block;margin:1.75rem auto 0;padding:.8rem 1.4rem;border-radius:999px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font:500 .95rem/1 'Geist',system-ui,sans-serif;cursor:pointer;transition:background .3s,border-color .3s}
 .arch-more-btn:hover{background:var(--surface2);border-color:var(--text3)}
+/* width/height attributes reserve space; keep the real aspect ratio when the image scales down */
+.case-top-img img,.case-img img,.case-body img,.project-image-large img{height:auto;max-width:100%;display:block}
