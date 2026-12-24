@@ -17,11 +17,20 @@
   .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
   .board{position:absolute;border-radius:14px;background:#dfe4ec;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);overflow:hidden}
   .ghost{position:absolute;inset:0;background-size:100% 100%;opacity:.28;filter:grayscale(.3)}
-  .cell{position:absolute;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
-  .piece{position:absolute;left:0;top:0;border-radius:6px;cursor:grab;touch-action:none;will-change:transform;z-index:5;
-    box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.7);transition:box-shadow .2s}
-  .piece.drag{cursor:grabbing;z-index:50;box-shadow:0 16px 30px rgba(0,0,0,.25),inset 0 0 0 3px #fff}
-  .piece.home{z-index:2;border-radius:0;box-shadow:none;cursor:default;transition:transform .18s var(--ease)}
+  .cell{position:absolute}
+  .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .lines path{fill:none;stroke:rgba(0,0,0,.16);stroke-width:1.2}
+  /* Each piece is a jigsaw shape: the outer box moves and casts the shadow, the inner one is cut to shape. */
+  .piece{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:5;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.22));transition:filter .2s}
+  .piece .pi{position:absolute;inset:0;pointer-events:auto;cursor:grab;touch-action:none;background-repeat:no-repeat}
+  .piece svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .piece svg path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2}
+  .piece.drag{z-index:50;filter:drop-shadow(0 14px 18px rgba(0,0,0,.3))}
+  .piece.drag .pi{cursor:grabbing}
+  .piece.home{z-index:2;filter:none;transition:transform .18s var(--ease)}
+  .piece.home .pi{cursor:default}
+  .piece.home svg path{stroke:rgba(0,0,0,.12);stroke-width:1}
   .piece.snap{animation:snap .35s var(--spring)}
   @keyframes snap{40%{filter:brightness(1.35)}}
   .done-pic{position:absolute;border-radius:14px;background-size:100% 100%;z-index:3;pointer-events:none;animation:shine 1.2s ease}
@@ -103,19 +112,39 @@
     BH = BW / ratio; BX = wide ? 20 : (W - BW) / 2; BY = top + (wide ? Math.max(0, (H - top - 20 - BH) / 2) : 0);
     board.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px`;
     const cw = BW / L.c, ch = BH / L.r;
+    T = Math.min(cw, ch) * .2; M = Math.ceil(T) + 3;
+    pieces.forEach(p => { p.path = shape(p, cw, ch); });
+    board.querySelector('.lines').innerHTML = pieces.map(p => `<path transform="translate(${p.col * cw - M} ${p.row * ch - M})" d="${p.path}"/>`).join('');
     board.querySelectorAll('.cell').forEach(el => { const i = +el.dataset.i; el.style.cssText = `left:${(i % L.c) * cw}px;top:${(i / L.c | 0) * ch}px;width:${cw}px;height:${ch}px`; });
     // Where loose pieces may sit: beside the board when wide, below it when tall.
     const tray = wide ? { x: BX + BW + 16, y: top, w: W - BX - BW - 26, h: H - top - 10 } : { x: 10, y: BY + BH + 14, w: W - 20, h: H - BY - BH - 22 };
     pieces.forEach(p => {
-      p.el.style.width = cw + 'px'; p.el.style.height = ch + 'px';
-      p.el.style.backgroundSize = `${BW}px ${BH}px`; p.el.style.backgroundPosition = `${-p.col * cw}px ${-p.row * ch}px`;
+      p.el.style.width = (cw + 2 * M) + 'px'; p.el.style.height = (ch + 2 * M) + 'px';
+      p.pi.style.backgroundSize = `${BW}px ${BH}px`; p.pi.style.backgroundPosition = `${M - p.col * cw}px ${M - p.row * ch}px`;
+      p.pi.style.clipPath = `path('${p.path}')`; p.pi.style.webkitClipPath = `path('${p.path}')`;
+      p.svg.innerHTML = `<path d="${p.path}"/>`;
       p.w = cw; p.h = ch; p.hx = BX + p.col * cw; p.hy = BY + p.row * ch;
       if(p.home) move(p, p.hx, p.hy);
       else if(p.fx === undefined || p.reflow){ p.fx = KG.rand(0, 1); p.fy = KG.rand(0, 1); p.reflow = false; }
       if(!p.home) move(p, tray.x + p.fx * Math.max(0, tray.w - cw), tray.y + p.fy * Math.max(0, tray.h - ch));
     });
   }
-  function move(p, x, y){ p.x = x; p.y = y; p.el.style.transform = `translate(${x}px,${y}px)`; }
+  function move(p, x, y){ p.x = x; p.y = y; p.el.style.transform = `translate(${x - M}px,${y - M}px)`; }
+
+  // Jigsaw edges. Each inside edge gets a tab that pokes out of one piece and into its neighbor.
+  let T = 10, M = 13, edgeR = [], edgeB = [];
+  function edge(ax, ay, bx, by, nx, ny, s){
+    if(!s) return ` L${(bx).toFixed(1)} ${(by).toFixed(1)}`;
+    const L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L;
+    const P = (a, v) => { const t = L / 2 + a * T, o = s * v * T; return `${(ax + ux * t + nx * o).toFixed(1)} ${(ay + uy * t + ny * o).toFixed(1)}`; };
+    return ` L${P(-.55, 0)} C${P(-.3, .05)} ${P(-.28, .3)} ${P(-.4, .45)} C${P(-.55, .65)} ${P(-.45, 1)} ${P(0, 1)} C${P(.45, 1)} ${P(.55, .65)} ${P(.4, .45)} C${P(.28, .3)} ${P(.3, .05)} ${P(.55, 0)} L${bx.toFixed(1)} ${by.toFixed(1)}`;
+  }
+  function shape(p, w, h){
+    const L = LEVELS[level], c = p.col, r = p.row, x0 = M, y0 = M, x1 = M + w, y1 = M + h;
+    const top = r > 0 ? -edgeB[r - 1][c] : 0, right = c < L.c - 1 ? edgeR[r][c] : 0;
+    const bottom = r < L.r - 1 ? edgeB[r][c] : 0, left = c > 0 ? -edgeR[r][c - 1] : 0;
+    return `M${x0} ${y0}` + edge(x0, y0, x1, y0, 0, -1, top) + edge(x1, y0, x1, y1, 1, 0, right) + edge(x1, y1, x0, y1, 0, 1, bottom) + edge(x0, y1, x0, y0, -1, 0, left) + ' Z';
+  }
 
   function start(i){
     level = i; misses = 0; placed = 0; playing = true;
@@ -123,13 +152,17 @@
     const L = LEVELS[i];
     pic = paint(SCENES[L.scene]);
     board = document.createElement('div'); board.className = 'board';
-    board.innerHTML = `<div class="ghost" style="background-image:url(${pic});opacity:${L.ghost ?? .28}"></div>` + Array.from({ length: L.c * L.r }, (_, k) => `<div class="cell" data-i="${k}"></div>`).join('');
+    board.innerHTML = `<div class="ghost" style="background-image:url(${pic});opacity:${L.ghost ?? .28}"></div>` + Array.from({ length: L.c * L.r }, (_, k) => `<div class="cell" data-i="${k}"></div>`).join('') + '<svg class="lines" aria-hidden="true"></svg>';
+    const flip = () => Math.random() < .5 ? 1 : -1;
+    edgeR = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
+    edgeB = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
     stage.appendChild(board);
     pieces = KG.shuffle(Array.from({ length: L.c * L.r }, (_, k) => ({ col: k % L.c, row: k / L.c | 0 })));
     pieces.forEach(p => {
-      const el = document.createElement('div'); el.className = 'piece'; el.style.backgroundImage = `url(${pic})`;
-      el.setAttribute('aria-label', 'Puzzle piece'); p.el = el; stage.appendChild(el);
-      el.addEventListener('pointerdown', e => grab(e, p));
+      const el = document.createElement('div'); el.className = 'piece';
+      el.innerHTML = `<div class="pi" role="img" aria-label="Puzzle piece" style="background-image:url(${pic})"></div><svg aria-hidden="true"></svg>`;
+      p.el = el; p.pi = el.firstChild; p.svg = el.lastChild; stage.appendChild(el);
+      p.pi.addEventListener('pointerdown', e => grab(e, p));
     });
     layout();
     KG.stat('level', i + 1); KG.stat('left', pieces.length);
@@ -138,7 +171,7 @@
   }
   function grab(e, p){
     if(!playing || p.home || drag) return;
-    e.preventDefault(); p.el.setPointerCapture(e.pointerId);
+    e.preventDefault(); p.pi.setPointerCapture(e.pointerId);
     const r = stage.getBoundingClientRect();
     drag = { p, dx: e.clientX - r.left - p.x, dy: e.clientY - r.top - p.y, id: e.pointerId };
     p.el.classList.add('drag'); KG.tone(500, .05, 'triangle', .08);
