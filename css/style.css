@@ -1431,3 +1431,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .pull-quote::before{content:"\201C";position:absolute;top:.35rem;left:1.25rem;font-family:Georgia,'Times New Roman',serif;font-size:4.2rem;line-height:1;color:var(--accent,var(--blue));opacity:.55;pointer-events:none}
 .pull-quote p{font-family:var(--sans)!important;font-style:normal!important;font-weight:500!important;font-size:clamp(1.08rem,2.6vw,1.32rem)!important;line-height:1.55!important;letter-spacing:-.01em;color:var(--text)!important;margin:0!important;text-wrap:pretty}
 .pull-quote cite{display:block;margin-top:1rem;font-style:normal;font-size:.82rem;font-weight:500;color:var(--text3)}
+
+/* Phones: show each work card picture whole at its own shape, instead of
+   cropping it to a fixed height. */
+@media(max-width:620px){
+  .wcard-img,.wcard.feat .wcard-img{height:auto!important;min-height:0!important}
+  .wcard-img img{height:auto!important;display:block;object-fit:contain}
+}
