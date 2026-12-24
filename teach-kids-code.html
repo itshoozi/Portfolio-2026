@@ -876,12 +876,11 @@ const resources = [
     "What am I learning": "A focused game to practice one of the most important first skills: clicking a mouse accurately."
   },
   {
-    "Slug": "mario-keyboard",
-    "Title": "Mario Keyboard",
+    "Slug": "letter-road",
+    "Title": "Letter Road",
     "Type": "Game",
-    "Website Link": "https://www.cbc.ca/kids/games/play/anti-gravity",
-    "Focus Age": "4-8",
-    "What am I learning": "Fun, character-driven game to practice clicking keys and becoming familiar with the keyboard layout."
+    "Focus Age": "4-10",
+    "What am I learning": "Drive down a twisty road and press the letter on an open lane to dodge rocks and cones. Learn every key, from F and J to word walls you type to jump."
   },
   {
     "Slug": "dragging-and-dropping",
@@ -1507,7 +1506,14 @@ function renderContent() {
     card.className = 'res-card reveal';
     card.dataset.title = r.Title;
     if (LOCAL_GAMES[r.Title]) card.dataset.local = LOCAL_GAMES[r.Title].file;
-    card.onclick = () => openModal(r);
+    // A game that runs on this site opens straight away once it is approved.
+    const own = LOCAL_GAMES[r.Title];
+    card.onclick = () => {
+      if (own && own.approved) {
+        try { sessionStorage.setItem('tkc-return', JSON.stringify({ file: own.file, y: window.scrollY })); } catch (err) {}
+        location.href = own.file;
+      } else openModal(r);
+    };
     
     let thumbHtml = '';
     if(r.Type === 'Video') {
@@ -1610,7 +1616,8 @@ const LOCAL_GAMES = {
   'National Geographic Puzzles': { file: 'games/picture-puzzles.html', approved: false },
   'Mouse Practice':        { file: 'games/mouse-practice.html',  approved: false },
   'Toddler Mouse Games':   { file: 'games/toddler-mouse.html',   approved: false },
-  'NitroType':             { file: 'games/typing-race.html',      approved: false }
+  'NitroType':             { file: 'games/typing-race.html',      approved: false },
+  'Letter Road':           { file: 'games/letter-road.html',      approved: true }
 };
 
 function openModal(r) {
