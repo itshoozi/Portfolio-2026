@@ -1438,3 +1438,13 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
   .wcard-img,.wcard.feat .wcard-img{height:auto!important;min-height:0!important}
   .wcard-img img{height:auto!important;display:block;object-fit:contain}
 }
+
+/* Page loading feedback, switched on by app.js when a link is clicked */
+.nav-loading{position:fixed;top:0;left:0;width:100%;height:3px;z-index:100001;pointer-events:none;background:var(--tarku,#f5926f);transform:scaleX(0);transform-origin:left;opacity:0}
+.nav-loading.on{opacity:1;transform:scaleX(.92);animation:navLoading 5s cubic-bezier(.08,.8,.2,1)}
+@keyframes navLoading{from{transform:scaleX(.12)}to{transform:scaleX(.92)}}
+.wcard.is-loading .wcard-img img,.arch-card.is-loading{opacity:.6;transition:opacity .15s}
+.wcard.is-loading .wcard-arr{color:transparent!important}
+.wcard-top .wcard-arr{position:relative}
+.wcard.is-loading .wcard-arr::after{content:'';position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;box-sizing:border-box;border:2px solid var(--border3);border-top-color:var(--text);border-radius:50%;animation:navSpin .7s linear infinite}
+@keyframes navSpin{to{transform:rotate(360deg)}}

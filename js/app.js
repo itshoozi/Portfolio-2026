@@ -650,3 +650,50 @@ document.addEventListener('DOMContentLoaded', () => {
     if (open) list.querySelectorAll('.arch-extra').forEach(el => el.classList.add('in'));
   });
 })();
+
+// Page loading: react the moment a link is clicked, without delaying the
+// navigation itself. The old page stays on screen until the next one arrives,
+// so the bar and card spinner fill that gap.
+(function(){
+  const bar = document.createElement('div');
+  bar.className = 'nav-loading';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  let active = null;
+
+  const reset = () => {
+    bar.classList.remove('on');
+    if (active) active.classList.remove('is-loading');
+    active = null;
+  };
+
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    reset();
+    active = a;
+    a.classList.add('is-loading');
+    bar.classList.add('on');
+  });
+
+  // Back button can restore this page exactly as it was left, mid-loading
+  window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
+
+  // Browsers with speculation rules load a project in the background on
+  // hover or press, so the click often opens it straight away.
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+    const rules = document.createElement('script');
+    rules.type = 'speculationrules';
+    rules.textContent = JSON.stringify({
+      prerender: [{
+        where: { selector_matches: 'a.wcard, a.arch-card, .next-case a' },
+        eagerness: 'moderate'
+      }]
+    });
+    document.head.appendChild(rules);
+  }
+})();
