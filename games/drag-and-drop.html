@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="kit.css?v=2">
 <style>
   #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
@@ -61,7 +61,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=1"></script>
+<script src="kit.js?v=2"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -128,10 +128,6 @@
     el.appendChild(face); stage.appendChild(el);
     const it = { el, face, key, x: 0, y: 0, hx: 0, hy: 0, jx: KG.rand(-1, 1), jy: KG.rand(-1, 1), placed: false, target: null, misses: 0 };
     el.addEventListener('pointerdown', e => down(e, it));
-    el.addEventListener('pointermove', e => move(e, it));
-    el.addEventListener('pointerup', e => up(e, it, false));
-    el.addEventListener('pointercancel', e => up(e, it, true));
-    el.addEventListener('lostpointercapture', e => up(e, it, true));
     el.addEventListener('transitionend', e => { if(e.target === el && e.propertyName === 'transform') el.classList.remove('back', 'snap'); });
     return it;
   }
@@ -264,6 +260,11 @@
     it.el.classList.add('lift');
     KG.tone(440, .08, 'triangle', .1, 0, 660);
   }
+  // follow the pointer on the whole window, so a fast drag never loses the item
+  window.addEventListener('pointermove', e => { if(drag) move(e, drag.it); });
+  window.addEventListener('pointerup', e => { if(drag) up(e, drag.it, false); });
+  window.addEventListener('pointercancel', e => { if(drag) up(e, drag.it, true); });
+  window.addEventListener('blur', () => { if(drag) up({ pointerId: drag.id }, drag.it, true); });
   function move(e, it){
     if(!drag || drag.it !== it || drag.id !== e.pointerId) return;
     const p = stagePt(e), w = stage.clientWidth, h = stage.clientHeight;

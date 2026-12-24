@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=1">
+<link rel="stylesheet" href="kit.css?v=2">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -56,7 +56,7 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=1"></script>
+<script src="kit.js?v=2"></script>
 <script>
 (function(){
   const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
@@ -120,8 +120,10 @@
   function render(){
     const word = item.length > 1;
     $('prompt').innerHTML = [...item].map((c, i) => `<div class="ch${word ? ' word' : ''}${i < pos ? ' done' : ''}${i === pos && word ? ' next' : ''}">${c === ';' ? ';' : c.toUpperCase()}</div>`).join('');
+    clearKeys();
+    if(pos >= item.length){ $('finger').textContent = ''; $('hint').innerHTML = KG.pick(['Nice!', 'Great job!', 'You got it!', 'Yes!']); return; }
     const want = item[pos];
-    clearKeys(); if(keyEl[want]) keyEl[want].classList.add('want');
+    if(keyEl[want]) keyEl[want].classList.add('want');
     $('finger').textContent = FINGER[want] ? `Use your ${FINGER[want]}` : '';
     $('hint').innerHTML = word ? `Type <b>${item.toUpperCase()}</b>` : `Press <b>${want === ';' ? ';' : want.toUpperCase()}</b>`;
   }
@@ -135,7 +137,7 @@
     const want = item[pos];
     if(k === want){
       right++; flash(k, 'good'); pos++;
-      if(pos >= item.length){ done++; KG.sfx('good'); balloon(); if(done >= PER){ setTimeout(levelDone, 300); render(); return; } setTimeout(() => playing && next(), 250); render(); keyEl[item[pos - 1]].classList.remove('want'); }
+      if(pos >= item.length){ done++; KG.sfx('good'); balloon(); if(done >= PER){ setTimeout(levelDone, 300); render(); return; } setTimeout(() => playing && next(), 250); render(); }
       else { KG.sfx('pop'); render(); }
     } else {
       flash(k, 'bad'); KG.sfx('bad');

@@ -91,7 +91,7 @@
     requestAnimationFrame(() => overlay.classList.add('on'));
     const first = overlay.querySelector('.kg-go'); if(first) setTimeout(() => first.focus({ preventScroll: true }), 50);
   };
-  KG.hidePanel = () => { if(overlay) overlay.classList.remove('on'); };
+  KG.hidePanel = () => { if(overlay){ overlay.classList.remove('on'); if(overlay.contains(document.activeElement)) document.activeElement.blur(); } };
   KG.panelOpen = () => !!(overlay && overlay.classList.contains('on'));
 
   /* ---------- feedback ---------- */
