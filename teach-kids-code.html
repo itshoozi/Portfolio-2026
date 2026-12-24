@@ -521,12 +521,29 @@
     }
   }
 
+  .vm-close-txt { display: none; }
+  /* Phones and tablets: the close button gets its own bar above the video, so it never
+     sits on YouTube's controls, and the window is sized to the visible screen (dvh), so
+     the browser's address bar can't cover the top of the video. */
   @media (max-width: 1024px) {
-    .vm-close { top: max(12px, calc(env(safe-area-inset-top) + 8px)); right: 12px; }
+    .modal-container {
+      grid-template-rows: auto minmax(0, 1fr);
+      padding-top: calc(64px + env(safe-area-inset-top));
+    }
+    .vm-close {
+      top: calc(10px + env(safe-area-inset-top)); right: 12px;
+      width: auto; height: 44px; padding: 0 18px 0 14px; gap: 8px;
+      border-radius: 100px; background: #111; color: #fff;
+      font: 600 1rem/1 inherit; font-family: inherit;
+    }
+    @media (hover:hover){.vm-close:hover{ background: #333; }}
+    .vm-close svg { stroke: #fff; width: 18px; height: 18px; }
+    .vm-close-txt { display: inline; }
   }
   @media (max-width: 600px) {
-    #videoModal { padding: 0; }
-    .modal-container { border-radius: 0; height: 100vh; height: 100dvh; }
+    #videoModal { padding: 0; align-items: stretch; }
+    .modal-container { border-radius: 0; height: 100vh; height: 100dvh; max-height: 100dvh; }
+    .modal-info-side { padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); }
   }
 </style>
 
@@ -613,7 +630,7 @@
   <div class="vm-overlay" onclick="closeModal()"></div>
   <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
     <button type="button" class="vm-close" onclick="closeModal()" aria-label="Close video">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6L6 18M6 6l12 12"/></svg><span class="vm-close-txt">Close</span>
     </button>
     <div class="modal-video-side" id="modalVideo"></div>
     <div class="modal-info-side">
