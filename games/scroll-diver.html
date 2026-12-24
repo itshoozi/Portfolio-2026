@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Scroll Diver — Free Scrolling Practice Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="A free game that teaches kids to scroll with a mouse wheel, trackpad, touch screen, scroll bar or keyboard. Scroll your little sub down to the treasure, grab pearls and stop before the jellyfish. 15 levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/scroll-diver.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=6">
+<style>
+  #stage{background:#bfe6ff;overflow:hidden}
+  [hidden]{display:none!important}
+  #sea{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;outline:none;scrollbar-width:auto;scrollbar-color:rgba(255,255,255,.75) rgba(0,40,80,.25)}
+  #sea::-webkit-scrollbar{width:16px}
+  #sea::-webkit-scrollbar-track{background:rgba(0,40,80,.2)}
+  #sea::-webkit-scrollbar-thumb{background:rgba(255,255,255,.8);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+  #water{position:relative;width:100%;overflow:hidden;
+    background:linear-gradient(#bfe6ff 0,#d9f1ff var(--sky),#5cc6ee calc(var(--sky) + 1px),#2a9fd6 20%,#1677b8 45%,#0d4f8f 70%,#082f63 92%,#06244e)}
+  .ray{position:absolute;top:var(--sky);width:60px;height:70%;background:linear-gradient(rgba(255,255,255,.18),transparent);transform-origin:top;pointer-events:none}
+  .boat{position:absolute;left:50%;font-size:64px;line-height:1;transform:translate(-50%,-82%);pointer-events:none;animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{translate:0 5px}}
+  .wave{position:absolute;left:0;right:0;height:14px;background:radial-gradient(circle at 10px -4px,transparent 12px,#5cc6ee 13px) 0 0/20px 14px repeat-x;pointer-events:none}
+  .pearl{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f4eefc 40%,#cbbbe8);box-shadow:0 0 14px rgba(255,255,255,.8);pointer-events:none}
+  .pearl.got{animation:got .5s forwards}
+  @keyframes got{to{transform:scale(2.2);opacity:0}}
+  .air{position:absolute;width:56px;height:56px;margin:-28px;pointer-events:none}
+  .air i{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
+  .air b{position:absolute;inset:auto 0 -16px;text-align:center;font-size:.65rem;font-weight:800;color:#fff;letter-spacing:.05em}
+  .air.got{animation:got .5s forwards}
+  .jelly{position:absolute;width:60px;height:84px;margin:-30px 0 0 -30px;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,150,230,.6))}
+  .jelly .bell{position:absolute;left:4px;top:0;width:52px;height:38px;border-radius:50% 50% 18% 18%/70% 70% 30% 30%;
+    background:radial-gradient(circle at 40% 30%,#ffe3f6,#ff9ad8 55%,#d466b8);animation:pulse 1.2s ease-in-out infinite}
+  .jelly .bell::after{content:"";position:absolute;left:14px;top:12px;width:8px;height:8px;border-radius:50%;background:#7a2a66;box-shadow:16px 0 #7a2a66}
+  .jelly s{position:absolute;top:32px;width:4px;height:46px;border-radius:4px;background:linear-gradient(#ff9ad8,rgba(255,154,216,0));transform-origin:top;animation:wig 1s ease-in-out infinite}
+  .jelly s:nth-child(2){left:14px}.jelly s:nth-child(3){left:24px;animation-delay:-.3s}.jelly s:nth-child(4){left:34px;animation-delay:-.6s}.jelly s:nth-child(5){left:44px;animation-delay:-.15s}
+  @keyframes pulse{50%{transform:scaleY(.86) scaleX(1.05)}}
+  @keyframes wig{50%{transform:rotate(12deg)}}
+  .fish{position:absolute;font-size:28px;pointer-events:none;opacity:.85}
+  .weed{position:absolute;bottom:0;font-size:46px;line-height:1;pointer-events:none;transform-origin:bottom;animation:sway 3s ease-in-out infinite}
+  @keyframes sway{50%{transform:rotate(6deg)}}
+  .sand{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(#e6c98f,#c9a96a);border-radius:50% 50% 0 0/30px 30px 0 0}
+  .goal{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:58px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 16px rgba(255,230,120,.9))}
+  .goal.got{animation:got .6s forwards}
+  .mark{position:absolute;left:10px;font-size:.7rem;font-weight:800;color:rgba(255,255,255,.55);pointer-events:none}
+  /* The sub stays in the middle of the screen. The sea moves past it. */
+  .sub{position:absolute;left:50%;width:84px;height:52px;margin:-26px 0 0 -42px;z-index:5;pointer-events:none;transition:opacity .2s}
+  .sub .hull{position:absolute;inset:8px 0 0;border-radius:30px;background:linear-gradient(#ffb547,#ff8c1a);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+  .sub .top{position:absolute;left:30px;top:0;width:26px;height:16px;border-radius:8px 8px 0 0;background:#ff9f2e}
+  .sub .win{position:absolute;left:44px;top:18px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9fbff,#7fd3f5);border:3px solid #fff}
+  .sub .prop{position:absolute;left:-10px;top:22px;width:12px;height:20px;border-radius:4px;background:#555;animation:spin .25s linear infinite}
+  .sub .light{position:absolute;right:-6px;top:24px;width:10px;height:10px;border-radius:50%;background:#fff7b0;box-shadow:0 0 12px #fff7b0}
+  @keyframes spin{50%{transform:scaleY(.3)}}
+  .sub.hurt{animation:hurt .15s 6}
+  @keyframes hurt{50%{opacity:.25}}
+  .bub{position:absolute;width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);pointer-events:none;z-index:4;animation:rise 1.4s ease-out forwards}
+  @keyframes rise{to{transform:translateY(-70px);opacity:0}}
+  .dark{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% var(--dy),transparent 90px,rgba(3,10,30,.94) 190px)}
+  .hud{position:absolute;left:12px;top:12px;z-index:6;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .chip{background:rgba(255,255,255,.85);border-radius:100px;padding:5px 12px;font-weight:800;font-size:.85rem;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .airbar{width:120px;height:10px;border-radius:10px;background:rgba(255,255,255,.5);overflow:hidden}
+  .airbar i{display:block;height:100%;width:100%;background:#36c5f0;transition:width .2s}
+  .airbar.low i{background:#ff5a5a}
+  .tipbox{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:rgba(255,255,255,.9);border-radius:14px;padding:8px 14px;font-weight:700;font-size:.85rem;
+    text-align:center;max-width:min(92%,420px);box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none;transition:opacity .4s}
+  .tipbox kbd,.learn kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:#f1f1f4;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.1);font:800 .78rem inherit;color:var(--text)}
+  .learn{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px;text-align:left}
+  .learn div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px}
+  .learn .e{font-size:1.4rem;width:30px;text-align:center}
+  .learn span{color:var(--text3);font-size:.85rem}
+  /* Dark mode: a night dive. */
+  .kg-dark #stage{background:#1a2150}
+  .kg-dark #water{background:linear-gradient(#1a2150 0,#2b3270 var(--sky),#1f5a8f calc(var(--sky) + 1px),#174a80 20%,#103a6e 45%,#0a2a58 70%,#061c42 92%,#041434)}
+  .kg-dark .wave{background:radial-gradient(circle at 10px -4px,transparent 12px,#1f5a8f 13px) 0 0/20px 14px repeat-x}
+  .kg-dark .chip,.kg-dark .tipbox{background:rgba(44,51,102,.92);color:var(--text)}
+  .kg-dark .tipbox kbd,.kg-dark .learn kbd{background:#3a4285;color:var(--text);border-color:rgba(255,255,255,.12)}
+  .kg-dark .sand{background:linear-gradient(#8f7a52,#6e5c3c)}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div id="sea" tabindex="0" aria-label="The sea. Scroll down to dive."><div id="water"></div></div>
+  <div class="dark" id="dark" hidden></div>
+  <div class="sub" id="sub" hidden><div class="top"></div><div class="hull"></div><div class="win"></div><div class="prop"></div><div class="light"></div></div>
+  <div class="hud" id="hud" hidden><div class="chip" id="depth">0 m</div><div class="chip" id="airChip" hidden>Air <div class="airbar" id="airbar"><i id="airFill"></i></div></div></div>
+  <div class="tipbox" id="tip" hidden></div>
+</main>
+<script src="kit.js?v=23"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), sea = document.getElementById('sea'), water = document.getElementById('water');
+  const sub = document.getElementById('sub'), hud = document.getElementById('hud'), depthEl = document.getElementById('depth'), tip = document.getElementById('tip');
+  const dark = document.getElementById('dark'), airChip = document.getElementById('airChip'), airbar = document.getElementById('airbar'), airFill = document.getElementById('airFill');
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  // depth = how many screens tall the sea is. jellies = how many, speed = how fast they swim.
+  // air = seconds of air (with air bubbles to refill). fetch = grab the key at the bottom and bring it back up.
+  const LEVELS = [
+    { name: 'First dive', depth: 3, pearls: 6 },
+    { name: 'Deeper down', depth: 5, pearls: 10, tip: 'Keep scrolling down. The treasure is on the sea floor.' },
+    { name: 'Jellyfish', depth: 4, pearls: 8, jellies: 2, speed: .7, teach: 'jelly' },
+    { name: 'The scroll bar', depth: 6, pearls: 10, jellies: 3, speed: .8, teach: 'bar' },
+    { name: 'Air tank', depth: 6, pearls: 10, jellies: 2, speed: .8, air: 45, bubbles: 3, teach: 'air' },
+    { name: 'Lost key', depth: 5, pearls: 8, jellies: 3, speed: .9, fetch: true, teach: 'fetch' },
+    { name: 'Jelly forest', depth: 6, pearls: 10, jellies: 7, speed: .9 },
+    { name: 'Big jumps', depth: 10, pearls: 14, jellies: 3, speed: .8, teach: 'jump' },
+    { name: 'Dark water', depth: 6, pearls: 10, jellies: 4, speed: .9, dark: true, teach: 'dark' },
+    { name: 'Fast jellies', depth: 7, pearls: 12, jellies: 6, speed: 1.5 },
+    { name: 'Deep breath', depth: 8, pearls: 12, jellies: 4, speed: 1.1, air: 40, bubbles: 3, fetch: true },
+    { name: 'Night swim', depth: 8, pearls: 12, jellies: 6, speed: 1.3, dark: true },
+    { name: 'Long dive', depth: 12, pearls: 18, jellies: 8, speed: 1.2, air: 60, bubbles: 4 },
+    { name: 'Jelly pairs', depth: 8, pearls: 12, jellies: 8, speed: 1.3, pairs: true },
+    { name: 'Deepest trench', depth: 14, pearls: 20, jellies: 10, speed: 1.5, air: 75, bubbles: 5, dark: true, fetch: true }
+  ];
+  const GROUPS = [{ name: 'Learn to dive', from: 0, to: 5 }, { name: 'Explorer', from: 5, to: 10 }, { name: 'Deep sea', from: 10, to: 15 }];
+  const K = t => `<kbd>${t}</kbd>`;
+  const TEACH = {
+    jelly: { title: 'Watch out: jellyfish', text: 'Jellyfish swim side to side. Stop scrolling, wait for one to swim past, then keep going.', rows: [['🛑', 'Stop', 'Let go of the wheel or your finger'], ['➡️', 'Wait', 'Until the jellyfish swims away'], ['⬇️', 'Go', 'Scroll down again']] },
+    bar: { title: 'New: the scroll bar', text: 'The bar on the right side shows where you are. Drag it with the mouse to move a long way fast.', rows: [['🖱️', 'Drag the bar', 'Click it, hold, and move down'], ['⬆️', 'Click above it', 'Jumps up one screen'], ['⬇️', 'Click below it', 'Jumps down one screen']] },
+    air: { title: 'New: air tank', text: 'Your air goes down while you dive. Swim through air bubbles to fill it up, or go back up to the boat.', rows: [['🫧', 'Air bubbles', 'Fill up your tank'], ['⛵', 'The boat', 'Fills it all the way']] },
+    fetch: { title: 'New: bring it back', text: 'Find the lost key on the sea floor, then scroll all the way back up to the boat.', rows: [['🗝️', 'Get the key', 'It\'s at the very bottom'], ['⛵', 'Back to the boat', `Scroll up, or press ${MAC ? K('fn') + ' + ' + K('←') : K('Home')}`]] },
+    jump: { title: 'New: big jumps', text: 'Keys can scroll a whole screen at once. Click the sea first, then try them.', rows: [['⬇️', K('Space') + ' or ' + K(MAC ? 'fn ↓' : 'Page Down'), 'Down one screen'], ['⬆️', K('Shift') + ' + ' + K('Space'), 'Up one screen'], ['↕️', K('↓') + ' ' + K('↑'), 'A little at a time']] },
+    dark: { title: 'Dark water', text: 'Deep down it gets dark. Your light only shows what\'s close, so scroll slowly.' }
+  };
+
+  let level = 0, L = null, items = [], jellies = [], hearts = 3, pearls = 0, air = 100, playing = false, last = 0, hurtUntil = 0, hasKey = false, done = false, bubT = 0, H = 0, WH = 0;
+
+  KG.mount({ title: 'Scroll Diver', game: 'scroll-diver',
+    stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'hearts', label: 'Hearts', value: '❤️❤️❤️' }, { id: 'pearls', label: 'Pearls', value: 0 }], onRestart: intro });
+
+  const SKY = .32;           // the sky takes the top part of the first screen
+  const subY = () => H * .45; // where the sub sits on the screen
+  const worldY = () => sea.scrollTop + subY();
+
+  function el(cls, html, parent){ const d = document.createElement('div'); d.className = cls; if(html) d.innerHTML = html; (parent || water).appendChild(d); return d; }
+
+  // Build the sea: sky and boat on top, pearls down the middle, jellyfish in between, treasure on the floor.
+  function build(){
+    water.innerHTML = ''; items = []; jellies = [];
+    H = sea.clientHeight; WH = Math.round(H * L.depth);
+    water.style.height = WH + 'px'; water.style.setProperty('--sky', (H * SKY) + 'px');
+    // The sub sits at 45% of the screen, so the deepest it can go is the bottom minus 55% of a screen.
+    const top = H * SKY, floor = WH - H * .55 - 20;
+    el('wave').style.top = (top - 7) + 'px';
+    el('boat', '⛵').style.top = top + 'px';
+    for(let i = 0; i < 4; i++){ const r = el('ray'); r.style.left = (10 + i * 25) + '%'; r.style.transform = `rotate(${KG.rand(-18, 18)}deg)`; }
+    for(let m = 1; m < L.depth * 2; m++){ const y = top + (floor - top) * m / (L.depth * 2); el('mark', `${Math.round((y - top) / H * 10)} m`).style.top = y + 'px'; }
+    const sandH = WH - floor - 34; el('sand').style.height = sandH + 'px';
+    ['🌿', '🪸', '🌿', '🐚', '🌿', '🪸'].forEach((e, i) => { const w = el('weed', e); w.style.left = (6 + i * 17 + KG.rand(-3, 3)) + '%'; w.style.bottom = (sandH - 14) + 'px'; w.style.animationDelay = (-i * .5) + 's'; });
+    // Fish swim around just for fun.
+    for(let i = 0; i < L.depth * 2; i++){ const f = el('fish', KG.pick(['🐠', '🐟', '🐡', '🦀', '🐙'])); f.style.left = KG.rand(4, 90) + '%'; f.style.top = KG.rand(top + H * .3, floor - 40) + 'px'; }
+    // The goal on the sea floor.
+    const goal = el('goal', L.fetch ? '🗝️' : '💎'); goal.style.top = (floor - 10) + 'px';
+    items.push({ kind: 'goal', y: floor - 10, el: goal });
+    // Pearls, evenly down the middle, with a little wiggle.
+    const start = top + H * .35, span = floor - 120 - start;
+    for(let i = 0; i < L.pearls; i++){
+      const y = start + span * (i + .5) / L.pearls + KG.rand(-20, 20), p = el('pearl');
+      p.style.top = y + 'px'; p.style.left = `calc(50% + ${KG.rand(-14, 14)}px)`;
+      items.push({ kind: 'pearl', y, el: p });
+    }
+    // Air bubbles, spread out.
+    for(let i = 0; i < (L.bubbles || 0); i++){
+      const y = start + span * (i + .7) / (L.bubbles + .4), a = el('air', '<i style="left:8px;top:14px;width:22px;height:22px"></i><i style="left:28px;top:4px;width:16px;height:16px"></i><i style="left:26px;top:26px;width:12px;height:12px"></i><b>AIR</b>');
+      a.style.top = y + 'px'; a.style.left = '50%';
+      items.push({ kind: 'air', y, el: a });
+    }
+    // Jellyfish sit between pearls, never right on top of the start or the treasure.
+    const n = L.jellies || 0;
+    for(let i = 0; i < n; i++){
+      const y = start + H * .4 + (span - H * .4) * (i + .5) / n;
+      const mk = phase => { const j = el('jelly', '<div class="bell"></div><s></s><s></s><s></s><s></s>'); j.style.top = y + 'px'; return { y, el: j, phase, speed: L.speed * KG.rand(.85, 1.15) }; };
+      jellies.push(mk(KG.rand(0, 6.28)));
+      if(L.pairs) jellies.push(Object.assign(mk(0), { mirror: jellies[jellies.length - 1] }));
+    }
+    placeJellies(0);
+  }
+  // A jellyfish swims from side to side across the screen.
+  function jellyX(j, t){
+    const w = sea.clientWidth, amp = w * .42;
+    if(j.mirror) return w / 2 - (jellyX(j.mirror, t) - w / 2);
+    return w / 2 + amp * Math.sin(t * j.speed + j.phase);
+  }
+  function placeJellies(t){ jellies.forEach(j => { j.x = jellyX(j, t); j.el.style.left = j.x + 'px'; }); }
+
+  function puff(){
+    const b = document.createElement('div'); b.className = 'bub';
+    b.style.left = (sea.clientWidth / 2 - 48 + KG.rand(-4, 4)) + 'px'; b.style.top = (subY() + KG.rand(-8, 8)) + 'px';
+    stage.appendChild(b); setTimeout(() => b.remove(), 1400);
+  }
+
+  function frame(now){
+    if(!playing) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if(KG.panelOpen()) return requestAnimationFrame(frame);
+    const t = now / 1000, wy = worldY(), cx = sea.clientWidth / 2, top = H * SKY;
+    placeJellies(t);
+    depthEl.textContent = `${Math.max(0, Math.round((wy - top) / H * 10))} m${hasKey ? ' · 🗝️' : ''}`;
+    if(now - bubT > 500 && wy > top){ bubT = now; puff(); }
+    // Pick up what the sub swims through.
+    for(const it of items){
+      if(it.got || Math.abs(it.y - wy) > (it.kind === 'goal' ? 60 : 30)) continue;
+      it.got = true; it.el.classList.add('got');
+      if(it.kind === 'pearl'){ pearls++; KG.stat('pearls', pearls); KG.tone(1200 + pearls * 30, .07, 'sine', .06); KG.track('pearls', 1); }
+      if(it.kind === 'air'){ air = Math.min(100, air + 40); KG.sfx('pop'); KG.float(cx, subY() - 40, '+ air', '#36c5f0'); }
+      if(it.kind === 'goal'){
+        if(L.fetch){ hasKey = true; KG.sfx('good'); KG.float(cx, subY() - 50, 'Got the key! Back to the boat ⬆️'); setTip(`Now scroll all the way up to the boat${KG.isTouch ? '' : MAC ? '' : '. Try ' + K('Home')}`); }
+        else return win();
+      }
+    }
+    if(L.fetch && hasKey && sea.scrollTop < 8) return win();
+    // Jellyfish sting if they touch the sub.
+    if(now > hurtUntil) for(const j of jellies){
+      if(Math.abs(j.y + 10 - wy) < 40 && Math.abs(j.x - cx) < 52){ sting(); break; }
+    }
+    // Air goes down under water and fills back up at the boat.
+    if(L.air){
+      if(sea.scrollTop < 8) air = Math.min(100, air + dt * 40);
+      else air -= dt * 100 / L.air;
+      airFill.style.width = Math.max(0, air) + '%'; airbar.classList.toggle('low', air < 25);
+      if(air < 25 && !airbar.dataset.warned){ airbar.dataset.warned = 1; KG.toast('Air is low! Find bubbles or go up'); }
+      if(air >= 40) delete airbar.dataset.warned;
+      if(air <= 0) return lose('Out of air', 'Watch the air bar. Swim through bubbles or go back up to the boat to fill it.');
+    }
+    if(L.dark) dark.style.setProperty('--dy', subY() + 'px');
+    requestAnimationFrame(frame);
+  }
+  function sting(){
+    hearts--; hurtUntil = performance.now() + 1600; KG.sfx('bad');
+    KG.stat('hearts', hearts > 0 ? '❤️'.repeat(hearts) : '💔');
+    sub.classList.remove('hurt'); void sub.offsetWidth; sub.classList.add('hurt');
+    sea.scrollBy({ top: -Math.round(H * .18), behavior: 'smooth' });
+    if(hearts <= 0) return lose('Stung!', 'Stop scrolling when a jellyfish is near. Wait for it to swim past, then go.');
+    KG.toast('Ouch! Wait for jellyfish to swim past');
+  }
+  let tipT = 0;
+  function setTip(html){
+    tip.innerHTML = html; tip.hidden = !html; tip.style.opacity = '1';
+    clearTimeout(tipT); if(html) tipT = setTimeout(() => tip.style.opacity = '0', 6000);
+  }
+
+  function teach(i){
+    const N = LEVELS[i], T = N.teach && TEACH[N.teach];
+    if(!T) return go(i);
+    hide();
+    const html = T.rows ? `<div class="learn">${T.rows.map(r => `<div><span class="e">${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>` : '';
+    KG.panel({ emoji: '🤿', title: T.title, text: T.text, html, buttons: [{ label: `Play level ${i + 1}`, onClick: () => go(i) }] });
+  }
+  function go(i){
+    level = i; L = LEVELS[i]; hearts = 3; pearls = 0; air = 100; hasKey = false; done = false; hurtUntil = 0;
+    KG.stat('level', i + 1); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
+    sea.scrollTop = 0; build(); sea.scrollTop = 0;
+    sub.hidden = false; sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px'; hud.hidden = false; airChip.hidden = !L.air; airFill.style.width = '100%'; airbar.classList.remove('low');
+    dark.hidden = !L.dark; if(L.dark) dark.style.setProperty('--dy', subY() + 'px');
+    const how = KG.isTouch ? 'Swipe up on the screen to dive down' : `Scroll down with the mouse wheel or trackpad${L.teach === 'bar' ? ', or drag the scroll bar on the right' : L.teach === 'jump' ? ', or press ' + K('Space') : ''}`;
+    setTip(L.tip || `Level ${i + 1}: ${L.name}. ${how}.`);
+    sea.focus({ preventScroll: true });
+    playing = true; last = performance.now(); requestAnimationFrame(frame);
+  }
+  function hide(){ playing = false; sub.hidden = true; hud.hidden = true; dark.hidden = true; setTip(''); water.innerHTML = ''; water.style.height = '100%'; }
+  function win(){
+    if(done) return; done = true; playing = false;
+    const stars = hearts, all = pearls === L.pearls;
+    KG.sfx('win'); KG.confetti(60);
+    KG.stars('L' + level, stars); KG.xp(14 + level * 3 + (all ? 5 : 0), `dive ${level + 1}`); KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(level === LEVELS.length - 1){
+      KG.badge('diver-done'); KG.xp(40, 'deepest trench');
+      KG.panel({ emoji: '🤿', wait: 900, title: 'Deep sea explorer!', text: `${'⭐'.repeat(stars)}<br>You reached the deepest trench and made it home. You can scroll anything now!`, buttons: [{ label: 'All levels', onClick: chooser }] });
+      return;
+    }
+    const why = stars < 3 ? ' Dive without a sting for 3 stars.' : ' No stings!';
+    KG.panel({ emoji: L.fetch ? '🗝️' : '💎', wait: 800, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>You found ${pearls} of ${L.pearls} pearls.${why}`,
+      buttons: [{ label: 'Next level', onClick: () => teach(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function lose(title, text){
+    if(done) return; done = true; playing = false; KG.sfx('lose');
+    KG.panel({ emoji: '🪸', wait: 800, title, text, buttons: [{ label: 'Try again', onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function chooser(){ hide(); KG.levelMap({ emoji: '🤿', title: 'Dive levels', levels: LEVELS, groups: GROUPS, onPick: teach, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    hide(); KG.stat('level', 1); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🤿', title: 'Scroll Diver', text: `Scroll your little sub down to the treasure on the sea floor. Grab pearls on the way, and stop before the jellyfish! ${LEVELS.length} levels.`,
+      how: KG.isTouch
+        ? ['Swipe up on the screen to dive down.', 'Swipe down to go back up.', 'Stop when a jellyfish is near.', 'No stings for 3 stars.']
+        : ['Roll the mouse wheel, or slide two fingers on the trackpad.', 'You can also drag the scroll bar or use the arrow keys.', 'Stop when a jellyfish is near.', 'No stings for 3 stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => teach(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  addEventListener('resize', () => {
+    if(!playing) return;
+    // Keep the sub at the same spot in the sea when the window changes size.
+    const frac = worldY() / WH; build(); sea.scrollTop = frac * WH - subY(); sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px';
+    items.forEach(it => { if((it.y < worldY() - 30 && it.kind !== 'goal') || (it.kind === 'goal' && hasKey)){ it.got = true; it.el.remove(); } });
+  });
+  intro();
+})();
+</script>
+</body>
+</html>
