@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Folder Sorter — Free File and Folder Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="A free game that teaches kids how files and folders work. Drag pictures, songs, videos and homework into the right folder, learn file endings like .jpg and .mp3, and tidy a busy desktop. 15 levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/folder-sorter.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=6">
+<style>
+  #stage{background:linear-gradient(160deg,#e8f1ff,#eef0fb 55%,#f4eefb);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  [hidden]{display:none!important}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .bar{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(320px,60%);height:8px;border-radius:8px;background:rgba(0,0,0,.07);z-index:6;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:8px;transition:width .3s var(--ease)}
+  #desk{position:absolute;left:0;right:0;top:76px;bottom:150px}
+  .file{position:absolute;width:96px;margin-left:-48px;margin-top:-44px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;
+    background:transparent;cursor:grab;transition:transform .25s var(--ease),background .15s,box-shadow .15s;z-index:2;touch-action:none}
+  .file:hover{background:rgba(255,255,255,.6)}
+  .file.sel{background:#fff;box-shadow:0 0 0 3px var(--blue),0 8px 20px rgba(0,0,0,.12)}
+  .file.drag{cursor:grabbing;transition:none;z-index:20;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+  .file.new{animation:pop .35s var(--ease)}
+  .file.shake{animation:shake .4s}
+  .file .ic{font-size:44px;line-height:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.12));position:relative}
+  .file .ic.blank::after{content:attr(data-ext);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:10px;font-weight:800;color:#555;letter-spacing:.02em}
+  .file .nm{font-size:.78rem;font-weight:600;color:var(--text);text-align:center;line-height:1.2;word-break:break-word;max-width:96px;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px}
+  .file .nm em{font-style:normal;font-weight:800;color:var(--blue)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{translate:0}20%{translate:-8px}40%{translate:8px}60%{translate:-5px}80%{translate:5px}}
+  .fly{position:absolute;font-size:40px;line-height:1;pointer-events:none;z-index:30;transition:transform .45s cubic-bezier(.5,-.2,.6,1),opacity .45s}
+  .shelf{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;padding:0 10px;z-index:8;flex-wrap:wrap}
+  .folder{position:relative;width:104px;height:112px;border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 6px 18px rgba(0,0,0,.08),inset 0 -3px 0 rgba(0,0,0,.05);transition:transform .2s var(--ease),box-shadow .2s;cursor:pointer}
+  .folder .fi{font-size:42px;line-height:1}
+  .folder b{font-size:.85rem}
+  .folder small{font-size:.7rem;color:var(--text3);font-weight:700}
+  .folder .n{position:absolute;top:6px;right:8px;font-size:.7rem;font-weight:800;color:var(--text3)}
+  .folder .k{position:absolute;top:6px;left:8px;font-size:.68rem;font-weight:800;color:var(--text3);opacity:.7}
+  .folder.over{transform:translateY(-8px) scale(1.06);box-shadow:0 0 0 3px var(--blue),0 12px 26px rgba(0,0,0,.14)}
+  .folder.yum{animation:yum .4s var(--ease)}
+  .folder.trash{background:#fff3f1}
+  @keyframes yum{40%{transform:scale(1.14)}}
+  .subs{position:absolute;left:50%;bottom:134px;transform:translateX(-50%);display:flex;gap:8px;background:var(--card);padding:10px;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:25;white-space:nowrap}
+  .subs::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--card)}
+  .subs button{padding:10px 14px;border-radius:12px;background:var(--bg);font-weight:800;font-size:.9rem;display:flex;align-items:center;gap:6px}
+  .subs button:hover{background:#e6efff}
+  .subs .lab{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:.72rem;font-weight:800;color:var(--text3)}
+  .learn{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px;text-align:left}
+  .learn div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px}
+  .learn .e{font-size:1.5rem;width:30px;text-align:center}
+  .learn b{min-width:86px}
+  .learn span{color:var(--text3);font-size:.85rem}
+  .learn code{font-family:inherit;font-weight:800;color:var(--blue)}
+  @media (max-width:600px){
+    #desk{bottom:136px}
+    .folder{width:calc((100% - 50px) / 6);min-width:62px;height:96px;border-radius:14px}
+    .folder .fi{font-size:32px}
+    .folder b{font-size:.72rem}
+    .folder small,.folder .k{display:none}
+    .file{width:80px;margin-left:-40px}
+    .file .ic{font-size:36px}
+    .file .nm{font-size:.7rem;max-width:80px}
+    .subs{bottom:120px}
+  }
+  /* Dark mode: a desktop at night. */
+  .kg-dark #stage{background:linear-gradient(160deg,#1d2452,#221f4e 55%,#2a2050)}
+  .kg-dark .file:hover{background:rgba(255,255,255,.08)}
+  .kg-dark .file.sel,.kg-dark .file.drag{background:#2c3366}
+  .kg-dark .file .nm{background:rgba(20,24,60,.7)}
+  .kg-dark .file .nm em{color:#8fb7ff}
+  .kg-dark .file .ic.blank::after{color:#333}
+  .kg-dark .folder.trash{background:#3b2a4a}
+  .kg-dark .subs button{background:#3a4285}
+  .kg-dark .bar{background:rgba(255,255,255,.1)}
+  .kg-dark .learn code{color:#8fb7ff}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+  <div id="desk"></div>
+  <div class="shelf" id="shelf" hidden></div>
+</main>
+<script src="kit.js?v=22"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), desk = document.getElementById('desk'), shelf = document.getElementById('shelf');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip'), bar = document.getElementById('bar'), barFill = document.getElementById('barFill');
+
+  // Each kind of file: the folder it lives in, its icon, its endings and some names.
+  const KINDS = {
+    pic:   { folder: 'Pictures',  fi: '🖼️', icon: '🖼️', word: 'picture',  ext: ['jpg', 'png', 'gif'], names: ['cat', 'beach', 'birthday', 'dog', 'sunset', 'my_drawing', 'snowman', 'hamster', 'camping', 'zoo_trip', 'puppy', 'mountain'] },
+    music: { folder: 'Music',     fi: '🎵', icon: '🎵', word: 'song',     ext: ['mp3', 'wav'], names: ['happy_song', 'drums', 'lullaby', 'dance_mix', 'piano', 'birthday_song', 'guitar'] },
+    video: { folder: 'Videos',    fi: '🎬', icon: '🎬', word: 'video',    ext: ['mp4', 'mov'], names: ['skate_trick', 'school_play', 'puppy_video', 'vacation', 'magic_show', 'soccer_goal'] },
+    doc:   { folder: 'Documents', fi: '📄', icon: '📝', word: 'document', ext: ['docx', 'pdf', 'txt'], names: ['homework', 'book_report', 'story', 'times_tables', 'poem', 'fractions', 'math_quiz', 'letter'] },
+    app:   { folder: 'Apps',      fi: '🧩', icon: '🧩', word: 'app',      ext: ['exe', 'app'], names: ['space_race', 'paint', 'calculator', 'block_builder', 'music_maker'] },
+    junk:  { folder: 'Trash',     fi: '🗑️', icon: '🗑️', word: 'leftover', ext: ['tmp'], names: ['old_copy', 'temp', 'backup_old', 'untitled', 'cache'] }
+  };
+  // Folders inside folders. A file's name says which one it belongs in.
+  const SUBS = {
+    pic: [{ name: 'Pets', e: '🐾', names: ['cat', 'dog', 'hamster', 'puppy', 'bunny', 'goldfish'] }, { name: 'Trips', e: '🧳', names: ['beach', 'mountain', 'camping', 'zoo_trip', 'city', 'lake'] }],
+    doc: [{ name: 'Math', e: '➗', names: ['times_tables', 'fractions', 'math_quiz', 'adding', 'shapes'] }, { name: 'Reading', e: '📚', names: ['book_report', 'story', 'poem', 'spelling', 'diary'] }]
+  };
+  // show: icon = just the picture, both = picture and ending, ext = only the ending.
+  // flow = seconds between new files (0 = all at once), max = how full the desk can get.
+  const LEVELS = [
+    { name: 'Pictures and songs', kinds: ['pic', 'music'], show: 'icon', count: 6 },
+    { name: 'Movie time', kinds: ['pic', 'music', 'video'], show: 'icon', count: 8 },
+    { name: 'Homework', kinds: ['pic', 'music', 'video', 'doc'], show: 'icon', count: 10 },
+    { name: 'Read the ending', kinds: ['pic', 'music'], show: 'both', count: 8, teach: 'ext' },
+    { name: 'Four folders', kinds: ['pic', 'music', 'video', 'doc'], show: 'both', count: 12 },
+    { name: 'Busy desk', kinds: ['pic', 'music', 'video', 'doc'], show: 'both', count: 14, flow: 3, max: 10, teach: 'flow' },
+    { name: 'No pictures', kinds: ['pic', 'music', 'video', 'doc'], show: 'ext', count: 12, teach: 'blank' },
+    { name: 'Apps', kinds: ['app', 'pic', 'music', 'doc'], show: 'ext', count: 12, teach: 'app' },
+    { name: 'Take out the trash', kinds: ['junk', 'pic', 'music', 'video', 'doc'], show: 'ext', count: 14, flow: 2.8, max: 10, teach: 'junk' },
+    { name: 'Folders in folders', kinds: ['pic', 'music', 'video'], show: 'both', count: 10, sub: ['pic'], teach: 'sub' },
+    { name: 'School folders', kinds: ['doc', 'pic', 'music'], show: 'both', count: 12, sub: ['doc', 'pic'] },
+    { name: 'Speed sort', kinds: ['pic', 'music', 'video', 'doc', 'app', 'junk'], show: 'ext', count: 18, flow: 2, max: 10 },
+    { name: 'Busy and nested', kinds: ['pic', 'doc', 'music', 'video'], show: 'ext', count: 14, flow: 2.8, max: 9, sub: ['pic', 'doc'] },
+    { name: 'Tricky names', kinds: ['pic', 'music', 'video', 'doc', 'app'], show: 'ext', count: 14, tricky: true, teach: 'tricky' },
+    { name: 'Tidy master', kinds: ['pic', 'music', 'video', 'doc', 'app', 'junk'], show: 'ext', count: 22, flow: 1.8, max: 10, sub: ['pic', 'doc'], tricky: true }
+  ];
+  const GROUPS = [{ name: 'First folders', from: 0, to: 5 }, { name: 'File endings', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }];
+  const TEACH = {
+    ext: { title: 'New: file endings', text: 'The letters after the dot tell you what kind of file it is.', rows: ['pic', 'music'] },
+    flow: { title: 'New: a busy desk', text: 'Files keep showing up. Sort fast so your desk doesn\'t fill up!' },
+    blank: { title: 'No more pictures', text: 'Now files only show their ending, like real computers sometimes do.', rows: ['pic', 'music', 'video', 'doc'] },
+    app: { title: 'New: apps', text: 'Apps are programs you run, like a game or a paint tool.', rows: ['app'] },
+    junk: { title: 'New: the trash', text: 'Files ending in .tmp are leftovers the computer made. They go in the trash.', rows: ['junk'] },
+    sub: { title: 'New: folders in folders', text: 'Big folders can hold smaller folders. Drop a picture in Pictures, then pick Pets or Trips.' },
+    tricky: { title: 'Tricky names', text: 'A name can fool you. "song.jpg" is a picture! Always trust the ending.' }
+  };
+
+  let level = 0, L = null, files = [], queue = [], sorted = 0, mistakes = 0, playing = false, flowT = null, sel = null, pending = null, nextId = 1;
+
+  KG.mount({ title: 'Folder Sorter', game: 'folder-sorter',
+    stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'sorted', label: 'Sorted', value: '0' }, { id: 'oops', label: 'Oops', value: 0 }], onRestart: intro });
+
+  const learnRow = k => { const K = KINDS[k]; return `<div><span class="e">${K.fi}</span><b>${K.folder}</b><span><code>.${K.ext.join(' .')}</code></span></div>`; };
+  const subRow = (k, s) => `<div><span class="e">${s.e}</span><b>${s.name}</b><span>${s.names.slice(0, 4).join(', ')}</span></div>`;
+
+  // Build the list of files for a level, mixing every kind in.
+  function makeFiles(){
+    const out = [];
+    for(let i = 0; i < L.count; i++){
+      const kind = L.kinds[i % L.kinds.length], K = KINDS[kind];
+      let name;
+      const sub = L.sub && L.sub.includes(kind) ? KG.pick(SUBS[kind]) : null;
+      if(sub) name = KG.pick(sub.names);
+      else if(L.tricky && kind !== 'junk' && Math.random() < .55){
+        // A name borrowed from another kind, so the ending is the only clue.
+        const other = KG.pick(L.kinds.filter(k => k !== kind && k !== 'junk'));
+        name = KG.pick(KINDS[other].names);
+      } else name = KG.pick(K.names);
+      out.push({ id: nextId++, kind, sub: sub ? sub.name : null, name, ext: KG.pick(K.ext) });
+    }
+    return KG.shuffle(out);
+  }
+
+  // Spots on the desk: a loose grid, so files don't sit on top of each other.
+  function freeSpot(){
+    const cols = Math.max(3, Math.floor(desk.clientWidth / 116)), rows = Math.max(2, Math.floor(desk.clientHeight / 112));
+    const used = new Set(files.map(f => f.spot));
+    const open = []; for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++) if(!used.has(r * cols + c)) open.push(r * cols + c);
+    const spot = open.length ? KG.pick(open) : KG.randInt(0, cols * rows - 1);
+    const c = spot % cols, r = Math.floor(spot / cols);
+    return { spot, x: (c + .5 + KG.rand(-.15, .15)) / cols * 100, y: (r + .5 + KG.rand(-.12, .12)) / rows * 100 };
+  }
+
+  function addFile(f){
+    const K = KINDS[f.kind], at = freeSpot();
+    Object.assign(f, at);
+    const el = document.createElement('button'); el.className = 'file new'; el.type = 'button';
+    const icon = L.show === 'ext' ? `<div class="ic blank" data-ext=".${f.ext}">📄</div>` : `<div class="ic">${K.icon}</div>`;
+    const label = L.show === 'icon' ? f.name : `${f.name}<em>.${f.ext}</em>`;
+    el.innerHTML = `${icon}<div class="nm">${label}</div>`;
+    el.setAttribute('aria-label', L.show === 'icon' ? `${f.name}, a ${K.word}` : `${f.name}.${f.ext}`);
+    el.style.left = f.x + '%'; el.style.top = f.y + '%';
+    desk.appendChild(el); f.el = el; files.push(f);
+    hookDrag(f);
+    deskStat();
+  }
+  function deskStat(){ KG.stat('sorted', `${sorted}/${L.count}`); }
+
+  // Drag a file to a folder, or tap a file and then tap a folder.
+  function hookDrag(f){
+    const el = f.el;
+    el.addEventListener('pointerdown', e => {
+      if(!playing || pending) return;
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      const r = desk.getBoundingClientRect(), b = el.getBoundingClientRect(), mt = parseFloat(getComputedStyle(el).marginTop);
+      const sx = e.clientX, sy = e.clientY, ox = e.clientX - b.left, oy = e.clientY - b.top;
+      let moved = false, overEl = null;
+      const onMove = ev => {
+        if(!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 7) return;
+        if(!moved){ moved = true; el.classList.add('drag'); select(null); }
+        el.style.left = (ev.clientX - r.left - ox + b.width / 2) + 'px';
+        el.style.top = (ev.clientY - r.top - oy - mt) + 'px';
+        el.style.pointerEvents = 'none';
+        const under = document.elementFromPoint(ev.clientX, ev.clientY), fo = under && under.closest('.folder');
+        if(fo !== overEl){ if(overEl) overEl.classList.remove('over'); overEl = fo; if(fo) fo.classList.add('over'); }
+      };
+      const onUp = ev => {
+        el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp);
+        el.style.pointerEvents = ''; el.classList.remove('drag');
+        if(overEl) overEl.classList.remove('over');
+        if(!moved){ select(sel === f ? null : f); return; }
+        if(overEl) drop(f, overEl.dataset.k);
+        else back(f);
+      };
+      el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
+    });
+  }
+  function back(f){ f.el.style.left = f.x + '%'; f.el.style.top = f.y + '%'; }
+  function select(f){
+    if(sel) sel.el.classList.remove('sel');
+    sel = f; if(f){ f.el.classList.add('sel'); KG.sfx('tick'); }
+  }
+
+  function buildShelf(){
+    shelf.innerHTML = '';
+    const ks = L.kinds.filter(k => k !== 'junk');
+    if(L.kinds.includes('junk')) ks.push('junk');
+    ks.forEach((k, i) => {
+      const K = KINDS[k], d = document.createElement('div');
+      d.className = 'folder' + (k === 'junk' ? ' trash' : ''); d.dataset.k = k; d.setAttribute('role', 'button'); d.tabIndex = 0;
+      const subs = L.sub && L.sub.includes(k) ? SUBS[k].map(s => s.name).join(' + ') : '';
+      d.innerHTML = `<span class="k">${i + 1}</span><span class="n" data-n>0</span><span class="fi">${k === 'junk' ? '🗑️' : '📁'}</span><b>${K.folder}</b><small>${subs || (L.show === 'icon' ? K.icon : '.' + K.ext[0])}</small>`;
+      d.setAttribute('aria-label', `${K.folder} folder`);
+      d.onclick = () => { if(sel && playing && !pending) drop(sel, k); else if(playing && !pending) KG.toast('Tap a file first, or drag it here'); };
+      shelf.appendChild(d);
+    });
+  }
+  const folderEl = k => shelf.querySelector(`.folder[data-k="${k}"]`);
+
+  function drop(f, k){
+    select(null);
+    if(k !== f.kind){ return wrong(f, `${f.name}.${f.ext} is a ${KINDS[f.kind].word}. It goes in ${KINDS[f.kind].folder}.`); }
+    if(f.sub) return askSub(f, k);
+    right(f, k);
+  }
+  // A folder with folders inside: pick which one.
+  function askSub(f, k){
+    pending = f;
+    const fo = folderEl(k), box = document.createElement('div'); box.className = 'subs';
+    box.innerHTML = `<span class="lab">Which folder inside ${KINDS[k].folder}?</span>` + SUBS[k].map(s => `<button type="button" data-s="${s.name}">${s.e} ${s.name}</button>`).join('');
+    stage.appendChild(box);
+    const sr = stage.getBoundingClientRect(), fr = fo.getBoundingClientRect();
+    const left = Math.min(Math.max(fr.left + fr.width / 2 - sr.left, box.offsetWidth / 2 + 8), sr.width - box.offsetWidth / 2 - 8);
+    box.style.left = left + 'px';
+    f.el.classList.add('sel');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => {
+      box.remove(); pending = null; f.el.classList.remove('sel');
+      if(b.dataset.s === f.sub) right(f, k);
+      else wrong(f, `${f.name} goes in ${f.sub}. ${f.sub === 'Pets' ? 'It\'s an animal!' : f.sub === 'Trips' ? 'It\'s a place you visit!' : f.sub === 'Math' ? 'It\'s about numbers!' : 'It\'s something to read!'}`);
+    });
+    KG.sfx('tick');
+  }
+  function right(f, k){
+    files = files.filter(o => o !== f);
+    const fo = folderEl(k), sr = stage.getBoundingClientRect(), a = f.el.getBoundingClientRect(), t = fo.getBoundingClientRect();
+    const fly = document.createElement('div'); fly.className = 'fly'; fly.textContent = L.show === 'ext' ? '📄' : KINDS[f.kind].icon;
+    fly.style.left = (a.left - sr.left + a.width / 2 - 20) + 'px'; fly.style.top = (a.top - sr.top + 8) + 'px';
+    stage.appendChild(fly); f.el.remove();
+    requestAnimationFrame(() => { fly.style.transform = `translate(${t.left - a.left + t.width / 2 - a.width / 2}px,${t.top - a.top}px) scale(.4)`; fly.style.opacity = '.2'; });
+    setTimeout(() => { fly.remove(); fo.classList.remove('yum'); void fo.offsetWidth; fo.classList.add('yum'); const n = fo.querySelector('[data-n]'); n.textContent = +n.textContent + 1; }, 430);
+    sorted++; barFill.style.width = (sorted / L.count * 100) + '%'; deskStat();
+    KG.sfx(f.kind === 'junk' ? 'drop' : 'good'); KG.tone(600 + sorted * 25, .07, 'triangle', .06);
+    KG.float(t.left - sr.left + t.width / 2, t.top - sr.top - 10, f.sub ? `${KINDS[k].folder} › ${f.sub}` : KINDS[k].folder);
+    KG.track('files', 1);
+    if(sorted >= L.count) return win();
+  }
+  function wrong(f, msg){
+    mistakes++; KG.stat('oops', mistakes); KG.sfx('bad');
+    back(f); f.el.classList.remove('shake'); void f.el.offsetWidth; f.el.classList.add('shake');
+    KG.toast(msg);
+  }
+
+  // Keyboard: Tab to a file, Enter to pick it, then a number for the folder.
+  addEventListener('keydown', e => {
+    if(!playing || KG.panelOpen()) return;
+    const n = +e.key;
+    if(n >= 1 && n <= 9){
+      if(pending){ const b = document.querySelectorAll('.subs button')[n - 1]; if(b) b.click(); return; }
+      const fo = shelf.querySelectorAll('.folder')[n - 1];
+      if(!fo) return;
+      const f = sel || files.find(o => o.el === document.activeElement);
+      if(f) drop(f, fo.dataset.k); else KG.toast('Click a file first');
+    }
+    if(e.key === 'Escape') select(null);
+  });
+  desk.addEventListener('keydown', e => {
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('file')){
+      e.preventDefault(); const f = files.find(o => o.el === e.target); if(f) select(sel === f ? null : f);
+    }
+  });
+
+  function feed(){
+    if(!playing) return;
+    if(queue.length){
+      if(files.length >= L.max) return full();
+      addFile(queue.shift());
+      if(files.length === L.max - 2) KG.toast('Your desk is almost full!');
+    }
+    if(queue.length) flowT = setTimeout(feed, L.flow * 1000 * (sorted < 2 ? 1.3 : 1));
+  }
+  function full(){
+    playing = false; clearTimeout(flowT); KG.sfx('lose');
+    KG.panel({ emoji: '🗂️', wait: 700, title: 'Desk is full!', text: `You sorted ${sorted} of ${L.count}. Try to sort each file as soon as it shows up.`,
+      buttons: [{ label: 'Try again', onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+
+  function teach(i){
+    const N = LEVELS[i], T = N.teach && TEACH[N.teach];
+    if(!T) return go(i);
+    hide();
+    let html = '';
+    if(T.rows) html = `<div class="learn">${T.rows.map(learnRow).join('')}</div>`;
+    if(N.teach === 'sub') html = `<div class="learn">${SUBS.pic.map(s => subRow('pic', s)).join('')}</div>`;
+    if(N.teach === 'tricky') html = `<div class="learn"><div><span class="e">🎵</span><b>song.jpg</b><span>is a picture, not a song</span></div><div><span class="e">🖼️</span><b>cat.mp3</b><span>is a song, not a picture</span></div></div>`;
+    KG.panel({ emoji: '🗂️', title: T.title, text: T.text, html, buttons: [{ label: `Play level ${i + 1}`, onClick: () => go(i) }] });
+  }
+  function go(i){
+    clear(); level = i; L = LEVELS[i]; sorted = 0; mistakes = 0; pending = null; sel = null;
+    KG.stat('level', i + 1); KG.stat('oops', 0);
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
+    tipEl.textContent = KG.isTouch ? 'Drag each file to its folder, or tap a file, then a folder' : 'Drag each file to its folder. Or click a file, then press 1, 2, 3...';
+    bar.hidden = false; barFill.style.width = '0'; shelf.hidden = false;
+    buildShelf();
+    queue = makeFiles(); deskStat();
+    playing = true;
+    if(L.flow){ for(let n = 0; n < 3; n++) addFile(queue.shift()); flowT = setTimeout(feed, L.flow * 1000); }
+    else { queue.forEach((f, n) => setTimeout(() => { if(playing && L === LEVELS[i]) addFile(f); }, n * 70)); queue = []; }
+  }
+  function clear(){ clearTimeout(flowT); files.forEach(f => f.el.remove()); files = []; queue = []; document.querySelectorAll('.subs,.fly').forEach(x => x.remove()); }
+  function hide(){ playing = false; clear(); bar.hidden = true; shelf.hidden = true; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function win(){
+    playing = false; clearTimeout(flowT);
+    const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+    KG.sfx('win'); KG.confetti(50);
+    KG.stars('L' + level, stars); KG.xp(14 + level * 3, `desk ${level + 1}`); KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(level === LEVELS.length - 1){
+      KG.badge('folder-done'); KG.xp(40, 'tidy master');
+      KG.panel({ emoji: '🗂️', wait: 900, title: 'Tidy master!', text: `${'⭐'.repeat(stars)}<br>You can sort any desktop. Try making folders on a real computer!`, buttons: [{ label: 'All levels', onClick: chooser }] });
+      return;
+    }
+    const tip = stars < 3 ? ' Sort with no oops for 3 stars.' : ' No mistakes!';
+    KG.panel({ emoji: '🗂️', wait: 800, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>You sorted ${sorted} files.${tip}`,
+      buttons: [{ label: 'Next level', onClick: () => teach(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function chooser(){ hide(); KG.levelMap({ emoji: '🗂️', title: 'Folder levels', levels: LEVELS, groups: GROUPS, onPick: teach, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    hide(); KG.stat('level', 1); KG.stat('sorted', '0'); KG.stat('oops', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🗂️', title: 'Folder Sorter', text: `Your computer desk is a mess! Put every picture, song, video and file in the right folder. ${LEVELS.length} levels.`,
+      how: KG.isTouch
+        ? ['Drag a file onto its folder.', 'Or tap a file, then tap a folder.', 'The ending after the dot tells you the kind, like .jpg', 'Sort with no oops for 3 stars.']
+        : ['Drag a file onto its folder.', 'Or click a file, then press the folder\'s number.', 'The ending after the dot tells you the kind, like .jpg', 'Sort with no oops for 3 stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => teach(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  intro();
+})();
+</script>
+</body>
+</html>
