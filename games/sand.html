@@ -313,7 +313,7 @@
     { name: 'Funnel', say: 'Pour into the funnel', ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65 }] },
     { name: 'Red cup', say: 'Fill the cup with red sand', cups: [{ at: [50, 40, 28, 100], fill: .55, color: R }] },
     { name: 'Blue and yellow', say: 'Blue in one cup, yellow in the other', cups: [{ at: [26, 30, 26, 100], fill: .6, color: B }, { at: [74, 30, 26, 100], fill: .6, color: Y }] },
-    { name: 'Two layers', say: 'Green on the bottom, then pink on top. Pour side to side to keep it flat', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
+    { name: 'Two layers', say: 'Green on the bottom, then pink on top', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
     { name: 'Three cups', say: 'Red, yellow and blue', cups: [{ at: [18, 26, 24, 100], fill: .6, color: R }, { at: [50, 26, 24, 100], fill: .6, color: Y }, { at: [82, 26, 24, 100], fill: .6, color: B }] },
     { name: 'Three layers', say: 'Purple, then orange, then plain sand on top', cups: [{ at: [50, 40, 42, 100], fill: .75, layers: [PU, O, S] }] },
     { name: 'Shelf and stripes', say: 'Green up high. Blue then yellow down low', cups: [{ at: [30, 32, 22, 56], fill: .6, color: G }, { at: [72, 32, 24, 100], fill: .65, layers: [B, Y] }] },
@@ -365,12 +365,14 @@
       let p = 0;
       c.bands.forEach((want, k) => {
         const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
-        let good = 0, cells = 0;
+        let good = 0, full = 0, cells = 0;
         for(let y = ya; y <= yb; y++) for(let x = c.x0; x <= c.x1; x++){
           const i = y * gw + x; cells++;
-          if(px[i] && !wall[i] && (want < 0 || kd[i] === want)) good++;
+          if(px[i] && !wall[i]){ full++; if(want < 0 || kd[i] === want) good++; }
         }
-        p += Math.min(1, good / Math.max(1, cells) / (want < 0 ? .9 : .8));
+        // Each part must be 90% full, and mostly the right color. Layers get extra room, since a pile pokes into the layer above.
+        const fillP = Math.min(1, full / Math.max(1, cells) / .9), colorP = want < 0 ? 1 : Math.min(1, good / Math.max(1, cells) / (c.bands.length > 1 ? .6 : .8));
+        p += (fillP + colorP) / 2;
       });
       c.p = p / c.bands.length;
       const was = c.done; c.done = c.p >= .999;
