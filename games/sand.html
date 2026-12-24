@@ -74,7 +74,7 @@
   KG.mount({ title: 'Sand Drawing', game: 'sand', stats: [{ id: 'goal', label: 'Goal', value: '0%' }, { id: 'left', label: 'Sand', value: '∞' }], onRestart: intro });
   const statsEl = document.querySelector('.kg-stats');
   // Level mode. mode is 'free' (draw anything) or 'level' (fill the cups).
-  let mode = 'free', lv = 0, cups = [], budget = 0, used = 0, won = false, outWarned = false, tick = 0, lastPct = -1;
+  let mode = 'free', lv = 0, cups = [], budget = 0, used = 0, won = false, outWarned = false, tick = 0, lastPct = -1, fullSince = 0;
 
   /* ---------- colors ---------- */
   // ImageData is RGBA bytes; on every common device a Uint32 view reads them as ABGR.
@@ -333,7 +333,7 @@
     wall[i] = 1; px[i] = pack(120 * k | 0, 116 * k | 0, 110 * k | 0); kd[i] = 255;
   }
   function build(){
-    clearAll(); won = false; outWarned = false; used = 0; lastPct = -1;
+    clearAll(); won = false; outWarned = false; used = 0; lastPct = -1; fullSince = 0;
     const L = LEVELS[lv], U = Math.min(gw, gh), u = U / 100, ox = (gw - U) / 2, oy = gh - U;
     const X = v => Math.round(ox + v * u), Yc = v => Math.round(oy + v * u) - 1, T = Math.max(2, Math.round(U * .02));
     (L.roofs || []).forEach(([a, b, y]) => { for(let x = X(a); x <= X(b); x++){ for(let t = 0; t < T; t++) setWall(x, Yc(y) + t); if(x >= 0 && x < gw) roofAt[x] = Math.min(roofAt[x], Yc(y)); } });
@@ -380,9 +380,12 @@
     const pct = Math.round(sum / cups.length * 100);
     if(pct !== lastPct){ lastPct = pct; KG.stat('goal', pct + '%'); drawOverlay(); }
     if(budget) KG.stat('left', Math.max(0, Math.round((1 - used / budget) * 100)) + '%');
-    if(!settled) return;
-    if(all) levelDone();
-    else if(budget && used >= budget) outOfSandEnd();
+    // Win as soon as every cup has stayed full for a moment, even if spilled sand is still sliding.
+    const now = performance.now();
+    if(!all || pointers.size){ fullSince = 0; }
+    else if(!fullSince) fullSince = now;
+    if(all && !pointers.size && (settled || now - fullSince > 600)){ levelDone(); return; }
+    if(settled && budget && used >= budget) outOfSandEnd();
   }
   function rgba(i, a){ const c = i < 0 ? [29, 29, 31] : RGB[i]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
   function drawOverlay(){
@@ -398,11 +401,11 @@
       og.beginPath(); og.moveTo(c.x0 * s, c.line * s); og.lineTo((c.x1 + 1) * s, c.line * s); og.stroke(); og.setLineDash([]);
       // The color to use, shown as dots above the cup (bottom layer on the left).
       const cx = (c.x0 + c.x1 + 1) / 2 * s, cy = c.top * s - 16, n = c.bands.length;
+      if(c.bands[0] < 0) return;
       c.bands.forEach((want, k) => {
         const x = cx + (k - (n - 1) / 2) * 24;
-        og.beginPath(); og.arc(x, cy, 9, 0, Math.PI * 2); og.fillStyle = want < 0 ? '#fff' : rgba(want, 1); og.fill();
+        og.beginPath(); og.arc(x, cy, 9, 0, Math.PI * 2); og.fillStyle = rgba(want, 1); og.fill();
         og.lineWidth = 2.5; og.strokeStyle = c.done ? '#34c759' : '#fff'; og.stroke();
-        if(want < 0){ og.fillStyle = 'rgba(29,29,31,.6)'; og.font = '700 11px Geist, sans-serif'; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText('?', x, cy + 1); }
       });
       if(n > 1){ og.fillStyle = 'rgba(29,29,31,.45)'; og.font = '600 10px Geist, sans-serif'; og.textAlign = 'center'; og.fillText('bottom → top', cx, cy - 18); }
     });
