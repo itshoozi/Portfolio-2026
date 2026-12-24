@@ -125,7 +125,7 @@
     dark: { title: 'Dark water', text: 'Deep down it gets dark. Your light only shows what\'s close, so scroll slowly.' }
   };
 
-  let level = 0, L = null, items = [], jellies = [], hearts = 3, pearls = 0, air = 100, playing = false, last = 0, hurtUntil = 0, hasKey = false, done = false, bubT = 0, H = 0, WH = 0;
+  let prevY = 0, level = 0, L = null, items = [], jellies = [], hearts = 3, pearls = 0, air = 100, playing = false, last = 0, hurtUntil = 0, hasKey = false, done = false, bubT = 0, H = 0, WH = 0;
 
   KG.mount({ title: 'Scroll Diver', game: 'scroll-diver',
     stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'hearts', label: 'Hearts', value: '❤️❤️❤️' }, { id: 'pearls', label: 'Pearls', value: 0 }], onRestart: intro });
@@ -199,9 +199,11 @@
     placeJellies(t);
     depthEl.textContent = `${Math.max(0, Math.round((wy - top) / H * 10))} m${hasKey ? ' · 🗝️' : ''}`;
     if(now - bubT > 500 && wy > top){ bubT = now; puff(); }
-    // Pick up what the sub swims through.
+    // Pick up what the sub swims through, even after a big jump.
+    const lo = Math.min(prevY, wy), hi = Math.max(prevY, wy); prevY = wy;
     for(const it of items){
-      if(it.got || Math.abs(it.y - wy) > (it.kind === 'goal' ? 60 : 30)) continue;
+      const pad = it.kind === 'goal' ? 60 : 30;
+      if(it.got || it.y < lo - pad || it.y > hi + pad) continue;
       it.got = true; it.el.classList.add('got');
       if(it.kind === 'pearl'){ pearls++; KG.stat('pearls', pearls); KG.tone(1200 + pearls * 30, .07, 'sine', .06); KG.track('pearls', 1); }
       if(it.kind === 'air'){ air = Math.min(100, air + 40); KG.sfx('pop'); KG.float(cx, subY() - 40, '+ air', '#36c5f0'); }
@@ -256,7 +258,7 @@
     dark.hidden = !L.dark; if(L.dark) dark.style.setProperty('--dy', subY() + 'px');
     const how = KG.isTouch ? 'Swipe up on the screen to dive down' : `Scroll down with the mouse wheel or trackpad${L.teach === 'bar' ? ', or drag the scroll bar on the right' : L.teach === 'jump' ? ', or press ' + K('Space') : ''}`;
     setTip(L.tip || `Level ${i + 1}: ${L.name}. ${how}.`);
-    sea.focus({ preventScroll: true });
+    sea.focus({ preventScroll: true }); prevY = worldY();
     playing = true; last = performance.now(); requestAnimationFrame(frame);
   }
   function hide(){ playing = false; sub.hidden = true; hud.hidden = true; dark.hidden = true; setTip(''); water.innerHTML = ''; water.style.height = '100%'; }
@@ -291,7 +293,7 @@
   addEventListener('resize', () => {
     if(!playing) return;
     // Keep the sub at the same spot in the sea when the window changes size.
-    const frac = worldY() / WH; build(); sea.scrollTop = frac * WH - subY(); sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px';
+    const frac = worldY() / WH; build(); sea.scrollTop = frac * WH - subY(); prevY = worldY(); sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px';
     items.forEach(it => { if((it.y < worldY() - 30 && it.kind !== 'goal') || (it.kind === 'goal' && hasKey)){ it.got = true; it.el.remove(); } });
   });
   intro();
