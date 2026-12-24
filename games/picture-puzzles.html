@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Picture Puzzles — Free Kids Jigsaw Game | Jeremy Pringle</title>
+<meta name="description" content="Free picture puzzles for kids. Drag the pieces into place to finish farm, ocean, space and jungle pictures. 15 puzzles from 4 pieces to 36. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/picture-puzzles.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=4">
+<style>
+  #stage{background:#eef1f6}
+  .lvl{position:absolute;left:0;right:0;top:10px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .board{position:absolute;border-radius:14px;background:#dfe4ec;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06);overflow:hidden}
+  .ghost{position:absolute;inset:0;background-size:100% 100%;opacity:.28;filter:grayscale(.3)}
+  .cell{position:absolute;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+  .piece{position:absolute;left:0;top:0;border-radius:6px;cursor:grab;touch-action:none;will-change:transform;z-index:5;
+    box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 0 0 2px rgba(255,255,255,.7);transition:box-shadow .2s}
+  .piece.drag{cursor:grabbing;z-index:50;box-shadow:0 16px 30px rgba(0,0,0,.25),inset 0 0 0 3px #fff}
+  .piece.home{z-index:2;border-radius:0;box-shadow:none;cursor:default;transition:transform .18s var(--ease)}
+  .piece.snap{animation:snap .35s var(--spring)}
+  @keyframes snap{40%{filter:brightness(1.35)}}
+  .done-pic{position:absolute;border-radius:14px;background-size:100% 100%;z-index:3;pointer-events:none;animation:shine 1.2s ease}
+  @keyframes shine{0%{filter:brightness(1)}40%{filter:brightness(1.25)}100%{filter:brightness(1)}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
+<script src="kit.js?v=8"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
+  // Each scene is painted from scratch: sky, ground, then emoji placed by hand.
+  const SCENES = {
+    farm:   { sky: ['#9fd8ff', '#e3f6ff'], ground: '#8fd17a', h: .38, items: [['☀️', .85, .14, .16], ['☁️', .25, .14, .14], ['☁️', .55, .22, .1], ['🏠', .2, .5, .26], ['🌳', .45, .48, .2], ['🐄', .62, .72, .2], ['🐖', .3, .82, .14], ['🐔', .85, .78, .12], ['🌻', .08, .85, .1], ['🌻', .95, .62, .09], ['🚜', .82, .55, .16]] },
+    ocean:  { sky: ['#ffd6a5', '#ffeeda'], ground: '#3fa7e0', h: .55, items: [['🌅', .5, .3, .2], ['⛵', .22, .42, .18], ['🐬', .7, .58, .18], ['🐳', .3, .75, .26], ['🐠', .82, .85, .12], ['🐟', .58, .88, .1], ['🦀', .1, .9, .1], ['🕊️', .82, .15, .1], ['☁️', .12, .12, .12]] },
+    space:  { sky: ['#1b1546', '#3b2a7a'], ground: null, items: [['🪐', .25, .3, .28], ['🌕', .82, .2, .2], ['🚀', .6, .55, .24], ['⭐', .1, .1, .06], ['⭐', .45, .12, .05], ['✨', .9, .55, .08], ['🛸', .2, .72, .18], ['☄️', .85, .82, .14], ['🌍', .45, .85, .14], ['⭐', .7, .3, .05], ['👩‍🚀', .4, .45, .12]] },
+    jungle: { sky: ['#a8e6a1', '#e6f8d8'], ground: '#5aa84a', h: .3, items: [['🌴', .12, .45, .3], ['🌴', .88, .4, .28], ['🦜', .3, .2, .14], ['🐒', .55, .28, .16], ['🐘', .5, .7, .28], ['🐍', .2, .85, .12], ['🦋', .75, .18, .1], ['🍌', .8, .72, .1], ['🐸', .9, .88, .1], ['🌺', .35, .6, .08]] },
+    city:   { sky: ['#ffb3c7', '#ffe3ea'], ground: '#9aa3ad', h: .25, items: [['🏙️', .5, .48, .5], ['🌇', .15, .5, .22], ['🚌', .3, .84, .18], ['🚕', .7, .86, .14], ['🚲', .9, .82, .1], ['🎈', .85, .2, .12], ['🕊️', .3, .15, .09], ['🌙', .7, .12, .1]] },
+    snow:   { sky: ['#c9dcff', '#f4f8ff'], ground: '#ffffff', h: .4, items: [['🏔️', .3, .4, .34], ['🏔️', .72, .42, .28], ['⛄', .2, .72, .2], ['🌲', .55, .66, .16], ['🌲', .66, .74, .14], ['🐧', .85, .82, .14], ['❄️', .1, .15, .08], ['❄️', .5, .1, .07], ['❄️', .9, .2, .08], ['🛷', .45, .9, .12], ['🦌', .9, .6, .14]] },
+    desert: { sky: ['#ffd97a', '#fff3cf'], ground: '#f1c27d', h: .36, items: [['☀️', .15, .16, .16], ['🌵', .2, .62, .22], ['🌵', .8, .58, .18], ['🐫', .52, .64, .24], ['🦎', .35, .88, .1], ['🏜️', .82, .3, .2], ['🦂', .7, .88, .08], ['🪨', .95, .85, .1]] },
+    garden: { sky: ['#cdeffd', '#f7fdff'], ground: '#7dcf6e', h: .45, items: [['🌈', .5, .22, .3], ['🌷', .1, .72, .12], ['🌹', .25, .8, .12], ['🌼', .42, .7, .1], ['🌻', .6, .8, .14], ['🐝', .7, .45, .08], ['🦋', .3, .45, .1], ['🐌', .82, .9, .1], ['🐞', .5, .92, .07], ['🌸', .9, .66, .12], ['🐇', .78, .7, .12]] },
+    pond:   { sky: ['#bde8ff', '#ecf9ff'], ground: '#4fb3d9', h: .45, items: [['🌳', .1, .4, .24], ['🦆', .4, .66, .14], ['🦢', .7, .7, .16], ['🐸', .25, .86, .1], ['🪷', .55, .88, .1], ['🐢', .85, .9, .1], ['🌾', .95, .5, .14], ['🐦', .6, .2, .09], ['☁️', .35, .14, .14]] },
+    night:  { sky: ['#14213d', '#2e4372'], ground: '#1f4a2c', h: .3, items: [['🌙', .82, .16, .18], ['⭐', .2, .1, .05], ['⭐', .5, .2, .05], ['✨', .35, .3, .07], ['🦉', .2, .45, .16], ['🌲', .12, .7, .24], ['🌲', .88, .66, .22], ['🏕️', .52, .7, .24], ['🔥', .55, .9, .1], ['🦔', .78, .9, .1]] },
+    beach:  { sky: ['#8fd8ff', '#e7f8ff'], ground: '#f6dca0', h: .32, items: [['☀️', .85, .14, .16], ['🌊', .3, .55, .3], ['🌊', .72, .58, .26], ['🏖️', .2, .82, .18], ['🐚', .5, .88, .09], ['🦀', .65, .86, .1], ['🏄', .48, .5, .14], ['🦩', .9, .8, .14], ['⛱️', .35, .76, .14]] },
+    mountain:{ sky: ['#a7c5eb', '#e8f0fb'], ground: '#6fae5c', h: .3, items: [['⛰️', .25, .45, .36], ['🗻', .7, .42, .34], ['🦅', .5, .14, .12], ['🐐', .2, .78, .14], ['🌲', .85, .72, .16], ['🌲', .6, .78, .12], ['🚂', .42, .9, .14], ['☁️', .85, .14, .12]] },
+    reef:   { sky: ['#1e88c9', '#6fd0f5'], ground: '#f2d49b', h: .16, items: [['🐙', .25, .4, .22], ['🐡', .7, .3, .16], ['🦈', .55, .55, .22], ['🪸', .12, .82, .16], ['🪸', .88, .82, .16], ['🐠', .4, .72, .1], ['🦑', .85, .5, .12], ['🐚', .5, .92, .08], ['🫧', .15, .15, .08], ['🫧', .9, .12, .07], ['🐢', .6, .82, .14]] },
+    party:  { sky: ['#ffe4f1', '#fff7d6'], ground: '#ffd0e2', h: .3, items: [['🎂', .5, .62, .26], ['🎈', .15, .25, .16], ['🎈', .85, .25, .16], ['🎁', .22, .82, .14], ['🎁', .8, .84, .12], ['🎉', .5, .2, .16], ['🧁', .65, .85, .1], ['🍭', .35, .88, .1], ['🎊', .1, .6, .12], ['🎵', .9, .6, .1]] },
+    volcano:{ sky: ['#ffb38a', '#ffe0c7'], ground: '#4fa3c9', h: .3, items: [['🌋', .5, .45, .4], ['🏝️', .15, .72, .2], ['🦕', .82, .62, .22], ['🦖', .3, .55, .16], ['🌴', .9, .82, .14], ['⛵', .6, .86, .1], ['☁️', .2, .14, .12], ['🦤', .7, .84, .1], ['🐦', .82, .16, .08]] }
+  };
+  const LEVELS = [
+    { name: 'Farm', scene: 'farm', c: 2, r: 2, tip: 'Drag each piece to the spot where it fits.' },
+    { name: 'Ocean', scene: 'ocean', c: 3, r: 2 },
+    { name: 'Party', scene: 'party', c: 3, r: 2 },
+    { name: 'Garden', scene: 'garden', c: 3, r: 3 },
+    { name: 'Space', scene: 'space', c: 4, r: 3 },
+    { name: 'Jungle', scene: 'jungle', c: 4, r: 3 },
+    { name: 'Pond', scene: 'pond', c: 4, r: 3 },
+    { name: 'Snow day', scene: 'snow', c: 4, r: 4 },
+    { name: 'Beach', scene: 'beach', c: 5, r: 4 },
+    { name: 'Desert', scene: 'desert', c: 5, r: 4 },
+    { name: 'Night camp', scene: 'night', c: 5, r: 4, ghost: .12, tip: 'The picture behind is very faint now. Look closely!' },
+    { name: 'City', scene: 'city', c: 6, r: 4, ghost: .12 },
+    { name: 'Mountains', scene: 'mountain', c: 6, r: 5, ghost: 0, tip: 'No picture to help you this time. Look at the colors and shapes!' },
+    { name: 'Coral reef', scene: 'reef', c: 6, r: 5, ghost: 0 },
+    { name: 'Dino island', scene: 'volcano', c: 6, r: 6, ghost: 0 }
+  ];
+  const GROUPS = [{ name: 'Easy', from: 0, to: 5 }, { name: 'Bigger', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }];
+  let level = 0, pieces = [], placed = 0, misses = 0, playing = false, board = null, pic = '', BW = 0, BH = 0, BX = 0, BY = 0, drag = null;
+
+  KG.mount({ title: 'Picture Puzzles', game: 'picture-puzzles', stats: [{ id: 'level', label: 'Puzzle', value: 1 }, { id: 'left', label: 'Left', value: 0 }], onRestart: intro });
+
+  function paint(S){
+    const W = 900, H = 600, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, S.sky[0]); gr.addColorStop(1, S.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if(S.ground){
+      g.fillStyle = S.ground; g.beginPath(); g.moveTo(0, H * (1 - S.h));
+      g.bezierCurveTo(W * .3, H * (1 - S.h) - 40, W * .7, H * (1 - S.h) + 40, W, H * (1 - S.h) - 10); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+      g.globalAlpha = .15; g.fillStyle = '#fff';
+      for(let i = 0; i < 40; i++){ g.beginPath(); g.arc(Math.random() * W, H * (1 - S.h * .8) + Math.random() * H * S.h * .8, 3 + Math.random() * 6, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    } else {
+      g.fillStyle = '#fff';
+      for(let i = 0; i < 90; i++){ g.globalAlpha = Math.random() * .8; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 2.2, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+    S.items.forEach(([e, x, y, s]) => { g.font = `${s * H * 1.6}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(e, x * W, y * H); });
+    return c.toDataURL('image/png');
+  }
+
+  function layout(){
+    const L = LEVELS[level], W = stage.clientWidth, H = stage.clientHeight, top = 58, wide = W > H * 1.1;
+    const ratio = 1.5;
+    if(wide){ BW = Math.min((W - 40) * .62, (H - top - 20) * ratio); }
+    else { BW = Math.min(W - 30, (H - top - 20) * .55 * ratio); }
+    BH = BW / ratio; BX = wide ? 20 : (W - BW) / 2; BY = top + (wide ? Math.max(0, (H - top - 20 - BH) / 2) : 0);
+    board.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px`;
+    const cw = BW / L.c, ch = BH / L.r;
+    board.querySelectorAll('.cell').forEach(el => { const i = +el.dataset.i; el.style.cssText = `left:${(i % L.c) * cw}px;top:${(i / L.c | 0) * ch}px;width:${cw}px;height:${ch}px`; });
+    // Where loose pieces may sit: beside the board when wide, below it when tall.
+    const tray = wide ? { x: BX + BW + 16, y: top, w: W - BX - BW - 26, h: H - top - 10 } : { x: 10, y: BY + BH + 14, w: W - 20, h: H - BY - BH - 22 };
+    pieces.forEach(p => {
+      p.el.style.width = cw + 'px'; p.el.style.height = ch + 'px';
+      p.el.style.backgroundSize = `${BW}px ${BH}px`; p.el.style.backgroundPosition = `${-p.col * cw}px ${-p.row * ch}px`;
+      p.w = cw; p.h = ch; p.hx = BX + p.col * cw; p.hy = BY + p.row * ch;
+      if(p.home) move(p, p.hx, p.hy);
+      else if(p.fx === undefined || p.reflow){ p.fx = KG.rand(0, 1); p.fy = KG.rand(0, 1); p.reflow = false; }
+      if(!p.home) move(p, tray.x + p.fx * Math.max(0, tray.w - cw), tray.y + p.fy * Math.max(0, tray.h - ch));
+    });
+  }
+  function move(p, x, y){ p.x = x; p.y = y; p.el.style.transform = `translate(${x}px,${y}px)`; }
+
+  function start(i){
+    level = i; misses = 0; placed = 0; playing = true;
+    stage.querySelectorAll('.board,.piece,.done-pic').forEach(e => e.remove());
+    const L = LEVELS[i];
+    pic = paint(SCENES[L.scene]);
+    board = document.createElement('div'); board.className = 'board';
+    board.innerHTML = `<div class="ghost" style="background-image:url(${pic});opacity:${L.ghost ?? .28}"></div>` + Array.from({ length: L.c * L.r }, (_, k) => `<div class="cell" data-i="${k}"></div>`).join('');
+    stage.appendChild(board);
+    pieces = KG.shuffle(Array.from({ length: L.c * L.r }, (_, k) => ({ col: k % L.c, row: k / L.c | 0 })));
+    pieces.forEach(p => {
+      const el = document.createElement('div'); el.className = 'piece'; el.style.backgroundImage = `url(${pic})`;
+      el.setAttribute('aria-label', 'Puzzle piece'); p.el = el; stage.appendChild(el);
+      el.addEventListener('pointerdown', e => grab(e, p));
+    });
+    layout();
+    KG.stat('level', i + 1); KG.stat('left', pieces.length);
+    nameEl.textContent = `Puzzle ${i + 1}: ${L.name}`; tipEl.textContent = L.tip || `${pieces.length} pieces`;
+    if(L.tip) KG.toast(L.tip);
+  }
+  function grab(e, p){
+    if(!playing || p.home || drag) return;
+    e.preventDefault(); p.el.setPointerCapture(e.pointerId);
+    const r = stage.getBoundingClientRect();
+    drag = { p, dx: e.clientX - r.left - p.x, dy: e.clientY - r.top - p.y, id: e.pointerId };
+    p.el.classList.add('drag'); KG.tone(500, .05, 'triangle', .08);
+  }
+  addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const r = stage.getBoundingClientRect();
+    move(drag.p, Math.max(-20, Math.min(stage.clientWidth - 20, e.clientX - r.left - drag.dx)), Math.max(30, Math.min(stage.clientHeight - 20, e.clientY - r.top - drag.dy)));
+  });
+  const drop = e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const p = drag.p; drag = null; p.el.classList.remove('drag');
+    const near = Math.hypot(p.x - p.hx, p.y - p.hy) < Math.min(p.w, p.h) * .42;
+    if(near){
+      p.home = true; move(p, p.hx, p.hy); p.el.classList.add('home', 'snap'); placed++;
+      KG.sfx('drop'); KG.float(p.hx + p.w / 2, p.hy, '✓', '#34c759'); KG.track('pieces', 1);
+      KG.stat('left', pieces.length - placed);
+      if(placed === pieces.length) finish();
+      return;
+    }
+    // Dropped on the board in the wrong spot: count it and give a little nudge.
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    if(cx > BX && cx < BX + BW && cy > BY && cy < BY + BH){
+      misses++; KG.sfx('bad'); p.el.animate([{ transform: `translate(${p.x}px,${p.y}px) rotate(0)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(-6deg)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(6deg)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(0)` }], { duration: 300 });
+      if(misses % 4 === 0) hint();
+    }
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  function hint(){
+    const left = pieces.filter(p => !p.home); if(!left.length) return;
+    const p = KG.pick(left), cell = board.querySelector(`.cell[data-i="${p.row * LEVELS[level].c + p.col}"]`);
+    cell.animate([{ background: 'rgba(255,204,0,0)' }, { background: 'rgba(255,204,0,.6)' }, { background: 'rgba(255,204,0,0)' }], { duration: 900, iterations: 2 });
+    p.el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.4)' }, { filter: 'brightness(1)' }], { duration: 900, iterations: 2 });
+    KG.toast('That glowing piece goes in the glowing spot ✨');
+  }
+  function finish(){
+    playing = false;
+    const d = document.createElement('div'); d.className = 'done-pic'; d.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px;background-image:url(${pic})`;
+    stage.appendChild(d);
+    KG.sfx('win'); KG.confetti(70);
+    const n = pieces.length, stars = misses <= Math.max(1, n / 6) ? 3 : misses <= n / 2 ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(10 + n, `puzzle ${level + 1}`); KG.track('puzzles', 1);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    const last = level === LEVELS.length - 1;
+    if(last){ KG.badge('puzzle-done'); KG.xp(40, 'every puzzle'); }
+    KG.panel({ emoji: last ? '🏆' : '🧩', wait: 1600, title: last ? 'Puzzle master!' : `${LEVELS[level].name} done!`,
+      text: `${'⭐'.repeat(stars)}<br>${misses ? `${misses} wrong ${misses === 1 ? 'try' : 'tries'}.` : 'No wrong tries!'}${stars < 3 ? ' Fewer wrong tries earn more stars.' : ''}`,
+      buttons: last ? [{ label: 'All puzzles', onClick: chooser }] : [{ label: 'Next puzzle', onClick: () => start(level + 1) }, { label: 'All puzzles', alt: true, onClick: chooser }] });
+  }
+  function clear(){ playing = false; stage.querySelectorAll('.board,.piece,.done-pic').forEach(e => e.remove()); board = null; pieces = []; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function chooser(){ clear(); KG.levelMap({ emoji: '🧩', title: 'Puzzles', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    clear(); KG.stat('level', 1); KG.stat('left', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🧩', title: 'Picture Puzzles', text: `Put the pictures back together! ${LEVELS.length} puzzles, from 4 pieces up to 36.`,
+      how: [KG.isTouch ? 'Press a piece and slide it to its spot.' : 'Click and hold a piece, then drag it to its spot.', 'It clicks in when it fits.', 'Fewer wrong tries earn more stars.'],
+      buttons: [{ label: at ? `Keep going: puzzle ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All puzzles', alt: true, onClick: chooser }] });
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing){ pieces.forEach(p => p.reflow = true); layout(); } }, 150); });
+  intro();
+})();
+</script>
+</body>
+</html>

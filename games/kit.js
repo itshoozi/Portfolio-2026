@@ -145,7 +145,9 @@
     'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 45 },
     'bubble-popper':    { name: 'Bubble Popper', emoji: '🫧', stars: 9 },
     'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 3 },
-    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 }
+    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 },
+    'train-tracks':     { name: 'Train Tracks', emoji: '🚂', stars: 45 },
+    'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -153,7 +155,7 @@
   ];
   const BADGES = [
     { id: 'first-game',  emoji: '🎮', name: 'First game',      how: 'Play any game' },
-    { id: 'all-games',   emoji: '🌈', name: 'Tried them all',  how: 'Play all 9 games' },
+    { id: 'all-games',   emoji: '🌈', name: 'Tried them all',  how: 'Play every game' },
     { id: 'streak-3',    emoji: '🔥', name: '3 day streak',    how: 'Play 3 days in a row' },
     { id: 'streak-7',    emoji: '📅', name: 'Week streak',     how: 'Play 7 days in a row' },
     { id: 'stars-25',    emoji: '⭐', name: 'Star collector',  how: 'Earn 25 stars' },
@@ -175,7 +177,9 @@
     { id: 'sand-art',    emoji: '🏖️', name: 'Sand artist',     how: 'Pour sand and shake it' },
     { id: 'drive-200',   emoji: '🚙', name: 'Road trip',        how: 'Score 200 in Obstacle Avoider' },
     { id: 'bubble-hard', emoji: '🫧', name: 'Bubble pro',       how: 'Score 60 on Hard in Bubble Popper' },
-    { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear every wave in Keyboard Jab' }
+    { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear every wave in Keyboard Jab' },
+    { id: 'train-done',  emoji: '🚂', name: 'Engineer',         how: 'Build all 15 Train Tracks' },
+    { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 15 Picture Puzzles' }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -237,7 +241,9 @@
     { id: 'pops',    ev: 'pops',    n: 60,  text: 'Pop 60 bubbles', game: 'bubble-popper' },
     { id: 'drive',   ev: 'drive',   n: 300, text: 'Drive 300 points', game: 'obstacle-avoider' },
     { id: 'zaps',    ev: 'zaps',    n: 60,  text: 'Zap 60 letter blocks', game: 'keyboard-jab' },
-    { id: 'sand',    ev: 'sand',    n: 2,   text: 'Make 2 sand pictures', game: 'sand' }
+    { id: 'sand',    ev: 'sand',    n: 2,   text: 'Make 2 sand pictures', game: 'sand' },
+    { id: 'tracks',  ev: 'tracks',  n: 3,   text: 'Build 3 train tracks', game: 'train-tracks' },
+    { id: 'pieces',  ev: 'pieces',  n: 40,  text: 'Place 40 puzzle pieces', game: 'picture-puzzles' }
   ];
   const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
   // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.

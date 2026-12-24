@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Train Tracks — Free Kids Puzzle Game | Jeremy Pringle</title>
+<meta name="description" content="A free train track puzzle for kids. Turn the track pieces so the train can reach the station. 15 levels that get bigger as you go. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/train-tracks.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=4">
+<style>
+  #stage{background:linear-gradient(#e9f6ff,#f2fbee 70%);display:flex;align-items:center;justify-content:center}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .board{position:relative;display:grid;gap:4px;padding:10px;border-radius:22px;background:#bfe3a8;box-shadow:0 18px 40px rgba(40,90,20,.15),inset 0 0 0 3px rgba(255,255,255,.5)}
+  .tile{position:relative;width:calc(var(--t)*1px);height:calc(var(--t)*1px);border-radius:12px;background:#d6efc4;box-shadow:inset 0 -3px 0 rgba(0,0,0,.06);
+    transition:background .2s}
+  .tile.turn{cursor:pointer}
+  .tile.turn:hover{background:#e2f6d3}
+  .tile svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .22s var(--spring)}
+  .tile.lock::after{content:'🔩';position:absolute;right:3px;top:1px;font-size:calc(var(--t)*.2px);opacity:.75}
+  .tile.on{background:#fff6cf}
+  .tile.deco span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
+  .end{position:absolute;width:calc(var(--t)*1px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.62px);pointer-events:none}
+  .train{position:absolute;left:0;top:0;font-size:calc(var(--t)*.56px);width:calc(var(--t)*.7px);height:calc(var(--t)*.7px);margin:calc(var(--t)*-.35px) 0 0 calc(var(--t)*-.35px);
+    display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+  .train span{display:block;transform:scaleX(-1)}
+  .smoke{position:absolute;font-size:calc(var(--t)*.25px);pointer-events:none;animation:smoke 1s ease-out forwards;z-index:3}
+  @keyframes smoke{to{transform:translate(-14px,-30px) scale(1.8);opacity:0}}
+  .tile.hint{animation:hint .8s ease-in-out 3}
+  @keyframes hint{50%{background:#ffe08a}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
+<script src="kit.js?v=8"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
+  // Directions: 0 up, 1 right, 2 down, 3 left. A piece lists the sides it joins before turning.
+  const BASE = { straight: [0, 2], curve: [0, 1] };
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  const LEVELS = [
+    { name: 'First track', c: 3, r: 2, tip: 'Tap a track piece to turn it. Join the train to the station!' },
+    { name: 'Little loop', c: 3, r: 3, tip: 'Tap pieces until the track goes all the way across.' },
+    { name: 'Over the hill', c: 4, r: 3 },
+    { name: 'Bolted down', c: 4, r: 3, lock: 2, tip: 'Pieces with a bolt 🔩 can\'t turn. Use them as clues!' },
+    { name: 'Long track', c: 5, r: 3 },
+    { name: 'Farm line', c: 5, r: 4, extra: .25 },
+    { name: 'Wiggly way', c: 5, r: 4, wind: true },
+    { name: 'Busy town', c: 6, r: 4, lock: 3 },
+    { name: 'River bend', c: 6, r: 4, wind: true },
+    { name: 'Big station', c: 6, r: 5, extra: .3 },
+    { name: 'Mountain pass', c: 7, r: 5, wind: true },
+    { name: 'Lots of bolts', c: 7, r: 5, lock: 5 },
+    { name: 'Express line', c: 7, r: 6, wind: true },
+    { name: 'City subway', c: 8, r: 6, extra: .35 },
+    { name: 'Grand railway', c: 8, r: 6, wind: true, lock: 4 }
+  ];
+  const GROUPS = [{ name: 'Little trains', from: 0, to: 5 }, { name: 'Big trains', from: 5, to: 10 }, { name: 'Engineer', from: 10, to: 15 }];
+  const DECO = ['🌳', '🌲', '🌷', '🪨', '🐄', '🐑', '🌻', '🏡'];
+  let level = 0, cols = 3, rows = 2, grid = [], startR = 0, endR = 0, taps = 0, minTaps = 0, playing = false, T = 70, board = null, train = null, misses = 0;
+
+  KG.mount({ title: 'Train Tracks', game: 'train-tracks', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'taps', label: 'Taps', value: 0 }], onRestart: intro });
+
+  const sides = cell => BASE[cell.type].map(d => (d + cell.rot) % 4);
+  const has = (cell, d) => cell && cell.type && sides(cell).includes(d);
+
+  /* ---------- making a puzzle ---------- */
+  // A random path from the left edge to the right edge that never crosses itself.
+  function makePath(L){
+    const minLen = L.wind ? cols + rows + 1 : cols;
+    for(let tries = 0; tries < 400; tries++){
+      const sr = KG.randInt(0, rows - 1), seen = new Set([`0,${sr}`]), path = [{ x: 0, y: sr }];
+      let steps = 0;
+      const walk = () => {
+        if(++steps > 4000) return false;
+        const p = path[path.length - 1];
+        if(p.x === cols - 1 && path.length >= minLen && (!L.wind || Math.random() < .5 || path.length > minLen + 4)) return true;
+        let dirs = KG.shuffle([0, 1, 2, 3]);
+        if(!L.wind) dirs.sort((a, b) => (b === 1) - (a === 1)); // easy levels lean to the right
+        for(const d of dirs){
+          if(d === 3 && !L.wind && Math.random() < .8) continue;
+          const nx = p.x + DX[d], ny = p.y + DY[d], k = `${nx},${ny}`;
+          if(nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(k)) continue;
+          seen.add(k); path.push({ x: nx, y: ny });
+          if(walk()) return true;
+          path.pop(); seen.delete(k);
+        }
+        return false;
+      };
+      if(walk()) return path;
+    }
+    return Array.from({ length: cols }, (_, x) => ({ x, y: 0 }));
+  }
+  function build(L){
+    cols = L.c; rows = L.r;
+    const path = makePath(L);
+    grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
+    startR = path[0].y; endR = path[path.length - 1].y;
+    path.forEach((p, i) => {
+      const inD = i === 0 ? 3 : dirTo(path[i], path[i - 1]);
+      const outD = i === path.length - 1 ? 1 : dirTo(path[i], path[i + 1]);
+      const type = (inD + 2) % 4 === outD ? 'straight' : 'curve';
+      let rot = 0;
+      while(!(BASE[type].map(d => (d + rot) % 4).includes(inD) && BASE[type].map(d => (d + rot) % 4).includes(outD))) rot++;
+      grid[p.y][p.x] = { type, goal: rot, rot, path: true };
+    });
+    // Fill the rest with spare track and a few trees or animals.
+    for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
+      if(grid[y][x]) continue;
+      grid[y][x] = Math.random() < (L.extra ?? .45) ? { deco: KG.pick(DECO) } : { type: Math.random() < .5 ? 'straight' : 'curve', rot: KG.randInt(0, 3) };
+    }
+    // Bolt some path pieces in place, then mix up every other piece.
+    const onPath = KG.shuffle(path.slice(1, -1));
+    onPath.slice(0, L.lock || 0).forEach(p => grid[p.y][p.x].lock = true);
+    minTaps = 0;
+    path.forEach(p => {
+      const c = grid[p.y][p.x];
+      if(c.lock) return;
+      do { c.rot = KG.randInt(0, 3); } while(fits(c));
+      const need = (c.goal - c.rot + 4) % 4;
+      minTaps += c.type === 'straight' ? Math.min(need, (c.goal + 2 - c.rot + 4) % 4) : need;
+    });
+  }
+  const fits = c => c.type === 'straight' ? c.rot % 2 === c.goal % 2 : c.rot === c.goal;
+  function dirTo(a, b){ return b.x > a.x ? 1 : b.x < a.x ? 3 : b.y > a.y ? 2 : 0; }
+
+  /* ---------- drawing ---------- */
+  function svg(type){
+    const ties = type === 'straight'
+      ? '<path d="M50 0V100" stroke="#a0703c" stroke-width="34" stroke-dasharray="7 9"/>'
+      : '<path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#a0703c" stroke-width="34" stroke-dasharray="7 9"/>';
+    const rails = type === 'straight'
+      ? '<path d="M38 0V100M62 0V100" stroke="#5d6470" stroke-width="5"/>'
+      : '<path d="M38 0A62 62 0 0 0 100 62M62 0A38 38 0 0 0 100 38" fill="none" stroke="#5d6470" stroke-width="5"/>';
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${ties}${rails}</svg>`;
+  }
+  function draw(){
+    if(board) board.remove();
+    const top = 70, aw = stage.clientWidth - 30, ah = stage.clientHeight - top - 30;
+    T = Math.floor(Math.min(110, (aw - 20) / (cols + 2) - 4, (ah - 20) / rows - 4));
+    board = document.createElement('div'); board.className = 'board';
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${cols},${T}px);margin:${top - 30}px ${T + 8}px 0`;
+    for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
+      const c = grid[y][x], el = document.createElement('div');
+      c.el = el;
+      if(c.deco){ el.className = 'tile deco'; el.innerHTML = `<span>${c.deco}</span>`; }
+      else {
+        el.className = 'tile' + (c.lock ? ' lock' : ' turn');
+        el.innerHTML = svg(c.type); c.turns = c.rot; el.firstChild.style.transform = `rotate(${c.rot * 90}deg)`;
+        if(!c.lock){ el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Turn this track piece'); el.onclick = () => turn(c); }
+      }
+      board.appendChild(el);
+    }
+    const gap = 4, pad = 10;
+    const s = document.createElement('div'); s.className = 'end'; s.textContent = '🚉';
+    s.style.left = `${-T - 8}px`; s.style.top = `${pad + startR * (T + gap)}px`; board.appendChild(s);
+    const e = document.createElement('div'); e.className = 'end'; e.textContent = '🏁';
+    e.style.left = `${pad * 2 + cols * (T + gap) - gap + 8}px`; e.style.top = `${pad + endR * (T + gap)}px`; board.appendChild(e);
+    train = document.createElement('div'); train.className = 'train'; train.innerHTML = '<span>🚂</span>';
+    board.appendChild(train); setTrain(-T * .55 + pad, pad + startR * (T + gap) + T / 2);
+    stage.appendChild(board);
+    glow();
+  }
+  function setTrain(x, y, ang){ train.style.transform = `translate(${x}px,${y}px)${ang !== undefined ? ` rotate(${ang}deg)` : ''}`; }
+  const center = (x, y) => ({ x: 10 + x * (T + 4) + T / 2, y: 10 + y * (T + 4) + T / 2 });
+
+  /* ---------- playing ---------- */
+  function turn(c){
+    if(!playing) return;
+    c.rot = (c.rot + 1) % 4; c.turns++; taps++; KG.stat('taps', taps);
+    c.el.firstChild.style.transform = `rotate(${c.turns * 90}deg)`;
+    KG.tone(700 + Math.random() * 80, .05, 'square', .05);
+    glow();
+    const route = trace();
+    if(route){ playing = false; setTimeout(() => go(route), 300); }
+  }
+  // Follow the track from the station. Returns the cells in order if it reaches the flag.
+  function trace(){
+    let x = 0, y = startR, from = 3;
+    const route = [];
+    for(let n = 0; n < cols * rows + 1; n++){
+      const c = grid[y] && grid[y][x];
+      if(!c || !has(c, from)) return null;
+      route.push({ x, y, from });
+      const out = sides(c).find(d => d !== from);
+      if(x === cols - 1 && y === endR && out === 1) return route;
+      x += DX[out]; y += DY[out]; from = (out + 2) % 4;
+      if(route.some(p => p.x === x && p.y === y)) return null;
+    }
+    return null;
+  }
+  // Light up the track that's joined to the station so far.
+  function glow(){
+    grid.flat().forEach(c => c.el && c.el.classList.remove('on'));
+    let x = 0, y = startR, from = 3;
+    for(let n = 0; n < cols * rows; n++){
+      const c = grid[y] && grid[y][x];
+      if(!c || !has(c, from) || c.el.classList.contains('on')) return;
+      c.el.classList.add('on');
+      const out = sides(c).find(d => d !== from);
+      x += DX[out]; y += DY[out]; from = (out + 2) % 4;
+    }
+  }
+  function go(route){
+    KG.tone(392, .25, 'sine', .12); KG.tone(523, .35, 'sine', .12, .2);
+    const pts = [];
+    route.forEach(p => {
+      const c = center(p.x, p.y);
+      pts.push({ x: c.x + DX[p.from] * T / 2, y: c.y + DY[p.from] * T / 2 });
+      pts.push(c);
+    });
+    const last = route[route.length - 1], lc = center(last.x, last.y);
+    pts.push({ x: lc.x + T / 2, y: lc.y }, { x: lc.x + T * 1.1, y: lc.y });
+    let i = 0, t0 = performance.now(), smokeAt = 0;
+    const seg = 170 - Math.min(80, route.length * 4);
+    const step = now => {
+      const k = Math.min(1, (now - t0) / seg), a = pts[i], b = pts[i + 1];
+      const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k;
+      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+      setTrain(x, y, ang); train.firstChild.style.transform = Math.abs(ang) > 90 ? 'scaleX(-1) scaleY(-1)' : 'scaleX(-1)';
+      if(now - smokeAt > 220){ smokeAt = now; const s = document.createElement('div'); s.className = 'smoke'; s.textContent = '💨'; s.style.left = x + 'px'; s.style.top = (y - T * .3) + 'px'; board.appendChild(s); setTimeout(() => s.remove(), 1000); }
+      if(k >= 1){ i++; t0 = now; if(i % 2 === 0) KG.tone(1100, .03, 'square', .03); }
+      if(i < pts.length - 1) requestAnimationFrame(step); else done();
+    };
+    requestAnimationFrame(step);
+  }
+  function done(){
+    KG.sfx('win'); KG.confetti(50);
+    const extra = taps - minTaps, stars = extra <= 1 ? 3 : extra <= minTaps ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `track ${level + 1}`); KG.track('tracks', 1);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(level === LEVELS.length - 1){
+      KG.badge('train-done'); KG.xp(40, 'every track');
+      KG.panel({ emoji: '🏆', wait: 1500, title: 'Master engineer!', text: `${'⭐'.repeat(stars)}<br>You built all ${LEVELS.length} railways! Every track is new each time, so play again for 3 stars on each.`,
+        buttons: [{ label: 'All tracks', onClick: chooser }] });
+      return;
+    }
+    const tip = stars < 3 ? ` The fewest taps for this track was ${minTaps}. Plan before you tap for 3 stars!` : ' Great planning!';
+    KG.panel({ emoji: '🚂', wait: 1000, title: `Track ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>The train made it in ${taps} taps.${tip}`,
+      buttons: [{ label: 'Next track', onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }, { label: 'All tracks', alt: true, onClick: chooser }] });
+  }
+  function hint(){
+    // After lots of taps, glow one piece that is still turned the wrong way.
+    const wrong = grid.flat().filter(c => c.path && !c.lock && !fits(c));
+    if(wrong.length){ const c = KG.pick(wrong); c.el.classList.remove('hint'); void c.el.offsetWidth; c.el.classList.add('hint'); }
+  }
+  setInterval(() => { if(playing && taps > minTaps + 8 + misses * 6){ misses++; hint(); KG.toast('Try the glowing piece ✨'); } }, 1000);
+
+  function start(i){
+    level = i; taps = 0; misses = 0; playing = true;
+    const L = LEVELS[i];
+    build(L); draw();
+    KG.stat('level', i + 1); KG.stat('taps', 0);
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = L.tip || `Join 🚉 to 🏁. Try to use about ${minTaps} taps.`;
+    if(trace()){ start(i); return; }
+    if(L.tip) KG.toast(L.tip);
+  }
+  function chooser(){ if(board) board.remove(); KG.levelMap({ emoji: '🚂', title: 'Tracks', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    playing = false; if(board) board.remove(); board = null; nameEl.textContent = ''; tipEl.textContent = '';
+    KG.stat('level', 1); KG.stat('taps', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🚂', title: 'Train Tracks', text: `The train needs to get to the station! Turn the track pieces to build the way. ${LEVELS.length} levels, and every track is new each time.`,
+      how: [KG.isTouch ? 'Tap a track piece to turn it.' : 'Click a track piece to turn it.', 'Pieces joined to the train light up yellow.', 'Join 🚉 to 🏁 and the train goes!', 'Fewer taps earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All tracks', alt: true, onClick: chooser }] });
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing) draw(); }, 150); });
+  intro();
+})();
+</script>
+</body>
+</html>
