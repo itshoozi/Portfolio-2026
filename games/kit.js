@@ -301,7 +301,8 @@
     'robot-path':    { name: 'Robot Path',      emoji: '🤖', stars: 45 },
     'shortcut-ninja': { name: 'Shortcut Ninja', emoji: '🥷', stars: 45 },
     'folder-sorter': { name: 'Folder Sorter',   emoji: '🗂️', stars: 45 },
-    'scroll-diver':  { name: 'Scroll Diver',    emoji: '🤿', stars: 45 }
+    'scroll-diver':  { name: 'Scroll Diver',    emoji: '🤿', stars: 45 },
+    'bug-hunt':      { name: 'Bug Hunt',        emoji: '🐞', stars: 45 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -344,7 +345,8 @@
     { id: 'robot-done',  emoji: '🤖', name: 'Robot coder',      how: 'Program all 15 Robot Path robots' },
     { id: 'ninja-done',  emoji: '🥷', name: 'Shortcut ninja',   how: 'Finish all 15 Shortcut Ninja levels' },
     { id: 'folder-done', emoji: '🗂️', name: 'Tidy desk',        how: 'Sort all 15 Folder Sorter desks' },
-    { id: 'diver-done',  emoji: '🤿', name: 'Deep sea explorer', how: 'Reach the bottom of all 15 Scroll Diver dives' }
+    { id: 'diver-done',  emoji: '🤿', name: 'Deep sea explorer', how: 'Reach the bottom of all 15 Scroll Diver dives' },
+    { id: 'bug-done',    emoji: '🐞', name: 'Master debugger',  how: 'Fix every bug in all 15 Bug Hunt levels' }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -416,7 +418,8 @@
     { id: 'programs', ev: 'programs', n: 3, text: 'Program 3 robots', game: 'robot-path' },
     { id: 'shortcuts', ev: 'shortcuts', n: 25, text: 'Slice 25 fruits with shortcuts', game: 'shortcut-ninja' },
     { id: 'files', ev: 'files', n: 30, text: 'Sort 30 files into folders', game: 'folder-sorter' },
-    { id: 'pearls', ev: 'pearls', n: 40, text: 'Collect 40 pearls', game: 'scroll-diver' }
+    { id: 'pearls', ev: 'pearls', n: 40, text: 'Collect 40 pearls', game: 'scroll-diver' },
+    { id: 'bugs', ev: 'bugs', n: 4, text: 'Fix 4 bugs', game: 'bug-hunt' }
   ];
   const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
   // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.

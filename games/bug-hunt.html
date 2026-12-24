@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bug Hunt — Free Debugging Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="A free game that teaches kids to debug. Run the steps, see what goes wrong, find the one bad step and fix it. Starts with everyday steps like brushing teeth, then moves on to robot programs with repeats and loops. 15 levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/bug-hunt.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=6">
+<style>
+  #stage{background:linear-gradient(#f0f7ec,#f3f1ff 75%);display:flex;flex-direction:column;align-items:center}
+  [hidden]{display:none!important}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .field{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding-top:62px;overflow:auto}
+
+  /* Step lists */
+  .task{width:min(470px,92%);display:flex;flex-direction:column;gap:9px;padding:6px 0 10px}
+  .task h2{font-size:1.05rem;font-weight:800;color:var(--text);text-align:center;margin:0 0 4px}
+  .step{position:relative;display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border-radius:16px;padding:11px 14px;text-align:left;
+    font-size:1rem;font-weight:600;color:var(--text);box-shadow:0 4px 14px rgba(40,60,40,.08);transition:transform .2s var(--spring),background .2s,box-shadow .2s}
+  .step:hover{transform:translateY(-1px)}
+  .step .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--bg);color:var(--text3);font-size:.8rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .step .e{font-size:1.55rem;line-height:1}
+  .step.now{box-shadow:0 0 0 3px var(--orange),0 6px 18px rgba(255,149,0,.2);transform:scale(1.02)}
+  .step.ok .no{background:var(--green);color:#fff}
+  .step.fail{background:#ffe9e7;box-shadow:0 0 0 3px var(--red)}
+  .step.sel{box-shadow:0 0 0 3px var(--blue);transform:scale(1.02)}
+  .step.fixed{animation:fixed .6s var(--spring)}
+  @keyframes fixed{40%{transform:scale(1.06)}}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translateX(-7px)}50%{transform:translateX(7px)}80%{transform:translateX(-3px)}}
+
+  /* Robot board, same look as Robot Path */
+  .board{position:relative;display:grid;gap:4px;padding:10px;border-radius:22px;background:#d9def5;box-shadow:0 18px 40px rgba(50,60,140,.14),inset 0 0 0 3px rgba(255,255,255,.55)}
+  .cell{position:relative;width:calc(var(--t)*1px);height:calc(var(--t)*1px);border-radius:12px;background:#f4f6ff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05);
+    display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
+  .cell.rock{background:#c7cde8}
+  .cell.trail::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:#8fa2ff;opacity:.55}
+  .cell .gem{transition:transform .35s var(--spring),opacity .35s}
+  .cell .gem.got{transform:translateY(-20px) scale(.3);opacity:0}
+  .bot{position:absolute;left:0;top:0;width:calc(var(--t)*1px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--t)*.62px);z-index:3;pointer-events:none;transition:transform .24s var(--ease);filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+  .bot.bonk span{animation:shake .45s}
+  .bot.win span{animation:hop .5s var(--spring) 2}
+  @keyframes hop{50%{transform:translateY(-14px) scale(1.1)}}
+
+  .dock{position:relative;flex:0 0 auto;width:min(720px,100%);padding:10px 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+  .prog{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 20px rgba(40,50,120,.08);min-height:68px;display:flex;align-items:center;gap:8px}
+  .prog .lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);writing-mode:vertical-rl;transform:rotate(180deg)}
+  .blocks{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:48px}
+  .blocks.loop{border:2.5px solid var(--purple);border-radius:14px;padding:6px}
+  .blk{position:relative;width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .2s var(--spring),background .2s}
+  .blk.now{background:var(--orange);transform:scale(1.12)}
+  .blk.bad{background:var(--red)}
+  .blk.sel{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--blue);transform:scale(1.08)}
+  .blk .n{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#fff;color:var(--blue);font-size:.75rem;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .looprow{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--purple);font-size:.9rem}
+  .looprow button{width:34px;height:34px;border-radius:50%;background:rgba(175,82,222,.12);color:var(--purple);font-size:1.2rem;font-weight:800}
+  .looprow b{min-width:28px;text-align:center;font-size:1.1rem}
+  .looprow.bad b{color:var(--red)}
+  .pad{display:flex;gap:8px;align-items:center;justify-content:center}
+  .key{height:58px;border-radius:16px;background:var(--green);color:#fff;font-size:1.05rem;font-weight:800;padding:0 26px;
+    box-shadow:0 4px 14px rgba(40,50,120,.1),inset 0 -3px 0 rgba(0,0,0,.08);transition:transform .12s}
+  .key:active{transform:scale(.94)}
+  .key.stop{background:var(--red)}
+  .key:disabled{opacity:.45}
+
+  /* Fix picker */
+  .pick{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);z-index:8;width:min(360px,92vw);background:var(--card);border-radius:20px;padding:14px;
+    box-shadow:0 18px 50px rgba(20,30,80,.22);text-align:center;animation:pickIn .25s var(--spring)}
+  @keyframes pickIn{from{transform:translateX(-50%) translateY(10px) scale(.94);opacity:0}}
+  .pick h3{font-size:.95rem;font-weight:700;color:var(--text2);margin:0 0 10px}
+  .pick .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .pick .opt{flex:1 1 100%;display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:11px 12px;font-weight:600;font-size:.98rem;color:var(--text);text-align:left}
+  .pick .opt .e{font-size:1.4rem}
+  .pick .arr{width:56px;height:56px;border-radius:14px;background:var(--bg);color:var(--blue);font-size:1.6rem;font-weight:800}
+  .pick .arr.on{background:var(--blue);color:#fff}
+  .pick .cnt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;font-weight:700;color:var(--text2)}
+  .pick .cnt button{width:40px;height:40px;border-radius:50%;background:var(--bg);color:var(--blue);font-size:1.3rem;font-weight:800}
+  .pick .cnt b{min-width:34px;font-size:1.2rem;color:var(--text)}
+  .pick .done{margin-top:12px;width:100%;height:44px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700}
+  @media (max-width:520px){ .blk{width:42px;height:42px;font-size:1.3rem} .step{padding:10px 12px;font-size:.95rem} }
+
+  /* Dark mode: a night garden instead of black. */
+  .kg-dark #stage{background:linear-gradient(var(--night2),var(--night) 75%)}
+  .kg-dark .step{box-shadow:0 4px 14px rgba(0,0,0,.3)}
+  .kg-dark .step.fail{background:#4a2740}
+  .kg-dark .board{background:#2d3470;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.06)}
+  .kg-dark .cell{background:#3a4285;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  .kg-dark .cell.rock{background:#262c5c}
+  .kg-dark .prog,.kg-dark .pick{box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .kg-dark .blk .n{background:var(--night)}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="field" id="field"></div>
+  <div class="dock" id="dock" hidden>
+    <div class="pick" id="pick" hidden></div>
+    <div class="prog" id="progBox"><span class="lbl">Program</span><div class="blocks" id="blocks"></div></div>
+    <div class="looprow" id="looprow" hidden>🔁 Repeat the program <button id="lm" aria-label="Fewer repeats">−</button><b id="ln">1</b><button id="lp" aria-label="More repeats">+</button> times</div>
+    <div class="pad"><button class="key" id="run">▶ Run</button></div>
+  </div>
+</main>
+<script src="kit.js?v=24"></script>
+<script>
+(function(){
+  const field = document.getElementById('field'), dock = document.getElementById('dock'), pick = document.getElementById('pick');
+  const blocksEl = document.getElementById('blocks'), runBtn = document.getElementById('run'), loopRow = document.getElementById('looprow'), progBox = document.getElementById('progBox');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], ARROW = ['↑', '→', '↓', '←'], DIRS = ['Up', 'Right', 'Down', 'Left'];
+
+  /*LEVELS*/
+  // Step levels: steps are in the right order. type 'wrong' swaps in a bad step at bug; type 'swap' shows two steps traded.
+  // Robot levels: map like Robot Path (R robot, B battery, G gem, # rock). prog is the working program; bugs break it.
+  const LEVELS = [
+    { name: 'Brush your teeth', kind: 'steps', type: 'wrong', bug: 2,
+      steps: [['🚰', 'Wet the toothbrush'], ['🧴', 'Squeeze on toothpaste'], ['🪥', 'Brush every tooth'], ['💦', 'Rinse and spit']],
+      bad: ['🍴', 'Brush with a fork'], others: [['🧦', 'Brush with a sock'], ['🍝', 'Brush with spaghetti']],
+      fail: 'Ouch! A fork is not a toothbrush.', tip: 'Press ▶ Run to test the steps and see what goes wrong.' },
+    { name: 'Make a sandwich', kind: 'steps', type: 'swap', swap: [1, 2],
+      steps: [['🍞', 'Lay out two slices of bread'], ['🥜', 'Spread peanut butter'], ['🥪', 'Put the top slice on'], ['😋', 'Take a big bite']],
+      fail: 'The peanut butter went on top of the sandwich!', tip: 'Two steps traded places. Run it, then tap one and tap where it goes.' },
+    { name: 'Get ready for snow', kind: 'steps', type: 'swap', swap: [1, 2],
+      steps: [['👕', 'Put on a warm shirt'], ['🧦', 'Put on socks'], ['👢', 'Put on boots'], ['🧥', 'Zip up your coat'], ['❄️', 'Go play in the snow']],
+      fail: 'Socks over boots? Your toes are cold!', tip: 'Run it to find the step that happens too soon.' },
+    { name: 'Plant a seed', kind: 'steps', type: 'wrong', bug: 2,
+      steps: [['🕳️', 'Dig a small hole'], ['🌰', 'Drop in a seed'], ['🟫', 'Cover it with soil'], ['💧', 'Water it'], ['☀️', 'Wait for the sun']],
+      bad: ['🪨', 'Cover it with a big rock'], others: [['🧊', 'Cover it with ice'], ['📦', 'Cover it with a box']],
+      fail: 'The seed can\'t grow under a rock!' },
+    { name: 'Bake cookies', kind: 'steps', type: 'wrong', bug: 3,
+      steps: [['🥣', 'Mix the dough'], ['🍪', 'Roll little balls'], ['🧑‍🍳', 'Put them on a tray'], ['🔥', 'Bake in the oven'], ['⏲️', 'Let them cool'], ['😋', 'Eat one!']],
+      bad: ['🧊', 'Put the tray in the freezer'], others: [['🛁', 'Put the tray in the bath'], ['🛏️', 'Put the tray in bed']],
+      fail: 'Frozen dough balls are not cookies!' },
+
+    { name: 'Wrong turn', kind: 'robot', map: ['.....', 'R...B', '.....'],
+      prog: [[1, 1], [1, 1], [1, 1], [1, 1]], bugs: [{ i: 2, d: 2 }],
+      tip: 'This program has a bug. Run it, then tap the bad block to change it.' },
+    { name: 'Rock in the way', kind: 'robot', map: ['....B', '....#', 'R....'],
+      prog: [[0, 1], [0, 1], [1, 1], [1, 1], [1, 1], [1, 1]], bugs: [{ i: 0, d: 1 }],
+      tip: 'Which block sends the robot into the rock?' },
+    { name: 'Gem detour', kind: 'robot', map: ['..G..', 'R...B', '.....'],
+      prog: [[1, 1], [0, 1], [1, 1], [2, 1], [1, 1], [1, 1]], bugs: [{ i: 3, d: 0 }] },
+    { name: 'Count it', kind: 'robot', reps: true, map: ['........', 'R......B', '........'],
+      prog: [[1, 7]], bugs: [{ i: 0, n: 5 }],
+      tip: 'New! Numbers can be bugs too. Tap the block to change how many steps.' },
+    { name: 'Long way round', kind: 'robot', reps: true, map: ['R.......', '######..', 'B.......'],
+      prog: [[1, 6], [2, 2], [3, 6]], bugs: [{ i: 1, n: 1 }] },
+    { name: 'Gem run', kind: 'robot', reps: true, map: ['R...G...', '.######.', 'G......B'],
+      prog: [[2, 2], [0, 2], [1, 7], [2, 2]], bugs: [{ i: 1, n: 1 }] },
+    { name: 'Two bugs', kind: 'robot', reps: true, map: ['R......', '######.', '.B...#.', '.#####.', '.......'],
+      prog: [[1, 6], [2, 4], [3, 6], [0, 2], [1, 1]], bugs: [{ i: 2, n: 5 }, { i: 4, d: 0 }],
+      tip: 'New! This one has two bugs. Fix one, run, then find the next.' },
+    { name: 'Loop bug', kind: 'robot', reps: true, loop: true, map: ['...#B', '..#..', '.#...', '#....', 'R...#'],
+      prog: [[1, 1], [0, 1]], loops: 4, bugs: [{ loops: 3 }],
+      tip: 'New! The 🔁 number can have a bug too.' },
+    { name: 'Wide steps', kind: 'robot', reps: true, loop: true, map: ['R....##', '#....#.', '.#.....', '..#...B'],
+      prog: [[1, 2], [2, 1]], loops: 3, bugs: [{ i: 0, n: 3 }] },
+    { name: 'Snake bugs', kind: 'robot', reps: true, loop: true, map: ['B.G..', '####.', '.....', '.####', '..G..', '####.', 'R....'],
+      prog: [[1, 4], [0, 2], [3, 4], [0, 2]], loops: 2, bugs: [{ i: 2, n: 3 }, { loops: 1 }],
+      tip: 'Two bugs hide in this loop. Debug one at a time!' }
+  ];
+  /*END*/
+  const GROUPS = [{ name: 'Step by step', from: 0, to: 5 }, { name: 'Robot bugs', from: 5, to: 12 }, { name: 'Loop bugs', from: 12, to: 15 }];
+
+  let level = 0, L = null, playing = false, running = false, stopFlag = false, fails = 0, oops = 0;
+  let shown = [], sel = -1;                                         // step levels
+  let grid = [], W = 0, H = 0, start = null, goal = null, gems = [], prog = [], loops = 1, board = null, bot = null, T = 64, pickAt = -1; // robot levels
+
+  KG.mount({ title: 'Bug Hunt', game: 'bug-hunt', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'bugs', label: 'Bugs left', value: 0 }], onRestart: intro });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const free = () => L.kind === 'robot' ? L.bugs.length : 1;  // runs that find a bug don't cost stars
+  function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  /* ---------- step levels ---------- */
+  function buildShown(){
+    shown = L.steps.map((s, k) => ({ e: s[0], t: s[1], k }));
+    if(L.type === 'wrong') shown[L.bug] = { e: L.bad[0], t: L.bad[1], k: -1 };
+    else { const [a, b] = L.swap; [shown[a], shown[b]] = [shown[b], shown[a]]; }
+  }
+  function stepsLeft(){ return L.type === 'wrong' ? (shown.some(s => s.k < 0) ? 1 : 0) : (shown.some((s, i) => s.k !== i) ? 1 : 0); }
+  function drawSteps(){
+    field.innerHTML = '';
+    const box = document.createElement('div'); box.className = 'task';
+    box.innerHTML = `<h2>${L.name}</h2>`;
+    shown.forEach((s, i) => {
+      const el = document.createElement('button'); el.className = 'step' + (i === sel ? ' sel' : ''); el.dataset.i = i;
+      el.innerHTML = `<span class="no">${i + 1}</span><span class="e">${s.e}</span><span>${s.t}</span>`;
+      el.setAttribute('aria-label', `Step ${i + 1}: ${s.t}. Tap if this step has the bug.`);
+      el.onclick = () => tapStep(i, el);
+      box.appendChild(el);
+    });
+    field.appendChild(box);
+    KG.stat('bugs', stepsLeft());
+  }
+  const stepEl = i => field.querySelector(`.step[data-i="${i}"]`);
+  function clearMarks(){ field.querySelectorAll('.step').forEach(e => e.classList.remove('now', 'ok', 'fail')); field.querySelectorAll('.step .no').forEach((n, i) => n.textContent = i + 1); }
+  function tapStep(i, el){
+    if(running || !playing) return;
+    clearMarks();
+    if(L.type === 'wrong'){
+      if(shown[i].k >= 0){ oops++; shake(el); KG.sfx('bad'); KG.toast('That step looks fine. Look for the silly one!'); return; }
+      KG.sfx('pop'); openStepPick(i);
+      return;
+    }
+    if(sel < 0){ sel = i; KG.sfx('pop'); drawSteps(); KG.toast('Now tap where that step should go.'); return; }
+    if(sel === i){ sel = -1; KG.sfx('drop'); drawSteps(); return; }
+    [shown[sel], shown[i]] = [shown[i], shown[sel]];
+    const a = sel, b = i; sel = -1; KG.sfx('drop'); drawSteps();
+    [a, b].forEach(j => stepEl(j).classList.add('fixed'));
+    KG.toast('Swapped! Press ▶ Run to test it.');
+  }
+  function openStepPick(i){
+    const opts = KG.shuffle([{ s: L.steps[L.bug], ok: true }, ...L.others.map(s => ({ s, ok: false }))]);
+    pick.innerHTML = `<h3>Fix step ${i + 1}. What should it be?</h3><div class="row"></div>`;
+    const row = pick.querySelector('.row');
+    opts.forEach(o => {
+      const b = document.createElement('button'); b.className = 'opt';
+      b.innerHTML = `<span class="e">${o.s[0]}</span><span>${o.s[1]}</span>`;
+      b.onclick = () => {
+        if(!o.ok){ oops++; shake(b); KG.sfx('bad'); KG.toast('Hmm, that would still go wrong.'); return; }
+        shown[i] = { e: o.s[0], t: o.s[1], k: L.bug }; closePick(); KG.sfx('good'); drawSteps();
+        stepEl(i).classList.add('fixed'); KG.toast('Fixed! Press ▶ Run to test it again.');
+      };
+      row.appendChild(b);
+    });
+    const c = document.createElement('button'); c.className = 'done'; c.textContent = 'Cancel'; c.style.background = 'var(--text3)'; c.onclick = closePick;
+    pick.appendChild(c);
+    pick.hidden = false; pickAt = i;
+  }
+  async function runSteps(){
+    closePick(); sel = -1; drawSteps();
+    running = true; stopFlag = false; setRun(true);
+    let bad = -1;
+    for(let i = 0; i < shown.length; i++){
+      if(stopFlag) break;
+      const el = stepEl(i); el.classList.add('now'); KG.tone(380 + i * 50, .07, 'triangle', .06); await wait(520);
+      el.classList.remove('now');
+      const good = L.type === 'wrong' ? shown[i].k >= 0 : shown[i].k === i;
+      if(!good){ el.classList.add('fail'); bad = i; KG.sfx('bad'); break; }
+      el.classList.add('ok'); el.querySelector('.no').textContent = '✓';
+    }
+    running = false; setRun(false);
+    if(stopFlag){ clearMarks(); return; }
+    if(bad < 0) return done();
+    fails++; if(fails > free()) oops++;
+    const s = shown[bad];
+    const first = L.type === 'wrong' ? s.k < 0 : (s.k === L.swap[1] && bad === L.swap[0]);
+    let msg = first && L.fail ? L.fail : `Step ${bad + 1}, "${s.t}", happens at the wrong time.`;
+    KG.toast(`🐞 Bug found at step ${bad + 1}! ${msg}`);
+    tipEl.textContent = L.type === 'wrong' ? 'Tap the step that went wrong to fix it.' : 'Tap the step that\'s in the wrong spot, then tap where it goes.';
+  }
+
+  /* ---------- robot levels ---------- */
+  function parse(){
+    grid = L.map.map(r => [...r]); H = grid.length; W = grid[0].length; gems = [];
+    grid.forEach((r, y) => r.forEach((c, x) => {
+      if(c === 'R') start = { x, y };
+      if(c === 'B') goal = { x, y };
+      if(c === 'G') gems.push({ x, y });
+    }));
+  }
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] !== '#';
+  function buggy(){
+    prog = L.prog.map(([d, n]) => ({ d, n })); loops = L.loops || 1;
+    L.bugs.forEach(b => { if('loops' in b) loops = b.loops; else { if('d' in b) prog[b.i].d = b.d; if('n' in b) prog[b.i].n = b.n; } });
+  }
+  function bugsLeft(){
+    let n = 0;
+    L.bugs.forEach(b => {
+      if('loops' in b){ if(loops !== (L.loops || 1)) n++; }
+      else if(prog[b.i].d !== L.prog[b.i][0] || prog[b.i].n !== L.prog[b.i][1]) n++;
+    });
+    return n;
+  }
+  function draw(){
+    field.innerHTML = '';
+    const aw = field.clientWidth - 30, ah = field.clientHeight - 80;
+    T = Math.max(28, Math.floor(Math.min(84, (aw - 20) / W - 4, (ah - 20) / H - 4)));
+    board = document.createElement('div'); board.className = 'board';
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${W},${T}px)`;
+    grid.forEach((r, y) => r.forEach((c, x) => {
+      const el = document.createElement('div'); el.className = 'cell' + (c === '#' ? ' rock' : '');
+      if(c === '#') el.textContent = '🪨';
+      if(c === 'B') el.textContent = '🔋';
+      if(c === 'G'){ const g = document.createElement('span'); g.className = 'gem'; g.textContent = '💎'; el.appendChild(g); }
+      el.dataset.k = x + ',' + y; board.appendChild(el);
+    }));
+    bot = document.createElement('div'); bot.className = 'bot'; bot.innerHTML = '<span>🤖</span>';
+    board.appendChild(bot); field.appendChild(board);
+    place(start.x, start.y, true);
+  }
+  function place(x, y, instant){
+    if(instant){ bot.style.transition = 'none'; requestAnimationFrame(() => bot.style.transition = ''); }
+    bot.style.transform = `translate(${10 + x * (T + 4)}px,${10 + y * (T + 4)}px)`;
+  }
+  const cellEl = (x, y) => board.querySelector(`[data-k="${x},${y}"]`);
+  function drawProg(now = -1, bad = -1){
+    blocksEl.innerHTML = '';
+    blocksEl.classList.toggle('loop', !!L.loop);
+    prog.forEach((b, i) => {
+      const el = document.createElement('button');
+      el.className = 'blk' + (i === now ? ' now' : '') + (i === bad ? ' bad' : '') + (i === pickAt ? ' sel' : '');
+      el.innerHTML = `${ARROW[b.d]}${L.reps ? `<span class="n">×${b.n}</span>` : ''}`;
+      el.setAttribute('aria-label', `Block ${i + 1}: ${DIRS[b.d]} ${b.n} ${b.n > 1 ? 'times' : 'time'}. Tap to change it.`);
+      el.onclick = () => { if(!running && playing){ KG.sfx('pop'); openBlockPick(i); } };
+      blocksEl.appendChild(el);
+    });
+    document.getElementById('ln').textContent = loops;
+    KG.stat('bugs', bugsLeft());
+  }
+  function openBlockPick(i){
+    pickAt = i; drawProg();
+    const b = prog[i];
+    pick.innerHTML = `<h3>Change block ${i + 1}</h3><div class="row">${[3, 0, 2, 1].map(d => `<button class="arr${b.d === d ? ' on' : ''}" data-d="${d}" aria-label="${DIRS[d]}">${ARROW[d]}</button>`).join('')}</div>` +
+      (L.reps ? `<div class="cnt">Steps <button data-c="-1" aria-label="Fewer steps">−</button><b>×${b.n}</b><button data-c="1" aria-label="More steps">+</button></div>` : '') +
+      `<button class="done">Done</button>`;
+    pick.querySelectorAll('[data-d]').forEach(btn => btn.onclick = () => { b.d = +btn.dataset.d; KG.sfx('tick'); openBlockPick(i); });
+    pick.querySelectorAll('[data-c]').forEach(btn => btn.onclick = () => { b.n = Math.min(9, Math.max(1, b.n + +btn.dataset.c)); KG.tone(440 + b.n * 60, .06, 'triangle', .08); openBlockPick(i); });
+    pick.querySelector('.done').onclick = closePick;
+    pick.hidden = false;
+  }
+  function closePick(){ pick.hidden = true; pick.innerHTML = ''; const was = pickAt; pickAt = -1; if(was >= 0 && L && L.kind === 'robot') drawProg(); }
+  document.getElementById('lm').onclick = () => { if(!running && loops > 1){ loops--; KG.sfx('tick'); loopRow.classList.remove('bad'); drawProg(); } };
+  document.getElementById('lp').onclick = () => { if(!running && loops < 9){ loops++; KG.sfx('tick'); loopRow.classList.remove('bad'); drawProg(); } };
+  function resetBot(){
+    board.querySelectorAll('.trail').forEach(c => c.classList.remove('trail'));
+    board.querySelectorAll('.gem.got').forEach(g => g.classList.remove('got'));
+    bot.classList.remove('bonk', 'win'); place(start.x, start.y, true);
+  }
+  async function runRobot(){
+    closePick(); loopRow.classList.remove('bad');
+    running = true; stopFlag = false; setRun(true);
+    resetBot(); await wait(150);
+    let x = start.x, y = start.y; const got = new Set(); let result = 'short', badAt = -1, edge = false;
+    outer: for(let t = 0; t < (L.loop ? loops : 1); t++){
+      for(let i = 0; i < prog.length; i++){
+        drawProg(i);
+        for(let k = 0; k < prog[i].n; k++){
+          if(stopFlag){ result = 'stop'; break outer; }
+          const d = prog[i].d, nx = x + DX[d], ny = y + DY[d];
+          if(!open(nx, ny)){
+            result = 'bonk'; badAt = i; edge = !(nx >= 0 && ny >= 0 && nx < W && ny < H);
+            bot.style.transform += ` translate(${DX[d] * T * .22}px,${DY[d] * T * .22}px)`; await wait(140);
+            place(x, y); bot.classList.add('bonk'); KG.sfx('bad'); break outer;
+          }
+          x = nx; y = ny; place(x, y); cellEl(x, y).classList.add('trail');
+          KG.tone(300 + y * 30 + x * 15, .05, 'square', .03);
+          await wait(220);
+          const gi = gems.findIndex(g => g.x === x && g.y === y);
+          if(gi >= 0 && !got.has(gi)){ got.add(gi); cellEl(x, y).querySelector('.gem').classList.add('got'); KG.sfx('good'); }
+          if(x === goal.x && y === goal.y && got.size === gems.length){ result = 'win'; break outer; }
+        }
+      }
+    }
+    running = false; setRun(false);
+    if(result === 'win') return done();
+    drawProg(-1, badAt);
+    if(result === 'stop') return resetBot();
+    fails++; if(fails > free()) oops++;
+    let msg;
+    if(result === 'bonk') msg = `🐞 Bug! Block ${badAt + 1} bonks into ${edge ? 'the edge' : 'a rock'}. Is that block wrong, or one before it?`;
+    else if(x === goal.x && y === goal.y) msg = '🐞 Bug! The robot skipped a 💎. Which block should go another way?';
+    else { msg = L.loop ? '🐞 Bug! The robot stopped too soon. Check the blocks and the 🔁 number.' : L.reps ? '🐞 Bug! The robot stopped too soon. Check the numbers.' : '🐞 Bug! The robot ended up in the wrong spot. Which block went the wrong way?'; if(L.loop) loopRow.classList.add('bad'); }
+    if(fails >= free() + 2) msg += ' ' + hint();
+    KG.toast(msg);
+    tipEl.textContent = 'Tap a block to change it, then press ▶ Run.';
+    setTimeout(() => { if(!running) resetBot(); }, 1200);
+  }
+  function hint(){
+    const b = L.bugs.find(b => 'loops' in b ? loops !== (L.loops || 1) : (prog[b.i].d !== L.prog[b.i][0] || prog[b.i].n !== L.prog[b.i][1]));
+    if(!b) return '';
+    return 'loops' in b ? 'Hint: look at the 🔁 number.' : `Hint: look at block ${b.i + 1}.`;
+  }
+
+  /* ---------- shared ---------- */
+  function setRun(on){ runBtn.textContent = on ? '■ Stop' : '▶ Run'; runBtn.classList.toggle('stop', on); }
+  runBtn.onclick = () => { if(!playing) return; if(running){ stopFlag = true; return; } L.kind === 'robot' ? runRobot() : runSteps(); };
+  addEventListener('keydown', e => {
+    if(!playing || KG.panelOpen()) return;
+    if(e.key === 'Escape' && !pick.hidden){ e.preventDefault(); closePick(); return; }
+    if(L.kind === 'robot' && pickAt >= 0){
+      const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+      if(e.key in map){ e.preventDefault(); prog[pickAt].d = map[e.key]; KG.sfx('tick'); openBlockPick(pickAt); return; }
+      if(L.reps && /^[1-9]$/.test(e.key)){ e.preventDefault(); prog[pickAt].n = +e.key; KG.sfx('tick'); openBlockPick(pickAt); return; }
+    }
+    if(e.key === 'Enter' && document.activeElement === document.body){ e.preventDefault(); runBtn.click(); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if(pick.hidden || pick.contains(e.target) || e.target.closest('.blk, .step')) return;
+    closePick();
+  });
+
+  function done(){
+    playing = false; KG.sfx('win'); KG.confetti(50);
+    if(bot && L.kind === 'robot') bot.classList.add('win');
+    const stars = oops === 0 ? 3 : oops <= 2 ? 2 : 1;
+    const n = L.kind === 'robot' ? L.bugs.length : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `bug hunt ${level + 1}`); KG.track('bugs', n);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    const tip = stars === 3 ? ' Clean fix!' : ' Look closely before you change things for 3 stars.';
+    if(level === LEVELS.length - 1){
+      KG.badge('bug-done'); KG.xp(40, 'every bug');
+      KG.panel({ emoji: '🏆', wait: 1200, title: 'Master debugger!', text: `${'⭐'.repeat(stars)}<br>You found and fixed every bug in all ${LEVELS.length} levels. Real coders debug every day!`,
+        buttons: [{ label: 'All levels', onClick: chooser }] });
+      return;
+    }
+    const next = LEVELS[level + 1];
+    const extra = next.kind === 'robot' && L.kind === 'steps' ? '<br>Next up: robot programs with bugs!' : '';
+    KG.panel({ emoji: '🐞', wait: 1100, title: `Bug fixed!`, text: `${'⭐'.repeat(stars)}<br>Level ${level + 1} works now.${tip}${extra}`,
+      buttons: [{ label: 'Next level', onClick: () => go(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function go(i){
+    level = i; L = LEVELS[i]; fails = 0; oops = 0; sel = -1; playing = true; running = false; setRun(false);
+    pick.hidden = true; pickAt = -1; dock.hidden = false; loopRow.classList.remove('bad');
+    KG.stat('level', i + 1);
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
+    if(L.kind === 'steps'){
+      progBox.hidden = true; loopRow.hidden = true; board = null; bot = null;
+      buildShown(); drawSteps();
+      tipEl.textContent = L.tip || 'One step has a bug. Run it to find out which.';
+    } else {
+      progBox.hidden = false; loopRow.hidden = !L.loop;
+      parse(); buggy(); draw(); drawProg();
+      tipEl.textContent = L.tip || `Find the bug${L.bugs.length > 1 ? 's' : ''} and fix ${L.bugs.length > 1 ? 'them' : 'it'}.`;
+    }
+    if(L.tip) KG.toast(L.tip);
+  }
+  function hide(){ playing = false; dock.hidden = true; pick.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function chooser(){ hide(); KG.levelMap({ emoji: '🐞', title: 'Bug Hunt levels', levels: LEVELS, groups: GROUPS, onPick: go, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    hide(); KG.stat('level', 1); KG.stat('bugs', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🐞', title: 'Bug Hunt', text: `A bug is a mistake in the steps. Coders find bugs and fix them. That's called debugging! ${LEVELS.length} levels, from brushing teeth to robot loops.`,
+      how: ['Press ▶ Run to test the steps.', 'Watch where it goes wrong.', KG.isTouch ? 'Tap the bad step and fix it.' : 'Click the bad step and fix it.', 'Run it again. Fewer wrong guesses earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => go(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing && !running && L.kind === 'robot'){ draw(); } }, 150); });
+  intro();
+})();
+</script>
+</body>
+</html>
