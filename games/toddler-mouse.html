@@ -11,102 +11,152 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css?v=4">
 <style>
-  #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s}
-  #stage.night{background:linear-gradient(#1f2a55,#3a4a8a 70%,#4a5d9c)}
+  #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;cursor:pointer}
   #stage.meadow{background:linear-gradient(#e9f8ff,#f4fff2 55%,#bfe8b0)}
-  .scene-name{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:2.2rem;z-index:5;pointer-events:none}
-  .meter{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,70vw);height:14px;border-radius:10px;background:rgba(0,0,0,.08);overflow:hidden;z-index:5}
-  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:10px;transition:width .25s var(--ease)}
-  .sp{position:absolute;pointer-events:none;transform:translate(-50%,-50%);line-height:1}
-  .trail{animation:trailOut 1.1s ease-out forwards}
-  @keyframes trailOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,calc(-50% - 30px)) scale(.4)}}
-  .popup{animation:popIn .5s var(--spring) forwards,popAway .6s ease-in 1.6s forwards}
-  @keyframes popIn{from{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}to{transform:translate(-50%,-50%) scale(1) rotate(0)}}
-  @keyframes popAway{to{opacity:0;transform:translate(-50%,-120%) scale(.6)}}
-  .bush{position:absolute;transform:translate(-50%,-50%);width:150px;height:120px;display:flex;align-items:flex-end;justify-content:center}
-  .bush .who{position:absolute;bottom:40px;font-size:64px;transform:translateY(40px) scale(.4);opacity:0;transition:transform .35s var(--spring),opacity .2s}
-  .bush .leaf{position:relative;font-size:110px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));transition:transform .2s}
-  .bush.peek .who{transform:translateY(-34px) scale(1);opacity:1}
-  .bush.peek .leaf{transform:scale(.92) rotate(-4deg)}
-  .bush.found::after{content:'✓';position:absolute;top:-8px;right:6px;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
-  .balloon{position:absolute;transform:translate(-50%,-50%);cursor:pointer;line-height:1;filter:drop-shadow(0 10px 12px rgba(0,0,0,.15));touch-action:none}
-  .balloon.pop{animation:bPop .25s ease-out forwards;pointer-events:none}
-  @keyframes bPop{to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
-  .follower{position:absolute;transform:translate(-50%,-50%);font-size:84px;pointer-events:none;z-index:4;transition:left .12s linear,top .12s linear}
-  .flower{position:absolute;transform:translate(-50%,-50%);font-size:96px;line-height:1;animation:sway 2s ease-in-out infinite}
-  .flower.got{animation:grow .5s var(--spring) forwards}
-  @keyframes sway{50%{transform:translate(-50%,-50%) rotate(6deg)}}
-  @keyframes grow{to{transform:translate(-50%,-50%) scale(1.35)}}
-  .ring{position:absolute;transform:translate(-50%,-50%);width:170px;height:170px;border-radius:50%;border:6px dashed rgba(255,149,0,.55);pointer-events:none;animation:spin 6s linear infinite}
-  @keyframes spin{to{transform:translate(-50%,-50%) rotate(1turn)}}
-  canvas.paint{position:absolute;inset:0;width:100%;height:100%}
-  .swatches{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;gap:10px;z-index:6}
-  .swatches button{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.15)}
-  .swatches button.on{transform:scale(1.18);box-shadow:0 0 0 4px var(--text)}
+  #stage.pond{background:linear-gradient(#e9f8ff 0,#f2fbff 45%,#bfe6ff 46%,#9fd6fb 100%)}
+  .dots{position:absolute;left:50%;top:16px;transform:translateX(-50%);display:flex;gap:10px;z-index:5;pointer-events:none}
+  .dots i{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;transition:transform .3s var(--spring)}
+  .dots i.on{background:#fff4cc;transform:scale(1.15)}
+  .t{position:absolute;transform:translate(-50%,-50%);line-height:1;user-select:none;-webkit-user-select:none;touch-action:none;z-index:2}
+  .pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08)}}
+  .t.hit{animation:hit .45s var(--spring) forwards;pointer-events:none}
+  @keyframes hit{40%{transform:translate(-50%,-50%) scale(1.35)}100%{transform:translate(-50%,-50%) scale(0);opacity:0}}
+  .glow{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(255,204,0,.35),rgba(255,204,0,0) 70%);pointer-events:none;z-index:1;animation:pulse 1.4s ease-in-out infinite}
+  .sp{position:absolute;pointer-events:none;transform:translate(-50%,-50%);line-height:1;z-index:3}
+  .burst{animation:burst .8s ease-out forwards}
+  @keyframes burst{to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5)}}
+  .soft{animation:soft .6s ease-out forwards}
+  @keyframes soft{to{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+  .tree{position:absolute;transform:translate(-50%,-50%);width:200px;height:200px;z-index:2;touch-action:none}
+  .tree .who{position:absolute;left:50%;top:30%;font-size:96px;transform:translate(-50%,40px) scale(.3);opacity:0;transition:transform .4s var(--spring),opacity .2s;pointer-events:none}
+  .tree .leaf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:170px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));pointer-events:none}
+  .tree.peek .who{transform:translate(-50%,-90px) scale(1);opacity:1}
+  .tree.peek .leaf{transform:translate(-50%,-50%) scale(.9) rotate(-5deg);transition:transform .2s}
+  .follower{position:absolute;transform:translate(-50%,-50%);font-size:96px;pointer-events:none;z-index:4;transition:left .1s linear,top .1s linear}
+  .hand{position:absolute;font-size:72px;line-height:1;pointer-events:none;z-index:7;opacity:0;transform:translate(-30%,-10%);transition:left .9s ease-in-out,top .9s ease-in-out,opacity .3s;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+  .hand.on{opacity:1}
+  .hand.tap{animation:tap .5s ease-in-out}
+  @keyframes tap{50%{transform:translate(-30%,-10%) scale(.8)}}
+  canvas.paint{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .shape{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:8px dashed rgba(0,0,0,.22);pointer-events:none;z-index:2;display:flex;align-items:center;justify-content:center}
+  .shape b{font-size:0;transition:font-size .5s var(--spring)}
+  .shape.done{border-color:transparent}
+  .shape.done b{font-size:150px}
   .stickers{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:1rem 0 .25rem}
   .stickers span{aspect-ratio:1;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
   .stickers span.no{font-size:1rem;color:var(--text3);font-weight:700}
-  .stickers span.new{background:#fff4cc;animation:popIn .5s var(--spring)}
-  .scene-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
-  .scene-pick button{aspect-ratio:1;border-radius:20px;background:var(--bg);font-size:2.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-  .scene-pick button small{font-size:.75rem;font-weight:700;color:var(--text2)}
-  .scene-pick button:hover{background:#fff4cc}
+  .stickers span.new{background:#fff4cc;animation:pop .5s var(--spring)}
+  @keyframes pop{from{transform:scale(0)}}
+  .scene-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:.5rem}
+  .scene-pick button{aspect-ratio:1;border-radius:22px;background:var(--bg);font-size:3.2rem;display:flex;align-items:center;justify-content:center;transition:transform .2s var(--spring),background .2s}
+  .scene-pick button:hover{background:#fff4cc;transform:scale(1.05)}
+  .scene-pick button.done{background:#eaf8ec}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Game area"><div class="scene-name" id="sceneName"></div><div class="meter" id="meter" hidden><i></i></div></main>
-<script src="kit.js?v=12"></script>
+<main id="stage" aria-label="Game area"><div class="dots" id="dots"></div></main>
+<script src="kit.js?v=13"></script>
 <script>
 (function(){
-  const stage = document.getElementById('stage'), meter = document.getElementById('meter'), nameEl = document.getElementById('sceneName');
+  const stage = document.getElementById('stage'), dotsEl = document.getElementById('dots');
   const T = KG.isTouch;
   const STICKERS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐤','🦆','🦉','🐝','🦋','🐞','🐢','🐙','🐠','🐳','🦄','🦕','🌈','🚂','🚀'];
-  const ANIMALS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🐵','🐷','🐮','🐤','🐢'];
-  // Each scene: what the child does, in pictures. No reading and no way to lose.
+  const ANIMALS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🐵','🐷','🐮','🐤','🐨'];
+  // One big thing to do at a time. A hand shows what to do if nothing happens for a moment.
   const SCENES = [
-    { id: 'wiggle',  emoji: '✨', name: 'Wiggle', run: wiggle },
-    { id: 'peek',    emoji: '🌳', name: 'Peekaboo', run: peek },
-    { id: 'tap',     emoji: '🐣', name: 'Surprise', run: surprise },
-    { id: 'bee',     emoji: '🐝', name: 'Busy bee', run: bee },
-    { id: 'balloon', emoji: '🎈', name: 'Balloons', run: balloons },
-    { id: 'paint',   emoji: '🖌️', name: 'Paint', run: paint }
+    { emoji: '🎈', name: 'Pop', run: pop },
+    { emoji: '🌳', name: 'Peekaboo', run: peek },
+    { emoji: '🦆', name: 'Duck', run: duck },
+    { emoji: '🐝', name: 'Bee', run: bee },
+    { emoji: '🖌️', name: 'Paint', run: paint }
   ];
-  let cur = -1, playing = false, cleanup = [], pointer = null, auto = true;
+  let cur = -1, playing = false, cleanup = [], auto = true, hintT = 0, hintFn = null, hand = null;
 
   KG.mount({ title: 'Toddler Mouse', game: 'toddler-mouse', stats: [{ id: 'stickers', label: 'Stickers', value: got().length }],
     onRestart: home, onPause: () => { playing = false; }, onResume: () => { if(cur >= 0) playing = true; } });
 
   function got(){ return KG.store.get('toddler-stickers', []); }
-  function setMeter(f){ meter.hidden = false; meter.firstChild.style.width = Math.min(100, f * 100) + '%'; }
-  function sp(cls, x, y, ch, size){ const e = document.createElement('div'); e.className = 'sp ' + cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.fontSize = size + 'px'; e.textContent = ch; stage.appendChild(e); return e; }
+  const W = () => stage.clientWidth, H = () => stage.clientHeight;
+  const where = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   function on(el, ev, fn, o){ el.addEventListener(ev, fn, o); cleanup.push(() => el.removeEventListener(ev, fn, o)); }
-  function clearScene(){ cleanup.forEach(f => f()); cleanup = []; stage.querySelectorAll(':scope > :not(#sceneName):not(#meter):not(.kg-overlay)').forEach(e => e.remove()); stage.className = ''; meter.hidden = true; nameEl.textContent = ''; }
-  function W(){ return stage.clientWidth; } function H(){ return stage.clientHeight; }
-  const where = e => { const r = stage.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; return pointer; };
+  function el(cls, x, y, html, size){ const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if(size) e.style.fontSize = size + 'px'; e.innerHTML = html; stage.appendChild(e); return e; }
+  // A random spot that leaves room for a big target, away from the dots at the top.
+  function spot(r, avoid){
+    for(let k = 0; k < 20; k++){
+      const x = KG.rand(r + 10, W() - r - 10), y = KG.rand(r + 70, H() - r - 20);
+      if(!avoid || Math.hypot(x - avoid.x, y - avoid.y) > r * 2) return { x, y };
+    }
+    return { x: W() / 2, y: H() / 2 + 30 };
+  }
+  function dots(n){ dotsEl.innerHTML = '<i></i>'.repeat(n); }
+  function fillDot(k){ const d = dotsEl.children[k]; if(d){ d.classList.add('on'); d.textContent = '⭐'; } }
+  function burst(x, y){
+    const bits = ['⭐','✨','🌟','💛','💜','💙'];
+    for(let k = 0; k < 9; k++){
+      const a = k / 9 * Math.PI * 2, d = KG.rand(70, 130), b = el('sp burst', x, y, KG.pick(bits), KG.rand(28, 44));
+      b.style.setProperty('--dx', Math.cos(a) * d + 'px'); b.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      setTimeout(() => b.remove(), 820);
+    }
+  }
+  function softMiss(p){ const s = el('sp soft', p.x, p.y, '✨', 36); setTimeout(() => s.remove(), 620); KG.sfx('tick'); showHint(0); }
+  function cheer(k, x, y){ burst(x, y); KG.sfx('pop'); KG.tone(523 + k * 90, .18, 'triangle', .12, .05); fillDot(k); }
+
+  /* ---------- the helping hand ---------- */
+  // fn returns the path to show: a list of points. One point means "tap here".
+  function hint(fn){ hintFn = fn; showHint(2200); }
+  function showHint(delay){
+    clearTimeout(hintT); hideHand();
+    if(!hintFn) return;
+    hintT = setTimeout(playHint, delay);
+  }
+  function hideHand(){ if(hand){ hand.classList.remove('on', 'tap'); } }
+  function playHint(){
+    if(!playing || !hintFn || KG.panelOpen()) return;
+    const path = hintFn(); if(!path || !path.length) return;
+    if(!hand){ hand = el('hand', 0, 0, '👆'); }
+    stage.appendChild(hand);
+    const first = path.length > 1 ? path[0] : { x: path[0].x + 90, y: path[0].y + 120 };
+    const rest = path.length > 1 ? path.slice(1) : path;
+    hand.style.transition = 'none'; hand.style.left = first.x + 'px'; hand.style.top = first.y + 'px'; hand.classList.remove('tap'); void hand.offsetWidth;
+    hand.style.transition = ''; hand.classList.add('on');
+    let k = 0;
+    const next = () => {
+      if(!playing || !hintFn) return hideHand();
+      if(k < rest.length){ const p = rest[k++]; hand.style.left = p.x + 'px'; hand.style.top = p.y + 'px'; hintT = setTimeout(next, 900); return; }
+      if(path.length === 1){ hand.classList.add('tap'); }
+      hintT = setTimeout(() => { hideHand(); hintT = setTimeout(playHint, 1200); }, 700);
+    };
+    hintT = setTimeout(next, 350);
+  }
+
+  function clearScene(){
+    cleanup.forEach(f => f()); cleanup = []; clearTimeout(hintT); hintFn = null; hand = null;
+    stage.querySelectorAll(':scope > :not(#dots):not(.kg-overlay)').forEach(e => e.remove());
+    stage.className = ''; dotsEl.innerHTML = '';
+  }
 
   function home(){
     playing = false; clearScene(); cur = -1;
-    const n = got().length;
-    KG.panel({ emoji: '🧸', title: 'Toddler Mouse', text: 'Gentle first games for little hands. Move, click and find. There is nothing to lose and nothing to read.',
-      how: [T ? 'Move your finger around the screen.' : 'Move the mouse around. The picture follows.', 'Every game ends with a sticker.', `Sticker book: ${n} of ${STICKERS.length}.`],
-      html: `<div class="scene-pick">${SCENES.map((s, i) => `<button type="button" data-i="${i}">${s.emoji}<small>${s.name}</small></button>`).join('')}</div>`,
-      buttons: [{ label: 'Play them all', onClick: () => { auto = true; start(0); } }, { label: 'Sticker book', alt: true, onClick: () => book() }] });
+    const done = SCENES.map((_, i) => KG.getStars('S' + i) > 0);
+    KG.panel({ emoji: '🧸', title: 'Toddler Mouse', text: 'Tap a picture to play.',
+      html: `<div class="scene-pick">${SCENES.map((s, i) => `<button type="button" data-i="${i}" class="${done[i] ? 'done' : ''}" aria-label="${s.name}">${s.emoji}</button>`).join('')}</div>`,
+      buttons: [{ label: '▶ Play', onClick: () => { auto = true; start(0); } }, { label: `📒 ${got().length}`, alt: true, onClick: () => book() }] });
     document.querySelectorAll('.scene-pick button').forEach(b => b.onclick = () => { auto = false; KG.hidePanel(); start(+b.dataset.i); });
   }
   function book(fresh){
     const have = got();
-    KG.panel({ emoji: '📒', title: 'Sticker book', text: `${have.length} of ${STICKERS.length} stickers.${have.length >= STICKERS.length ? ' You found every one!' : ''}`,
+    KG.panel({ emoji: '📒', title: 'Sticker book', text: `${have.length} of ${STICKERS.length}`,
       html: `<div class="stickers">${STICKERS.map(s => have.includes(s) ? `<span class="${s === fresh ? 'new' : ''}">${s}</span>` : '<span class="no">?</span>').join('')}</div>`,
-      buttons: [{ label: 'Back', onClick: home }] });
+      buttons: [{ label: '🏠', onClick: home }] });
   }
   function start(i){
     clearScene(); cur = i; playing = true;
-    const S = SCENES[i]; nameEl.textContent = S.emoji;
-    KG.sfx('tick'); S.run(() => sceneDone(i));
+    KG.sfx('tick'); SCENES[i].run(() => sceneDone(i));
   }
   function sceneDone(i){
     if(cur !== i) return;
-    playing = false; meter.hidden = true;
+    playing = false; clearTimeout(hintT); hintFn = null; hideHand();
     const have = got(), left = STICKERS.filter(s => !have.includes(s));
     const s = left.length ? KG.pick(left) : KG.pick(STICKERS);
     if(left.length){ have.push(s); KG.store.set('toddler-stickers', have); }
@@ -117,146 +167,167 @@
     const nextI = (i + 1) % SCENES.length;
     setTimeout(() => {
       if(cur !== i) return;
-      KG.panel({ emoji: s, wait: 900, title: left.length ? 'A new sticker!' : 'Hooray!', text: left.length ? `${have.length} of ${STICKERS.length} in your sticker book.` : 'You have every sticker. Amazing!',
-        buttons: [{ label: auto ? `Next: ${SCENES[nextI].emoji}` : 'Play again', onClick: () => start(auto ? nextI : i) }, { label: 'Sticker book', alt: true, onClick: () => book(s) }, { label: 'All games', alt: true, onClick: home }] });
-    }, 700);
+      KG.panel({ emoji: s, wait: 900, title: 'Yay!', text: 'A new sticker!',
+        buttons: [{ label: `▶ ${auto ? SCENES[nextI].emoji : SCENES[i].emoji}`, onClick: () => start(auto ? nextI : i) }, { label: '📒', alt: true, onClick: () => book(s) }, { label: '🏠', alt: true, onClick: home }] });
+    }, 900);
   }
 
-  /* ✨ Wiggle: moving makes a trail of sparkles. Enough moving fills the bar. */
-  function wiggle(done){
-    const BITS = ['⭐','✨','💛','🌟','💜','💙','🩷'], need = Math.max(5000, (W() + H()) * 3.2);
-    let dist = 0, last = null, lastBit = 0;
-    stage.className = 'night'; setMeter(0);
-    on(stage, 'pointermove', e => {
-      if(!playing) return; const p = where(e);
-      if(last){ dist += Math.min(80, Math.hypot(p.x - last.x, p.y - last.y)); }
-      last = p;
-      const now = performance.now();
-      if(now - lastBit > 40){ lastBit = now; const b = sp('trail', p.x + KG.rand(-10, 10), p.y + KG.rand(-10, 10), KG.pick(BITS), KG.rand(26, 46)); setTimeout(() => b.remove(), 1100); }
-      setMeter(dist / need);
-      if(dist >= need){ playing = false; done(); }
-    });
-    on(stage, 'pointerdown', e => { last = where(e); });
-    on(stage, 'pointerup', e => { if(e.pointerType === 'touch') last = null; });
+  /* 🎈 Pop: one big balloon. Tap it. */
+  function pop(done){
+    const need = 5; let n = 0, b = null, glow = null; dots(need);
+    const add = () => {
+      const r = Math.min(110, W() * .2), p = spot(r, b && b.p), hue = KG.randInt(0, 360);
+      glow = el('glow', p.x, p.y, ''); glow.style.width = glow.style.height = r * 3.2 + 'px';
+      b = el('t pulse', p.x, p.y, '🎈', r * 1.9); b.p = p; b.style.filter = `hue-rotate(${hue}deg) drop-shadow(0 10px 12px rgba(0,0,0,.15))`;
+      b.addEventListener('pointerdown', e => {
+        e.stopPropagation(); if(!playing || b.done) return; b.done = true;
+        b.classList.remove('pulse'); b.classList.add('hit'); glow.remove();
+        cheer(n, p.x, p.y); n++;
+        const old = b; setTimeout(() => old.remove(), 460);
+        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing){ add(); hint(() => [b.p]); } }, 450);
+      });
+    };
+    add(); hint(() => [b.p]);
+    on(stage, 'pointerdown', e => { if(playing && e.target === stage) softMiss(where(e)); });
   }
 
-  /* 🌳 Peekaboo: moving onto a bush makes an animal peek out. Find them all. */
+  /* 🌳 Peekaboo: one big tree. Touch it (or move onto it) and a friend pops out. */
   function peek(done){
     stage.className = 'meadow';
-    const n = W() < 600 ? 4 : 5, picks = KG.shuffle(ANIMALS.slice()).slice(0, n), bushes = [];
-    const cols = n, w = W(), h = H();
-    picks.forEach((a, k) => {
-      const el = document.createElement('div'); el.className = 'bush';
-      const x = w < 600 ? (k % 2 ? w * .72 : w * .28) : w * (k + .5) / cols;
-      const y = w < 600 ? h * (.3 + Math.floor(k / 2) * .34) : h * (k % 2 ? .62 : .42);
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-      el.innerHTML = `<span class="who">${a}</span><span class="leaf">🌳</span>`;
-      stage.appendChild(el); bushes.push({ el, x, y, found: false });
-    });
-    setMeter(0);
-    const check = p => {
-      bushes.forEach(b => {
-        const inside = Math.abs(p.x - b.x) < 80 && Math.abs(p.y - b.y) < 70;
-        b.el.classList.toggle('peek', inside);
-        if(inside && !b.found){ b.found = true; b.el.classList.add('found'); KG.sfx('good'); KG.tone && KG.tone(520 + 80 * bushes.filter(q => q.found).length, .15); }
-      });
-      const f = bushes.filter(b => b.found).length; setMeter(f / bushes.length);
-      if(f === bushes.length && playing){ playing = false; setTimeout(done, 700); }
+    const need = 5; let n = 0, t = null, glow = null; dots(need);
+    const animals = KG.shuffle(ANIMALS.slice());
+    const add = () => {
+      const p = spot(105, t && t.p);
+      glow = el('glow', p.x, p.y, ''); glow.style.width = glow.style.height = '320px';
+      t = el('tree pulse', p.x, p.y, `<span class="who">${animals[n]}</span><span class="leaf">🌳</span>`); t.p = p;
     };
-    on(stage, 'pointermove', e => { if(playing) check(where(e)); });
-    on(stage, 'pointerdown', e => { if(playing) check(where(e)); });
-    on(stage, 'pointerleave', () => bushes.forEach(b => b.el.classList.remove('peek')));
-  }
-
-  /* 🐣 Surprise: every click anywhere makes a friend pop up right there. */
-  function surprise(done){
-    const need = 8; let n = 0; setMeter(0);
-    on(stage, 'pointerdown', e => {
-      if(!playing || e.button > 0) return; const p = where(e);
-      const a = sp('popup', p.x, p.y, KG.pick(ANIMALS), KG.rand(70, 100)); setTimeout(() => a.remove(), 2300);
-      KG.sfx('pop'); KG.tone && KG.tone(400 + n * 60, .12);
-      n++; setMeter(n / need);
-      if(n >= need){ playing = false; setTimeout(done, 600); }
-    });
-  }
-
-  /* 🐝 Busy bee: the bee follows the pointer. Bring it to each flower. */
-  function bee(done){
-    stage.className = 'meadow';
-    const need = 5; let n = 0, flower = null, ring = null;
-    const b = sp('follower', W() / 2, H() / 2, '🐝', 84); b.className = 'follower';
-    setMeter(0);
-    const newFlower = () => {
-      const x = KG.rand(90, W() - 90), y = KG.rand(150, H() - 90);
-      flower = document.createElement('div'); flower.className = 'flower'; flower.textContent = KG.pick(['🌻','🌷','🌸','🌼','🌺']);
-      flower.style.left = x + 'px'; flower.style.top = y + 'px'; flower.x = x; flower.y = y; stage.appendChild(flower);
-      ring = document.createElement('div'); ring.className = 'ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px'; stage.appendChild(ring);
-    };
-    newFlower();
-    const move = e => {
-      if(!playing) return; const p = where(e); b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
-      if(flower && Math.hypot(p.x - flower.x, p.y - flower.y) < 85){
-        const f = flower, r = ring; flower = null; f.classList.add('got'); r.remove(); KG.sfx('good');
-        n++; setMeter(n / need);
-        setTimeout(() => f.remove(), 900);
-        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing) newFlower(); }, 500);
+    const check = q => {
+      if(!playing || !t || t.found) return;
+      if(Math.abs(q.x - t.p.x) < 100 && Math.abs(q.y - t.p.y) < 100){
+        t.found = true; t.classList.remove('pulse'); t.classList.add('peek'); glow.remove();
+        cheer(n, t.p.x, t.p.y - 90); n++;
+        const old = t;
+        setTimeout(() => { old.classList.add('hit'); setTimeout(() => old.remove(), 460); }, 1100);
+        if(n >= need){ playing = false; setTimeout(done, 1300); } else setTimeout(() => { if(playing){ add(); hint(() => [t.p]); } }, 1300);
+        hint(null);
+        return true;
       }
     };
-    on(stage, 'pointermove', move); on(stage, 'pointerdown', move);
+    add(); hint(() => [t.p]);
+    on(stage, 'pointermove', e => check(where(e)));
+    on(stage, 'pointerdown', e => { const q = where(e); if(!check(q) && playing && t && !t.found) softMiss(q); });
   }
 
-  /* 🎈 Balloons: big balloons float up. Click them to pop. Missed ones just float away. */
-  function balloons(done){
-    const need = 8; let n = 0, raf = 0, last = performance.now(), spawnIn = 0; const list = [];
-    setMeter(0);
+  /* 🦆 Duck: one duck swims slowly across the pond. Tap it. */
+  function duck(done){
+    stage.className = 'pond';
+    const need = 5; let n = 0, d = null, raf = 0, last = performance.now(); dots(need);
     const add = () => {
-      const s = KG.rand(110, 150), el = document.createElement('div'); el.className = 'balloon'; el.textContent = '🎈';
-      el.style.fontSize = s + 'px'; el.style.filter = `hue-rotate(${KG.randInt(0, 360)}deg) drop-shadow(0 10px 12px rgba(0,0,0,.15))`;
-      const o = { el, x: KG.rand(s / 2, W() - s / 2), y: H() + s / 2, vy: KG.rand(.9, 1.4), w: KG.rand(0, 6) };
-      el.style.left = o.x + 'px'; el.style.top = o.y + 'px'; stage.appendChild(el); list.push(o);
-      el.addEventListener('pointerdown', e => {
-        e.stopPropagation(); if(!playing || o.gone) return; o.gone = true; el.classList.add('pop'); KG.sfx('pop');
-        sp('popup', o.x, o.y, KG.pick(['⭐','🌟','💥','🎉']), 60); setTimeout(() => el.remove(), 260);
-        n++; setMeter(n / need);
-        if(n >= need){ playing = false; setTimeout(done, 500); }
+      const dir = Math.random() < .5 ? 1 : -1, size = Math.min(130, W() * .24);
+      const y = KG.rand(H() * .55, H() - size * .7);
+      d = el('t', dir > 0 ? -size : W() + size, y, '🦆', size);
+      d.o = { x: dir > 0 ? -size / 2 : W() + size / 2, y, dir, size, w: 0 };
+      if(dir > 0) d.style.transform = 'translate(-50%,-50%) scaleX(-1)';
+      d.addEventListener('pointerdown', e => {
+        e.stopPropagation(); if(!playing || d.done) return; d.done = true;
+        const o = d.o, old = d; old.style.transform = 'translate(-50%,-50%)'; old.classList.add('hit');
+        cheer(n, o.x, o.y); KG.tone(300, .12, 'square', .06, .02, 200); n++;
+        setTimeout(() => old.remove(), 460);
+        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing) add(); }, 600);
       });
     };
     const loop = now => {
       const dt = Math.min(50, now - last); last = now;
-      if(playing){
-        spawnIn -= dt; if(spawnIn <= 0 && list.filter(o => !o.gone).length < 4){ add(); spawnIn = 1100; }
-        list.forEach(o => { if(o.gone) return; o.y -= o.vy * dt / 16; o.w += dt / 600; o.el.style.top = o.y + 'px'; o.el.style.left = (o.x + Math.sin(o.w) * 14) + 'px'; if(o.y < -120){ o.gone = true; o.el.remove(); } });
+      if(playing && d && !d.done){
+        const o = d.o; o.x += o.dir * dt * .07; o.w += dt / 300;
+        if(o.dir > 0 && o.x > W() + o.size) o.x = -o.size / 2;
+        if(o.dir < 0 && o.x < -o.size) o.x = W() + o.size / 2;
+        d.style.left = o.x + 'px'; d.style.top = (o.y + Math.sin(o.w) * 5) + 'px';
       }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
+    add(); raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
+    // The hand points a little ahead of the duck, where it is going.
+    hint(() => d && !d.done && d.o.x > 0 && d.o.x < W() ? [{ x: d.o.x + d.o.dir * 60, y: d.o.y }] : null);
+    on(stage, 'pointerdown', e => { if(playing && e.target === stage) softMiss(where(e)); });
   }
 
-  /* 🖌️ Paint: just move to paint. Tap a color to change it. */
+  /* 🐝 Bee: the bee follows you. Take it to the flower. */
+  function bee(done){
+    stage.className = 'meadow';
+    const need = 5; let n = 0, f = null, glow = null; dots(need);
+    const b = el('follower', W() / 2, H() / 2, '🐝'); b.p = { x: W() / 2, y: H() / 2 };
+    const add = () => {
+      const p = spot(90, b.p);
+      glow = el('glow', p.x, p.y, ''); glow.style.width = glow.style.height = '260px';
+      f = el('t pulse', p.x, p.y, KG.pick(['🌻','🌷','🌸','🌼','🌺']), 110); f.p = p;
+    };
+    const move = e => {
+      if(!playing) return; const p = where(e); b.p = p; b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
+      if(f && !f.done && Math.hypot(p.x - f.p.x, p.y - f.p.y) < 90){
+        f.done = true; f.classList.remove('pulse'); f.classList.add('hit'); glow.remove();
+        cheer(n, f.p.x, f.p.y); n++;
+        const old = f; setTimeout(() => old.remove(), 460);
+        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing){ add(); hint(path); } }, 500);
+        hint(null);
+      }
+    };
+    const path = () => f && !f.done ? [{ x: b.p.x + 20, y: b.p.y + 20 }, { x: f.p.x + 10, y: f.p.y + 10 }] : null;
+    add(); hint(path);
+    on(stage, 'pointermove', move); on(stage, 'pointerdown', move);
+  }
+
+  /* 🖌️ Paint: color in the big circle. It turns into a picture. */
   function paint(done){
     const c = document.createElement('canvas'); c.className = 'paint'; stage.appendChild(c);
     const dpr = Math.min(2, devicePixelRatio || 1); c.width = W() * dpr; c.height = H() * dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round';
-    const COLS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#0071e3', '#af52de'];
-    let col = COLS[0], last = null, dist = 0; const need = Math.max(6000, (W() + H()) * 4);
-    const sw = document.createElement('div'); sw.className = 'swatches';
-    sw.innerHTML = COLS.map((k, i) => `<button type="button" style="background:${k}" class="${i ? '' : 'on'}" aria-label="color"></button>`).join('');
-    stage.appendChild(sw);
-    sw.querySelectorAll('button').forEach((b, i) => b.addEventListener('pointerdown', e => { e.stopPropagation(); col = COLS[i]; sw.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); KG.sfx('tick'); }));
-    setMeter(0);
+    const PICS = [['#ffcc00', '🌞'], ['#ff3b30', '🍎'], ['#34c759', '🐢']];
+    const need = PICS.length; let n = 0, sh = null, last = null; dots(need);
+    const BR = 34;
+    const add = () => {
+      const r = Math.min(W(), H() - 120) * .3, x = W() / 2, y = 70 + (H() - 70) / 2;
+      sh = el('shape', x, y, `<b>${PICS[n][1]}</b>`); sh.style.width = sh.style.height = r * 2 + 'px';
+      sh.o = { x, y, r, col: PICS[n][0], pts: [] };
+      // Points to color in, on a grid inside the circle.
+      const step = r / 6;
+      for(let yy = -r; yy <= r; yy += step) for(let xx = -r; xx <= r; xx += step) if(xx * xx + yy * yy <= r * r * .85) sh.o.pts.push({ x: x + xx, y: y + yy, on: false });
+      g.clearRect(0, 0, W(), H());
+    };
+    const dab = (a, p) => {
+      const o = sh.o; g.strokeStyle = o.col; g.lineWidth = BR * 2;
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(p.x, p.y); g.stroke();
+      let hit = 0;
+      o.pts.forEach(q => { if(!q.on){ const d = segDist(q, a, p); if(d < BR){ q.on = true; hit++; } } });
+      if(hit) showHint(2200);
+      const f = o.pts.filter(q => q.on).length / o.pts.length;
+      if(f > .6 && !sh.done){
+        sh.done = true; sh.classList.add('done'); cheer(n, o.x, o.y); n++;
+        hint(null);
+        const old = sh;
+        setTimeout(() => { old.remove(); if(n >= need){ playing = false; done(); } else if(playing){ add(); hint(zig); } }, 1400);
+      }
+    };
+    const zig = () => { if(!sh || sh.done) return null; const o = sh.o, r = o.r * .55; return [{ x: o.x - r, y: o.y - r }, { x: o.x + r, y: o.y - r * .4 }, { x: o.x - r, y: o.y + r * .2 }, { x: o.x + r, y: o.y + r * .8 }]; };
+    add(); hint(zig);
     on(stage, 'pointermove', e => {
-      if(!playing) return; const p = where(e);
-      if(last){ g.strokeStyle = col; g.lineWidth = 26; g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke(); dist += Math.min(80, Math.hypot(p.x - last.x, p.y - last.y)); setMeter(dist / need); }
-      last = p;
-      if(dist >= need){ playing = false; done(); }
+      if(!playing || !sh || sh.done) return; const p = where(e);
+      if(e.pointerType !== 'mouse' && !e.buttons) { last = null; return; }
+      if(last) dab(last, p); last = p;
     });
-    on(stage, 'pointerdown', e => { last = where(e); });
-    on(stage, 'pointerup', e => { if(e.pointerType === 'touch') last = null; });
+    on(stage, 'pointerdown', e => { if(!playing || !sh || sh.done) return; const p = where(e); last = p; dab(p, { x: p.x + .1, y: p.y }); });
+    on(stage, 'pointerup', e => { if(e.pointerType !== 'mouse') last = null; });
     on(stage, 'pointerleave', () => { last = null; });
+  }
+  function segDist(q, a, b){
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
+    const t = L ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / L)) : 0;
+    return Math.hypot(q.x - (a.x + t * dx), q.y - (a.y + t * dy));
   }
 
   stage.addEventListener('contextmenu', e => e.preventDefault());
-  home();
+  const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
+  if(jump >= 1 && jump <= SCENES.length){ auto = false; start(jump - 1); } else home();
 })();
 </script>
 </body>

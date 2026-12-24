@@ -150,7 +150,7 @@
     'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 },
     'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 },
     'mouse-practice':   { name: 'Mouse Practice',  emoji: '🕹️', stars: 54 },
-    'toddler-mouse':    { name: 'Toddler Mouse',   emoji: '🧸', stars: 18 }
+    'toddler-mouse': { name: 'Toddler Mouse',   emoji: '🧸', stars: 15 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],

@@ -28,7 +28,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="ask" id="ask" hidden></div></main>
-<script src="kit.js?v=12"></script>
+<script src="kit.js?v=13"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -224,7 +224,7 @@
     const q = G(), letter = c => ({ letter: true, txt: c }), face = arr => ({ letter: false, txt: KG.pick(arr) });
     if(q && q.t === 'spell'){
       const r = Math.random();
-      if(r < .42) return letter(needChar() || KG.pick(LETTERS));
+      if(r < .32) return letter(needChar() || KG.pick(LETTERS));
       return r < .75 ? letter(KG.pick(LETTERS)) : face(FACES);
     }
     const R = q && q.rule;
