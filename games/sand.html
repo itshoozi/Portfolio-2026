@@ -365,13 +365,16 @@
       let p = 0;
       c.bands.forEach((want, k) => {
         const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
-        let good = 0, full = 0, cells = 0;
+        let good = 0, full = 0, cells = 0, below = 0;
+        const lower = c.bands.slice(0, k);
         for(let y = ya; y <= yb; y++) for(let x = c.x0; x <= c.x1; x++){
           const i = y * gw + x; cells++;
-          if(px[i] && !wall[i]){ full++; if(want < 0 || kd[i] === want) good++; }
+          if(px[i] && !wall[i]){ full++; if(want < 0 || kd[i] === want) good++; else if(lower.includes(kd[i])) below++; }
         }
-        // Each part must be 90% full, and mostly the right color. Layers get extra room, since a pile pokes into the layer above.
-        const fillP = Math.min(1, full / Math.max(1, cells) / .9), colorP = want < 0 ? 1 : Math.min(1, good / Math.max(1, cells) / (c.bands.length > 1 ? .45 : .8));
+        // Each part must be 90% full and mostly the right color. In layers, a pile of the color
+        // underneath may poke up into the next stripe, as real sand does, but the stripe's own color must show too.
+        const n = Math.max(1, cells), fillP = Math.min(1, full / n / .9);
+        const colorP = want < 0 ? 1 : k === 0 ? Math.min(1, good / n / .8) : Math.min(1, (good + below) / n / .8, good / n / .3);
         p += (fillP + colorP) / 2;
       });
       c.p = p / c.bands.length;
