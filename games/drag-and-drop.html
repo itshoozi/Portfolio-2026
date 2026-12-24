@@ -92,6 +92,16 @@
   let level = 0, moves = 0, total = 0, placed = 0, playing = false, S = 80;
   let items = [], targets = [], drag = null, trayEl = null, doneT = 0, hinted = false;
 
+  // ?debug=1 shows a small event log (for testing only)
+  if(/[?&]debug=1/.test(location.search)){
+    const log = document.createElement('pre');
+    log.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99;font:11px monospace;background:#000c;color:#0f0;padding:6px;margin:0;max-height:40vh;overflow:hidden;pointer-events:none';
+    document.body.appendChild(log); const lines = [];
+    const note = (t) => { lines.push(t); if(lines.length > 14) lines.shift(); log.textContent = lines.join('\n'); };
+    ['pointerdown','pointerup','pointercancel','lostpointercapture','gotpointercapture'].forEach(n => window.addEventListener(n, e => note(n + ' ' + e.pointerType + ' id' + e.pointerId + ' b' + e.button + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + (e.target.className || e.target.tagName) + ' play' + playing + ' drag' + !!drag), true));
+    let mv = 0; window.addEventListener('pointermove', e => { if(++mv % 10 === 0) note('move x' + mv + ' ' + Math.round(e.clientX) + ' drag' + !!drag + (drag ? ' it' + Math.round(drag.it.x) : '')); }, true);
+    window.addEventListener('blur', () => note('BLUR'));
+  }
   KG.mount({ title: 'Dragging and Dropping', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
