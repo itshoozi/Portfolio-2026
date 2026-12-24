@@ -25,6 +25,8 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .kg-chip b{font-size:1rem;font-variant-numeric:tabular-nums;line-height:1.2}
 .kg-chip span{font-size:.6rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
 .kg-btn{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text2)}
+#kg-sound{position:relative}
+.kg-note{position:absolute;top:3px;right:2px;font-style:normal;font-size:12px;font-weight:800;line-height:1;color:var(--blue)}
 .kg-btn:hover{background:rgba(0,0,0,.05);color:var(--text)}
 .kg-btn svg{width:20px;height:20px}
 @media (max-width:560px){.kg-title{display:none}.kg-chip{min-width:46px;padding:.2rem .45rem}.kg-back .kg-back-t{display:none}}

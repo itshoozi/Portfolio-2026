@@ -16,7 +16,9 @@
 
   /* ---------- sound ---------- */
   let ctx = null;
-  let muted = store.get('muted', false);
+  // Sound has three settings: music and sounds, sounds only, or quiet.
+  let soundMode = store.get('sound', store.get('muted', false) ? 'off' : 'all');
+  let muted = soundMode === 'off';
   function ac(){
     if(!ctx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; ctx = new C(); }
     if(ctx.state === 'suspended') ctx.resume();
@@ -33,6 +35,50 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
   }
+  /* ---------- background music ----------
+     A soft loop built from the same tones as the sound effects: C, A minor, F and G
+     chords, a low bass, gentle plucks and a little music-box tune now and then.
+     It plays quietly under the effects and pauses when the page is hidden. */
+  const music = { on: false, gain: null, timer: 0, next: 0, step: 0, bar: 0 };
+  const CHORDS = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  const EIGHTH = 60 / 92 / 2;
+  function mNote(freq, t, dur, type, vol){
+    const c = ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(music.gain); o.start(t); o.stop(t + dur + .05);
+  }
+  let tune = [];
+  function newTune(){ let i = 2; tune = Array.from({ length: 8 }, (_, k) => { i = Math.max(0, Math.min(PENTA.length - 1, i + KG.pick([-2, -1, -1, 1, 1, 2]))); return k % 2 && Math.random() < .45 ? 0 : PENTA[i]; }); }
+  function schedule(){
+    const c = ctx; if(!c || !music.on) return;
+    while(music.next < c.currentTime + .35){
+      const t = music.next, st = music.step % 8, ch = CHORDS[music.bar % 4];
+      if(st === 0 || st === 4) mNote(ch[0] / 2, t, EIGHTH * 3.6, 'sine', .07);
+      const pat = [0, 1, 2, 1, 0, 2, 1, 2];
+      mNote(ch[pat[st]] * 2, t, EIGHTH * 1.6, 'triangle', st % 2 ? .016 : .024);
+      if(music.bar % 8 >= 4 && tune[st]) mNote(tune[st], t + .01, EIGHTH * 1.8, 'sine', .022);
+      music.next += EIGHTH; music.step++;
+      if(music.step % 8 === 0){ music.bar++; if(music.bar % 8 === 4) newTune(); }
+    }
+  }
+  function musicStart(){
+    const c = ac(); if(!c || music.on || soundMode !== 'all' || document.hidden) return;
+    music.on = true;
+    if(!music.gain){ music.gain = c.createGain(); music.gain.connect(c.destination); }
+    music.gain.gain.cancelScheduledValues(c.currentTime);
+    music.gain.gain.setValueAtTime(0.0001, c.currentTime); music.gain.gain.exponentialRampToValueAtTime(1, c.currentTime + 2.5);
+    music.next = c.currentTime + .1; newTune();
+    clearInterval(music.timer); music.timer = setInterval(schedule, 100); schedule();
+  }
+  function musicStop(){
+    if(!music.on) return; music.on = false; clearInterval(music.timer);
+    const c = ctx; if(c && music.gain){ music.gain.gain.cancelScheduledValues(c.currentTime); music.gain.gain.setValueAtTime(music.gain.gain.value || .5, c.currentTime); music.gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + .4); }
+  }
+  document.addEventListener('visibilitychange', () => { if(document.hidden) musicStop(); else if(ctx && ctx.state !== 'closed') musicStart(); });
+  KG.music = on => on ? musicStart() : musicStop();
+
   const SFX = {
     pop(){ tone(520, .12, 'triangle', .2, 0, 1100); },
     good(){ tone(660, .1, 'sine', .16); tone(880, .14, 'sine', .14, .07); },
@@ -53,6 +99,7 @@
     restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>',
     full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/></svg>'
   };
+  function soundIcon(){ return soundMode === 'off' ? ICON.off : ICON.on + (soundMode === 'all' ? '<i class="kg-note">♪</i>' : ''); }
   KG.mount = function(opts){
     const bar = document.createElement('header');
     bar.className = 'kg-bar';
@@ -63,11 +110,18 @@
       <div class="kg-spacer"></div>
       <div class="kg-stats">${stats}</div>
       <button class="kg-me" id="kg-me" aria-label="My progress"></button>
-      <button class="kg-btn" id="kg-sound" aria-label="Sound on or off">${muted ? ICON.off : ICON.on}</button>
+      <button class="kg-btn" id="kg-sound" aria-label="Music and sound">${soundIcon()}</button>
       <button class="kg-btn" id="kg-restart" aria-label="Start over">${ICON.restart}</button>
       ${document.documentElement.requestFullscreen ? `<button class="kg-btn" id="kg-full" aria-label="Full screen">${ICON.full}</button>` : ''}`;
     document.body.prepend(bar);
-    $('#kg-sound').onclick = () => { muted = !muted; store.set('muted', muted); $('#kg-sound').innerHTML = muted ? ICON.off : ICON.on; if(!muted) KG.sfx('tick'); };
+    $('#kg-sound').onclick = () => {
+      soundMode = { all: 'fx', fx: 'off', off: 'all' }[soundMode] || 'all';
+      muted = soundMode === 'off'; store.set('sound', soundMode); store.set('muted', muted);
+      $('#kg-sound').innerHTML = soundIcon();
+      if(soundMode === 'all') musicStart(); else musicStop();
+      if(!muted) KG.sfx('tick');
+      KG.toast({ all: '🎵 Music and sounds on', fx: '🔈 Sounds on, music off', off: '🔇 All quiet' }[soundMode]);
+    };
     $('#kg-restart').onclick = () => opts.onRestart && opts.onRestart();
     $('#kg-me').onclick = () => showMe(opts);
     if(opts.game){ gameId = opts.game; P.visit(gameId); }
@@ -75,7 +129,7 @@
     const fb = $('#kg-full');
     if(fb) fb.onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); };
     // Unlock audio on the first touch or key press (browsers block sound before that).
-    const unlock = () => { ac(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
+    const unlock = () => { ac(); musicStart(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     breakWatch(opts);
   };

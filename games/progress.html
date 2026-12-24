@@ -8,9 +8,14 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=4">
+<link rel="stylesheet" href="kit.css?v=5">
 <style>
   #stage{overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#eef0ff,var(--bg) 380px)}
+  /* This page scrolls, so pop-ups, toasts and confetti stay pinned to the screen, not the top of the page. */
+  #stage > .kg-overlay, #stage > .kg-toast, #stage > .kg-banner, #stage > canvas{position:fixed!important}
+  #stage > .kg-overlay{z-index:300}
+  #stage > .kg-toast{top:5rem;z-index:310}
+  #stage > .kg-banner{top:4.5rem}
   .wrap{max-width:880px;margin:0 auto;padding:1.5rem clamp(1rem,4vw,2rem) 3rem}
   .hero{background:#fff;border-radius:28px;padding:clamp(1.25rem,4vw,2rem);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.06)}
   .hero .kg-me-card{margin:0}
@@ -65,7 +70,7 @@
       <button id="wipe">Start fresh</button></p>
   </div>
 </main>
-<script src="kit.js?v=16"></script>
+<script src="kit.js?v=17"></script>
 <script>
 (function(){
   KG.mount({ title: 'My Progress', onRestart: () => { location.href = '../teach-kids-code.html#g-section'; } });

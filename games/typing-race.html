@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=4">
+<link rel="stylesheet" href="kit.css?v=5">
 <style>
   #stage{background:linear-gradient(#e8f4ff,#f6f9ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.8rem,3vh,1.6rem);padding:1rem}
   .track{width:min(900px,100%);background:#6b7480;border-radius:18px;padding:8px 0;box-shadow:0 14px 30px rgba(0,0,0,.12);position:relative;overflow:hidden}
@@ -29,24 +29,38 @@
   .words .todo{color:#86868b}
   .info{display:flex;gap:1.2rem;color:var(--text2);font-weight:600;font-size:.95rem}
   .lights{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(4rem,14vw,7rem);font-weight:800;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;z-index:9}
-  #kb{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  /* 16px stops iPhone from zooming the page when the hidden box gets focus. */
+  #kb{position:fixed;left:0;top:0;opacity:0;pointer-events:none;width:1px;height:1px;font-size:16px;border:0;padding:0}
+  /* Phones: everything sits above the on-screen keyboard in a compact column. */
+  .touch #stage{justify-content:flex-start;padding:.6rem .6rem .5rem;gap:.55rem}
+  .touch .track{border-radius:14px;padding:4px 0;flex:0 0 auto}
+  .touch .lane{height:34px}
+  .touch .car{font-size:24px}
+  .touch .car small{font-size:.65rem}
+  .touch .finish{right:30px;width:10px;background-size:10px 10px}
+  .touch .words{font-size:1.25rem;line-height:1.5;min-height:0;max-height:calc(1.5em * 3 + 1.6rem);overflow:hidden;padding:.8rem 1rem;position:relative;border-radius:14px}
+  .touch .info{font-size:.85rem;gap:.8rem;align-items:center}
   .tapkb{display:none}
-  .touch .tapkb{display:inline-flex}
+  .touch.kb-off .tapkb{display:inline-flex}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area">
   <div class="track" id="track"></div>
   <div class="words" id="words" aria-live="polite"></div>
-  <div class="info"><span id="wpm">0 words a minute</span><span id="acc">100% right</span><button class="kg-go alt tapkb" id="tapkb" style="min-height:40px">Show keyboard</button></div>
+  <div class="info"><span id="wpm">0 words a minute</span><span id="acc">100% right</span><button class="kg-go alt tapkb" id="tapkb" style="min-height:36px;padding:0 1rem">Tap to type</button></div>
   <input id="kb" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type here">
 </main>
-<script src="kit.js?v=16"></script>
+<script src="kit.js?v=17"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
   const track = $('track'), wordsEl = $('words'), kb = $('kb');
-  if(KG.isTouch) document.body.classList.add('touch');
+  if(KG.isTouch) document.body.classList.add('touch', 'kb-off');
+  // When the on-screen keyboard opens, shrink the page to the part still showing.
+  const vv = window.visualViewport;
+  function fitView(){ if(!KG.isTouch || !vv) return; document.body.style.height = Math.round(vv.height) + 'px'; window.scrollTo(0, 0); showCur(); }
+  if(vv){ vv.addEventListener('resize', fitView); vv.addEventListener('scroll', () => window.scrollTo(0, 0)); }
   const W = {
     home: 'a sad lad dad has all ask fall glass flask salad lass add jag',
     homeplus: 'she had his ask did kid fish dish half shelf glad slide jail',
@@ -84,6 +98,10 @@
   ];
   const GROUPS = [{ name: 'Rookie', from: 0, to: 5 }, { name: 'Racer', from: 5, to: 10 }, { name: 'Champion', from: 10, to: 15 }];
   const RIVALS = [['🚗', 'Zip'], ['🚙', 'Moss'], ['🚕', 'Taxi Ted']];
+  // The other cars race at the kid's own speed, a little slower, so winning stays within reach.
+  const SPEED_KEY = 'typing-race-speeds', FACTORS = [.62, .76, .88];
+  const mySpeeds = () => KG.store.get(SPEED_KEY, []);
+  function myCps(){ const a = mySpeeds(); if(a.length < 1) return 0; const r = a.slice(-5); return r.reduce((t, v) => t + v, 0) / r.length * 5 / 60; }
   let level = 0, text = '', pos = 0, wrong = false, mistakes = 0, typed = 0, t0 = 0, racing = false, rivals = [], me = null, raf = 0, place = 0;
 
   KG.mount({ title: 'Typing Race', game: 'typing-race', stats: [{ id: 'level', label: 'Race', value: 1 }, { id: 'place', label: 'Place', value: '–' }], onRestart: intro });
@@ -106,6 +124,13 @@
     const esc = c => c === ' ' ? '&nbsp;' : c.replace('<', '&lt;');
     wordsEl.innerHTML = [...text].map((c, i) => `<span class="${i < pos ? 'ok' : i === pos ? (wrong ? 'bad' : 'cur') : 'todo'}">${esc(c)}</span>`).join('').replace(/&nbsp;<\/span><span/g, '&nbsp;</span><wbr><span');
   }
+  // On a small screen only three lines show, so keep the letter you're on in view.
+  function showCur(){
+    if(!KG.isTouch) return;
+    const c = wordsEl.querySelector('.cur,.bad'); if(!c) { wordsEl.scrollTop = 0; return; }
+    const lh = parseFloat(getComputedStyle(wordsEl).lineHeight) || 30;
+    wordsEl.scrollTop = Math.max(0, c.offsetTop - wordsEl.offsetTop - lh * .2 - (c.offsetTop > lh * 1.5 ? lh : 0) - parseFloat(getComputedStyle(wordsEl).paddingTop));
+  }
   function stats(){
     const mins = Math.max(1 / 60, (performance.now() - t0) / 60000);
     const wpm = Math.round(pos / 5 / mins), acc = typed ? Math.round(100 * (typed - mistakes) / typed) : 100;
@@ -117,18 +142,19 @@
     text = makeText(L); pos = 0; wrong = false; mistakes = 0; typed = 0; place = 0; racing = false;
     drawTrack(); drawWords();
     me = track.querySelector('.me .car');
-    rivals = [...track.querySelectorAll('.lane[data-i] .car')].map((el, k) => ({ el, cps: L.cps[k] * KG.rand(.9, 1.1), d: 0, done: 0 }));
+    const mine = myCps();
+    rivals = [...track.querySelectorAll('.lane[data-i] .car')].map((el, k) => ({ el, cps: Math.max(.25, mine ? mine * Math.min(.94, FACTORS[k] + level * .004) : L.cps[k]) * KG.rand(.95, 1.05), d: 0, done: 0 }));
     [me, ...rivals.map(r => r.el)].forEach(el => setCar(el, 0));
     KG.stat('level', i + 1); KG.stat('place', '–'); $('wpm').textContent = '0 words a minute'; $('acc').textContent = '100% right';
     if(L.tip) KG.toast(L.tip);
-    countdown();
+    focusKb(); showCur(); countdown();
   }
   function countdown(){
     const lt = document.createElement('div'); lt.className = 'lights'; track.appendChild(lt);
     let n = 3;
     const tick = () => {
       if(n > 0){ lt.textContent = n; KG.tone(440, .15, 'square', .08); n--; setTimeout(tick, 700); }
-      else { lt.textContent = 'GO!'; KG.tone(880, .3, 'square', .1); setTimeout(() => lt.remove(), 500); racing = true; t0 = performance.now(); focusKb(); loop(); }
+      else { lt.textContent = 'GO!'; KG.tone(880, .3, 'square', .1); setTimeout(() => lt.remove(), 500); racing = true; document.body.classList.add('racing'); t0 = performance.now(); loop(); }
     };
     tick();
   }
@@ -140,7 +166,9 @@
       const dt = (now - last) / 1000; last = now;
       rivals.forEach(r => {
         if(r.done) return;
-        r.d += r.cps * dt * KG.rand(.6, 1.4);
+        // A car far ahead of you eases off, so a steady typer can always catch up.
+        const lead = r.d / text.length - pos / text.length;
+        r.d += r.cps * dt * KG.rand(.8, 1.2) * (lead > .12 ? .55 : 1);
         const k = r.d / text.length; setCar(r.el, k);
         if(k >= 1){ r.done = now; }
       });
@@ -157,15 +185,18 @@
       setCar(me, pos / text.length); KG.track('letters', 1);
       if(pos >= text.length) return finish();
     } else { wrong = true; mistakes++; KG.sfx('bad'); }
-    drawWords();
+    drawWords(); showCur();
   }
   function finish(){
-    racing = false; cancelAnimationFrame(raf); drawWords();
+    racing = false; document.body.classList.remove('racing'); cancelAnimationFrame(raf); drawWords(); if(KG.isTouch) kb.blur();
     place = 1 + rivals.filter(r => r.done).length;
     KG.stat('place', ['1st', '2nd', '3rd', '4th'][place - 1]);
     const { wpm, acc } = stats();
     const stars = place === 1 ? (acc >= 90 ? 3 : 2) : place === 2 ? 2 : 1;
     KG.stars('L' + level, stars); KG.xp(10 + level * 3 + (place === 1 ? 10 : 0), `race ${level + 1}`); KG.track('races', 1);
+    const before = myCps();
+    if(acc >= 60 && text.length >= 10){ const a = mySpeeds(); a.push(wpm); KG.store.set(SPEED_KEY, a.slice(-8)); }
+    const faster = before && myCps() > before * 1.03;
     KG.best('typing-race-wpm', wpm);
     if(place <= 3) KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     place === 1 ? (KG.sfx('win'), KG.confetti(70)) : KG.sfx(place <= 3 ? 'good' : 'lose');
@@ -174,7 +205,7 @@
     const best = KG.getBest('typing-race-wpm');
     KG.panel({ emoji: ['🏆', '🥈', '🥉', '🏁'][place - 1], wait: 1200,
       title: last ? 'Grand prix champion!' : place === 1 ? 'You won!' : place <= 3 ? `${['', '', '2nd', '3rd'][place]} place!` : 'Keep practicing!',
-      text: `${'⭐'.repeat(stars)}<br>${wpm} words a minute, ${acc}% right.${place === 1 && acc < 90 ? ' Get 90% right for 3 stars.' : ''}${place === 4 ? ' Finish in the top 3 to open the next race.' : ''}`,
+      text: `${'⭐'.repeat(stars)}<br>${wpm} words a minute, ${acc}% right.${place === 1 && acc < 90 ? ' Get 90% right for 3 stars.' : ''}${place === 4 ? ' Finish in the top 3 to open the next race.' : ''}${faster ? '<br>You got faster, so the other cars will too!' : ''}`,
       best: best ? `Fastest: ${best} words a minute` : '',
       buttons: place <= 3 && level < LEVELS.length - 1
         ? [{ label: 'Next race', onClick: () => start(level + 1) }, { label: 'Race again', alt: true, onClick: () => start(level) }, { label: 'All races', alt: true, onClick: chooser }]
@@ -186,8 +217,10 @@
   });
   // Phones and tablets: a hidden text box brings up the on-screen keyboard.
   kb.addEventListener('input', () => { const v = kb.value; kb.value = ''; [...v].forEach(c => key(c)); });
-  function focusKb(){ if(KG.isTouch){ kb.focus(); } }
-  $('tapkb').onclick = () => kb.focus();
+  function focusKb(){ if(KG.isTouch){ kb.focus({ preventScroll: true }); } }
+  kb.addEventListener('focus', () => { document.body.classList.remove('kb-off'); setTimeout(fitView, 300); });
+  kb.addEventListener('blur', () => { document.body.classList.add('kb-off'); setTimeout(fitView, 300); });
+  $('tapkb').onclick = () => focusKb();
   wordsEl.onclick = () => focusKb();
 
   function chooser(){ racing = false; KG.levelMap({ emoji: '🏎️', title: 'Races', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
@@ -196,7 +229,7 @@
     KG.stat('level', 1); KG.stat('place', '–');
     const at = Math.min(KG.unlocked(), LEVELS.length - 1);
     KG.panel({ emoji: '🏎️', title: 'Typing Race', text: `Type fast and right to beat the other cars! ${LEVELS.length} races, from home row letters to whole sentences.`,
-      how: ['Type the letter that is lit up yellow.', 'Every right letter moves your car.', 'A wrong letter turns red. Type the right one to keep going.', 'Finish in the top 3 to open the next race.', ...(KG.isTouch ? ['On a phone or tablet, tap Show keyboard.'] : [])],
+      how: ['Type the letter that is lit up yellow.', 'Every right letter moves your car.', 'A wrong letter turns red. Type the right one to keep going.', 'The other cars race at your speed. Get faster and they will too!', ...(KG.isTouch ? ['If the keyboard goes away, tap the words to bring it back.'] : [])],
       best: KG.getBest('typing-race-wpm') ? `Fastest: ${KG.getBest('typing-race-wpm')} words a minute` : '',
       buttons: [{ label: at ? `Keep going: race ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All races', alt: true, onClick: chooser }] });
   }
