@@ -3,357 +3,565 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Dragon Drop — Free Drag and Drop Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="Feed a hungry little dragon by dragging snacks to it. A gentle mouse and touch game for young kids, from one big snack to a dragon that flies around.">
+<title>Dragon Drop — Free Drag Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="Press, hold and fly a hungry dragon through the walls to its snack. 15 levels with mazes, keys and moving walls, plus an endless mode. A free mouse and touch game for kids.">
 <link rel="canonical" href="https://jeremypringle.com/games/dragon-drop.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="kit.css?v=4">
 <style>
-  #stage{background:linear-gradient(#e7f5ff 0,#f4fbf1 62%,#dff2d8 100%)}
-  .hill{position:absolute;left:-10%;right:-10%;bottom:-18%;height:42%;border-radius:50%;background:#cfeac4;z-index:0}
-  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
-  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
-  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
-
-  .dragon{position:absolute;left:0;top:0;z-index:3;will-change:transform;pointer-events:none}
-  .dragon .body{width:100%;height:100%;display:flex;align-items:center;justify-content:center;line-height:1;
-    filter:drop-shadow(0 12px 14px rgba(0,80,0,.18));transition:transform .25s var(--spring)}
-  .dragon .body span{display:block;transform:scaleX(-1)}
-  .dragon.open .body{transform:scale(1.08) rotate(-4deg)}
-  .dragon.chomp .body{animation:chomp .5s var(--spring)}
-  .dragon.no .body{animation:nope .4s ease}
-  @keyframes chomp{30%{transform:scale(.9,1.1)}60%{transform:scale(1.12,.92)}}
-  @keyframes nope{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
-  .mouth{position:absolute;border-radius:50%;border:3px dashed rgba(255,149,0,.0);transition:border-color .2s,background .2s;z-index:2;pointer-events:none}
-  .mouth.hot{border-color:rgba(255,149,0,.75);background:rgba(255,204,0,.14)}
-  .mouth.glow{animation:glow .9s ease-out 3}
-  .belly{position:absolute;height:12px;border-radius:12px;background:rgba(255,255,255,.8);overflow:hidden;z-index:4;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-  .belly i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffcc00,#ff9500);border-radius:12px;transition:width .4s var(--ease)}
-  .bubble{position:absolute;z-index:5;background:#fff;border-radius:18px;padding:.5rem .8rem;font-size:1.5rem;line-height:1.2;box-shadow:0 8px 20px rgba(0,0,0,.08);
-    pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
-  .bubble::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
-  .bubble small{display:block;font-size:.75rem;font-weight:700;color:var(--text3);text-align:center}
-  .bubble .got{opacity:.25}
-
-  .item{position:absolute;left:0;top:0;width:calc(var(--s)*1px);height:calc(var(--s)*1px);cursor:grab;will-change:transform;z-index:5;touch-action:none}
-  .item .face{width:100%;height:100%;display:flex;align-items:center;justify-content:center;pointer-events:none;
-    transform:scale(var(--sc,1));transition:transform .25s var(--spring),opacity .3s;filter:drop-shadow(0 4px 5px rgba(0,0,0,.15));animation:pop .45s var(--spring) backwards}
-  .item .emo{font-size:calc(var(--s)*.72px);line-height:1}
-  .item .egg{width:62%;height:80%;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%)}
-  .item .egg::after{content:'';display:block;width:100%;height:100%;border-radius:inherit;background:radial-gradient(circle at 30% 65%,rgba(255,255,255,.35) 0 6%,transparent 7%),radial-gradient(circle at 65% 45%,rgba(255,255,255,.35) 0 5%,transparent 6%)}
-  .item.lift{z-index:12;cursor:grabbing}
-  .item.lift .face{transform:scale(1.18);filter:drop-shadow(0 18px 16px rgba(0,0,0,.24))}
-  .item.back{transition:transform .4s var(--ease)}
-  .item.snap{transition:transform .3s var(--spring)}
-  .item.eaten .face{transform:scale(0);opacity:0}
-  .item.done{cursor:default;z-index:4}
-  @keyframes pop{from{transform:scale(0)}}
-
-  .bin{position:absolute;border-radius:26px;border:3px solid;z-index:2;display:flex;align-items:flex-start;justify-content:center}
-  .bin .lab{margin-top:.35rem;font-weight:800;font-size:clamp(.85rem,2.6vw,1.05rem);display:flex;align-items:center;gap:.35rem;white-space:nowrap}
-  .bin .lab span{font-size:1.4em}
-  .bin.bump{animation:bump .42s var(--spring)}
-  .bin.nope{animation:nopeB .32s ease}
-  .bin.glow{animation:glow .9s ease-out 3}
-  @keyframes bump{40%{transform:scale(1.04)}}
-  @keyframes nopeB{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-  @keyframes glow{from{box-shadow:0 0 0 0 rgba(255,204,0,.75)}to{box-shadow:0 0 0 18px rgba(255,204,0,0)}}
-  .crumb{position:absolute;font-size:1.1rem;pointer-events:none;z-index:6;animation:crumb .7s ease-out forwards}
-  @keyframes crumb{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+  #stage{background:var(--bg)}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+  #cv.grab{cursor:grab}
+  #cv.held{cursor:grabbing}
+  .lvl-name{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Game area">
-  <div class="hill"></div>
-  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
-</main>
-<script src="kit.js?v=15"></script>
+<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
+<script src="kit.js?v=16"></script>
 <script>
 (function(){
-  const stage = document.getElementById('stage');
-  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
-  const FOOD = ['🍎', '🍌', '🍓', '🍇', '🍉', '🥕', '🍪', '🧁', '🍐', '🌽', '🍒', '🥐'];
-  const JUNK = ['🧦', '🪨', '👟', '🔧', '🧸', '📎', '🪣', '🧽'];
-  const EGGS = [
-    { key: 'red', word: 'Red', c: '#ff6b6b', ink: '#d63c3c' },
-    { key: 'blue', word: 'Blue', c: '#4dabf7', ink: '#1c7ed6' },
-    { key: 'purple', word: 'Purple', c: '#b197fc', ink: '#7950f2' }
-  ];
-  const LEVELS = [
-    { name: 'Feed the dragon', tip: 'Drag each snack to the dragon.', type: 'feed', n: 4, size: 104 },
-    { name: 'Snack or not?', tip: 'Snacks go to the dragon. Other things go in the basket.', type: 'junk', n: 6, size: 88 },
-    { name: 'Egg nests', tip: 'Put each egg in the nest with the same color.', type: 'eggs', n: 6, size: 82 },
-    { name: 'Dragon\'s order', tip: 'Give the dragon just what it asks for.', type: 'order', want: [3, 2], decoys: 3, size: 78 },
-    { name: 'Flying dragon', tip: 'The dragon is flying! Drop the snacks in as it goes by.', type: 'fly', n: 6, size: 82 },
-    { name: 'Big lunch', tip: 'Lots of snacks for a hungry dragon.', type: 'feed', n: 8, size: 80 },
-    { name: 'Messy cave', tip: 'The cave is messy! Snacks to the dragon, junk in the basket.', type: 'junk', n: 10, size: 70 },
-    { name: 'Lots of eggs', tip: 'More eggs to put in the right nests.', type: 'eggs', n: 9, size: 70 },
-    { name: 'Picky dragon', tip: 'The dragon wants three kinds of snacks. Read the order!', type: 'order', want: [2, 2, 2], decoys: 3, size: 70 },
-    { name: 'Faster flying', tip: 'The dragon flies faster now. Wait for it, then drop.', type: 'fly', n: 7, size: 74, speed: 1.35 },
-    { name: 'Tiny snacks', tip: 'Small snacks. Hold on tight!', type: 'feed', n: 10, size: 58 },
-    { name: 'Big order', tip: 'A big order with lots of extras around. Count carefully!', type: 'order', want: [3, 2, 2], decoys: 4, size: 62 },
-    { name: 'Junk storm', tip: 'So much junk! Only snacks for the dragon.', type: 'junk', n: 12, size: 62 },
-    { name: 'Egg rush', tip: 'Twelve eggs and three nests. You can do it!', type: 'eggs', n: 12, size: 60 },
-    { name: 'Dragon race', tip: 'The fastest flying dragon! Feed it as it zooms by.', type: 'fly', n: 8, size: 68, speed: 1.7 }
-  ];
-  const GROUPS = [{ name: 'Baby dragon', from: 0, to: 5 }, { name: 'Big dragon', from: 5, to: 10 }, { name: 'Dragon master', from: 10, to: 15 }];
+  const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+  const nameEl = document.getElementById('lvlName');
   const PAL = KG.equipped('dragon') || { icon: '🐲' };
-  const PRAISE = ['Yum!', 'Chomp!', 'Tasty!', 'Thank you!', 'More please!', 'Mmm!'];
+  const ME = PAL.icon;
+  const FOODS = ['🍓', '🍎', '🧁', '🍪', '🍉', '🌶️', '🍌', '🍩', '🍇', '🥕', '🍕', '🥨'];
+  const EMOJI_FONT = 'system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const THEMES = [
+    { top: '#eaf4ff', bot: '#f8fbff', wall: '#b8cce6', move: '#8fb0dd' },
+    { top: '#fbf3e8', bot: '#fffaf4', wall: '#dcc6ab', move: '#c9a77f' },
+    { top: '#fff0ea', bot: '#fff9f6', wall: '#f0b9a6', move: '#e6907a' }
+  ];
 
-  let level = 0, moves = 0, placed = 0, need = 0, playing = false, S = 80;
-  let items = [], bins = [], drag = null, dragon = null, order = null, flyT = 0, raf = 0, doneT = 0, hinted = false;
-  let W = 0, H = 0, wide = true;
+  /* Each level is a few stages. A stage is a recipe; its walls are built fresh
+     every time, so no two plays look the same. Sizes are in grid cells. */
+  const L = (name, th, per, stages) => ({ name, th, per, stages });
+  const LEVELS = [
+    L('Take off', 0, 40, [{ t: 'open' }, { t: 'open' }, { t: 'pillars', k: 2 }]),
+    L('Around the clouds', 0, 35, [{ t: 'pillars', k: 3 }, { t: 'zig', n: 1, gap: 3 }, { t: 'pillars', k: 4, gems: 2 }]),
+    L('Zig and zag', 0, 32, [{ t: 'zig', n: 2, gap: 3 }, { t: 'zig', n: 3, gap: 2.8, gems: 2 }, { t: 'zig', n: 3, gap: 2.6 }]),
+    L('Snack in a cup', 0, 32, [{ t: 'cup' }, { t: 'zig', n: 3, gap: 2.6 }, { t: 'cup', roof: true, gems: 2 }]),
+    L('Winding road', 0, 30, [{ t: 'road', s: 2.4 }, { t: 'zig', n: 4, gap: 2.4 }, { t: 'road', s: 2.3, gems: 2 }, { t: 'cup', roof: true }]),
+    L('Castle halls', 1, 28, [{ t: 'road', s: 2.1 }, { t: 'zig', n: 4, gap: 2.2, gems: 3 }, { t: 'cup', roof: true }, { t: 'road', s: 2 }]),
+    L('Little maze', 1, 32, [{ t: 'maze', s: 2.6 }, { t: 'maze', s: 2.5, gems: 2 }, { t: 'road', s: 1.9 }]),
+    L('Key and gate', 1, 32, [{ t: 'gate' }, { t: 'gate', gems: 2 }, { t: 'zig', n: 4, gap: 2 }]),
+    L('Narrow paths', 1, 28, [{ t: 'zig', n: 5, gap: 1.8 }, { t: 'road', s: 1.75 }, { t: 'maze', s: 2.2 }, { t: 'gate', hard: true }]),
+    L('Castle tour', 1, 27, [{ t: 'maze', s: 2.1 }, { t: 'road', s: 1.7, gems: 3 }, { t: 'gate', hard: true }, { t: 'zig', n: 5, gap: 1.8 }, { t: 'maze', s: 2 }]),
+    L('Sliding walls', 2, 30, [{ t: 'slide', n: 2, v: .7 }, { t: 'slide', n: 3, v: .8 }, { t: 'slide', n: 3, v: .9, gems: 2 }]),
+    L('Busy sky', 2, 30, [{ t: 'traffic', n: 3, v: .9 }, { t: 'traffic', n: 4, v: 1, gems: 2 }, { t: 'slide', n: 3, v: 1 }]),
+    L('Runaway snacks', 2, 30, [{ t: 'pillars', k: 4, run: .8 }, { t: 'traffic', n: 3, v: .8, run: .6 }, { t: 'zig', n: 3, gap: 2.6, run: .5 }]),
+    L('Volcano maze', 2, 29, [{ t: 'maze', s: 2 }, { t: 'gate', hard: true, gems: 2 }, { t: 'slide', n: 4, v: 1.1 }, { t: 'maze', s: 1.9, gems: 3 }]),
+    L('Dragon master', 2, 27, [{ t: 'road', s: 1.65 }, { t: 'traffic', n: 4, v: 1.2 }, { t: 'maze', s: 1.8 }, { t: 'slide', n: 4, v: 1.2, gems: 2 }, { t: 'gate', hard: true }, { t: 'pillars', k: 6, run: .9 }])
+  ];
+  const GROUPS = [{ name: 'Sky', from: 0, to: 5 }, { name: 'Castle', from: 5, to: 10 }, { name: 'Volcano', from: 10, to: 15 }];
+  const ENDLESS_AT = 5; // finish this many levels to open endless flight
+  const HINTS = ['Bump! Back to the start. Go slowly near the walls.', 'Oops! Stay in the middle of the path.', 'Try again. Slow and steady wins!'];
 
-  KG.mount({ title: 'Dragon Drop', game: 'dragon-drop', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
+  const SHORT = 8;     // cells across the short side of the screen
+  const HR = .3;       // the dragon's hit size (radius, in cells)
+  const EAT = .58, PICK = .5;
+  const TOP = 36, PAD = 12;
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const el = (cls, html, parent = stage) => { const d = document.createElement('div'); d.className = cls; if(html !== undefined) d.innerHTML = html; parent.appendChild(d); return d; };
-  function setPos(it, x, y){ it.x = x; it.y = y; it.el.style.transform = `translate(${x - S / 2}px,${y - S / 2}px)`; }
+  let W = 0, H = 0, dpr = 1, cell = 50, ox = 0, oy = 0, FW = SHORT, FH = 12, land = false, gridKey = '';
+  let C = SHORT, Rw = 12;
+  let walls = [], movers = [], gates = [], keyItem = null, gems = [], food = null, start = { x: 0, y: 0 }, foodEmoji = '🍓';
+  let dr = { x: 0, y: 0, vx: 0, tilt: 0 }, target = null, held = false, pid = null, back = null, chomp = 0, flash = 0;
+  let mode = 'idle', level = 0, stageI = 0, recipe = null, theme = THEMES[0], endless = false;
+  let score = 0, bumps = 0, stageBumps = 0, stageT0 = 0, clockOn = false, timeLeft = 0, meals = 0, hintI = 0;
+  const told = {};
+  const wallImg = document.createElement('canvas');
 
-  /* ---------- layout: dragon side and snack side ---------- */
-  function measure(){ W = stage.clientWidth; H = stage.clientHeight; wide = W > H * 1.05; }
-  function zones(){
-    // Snacks on the left (or bottom on a tall phone), dragon and nests on the right (or top).
-    const top = 70;
-    if(wide) return { items: { x: 20, y: top, w: W * .46 - 20, h: H - top - 20 }, side: { x: W * .5, y: top, w: W * .5 - 16, h: H - top - 16 } };
-    const split = top + (H - top) * .5;
-    return { items: { x: 14, y: split + 8, w: W - 28, h: H - split - 20 }, side: { x: 12, y: top, w: W - 24, h: split - top } };
+  KG.mount({ title: 'Dragon Drop', game: 'dragon-drop', onRestart: intro,
+    onPause: () => { if(mode === 'play'){ mode = 'pause'; release(); } },
+    onResume: () => { if(mode === 'pause') mode = 'play'; },
+    stats: [{ id: 'stage', label: 'Snack', value: '1/3' }, { id: 'time', label: 'Time', value: 0 }, { id: 'score', label: 'Score', value: 0 }] });
+
+  /* ---------- small helpers ---------- */
+  const R = KG.rand, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function rectAt(w, t){
+    if(!w.d) return w;
+    const s = .5 - .5 * Math.cos((t / w.per + w.ph) * Math.PI * 2);
+    return { x: w.x + w.d.x * s, y: w.y + w.d.y * s, w: w.w, h: w.h };
   }
-  function homeSpots(n, z){
-    const cols = Math.max(1, Math.round(Math.sqrt(n * z.w / z.h))), rows = Math.ceil(n / cols);
-    const cw = z.w / cols, rh = z.h / rows;
-    S = Math.round(clamp(Math.min(cw, rh) * .78, 48, LEVELS[level].size));
-    const spots = [];
-    for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++) spots.push({ x: z.x + cw * (c + .5) + KG.rand(-cw * .08, cw * .08), y: z.y + rh * (r + .5) + KG.rand(-rh * .08, rh * .08) });
-    return KG.shuffle(spots).slice(0, n);
+  function circleRect(p, r, w){
+    const cx = clamp(p.x, w.x, w.x + w.w), cy = clamp(p.y, w.y, w.y + w.h);
+    return (p.x - cx) ** 2 + (p.y - cy) ** 2 < r * r;
   }
-  function placeDragon(){
-    const z = zones().side, L = LEVELS[level];
-    let size = Math.min(z.w, z.h) * (L.type === 'feed' ? .75 : .62);
-    if(L.type === 'junk' || L.type === 'eggs') size = Math.min(z.w * .42, z.h * .62);
-    size = clamp(size, 90, 300);
-    let cx = z.x + z.w / 2, cy = z.y + z.h / 2 + 10;
-    if(L.type === 'junk'){ cx = z.x + z.w * .3; }
-    if(L.type === 'eggs'){ size = Math.min(size, z.h * .38); cy = z.y + size * .55; }
-    if(L.type === 'order'){ cy = z.y + z.h * .6; size = Math.min(size, z.h * .55); }
-    dragon.size = size; dragon.hx = cx; dragon.hy = cy;
-    dragon.el.style.width = dragon.el.style.height = size + 'px';
-    dragon.el.querySelector('.body').style.fontSize = (size * .86) + 'px';
-    moveDragon(cx, cy);
+  function blocked(p, r, t){
+    for(const w of walls) if(circleRect(p, r, w)) return true;
+    for(const w of movers) if(circleRect(p, r, rectAt(w, t))) return true;
+    for(const w of gates) if(!w.open && circleRect(p, r, w)) return true;
+    return false;
   }
-  function moveDragon(cx, cy){
-    dragon.x = cx; dragon.y = cy; const s = dragon.size;
-    dragon.el.style.transform = `translate(${cx - s / 2}px,${cy - s / 2}px)`;
-    const m = s * .62; dragon.mouth.style.width = dragon.mouth.style.height = m + 'px';
-    dragon.mouth.style.transform = `translate(${cx - m / 2}px,${cy - m / 2}px)`;
-    dragon.belly.style.width = s * .7 + 'px';
-    dragon.belly.style.transform = `translate(${cx - s * .35}px,${cy + s * .52}px)`;
-    if(order) order.bub.style.left = cx + 'px', order.bub.style.top = (cy - s * .5) + 'px';
-  }
-  function placeBins(){
-    const z = zones().side, L = LEVELS[level];
-    if(L.type === 'junk'){
-      const bw = Math.min(z.w * .4, 220), bh = Math.min(z.h * .5, 200);
-      setBin(bins[0], z.x + z.w * .78 - bw / 2, z.y + z.h / 2 - bh / 2 + 10, bw, bh);
+  // A spot is free if no wall comes near it, counting the whole path of a moving wall.
+  function free(p, r, avoid = []){
+    if(p.x < r || p.y < r || p.x > FW - r || p.y > FH - r) return false;
+    for(const w of walls.concat(gates)) if(circleRect(p, r, w)) return false;
+    for(const w of movers){
+      const sw = { x: Math.min(w.x, w.x + w.d.x), y: Math.min(w.y, w.y + w.d.y), w: w.w + Math.abs(w.d.x), h: w.h + Math.abs(w.d.y) };
+      if(circleRect(p, r, sw)) return false;
     }
-    if(L.type === 'eggs'){
-      const top = z.y + dragon.size * 1.15, h = Math.max(90, z.y + z.h - top), gap = 10, bw = (z.w - gap * 2) / 3;
-      bins.forEach((b, i) => setBin(b, z.x + i * (bw + gap), top, bw, h));
-    }
+    return avoid.every(q => dist(p, q) > (q.r || 1.2));
   }
-  function setBin(b, x, y, w, h){ b.rect = { x, y, w, h }; Object.assign(b.el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); b.placed.forEach((it, i) => binSpot(b, it, i)); }
-  function binSpot(b, it, i){
-    const r = b.rect, cols = Math.max(1, Math.floor(r.w / (S * .7))), row = Math.floor(i / cols), col = i % cols;
-    it.el.style.setProperty('--sc', .7);
-    setPos(it, r.x + (col + .5) * (r.w / cols), r.y + 38 + S * .35 + row * S * .62);
+  function spot(r, avoid){
+    for(let i = 0; i < 300; i++){
+      const q = toScreen({ x: R(r, C - r), y: R(r, Rw - r) });
+      if(free(q, r, avoid)) return q;
+    }
+    return null;
   }
 
-  /* ---------- build a level ---------- */
-  function clear(){
-    cancelAnimationFrame(raf); raf = 0; clearTimeout(doneT);
-    stage.querySelectorAll('.item,.bin,.dragon,.mouth,.belly,.bubble,.crumb').forEach(n => n.remove());
-    items = []; bins = []; drag = null; dragon = null; order = null; placed = 0; moves = 0; hinted = false;
-  }
-  function makeItem(kind, key, html, spot){
-    const it = { kind, key, x: 0, y: 0, hx: 0, hy: 0, misses: 0, done: false };
-    it.el = el('item', `<div class="face">${html}</div>`); it.el.style.setProperty('--s', S);
-    it.spot = spot; items.push(it);
-    it.el.addEventListener('pointerdown', e => down(e, it));
-    return it;
-  }
-  function startLevel(i){
-    clear(); measure(); level = i; playing = true;
-    const L = LEVELS[i];
-    KG.stat('level', i + 1); KG.stat('moves', 0);
-    nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = L.tip;
-    dragon = { el: el('dragon', `<div class="body"><span>${PAL.icon}</span></div>`), mouth: el('mouth'), belly: el('belly', '<i></i>') };
-    const z = zones();
-    const spots = homeSpots(L.n || L.want.reduce((a, b) => a + b, L.decoys), z.items);
-    let list = [];
-    if(L.type === 'feed' || L.type === 'fly') list = KG.shuffle(FOOD).slice(0, L.n).map(f => ({ kind: 'food', key: 'food', html: `<span class="emo">${f}</span>` }));
-    if(L.type === 'junk'){
-      bins = [{ key: 'junk', placed: [], el: el('bin', '<div class="lab"><span>🧺</span>Not a snack</div>') }];
-      bins[0].el.style.cssText += 'background:rgba(255,255,255,.7);border-color:#c9a26b;color:#8a6a3b';
-      const nf = Math.ceil(L.n / 2);
-      list = KG.shuffle([...KG.shuffle(FOOD).slice(0, nf).map(f => ({ kind: 'food', key: 'food', html: `<span class="emo">${f}</span>` })),
-        ...KG.shuffle(JUNK).slice(0, L.n - nf).map(f => ({ kind: 'junk', key: 'junk', html: `<span class="emo">${f}</span>` }))]);
-    }
-    if(L.type === 'eggs'){
-      bins = EGGS.map(c => { const b = { key: c.key, placed: [], el: el('bin', `<div class="lab"><span>🪺</span>${c.word}</div>`) }; b.el.style.cssText += `background:${c.c}22;border-color:${c.c};color:${c.ink}`; return b; });
-      list = KG.shuffle(EGGS.flatMap(c => Array(Math.ceil(L.n / EGGS.length)).fill(c))).slice(0, L.n).map(c => ({ kind: 'egg', key: c.key, html: `<span class="egg" style="background-color:${c.c}"></span>` }));
-    }
-    if(L.type === 'order'){
-      const kinds = KG.shuffle(FOOD).slice(0, L.want.length), decoys = KG.shuffle(FOOD.filter(f => !kinds.includes(f))).slice(0, L.decoys);
-      const want = {}; kinds.forEach((f, k) => want[f] = L.want[k]);
-      order = { want, got: {}, bub: el('bubble') };
-      list = KG.shuffle([...kinds.flatMap(f => Array(want[f]).fill(f)), ...decoys]).map(f => ({ kind: 'food', key: f, html: `<span class="emo">${f}</span>` }));
-      drawOrder();
-    }
-    need = L.type === 'order' ? L.want.reduce((a, b) => a + b, 0) : list.length;
-    list.forEach((d, k) => makeItem(d.kind, d.key, d.html, k));
-    layout(spots);
-    if(L.type === 'fly'){ flyT = 0; fly(); }
-    KG.toast(i === 0 ? (KG.isTouch ? `Press on a snack and slide it to the dragon ${PAL.icon}` : `Press on a snack, hold, and move it to the dragon ${PAL.icon}`) : L.tip);
-  }
-  function layout(spots){
-    measure();
-    const z = zones();
-    spots = spots || homeSpots(items.length, z.items);
-    items.forEach(it => { it.el.style.setProperty('--s', S); });
-    placeDragon(); placeBins();
-    items.forEach((it, k) => { if(it.done) return; const p = spots[k % spots.length]; it.hx = p.x; it.hy = p.y; it.el.classList.remove('back'); setPos(it, p.x, p.y); });
-    belly();
-  }
-  function drawOrder(){
-    order.bub.innerHTML = `<small>I want</small>${Object.entries(order.want).map(([f, n]) => Array.from({ length: n }, (_, i) => `<span class="${i < (order.got[f] || 0) ? 'got' : ''}">${f}</span>`).join('')).join(' ')}`;
-  }
-  function belly(){ if(dragon) dragon.belly.firstChild.style.width = Math.round(placed / need * 100) + '%'; }
-
-  /* ---------- the flying level ---------- */
-  function fly(){
-    const z = zones().side, s = dragon.size;
-    flyT += 1 / 60;
-    const ax = Math.max(0, z.w / 2 - s * .45), ay = Math.max(0, z.h / 2 - s * .45);
-    const sp = (.45 + placed * .04) * (LEVELS[level].speed || 1);
-    if(!drag || !playing) {}
-    moveDragon(z.x + z.w / 2 + Math.sin(flyT * sp) * ax, z.y + z.h / 2 + Math.sin(flyT * sp * 1.7) * ay * .8);
-    raf = requestAnimationFrame(fly);
+  /* ---------- stage building ----------
+     Recipes are built in a tall frame, C cells wide and Rw cells high, with the
+     start at the bottom and the snack near the top. On a wide screen the frame is
+     turned on its side, so the dragon flies from left to right instead. */
+  const toScreen = p => land ? { x: Rw - p.y, y: p.x } : { x: p.x, y: p.y };
+  function rectToScreen(r){
+    const o = land ? { x: Rw - (r.y + r.h), y: r.x, w: r.h, h: r.w } : { x: r.x, y: r.y, w: r.w, h: r.h };
+    if(r.d){ o.d = land ? { x: -r.d.y, y: r.d.x } : { x: r.d.x, y: r.d.y }; o.per = r.per; o.ph = r.ph; }
+    return o;
   }
 
-  /* ---------- pointer: press, hold, move, let go ---------- */
-  function stagePt(e){ const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  function down(e, it){
-    if(!playing || drag || it.done || KG.panelOpen()) return;
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    e.preventDefault();
-    try{ it.el.setPointerCapture(e.pointerId); }catch(_){}
-    if(it.el.classList.contains('back')){
-      const r = it.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-      it.el.classList.remove('back'); setPos(it, r.left - sr.left + r.width / 2, r.top - sr.top + r.height / 2);
-    }
-    const p = stagePt(e);
-    drag = { it, id: e.pointerId, ox: p.x - it.x, oy: p.y - it.y, sx: it.x, sy: it.y };
-    it.el.classList.add('lift'); if(it.kind !== 'egg') dragon.el.classList.add('open');
-    KG.tone(440, .08, 'triangle', .1, 0, 660);
+  function build(rec){
+    for(let i = 0; i < 15; i++){ if(tryBuild(rec)) return; }
+    tryBuild({ t: 'open' });
   }
-  window.addEventListener('pointermove', e => {
-    if(!drag || drag.id !== e.pointerId) return;
-    const p = stagePt(e), it = drag.it;
-    setPos(it, clamp(p.x - drag.ox, S * .3, W - S * .3), clamp(p.y - drag.oy, S * .3, H - S * .3));
-    dragon.mouth.classList.toggle('hot', it.kind !== 'egg' && overMouth(it));
+  function tryBuild(rec){
+    walls = []; movers = []; gates = []; keyItem = null; gems = [];
+    let st = { x: C / 2, y: Rw - 1 }, fd = { x: R(1.5, C - 1.5), y: 1.2 }, raw = [], mv = [], gt = [], key = null;
+    const th = .45;
+    if(rec.t === 'pillars'){
+      for(let k = 0, n = 0; k < rec.k && n < 400; n++){
+        const w = R(1, 2.2), h = R(.7, 1.3), p = { x: R(0, C - w), y: R(2.3, Rw - 2.6 - h), w, h };
+        if(raw.some(q => p.x < q.x + q.w + 1.3 && q.x < p.x + p.w + 1.3 && p.y < q.y + q.h + 1.3 && q.y < p.y + p.h + 1.3)) continue;
+        raw.push(p); k++;
+      }
+    } else if(rec.t === 'zig' || rec.t === 'slide'){
+      const n = Math.max(1, Math.min(rec.n, Math.floor((Rw - 3.6) / 1.8)));
+      const gap = rec.t === 'slide' ? 2.4 : rec.gap;
+      let left = Math.random() < .5;
+      for(let i = 0; i < n; i++){
+        const y = 2.1 + (i + .5) * (Rw - 4.2) / n - th / 2;
+        if(rec.t === 'slide') mv.push({ x: 0, y, w: C - gap, h: th, d: { x: gap, y: 0 }, per: 2 * gap / rec.v * 1.35, ph: Math.random() });
+        else raw.push(left ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
+        left = !left;
+      }
+    } else if(rec.t === 'traffic'){
+      const n = Math.max(1, Math.min(rec.n, Math.floor((Rw - 4) / 1.7)));
+      for(let i = 0; i < n; i++){
+        const y = 2.2 + (i + .5) * (Rw - 4.6) / n - .4, w = Math.min(2.4, C * .32);
+        mv.push({ x: 0, y, w, h: .8, d: { x: C - w, y: 0 }, per: 2 * (C - w) / rec.v, ph: Math.random() });
+      }
+    } else if(rec.t === 'cup' || rec.t === 'gate'){
+      const iw = 1.15, cx = clamp(C / 2 + R(-1.2, 1.2), iw + th + .9, C - iw - th - .9), cy = Math.max(iw + th + 1.9, Rw * .32);
+      fd = { x: cx, y: cy };
+      // A cup open at the top, then turned so the opening faces up, left or right.
+      let parts = [
+        { x: cx - iw - th, y: cy - iw, w: th, h: 2 * iw + th },
+        { x: cx + iw, y: cy - iw, w: th, h: 2 * iw + th },
+        { x: cx - iw - th, y: cy + iw, w: 2 * iw + 2 * th, h: th }
+      ];
+      let lid = { x: cx - iw - th, y: cy - iw - th, w: 2 * iw + 2 * th, h: th };
+      const turn = KG.pick([0, 0, 1, 3]);
+      const rot = r => { let o = r; for(let k = 0; k < turn; k++) o = { x: cx - (o.y + o.h - cy), y: cy + (o.x - cx), w: o.h, h: o.w }; return o; };
+      raw = parts.map(rot); lid = rot(lid);
+      if(rec.t === 'gate'){
+        gt.push(lid);
+        key = { x: R(1, C - 1), y: R(Rw * .6, Rw - 2.2) };
+        if(rec.hard){
+          const y = Rw * .55 - 1, gap = 2.2;
+          raw.push(Math.random() < .5 ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
+        }
+      } else if(rec.roof){
+        const span = 2 * iw + 2 * th + 2.2;
+        if(turn === 0) raw.push({ x: cx - span / 2, y: cy - iw - th - 1.6, w: span, h: th });
+        else raw.push({ x: cx - span / 2, y: cy + iw + th + 1.5, w: span, h: th });
+      }
+    } else if(rec.t === 'road' || rec.t === 'maze'){
+      const gc = Math.max(2, Math.round(C / rec.s)), gr = Math.max(3, Math.round(Rw / rec.s)), sx = C / gc, sy = Rw / gr;
+      const ctr = (c, r) => ({ x: (c + .5) * sx, y: (r + .5) * sy });
+      if(rec.t === 'road'){
+        // A winding road from the bottom row to the top row; everything else is wall.
+        const on = Array.from({ length: gr }, () => Array(gc).fill(false));
+        let cur = Math.floor(Math.random() * gc); const c0 = cur;
+        for(let r = gr - 1; r >= 0; r--){
+          let nc = cur;
+          if((gr - 1 - r) % 2 === 0 || gc === 2){
+            while(nc === cur) nc = Math.floor(Math.random() * gc);
+            if(gc > 3 && Math.abs(nc - cur) < 2 && Math.random() < .6) nc = cur < gc / 2 ? gc - 1 : 0;
+          }
+          for(let c = Math.min(cur, nc); c <= Math.max(cur, nc); c++) on[r][c] = true;
+          cur = nc;
+        }
+        st = ctr(c0, gr - 1); fd = ctr(cur, 0);
+        const rows = [];
+        for(let r = 0; r < gr; r++){
+          for(let c = 0; c < gc; c++){
+            if(on[r][c]) continue; let e = c; while(e + 1 < gc && !on[r][e + 1]) e++;
+            rows.push({ x: c * sx, y: r * sy, w: (e - c + 1) * sx, h: sy }); c = e;
+          }
+        }
+        rows.forEach(b => { const up = raw.find(a => Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.w - b.w) < 1e-6 && Math.abs(a.y + a.h - b.y) < 1e-6); if(up) up.h += b.h; else raw.push(b); });
+      } else {
+        const t = .3, seen = Array.from({ length: gr }, () => Array(gc).fill(false));
+        const right = Array.from({ length: gr }, () => Array(gc).fill(true)), down = Array.from({ length: gr }, () => Array(gc).fill(true));
+        const sc = Math.floor(Math.random() * gc), sr = gr - 1, stack = [[sc, sr]]; seen[sr][sc] = true;
+        while(stack.length){
+          const [c, r] = stack[stack.length - 1];
+          const nb = [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < gc && b < gr && !seen[b][a]);
+          if(!nb.length){ stack.pop(); continue; }
+          const [a, b] = KG.pick(nb); seen[b][a] = true;
+          if(a !== c) right[r][Math.min(a, c)] = false; else down[Math.min(b, r)][c] = false;
+          stack.push([a, b]);
+        }
+        // The snack goes at the far end of the maze from the start.
+        const far = Array.from({ length: gr }, () => Array(gc).fill(-1)), q = [[sc, sr]]; far[sr][sc] = 0; let best = [sc, sr];
+        while(q.length){
+          const [c, r] = q.shift();
+          if(far[r][c] > far[best[1]][best[0]]) best = [c, r];
+          const go = [];
+          if(c + 1 < gc && !right[r][c]) go.push([c + 1, r]);
+          if(c > 0 && !right[r][c - 1]) go.push([c - 1, r]);
+          if(r + 1 < gr && !down[r][c]) go.push([c, r + 1]);
+          if(r > 0 && !down[r - 1][c]) go.push([c, r - 1]);
+          go.forEach(([a, b]) => { if(far[b][a] < 0){ far[b][a] = far[r][c] + 1; q.push([a, b]); } });
+        }
+        for(let r = 0; r < gr; r++) for(let c = 0; c < gc; c++){
+          if(c + 1 < gc && right[r][c]) raw.push({ x: (c + 1) * sx - t / 2, y: r * sy - (r ? t / 2 : 0), w: t, h: sy + (r ? t / 2 : 0) + (r < gr - 1 ? t / 2 : 0) });
+          if(r + 1 < gr && down[r][c]) raw.push({ x: c * sx - (c ? t / 2 : 0), y: (r + 1) * sy - t / 2, w: sx + (c ? t / 2 : 0) + (c < gc - 1 ? t / 2 : 0), h: t });
+        }
+        st = ctr(sc, sr); fd = ctr(best[0], best[1]);
+      }
+    }
+
+    walls = raw.map(rectToScreen); movers = mv.map(rectToScreen); gates = gt.map(r => Object.assign(rectToScreen(r), { open: false, fade: 1 }));
+    start = toScreen(st); food = Object.assign(toScreen(fd), { vx: 0, vy: 0 });
+    if(!free(start, .42)) return false;
+    if(rec.t !== 'cup' && rec.t !== 'gate' && !free(food, .4)) return false;
+    if(key){
+      keyItem = toScreen(key);
+      if(!free(keyItem, .45, [{ x: start.x, y: start.y, r: 1 }])){ keyItem = spot(.45, [{ x: start.x, y: start.y, r: 1 }, { x: food.x, y: food.y, r: 2.5 }]); if(!keyItem) return false; }
+    }
+    if(rec.run){ const a = Math.random() * Math.PI * 2; food.vx = Math.cos(a) * rec.run; food.vy = Math.sin(a) * rec.run; }
+    for(let i = 0; i < (rec.gems || 0); i++){
+      const p = spot(.4, [start, food, keyItem, ...gems].filter(Boolean).map(q => ({ x: q.x, y: q.y, r: 1.2 })));
+      if(p) gems.push(Object.assign(p, { got: false, b: Math.random() * 6 }));
+    }
+    return true;
+  }
+
+  /* ---------- screen fitting ---------- */
+  function fit(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth; H = stage.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const fw = W - PAD * 2, fh = H - TOP - PAD;
+    land = fw > fh * 1.15;
+    const sh = land ? fh : fw, lg = land ? fw : fh;
+    cell = sh / SHORT;
+    if(lg / cell < 9) cell = lg / 9;
+    C = SHORT; Rw = Math.max(9, Math.floor(lg / cell));
+    FW = land ? Rw : C; FH = land ? C : Rw;
+    ox = (W - FW * cell) / 2; oy = TOP + (H - TOP - PAD - FH * cell) / 2;
+    const k = land + ':' + Rw, changed = k !== gridKey; gridKey = k;
+    return changed;
+  }
+  function onResize(){
+    const changed = fit();
+    if(changed && recipe){ release(); build(recipe); dr.x = start.x; dr.y = start.y; back = null; }
+    paintWalls();
+  }
+
+  // Still walls are painted once into their own picture: one shape with softly rounded corners.
+  function paintWalls(){
+    wallImg.width = W * dpr; wallImg.height = H * dpr;
+    const c = wallImg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const k = Math.min(6, cell * .09), path = new Path2D();
+    walls.forEach(w => { const x = ox + w.x * cell, y = oy + w.y * cell; path.rect(x + k, y + k, Math.max(.1, w.w * cell - 2 * k), Math.max(.1, w.h * cell - 2 * k)); });
+    c.fillStyle = c.strokeStyle = theme.wall; c.lineWidth = 2 * k; c.lineJoin = 'round';
+    c.fill(path); c.stroke(path);
+  }
+
+  /* ---------- drawing ---------- */
+  function rr(x, y, w, h, r){ g.beginPath(); if(g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+  function emoji(ch, x, y, size){ g.font = `${size}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, x, y); }
+  const px = p => ({ x: ox + p.x * cell, y: oy + p.y * cell });
+
+  function draw(now, t){
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const fx = ox, fy = oy, fw = FW * cell, fh = FH * cell;
+    const grd = g.createLinearGradient(0, fy, 0, fy + fh); grd.addColorStop(0, theme.top); grd.addColorStop(1, theme.bot);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.07)'; g.shadowBlur = 18; g.shadowOffsetY = 4;
+    rr(fx, fy, fw, fh, 18); g.fillStyle = grd; g.fill(); g.restore();
+    g.save(); rr(fx, fy, fw, fh, 18); g.clip();
+
+    // the start spot
+    const sp = px(start);
+    g.beginPath(); g.arc(sp.x, sp.y, cell * .48, 0, 7); g.fillStyle = 'rgba(0,113,227,.07)'; g.fill();
+    g.setLineDash([4, 5]); g.strokeStyle = 'rgba(0,113,227,.25)'; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+
+    // walls
+    g.save(); g.shadowColor = 'rgba(40,50,80,.16)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
+    g.drawImage(wallImg, 0, 0, W, H);
+    movers.forEach(w => { const r = rectAt(w, t), p = px(r); rr(p.x, p.y, r.w * cell, r.h * cell, Math.min(8, cell * .14)); g.fillStyle = theme.move; g.fill(); });
+    g.restore();
+    gates.forEach(w => {
+      if(w.open) w.fade = Math.max(0, w.fade - .05);
+      if(w.fade <= 0) return;
+      const p = px(w); g.save(); g.globalAlpha = w.fade;
+      rr(p.x, p.y, w.w * cell, w.h * cell, Math.min(8, cell * .14)); g.fillStyle = '#ffd66b'; g.fill();
+      g.strokeStyle = '#e8b730'; g.lineWidth = 1.5; g.stroke();
+      emoji('🔒', p.x + w.w * cell / 2, p.y + w.h * cell / 2, Math.min(w.w, w.h) * cell * .8);
+      g.restore();
+    });
+
+    // key, gems and the snack
+    if(keyItem && !keyItem.got){
+      const p = px(keyItem);
+      g.beginPath(); g.arc(p.x, p.y, cell * (.42 + .05 * Math.sin(now / 250)), 0, 7); g.fillStyle = 'rgba(255,204,0,.28)'; g.fill();
+      emoji('🗝️', p.x, p.y + Math.sin(now / 300) * cell * .06, cell * .58);
+    }
+    gems.forEach(gm => { if(!gm.got){ const p = px(gm); emoji('💎', p.x, p.y + Math.sin(now / 350 + gm.b) * cell * .05, cell * .42); } });
+    if(food){
+      const p = px(food), pulse = .5 + .5 * Math.sin(now / 260), locked = gates.some(w => !w.open);
+      g.beginPath(); g.arc(p.x, p.y, cell * (.46 + .06 * pulse), 0, 7); g.fillStyle = locked ? 'rgba(0,0,0,.04)' : `rgba(52,199,89,${.12 + .1 * pulse})`; g.fill();
+      const sz = cell * .62 * (mode === 'eat' ? Math.max(0, 1 - chomp * 1.8) : 1);
+      if(sz > 1) emoji(foodEmoji, p.x, p.y + Math.sin(now / 400) * cell * .05, sz);
+    }
+
+    // the dragon
+    const d = px(dr), size = cell * .8 * (held ? 1.12 : 1) * (mode === 'eat' ? 1 + .25 * Math.sin(chomp * Math.PI) : 1);
+    if(!held && mode === 'play' && !back){
+      const a = .5 + .5 * Math.sin(now / 300);
+      g.beginPath(); g.arc(d.x, d.y, cell * (.5 + .08 * a), 0, 7); g.strokeStyle = `rgba(0,113,227,${.25 + .35 * a})`; g.lineWidth = 3; g.stroke();
+    }
+    if(flash > 0){ g.beginPath(); g.arc(d.x, d.y, cell * (.5 + (1 - flash) * .5), 0, 7); g.strokeStyle = `rgba(255,59,48,${flash})`; g.lineWidth = 4; g.stroke(); }
+    g.save(); g.translate(d.x, d.y + Math.sin(now / 160) * cell * .03); g.rotate(dr.tilt);
+    g.shadowColor = 'rgba(0,0,0,.2)'; g.shadowBlur = held ? 16 : 8; g.shadowOffsetY = held ? 10 : 4;
+    emoji(ME, 0, 0, size); g.restore();
+    // the points multiplier rides above the dragon
+    if((mode === 'play' || mode === 'pause') && !back){
+      const m = mult(now), tx = `×${m}`;
+      g.font = `800 ${Math.max(11, cell * .24)}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = g.measureText(tx).width + 14, hh = Math.max(18, cell * .34), bx = d.x - w / 2, by = d.y - cell * .78 - hh / 2;
+      rr(bx, by, w, hh, hh / 2); g.fillStyle = m >= 4 ? '#0071e3' : m >= 2 ? '#ff9500' : '#8e8e93'; g.fill();
+      g.fillStyle = '#fff'; g.fillText(tx, d.x, by + hh / 2 + .5);
+    }
+    g.restore();
+  }
+
+  /* ---------- play ---------- */
+  function mult(now){ return clamp(5 - Math.floor((now - stageT0) / 3000) - stageBumps, 1, 5); }
+  function release(){ held = false; target = null; if(pid !== null){ const p = pid; pid = null; try{ cv.releasePointerCapture(p); }catch(e){} } cv.classList.remove('held'); }
+  function toCell(e){ const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / cell, y: (e.clientY - r.top - oy) / cell }; }
+  function startClock(){ if(!clockOn){ clockOn = true; if(!endless) stageT0 = performance.now(); } }
+
+  cv.addEventListener('pointerdown', e => {
+    if(mode !== 'play' || back || KG.panelOpen()) return;
+    const p = toCell(e);
+    if(dist(p, dr) > Math.max(PICK + .3, 36 / cell)){ KG.toast(`Press and hold on the ${ME}`); return; }
+    held = true; pid = e.pointerId; try{ cv.setPointerCapture(pid); }catch(err){} cv.classList.add('held');
+    target = { x: p.x, y: p.y, dx: dr.x - p.x, dy: dr.y - p.y };
+    startClock(); KG.sfx('tick'); e.preventDefault();
   });
-  window.addEventListener('pointerup', e => { if(drag && drag.id === e.pointerId) up(false); });
-  window.addEventListener('pointercancel', e => { if(drag && drag.id === e.pointerId) up(true); });
-  window.addEventListener('blur', () => { if(drag) up(true); });
-  function overMouth(it){ return Math.hypot(it.x - dragon.x, it.y - dragon.y) < dragon.size * .42; }
-  function overBin(it){ const m = 14; return bins.find(b => it.x > b.rect.x - m && it.x < b.rect.x + b.rect.w + m && it.y > b.rect.y - m && it.y < b.rect.y + b.rect.h + m); }
-  function sendHome(it){ it.el.classList.add('back'); setPos(it, it.hx, it.hy); }
-  function flash(n, cls, ms){ n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); setTimeout(() => n.classList.remove(cls), ms); }
-  function up(cancelled){
-    const d = drag, it = d.it; drag = null;
-    it.el.classList.remove('lift'); dragon.el.classList.remove('open'); dragon.mouth.classList.remove('hot');
-    if(!playing) return;
-    if(cancelled || Math.hypot(it.x - d.sx, it.y - d.sy) < 10){ sendHome(it); return; }
-    const L = LEVELS[level], b = overBin(it), m = overMouth(it);
-    if(!b && !m){ sendHome(it); return; }
-    moves++; KG.stat('moves', moves);
-    if(m && !b){
-      if(it.kind === 'food' && (L.type !== 'order' || (order.got[it.key] || 0) < (order.want[it.key] || 0))) return eat(it);
-      return wrong(it, null, it.kind === 'egg' ? 'The egg goes in a nest!' : it.kind === 'junk' ? 'Yuck! That is not a snack.' : 'That is not on my list!');
-    }
-    if(b){
-      if(b.key === it.key || (b.key === 'junk' && it.kind === 'junk')) return toBin(it, b);
-      return wrong(it, b, L.type === 'eggs' ? 'Look at the color of the egg.' : 'That is a snack! Give it to the dragon.');
-    }
-  }
-  function eat(it){
-    it.done = true; placed++; KG.track('feeds', 1);
-    it.el.classList.add('done', 'snap', 'eaten'); setPos(it, dragon.x, dragon.y);
-    setTimeout(() => it.el.remove(), 350);
-    flash(dragon.el, 'chomp', 520);
-    KG.tone(300, .08, 'square', .06); KG.tone(220, .1, 'square', .06, .09); KG.sfx('good');
-    for(let k = 0; k < 6; k++){ const c = el('crumb', '✨'); c.style.left = dragon.x + 'px'; c.style.top = dragon.y + 'px'; c.style.setProperty('--dx', KG.rand(-60, 60) + 'px'); c.style.setProperty('--dy', KG.rand(-70, 10) + 'px'); setTimeout(() => c.remove(), 750); }
-    KG.float(dragon.x, dragon.y - dragon.size * .55, KG.pick(PRAISE), '#ff9500');
-    if(order){ order.got[it.key] = (order.got[it.key] || 0) + 1; drawOrder(); }
-    check();
-  }
-  function toBin(it, b){
-    it.done = true; placed++; b.placed.push(it);
-    it.el.classList.remove('back'); it.el.classList.add('done', 'snap');
-    binSpot(b, it, b.placed.length - 1); flash(b.el, 'bump', 450); KG.sfx('drop');
-    KG.float(it.x, it.y - S * .5, KG.pick(['Yes!', 'Nice!', 'Great!']));
-    check();
-  }
-  function wrong(it, b, why){
-    it.misses++; KG.sfx('bad');
-    if(b) flash(b.el, 'nope', 340); else flash(dragon.el, 'no', 420);
-    KG.toast(why); sendHome(it);
-    if(it.misses >= 2){
-      const L = LEVELS[level];
-      const good = it.kind === 'food' && L.type !== 'junk' ? dragon.mouth : it.kind === 'food' ? dragon.mouth : (bins.find(x => x.key === it.key || (x.key === 'junk' && it.kind === 'junk')) || {}).el;
-      if(good){ flash(good, 'glow', 2700); if(!hinted){ hinted = true; setTimeout(() => KG.toast('Look for the glowing spot ✨'), 1700); } }
-    }
-  }
-  function check(){ belly(); if(placed >= need){ playing = false; doneT = setTimeout(levelDone, 750); } }
+  cv.addEventListener('pointermove', e => {
+    if(held && e.pointerId === pid){ const p = toCell(e); target.x = p.x; target.y = p.y; }
+    else if(mode === 'play' && !KG.isTouch){ cv.classList.toggle('grab', dist(toCell(e), dr) < PICK + .3); }
+  });
+  const up = e => { if(e.pointerId === pid) release(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
 
-  /* ---------- panels ---------- */
-  function levelDone(){
-    cancelAnimationFrame(raf); raf = 0;
-    const extra = moves - need, stars = extra <= 0 ? 3 : extra <= Math.ceil(need / 3) ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 2 + need * 2, `level ${level + 1}`);
-    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    const sline = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-    if(level === LEVELS.length - 1){
-      KG.sfx('win'); KG.confetti(); KG.badge('dragon-done'); KG.xp(40, 'every level');
-      KG.panel({ emoji: PAL.icon, wait: 1500, title: 'You are a dragon master!', text: `${sline}<br>You fed the dragon, cleaned the cave, saved every egg and caught the fastest flying dragon. Amazing dragging!`,
-        buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Race again', alt: true, onClick: () => startLevel(level) }], best: `${totalStars()} of ${LEVELS.length * 3} stars` });
-      return;
+  // Arrow keys fly the dragon too.
+  const keys = {};
+  addEventListener('keydown', e => { if(e.key.startsWith('Arrow') && mode === 'play' && !KG.panelOpen()){ keys[e.key] = true; e.preventDefault(); startClock(); } });
+  addEventListener('keyup', e => { delete keys[e.key]; });
+  addEventListener('blur', () => { for(const k in keys) delete keys[k]; release(); });
+
+  // Move in small steps, so a fast swipe can't jump over a wall.
+  function moveTo(nx, ny, t){
+    nx = clamp(nx, HR, FW - HR); ny = clamp(ny, HR, FH - HR);
+    const ax = dr.x, ay = dr.y, dx = nx - ax, dy = ny - ay, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / .08));
+    for(let i = 1; i <= n; i++){
+      const p = { x: ax + dx * i / n, y: ay + dy * i / n };
+      if(blocked(p, HR, t)){ bump(p); return; }
+      dr.x = p.x; dr.y = p.y;
+      pickups(p);
+      if(mode !== 'play') return;
     }
-    KG.sfx('win'); KG.confetti(50);
-    KG.panel({ emoji: stars === 3 ? '🌟' : '🎉', wait: 1000, title: `Level ${level + 1} done!`,
-      text: `${sline}<br>${moves} moves for ${need} things.${stars < 3 ? ' Try it with no wrong drops for 3 stars.' : ' Perfect, no wrong drops!'} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    dr.vx = dx;
   }
-  const totalStars = () => LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-  function chooser(){ clear(); KG.levelMap({ emoji: PAL.icon, title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function pickups(p){
+    if(keyItem && !keyItem.got && dist(p, keyItem) < PICK){
+      keyItem.got = true; gates.forEach(w => w.open = true); KG.sfx('good');
+      const q = px(keyItem); KG.float(q.x, q.y - cell * .4, 'Gate open!', 'var(--orange)');
+    }
+    gems.forEach(gm => { if(!gm.got && dist(p, gm) < PICK){ gm.got = true; score += 5; KG.stat('score', score); KG.sfx('pop'); const q = px(gm); KG.float(q.x, q.y - cell * .3, '+5', 'var(--blue)'); } });
+    if(food && !gates.some(w => !w.open) && dist(p, food) < EAT) eat();
+  }
+  function bump(p){
+    bumps++; stageBumps++; release(); flash = 1;
+    KG.tone(250, .22, 'sine', .12, 0, 170); if(navigator.vibrate) navigator.vibrate(50);
+    const q = px(p); KG.float(q.x, q.y - cell * .5, 'Bump!', 'var(--red)');
+    if(endless) timeLeft = Math.max(0, timeLeft - 2);
+    if(bumps === 1 || bumps % 3 === 0) KG.toast(HINTS[hintI++ % HINTS.length]);
+    back = { fx: p.x, fy: p.y, t0: performance.now() };
+  }
+  function eat(){
+    release(); mode = 'eat'; chomp = 0; meals++;
+    const m = mult(performance.now()), pts = 10 * m;
+    score += pts; KG.stat('score', score); KG.track('feeds', 1);
+    if(endless) timeLeft += 5;
+    KG.sfx('drop'); setTimeout(() => KG.sfx('good'), 180);
+    const q = px(food); KG.float(q.x, q.y - cell * .6, m > 1 ? `+${pts} (×${m})` : `+${pts}`, 'var(--green)');
+  }
+
+  let lastT = 0;
+  function loop(now){
+    const dt = Math.min(.05, (now - (lastT || now)) / 1000); lastT = now;
+    const t = now / 1000;
+    if(mode === 'play'){
+      if(clockOn && !KG.panelOpen()){
+        timeLeft -= dt; KG.stat('time', Math.max(0, Math.ceil(timeLeft)));
+        if(timeLeft <= 0) timeUp();
+      }
+      if(mode === 'play'){
+        if(back){
+          const k = Math.min(1, (now - back.t0) / 450), e = 1 - (1 - k) ** 3;
+          dr.x = back.fx + (start.x - back.fx) * e; dr.y = back.fy + (start.y - back.fy) * e;
+          if(k >= 1) back = null;
+        } else if(held && target) moveTo(target.x + target.dx, target.y + target.dy, t);
+        else {
+          const ax = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ay = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
+          if(ax || ay) moveTo(dr.x + ax * 4 * dt, dr.y + ay * 4 * dt, t);
+          else if(blocked(dr, HR, t)) bump({ x: dr.x, y: dr.y }); // a moving wall ran into the dragon
+        }
+        if(held && !back && blocked(dr, HR, t)) bump({ x: dr.x, y: dr.y });
+      }
+      // runaway snacks wander and bounce off the walls
+      if(mode === 'play' && food && (food.vx || food.vy)){
+        const nx = { x: food.x + food.vx * dt, y: food.y };
+        if(blocked(nx, .32, t) || nx.x < .4 || nx.x > FW - .4) food.vx *= -1; else food.x = nx.x;
+        const ny = { x: food.x, y: food.y + food.vy * dt };
+        if(blocked(ny, .32, t) || ny.y < .4 || ny.y > FH - .4) food.vy *= -1; else food.y = ny.y;
+      }
+    } else if(mode === 'eat'){
+      chomp += dt / .7;
+      if(chomp >= 1){ mode = 'play'; nextStage(); }
+    }
+    dr.tilt += (clamp(dr.vx * 2, -.35, .35) - dr.tilt) * .15; dr.vx *= .8;
+    flash = Math.max(0, flash - dt * 2.5);
+    if(W) draw(now, t);
+    requestAnimationFrame(loop);
+  }
+
+  function beginStage(){
+    recipe = endless ? endlessRecipe() : LEVELS[level].stages[stageI];
+    theme = THEMES[endless ? Math.min(2, Math.floor(meals / 6)) : LEVELS[level].th];
+    foodEmoji = KG.pick(FOODS);
+    build(recipe); paintWalls();
+    dr.x = start.x; dr.y = start.y; dr.vx = 0; dr.tilt = 0; back = null; release();
+    stageBumps = 0; stageT0 = performance.now();
+    KG.stat('stage', endless ? meals + 1 : `${stageI + 1}/${LEVELS[level].stages.length}`);
+    const say = (k, s) => { if(!told[k]){ told[k] = true; KG.toast(s); return true; } return false; };
+    if(recipe.t === 'gate') say('gate', 'Get the 🗝️ first to open the gate');
+    else if(recipe.run) say('run', `The snack is running away! Catch it`);
+    else if(recipe.t === 'slide' || recipe.t === 'traffic') say('move', 'These walls move. Wait for a gap!');
+    else if(recipe.gems) say('gem', 'Grab the 💎 for extra points');
+  }
+  function nextStage(){
+    if(endless){ beginStage(); return; }
+    stageI++;
+    if(stageI >= LEVELS[level].stages.length){ levelDone(); return; }
+    beginStage();
+  }
+
+  function startLevel(i){
+    endless = false; level = i; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false;
+    timeLeft = LEVELS[i].per * LEVELS[i].stages.length;
+    KG.stat('score', 0); KG.stat('time', Math.ceil(timeLeft));
+    nameEl.textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
+    mode = 'play'; beginStage();
+    if(i === 0) KG.toast(`Press and hold on the ${ME}, then fly to the snack`);
+  }
+  function levelDone(){
+    mode = 'idle'; clockOn = false; release();
+    const left = Math.max(0, Math.floor(timeLeft)); score += left; KG.stat('score', score);
+    const stars = bumps === 0 ? 3 : bumps <= 2 ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + level * 4, `level ${level + 1}`);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    const b = KG.best('dd-score' + level, score);
+    KG.sfx('win'); if(stars === 3) KG.confetti(80);
+    if(level === LEVELS.length - 1){ finish(b); return; }
+    const note = bumps === 0 ? 'No bumps at all!' : `You bumped ${bumps} time${bumps > 1 ? 's' : ''}. Bump ${stars === 1 ? '2 times or less' : 'zero times'} for ${stars + 1} stars.`;
+    const opened = level + 1 === ENDLESS_AT ? '<br><b>Endless flight is open!</b> It is on the start screen.' : '';
+    KG.panel({ emoji: foodEmoji, wait: 1000, title: `Level ${level + 1} done!`,
+      text: `${'⭐'.repeat(stars)}<br>Score ${score}, with ${left} seconds to spare. ${note}${opened}`,
+      best: b.isNew ? '🏅 New best score for this level!' : `Best score here: ${b.best}`,
+      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function finish(b){
+    KG.confetti(); KG.badge('dragon-done'); KG.xp(40, 'every level');
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You beat all ${LEVELS.length} levels!`, text: `Score ${score}. You're a real dragon pilot! Every level is built new each time, so play again for 3 stars, or try endless flight.`,
+      best: b.isNew ? '🏅 New best score!' : `Best score: ${b.best}`,
+      buttons: [{ label: 'Endless flight', onClick: startEndless }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function timeUp(){
+    mode = 'idle'; clockOn = false; release(); KG.sfx('lose');
+    if(endless){ endlessOver(); return; }
+    KG.panel({ emoji: '⏰', wait: 900, title: "Time's up!", text: `You found ${stageI} of ${LEVELS[level].stages.length} snacks. Try again. You'll be faster this time!`,
+      buttons: [{ label: 'Try again', onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+
+  /* ---------- endless flight: keep going until the clock runs out ---------- */
+  const POOL = [{ t: 'zig', n: 3, gap: 2.6 }, { t: 'pillars', k: 4 }, { t: 'cup', roof: true }, { t: 'road', s: 2.1 }, { t: 'zig', n: 4, gap: 2.2 }, { t: 'maze', s: 2.3 }, { t: 'gate' },
+    { t: 'slide', n: 3, v: .9 }, { t: 'traffic', n: 3, v: .9 }, { t: 'road', s: 1.8 }, { t: 'maze', s: 2 }, { t: 'traffic', n: 4, v: 1.1 }, { t: 'pillars', k: 5, run: .8 }, { t: 'gate', hard: true }];
+  function endlessRecipe(){
+    const r = Object.assign({}, POOL[Math.floor(Math.random() * Math.min(POOL.length, 4 + meals))]);
+    if(Math.random() < .35) r.gems = 2;
+    return r;
+  }
+  function startEndless(){
+    endless = true; level = 0; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false; timeLeft = 45;
+    KG.stat('score', 0); KG.stat('time', 45); nameEl.textContent = 'Endless flight';
+    mode = 'play'; beginStage();
+    KG.toast('Each snack adds 5 seconds. Bumps take 2 away.');
+  }
+  function endlessOver(){
+    const b = KG.best('dd-endless', score);
+    KG.xp(Math.min(60, meals * 3), 'endless flight');
+    if(b.isNew) KG.confetti();
+    KG.panel({ emoji: ME, wait: 1000, title: `${meals} snack${meals === 1 ? '' : 's'}!`, text: `Endless flight score: ${score}.`,
+      best: b.isNew ? '🏅 New best score!' : `Best score: ${b.best ?? score}`,
+      buttons: [{ label: 'Fly again', onClick: startEndless }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+
+  function chooser(){
+    mode = 'idle'; release();
+    KG.levelMap({ emoji: '🗺️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+  }
   function intro(){
-    clear(); playing = false; nameEl.textContent = ''; tipEl.textContent = '';
-    KG.stat('level', 1); KG.stat('moves', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: PAL.icon, title: 'Dragon Drop', text: `A little dragon is hungry! Drag snacks to it. ${LEVELS.length} levels, from one big dragon to a dragon race.`,
-      how: [KG.isTouch ? 'Put your finger on a snack and keep it pressed.' : 'Move the arrow onto a snack. Press the button and keep holding it.',
-        KG.isTouch ? 'Slide it to the dragon\'s mouth.' : 'Move it to the dragon\'s mouth.', 'Let go to feed the dragon!'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
-      best: totalStars() ? `${totalStars()} of ${LEVELS.length * 3} stars so far` : '' });
+    mode = 'idle'; endless = false; clockOn = false; release(); nameEl.textContent = '';
+    level = 0; stageI = 0; recipe = { t: 'open' }; theme = THEMES[0]; foodEmoji = '🍓';
+    build(recipe); paintWalls(); dr.x = start.x; dr.y = start.y;
+    KG.stat('stage', '1/3'); KG.stat('time', LEVELS[0].per * 3); KG.stat('score', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), open = KG.unlocked() >= ENDLESS_AT;
+    const btns = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }];
+    if(open) btns.push({ label: 'Endless flight', alt: true, onClick: startEndless });
+    const eb = KG.getBest('dd-endless');
+    KG.panel({ emoji: ME, title: 'Dragon Drop', text: `Fly the hungry dragon to its snack without touching the walls. ${LEVELS.length} levels: open sky, castle mazes and moving walls.`,
+      how: [KG.isTouch ? `Put your finger on the ${ME} and keep it pressed.` : `Move the arrow onto the ${ME} and hold the button down.`,
+        'Slide to fly the dragon to the snack.',
+        'Touch a wall and the dragon goes back to the start.',
+        'Eat fast for more points: the ×5 shrinks as time goes by.'],
+      best: open ? (eb ? `Endless flight best: ${eb}` : 'Endless flight is open!') : `Finish ${ENDLESS_AT} levels to open endless flight.`,
+      buttons: btns });
   }
-  const oldSave = KG.store.get('dragon:save', null);
-  if(oldSave){ KG.unlock(oldSave.unlocked || 0); localStorage.removeItem('kg:dragon:save'); }
-  let rt;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(dragon && !drag) layout(); }, 120); });
-  stage.addEventListener('contextmenu', e => e.preventDefault());
-  intro();
+
+  addEventListener('resize', onResize);
+  fit(); intro(); requestAnimationFrame(loop);
 })();
 </script>
 </body>

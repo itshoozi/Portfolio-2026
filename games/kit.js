@@ -77,7 +77,51 @@
     // Unlock audio on the first touch or key press (browsers block sound before that).
     const unlock = () => { ac(); removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock); };
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+    breakWatch(opts);
   };
+
+  /* ---------- break reminder ----------
+     Counts active play across all the games on this device. After 30 minutes it
+     suggests a break, then again every 15 minutes if they keep playing. A gap of
+     20 minutes or more away from the games starts a fresh count. */
+  const BREAK_AT = 30 * 60e3, BREAK_AGAIN = 15 * 60e3, BREAK_GAP = 20 * 60e3;
+  function breakWatch(opts){
+    let lastInput = Date.now(), lastTick = Date.now();
+    const mark = () => { lastInput = Date.now(); };
+    ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'].forEach(e => addEventListener(e, mark, { passive: true }));
+    const read = () => store.get('play', { t: 0, at: 0, next: BREAK_AT });
+    let p = read();
+    if(Date.now() - p.at > BREAK_GAP){ p = { t: 0, at: Date.now(), next: BREAK_AT }; store.set('play', p); }
+    setInterval(() => {
+      const now = Date.now(), dt = Math.min(now - lastTick, 15e3); lastTick = now;
+      if(document.hidden || now - lastInput > 60e3) return;
+      p = read();
+      if(now - p.at > BREAK_GAP) p = { t: 0, at: now, next: BREAK_AT };
+      p.t += dt; p.at = now; store.set('play', p);
+      if(p.t >= p.next && !KG.panelOpen()) askBreak(opts, p);
+    }, 5e3);
+  }
+  function askBreak(opts, p){
+    p.next = p.t + BREAK_AGAIN; store.set('play', p);
+    if(opts.onPause) opts.onPause();
+    const paused = KG.panelOpen() ? current : null; // the game's own pause panel, if it showed one
+    const resume = () => { if(paused) KG.panel(paused); else if(opts.onResume) opts.onResume(); };
+    const mins = Math.round(p.t / 60e3);
+    KG.sfx('good');
+    KG.panel({ emoji: '🧃', title: 'Time for a break?', wait: 1200,
+      text: `You've been playing for ${mins} minutes. Great job! Your eyes and hands like a rest too.`,
+      how: ['Stand up and stretch high', 'Get a drink of water', 'Look at something far away'],
+      best: 'Your stars and coins are saved on this device.',
+      buttons: [
+        { label: 'Take a break', onClick: () => {
+          store.set('play', { t: 0, at: Date.now(), next: BREAK_AT });
+          KG.panel({ emoji: '😴', title: 'See you soon!', wait: 600, text: 'Everything is saved. Come back any time and pick up where you left off.',
+            buttons: [{ label: 'Back to Teach Kids', onClick: () => { location.href = $('.kg-back') ? $('.kg-back').href : '../teach-kids-code.html'; } },
+              { label: 'Keep playing', alt: true, onClick: resume }] });
+        } },
+        { label: 'Keep playing', alt: true, onClick: resume }
+      ] });
+  }
   KG.stat = (id, v) => { const el = document.getElementById('kg-' + id); if(el) el.textContent = v; };
 
   /* ---------- panels ---------- */

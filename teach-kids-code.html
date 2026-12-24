@@ -73,6 +73,24 @@
     border-radius: 50%;
   }
 
+  /* Keep the top bar on one line at every width: nothing wraps, and on phones
+     "All work" becomes a small back arrow so the name and button fit. */
+  .res-nav-l { display: flex; align-items: center; gap: 2rem; min-width: 0; }
+  .res-logo, .nav-back, .res-nav .nav-cta { white-space: nowrap; flex-shrink: 0; }
+  .res-nav .nav-back { gap: .35rem; }
+  @media (max-width: 600px) {
+    .res-nav-l { gap: .6rem; }
+    .res-logo { gap: .55rem; font-size: 1rem; }
+    .res-logo img { width: 28px; height: 28px; }
+    .res-nav .nav-back { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+    .res-nav .nav-back .nb-t { display: none; }
+    .res-nav .nav-cta { padding: 0 1rem; }
+    nav.res-nav.scrolled { margin: 0 12px; padding: 0 .6rem 0 1rem; }
+  }
+  @media (max-width: 360px) {
+    .res-logo span { display: none; }
+  }
+
   /* HERO */
   .res-hero {
     text-align: center;
@@ -562,12 +580,12 @@
 <div id="cur" aria-hidden="true"></div>
 
 <nav class="res-nav">
-  <div style="display:flex; align-items:center; gap: 2rem;">
+  <div class="res-nav-l">
     <a href="index.html" class="res-logo">
       <img width="512" height="512" loading="lazy" decoding="async" src="img/bitmoji.png" alt="Jeremy">
-      Jeremy Pringle
+      <span>Jeremy Pringle</span>
     </a>
-    <a href="index.html#work" class="nav-back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> All work</a>
+    <a href="index.html#work" class="nav-back" aria-label="All work"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nb-t">All work</span></a>
   </div>
   <a href="mailto:hey@jeremypringle.com" class="nav-cta">Say Hello</a>
 </nav>
