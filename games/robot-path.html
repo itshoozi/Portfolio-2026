@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Robot Path — Free Kids Coding Game | Jeremy Pringle</title>
+<meta name="description" content="A free first coding game for kids. Line up arrow blocks to program a robot to its battery. Learn steps, repeats and loops over 15 levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/robot-path.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=6">
+<style>
+  #stage{background:linear-gradient(#eef3ff,#f6f2ff 70%);display:flex;flex-direction:column;align-items:center}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .field{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding-top:58px}
+  .board{position:relative;display:grid;gap:4px;padding:10px;border-radius:22px;background:#d9def5;box-shadow:0 18px 40px rgba(50,60,140,.14),inset 0 0 0 3px rgba(255,255,255,.55)}
+  .cell{position:relative;width:calc(var(--t)*1px);height:calc(var(--t)*1px);border-radius:12px;background:#f4f6ff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05);
+    display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
+  .cell.rock{background:#c7cde8}
+  .cell.trail::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:#8fa2ff;opacity:.55}
+  .cell .gem{transition:transform .35s var(--spring),opacity .35s}
+  .cell .gem.got{transform:translateY(-20px) scale(.3);opacity:0}
+  .bot{position:absolute;left:0;top:0;width:calc(var(--t)*1px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;
+    font-size:calc(var(--t)*.62px);z-index:3;pointer-events:none;transition:transform .24s var(--ease);filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
+  .bot.bonk span{animation:bonk .45s}
+  @keyframes bonk{20%{transform:translateX(-7px) rotate(-8deg)}50%{transform:translateX(7px) rotate(8deg)}80%{transform:translateX(-3px)}}
+  .bot.win span{animation:hop .5s var(--spring) 2}
+  @keyframes hop{50%{transform:translateY(-14px) scale(1.1)}}
+  .dock{flex:0 0 auto;width:min(720px,100%);padding:10px 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+  .prog{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 20px rgba(40,50,120,.08);min-height:68px;display:flex;align-items:center;gap:8px}
+  .prog .lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);writing-mode:vertical-rl;transform:rotate(180deg)}
+  .blocks{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:48px}
+  .blocks.loop{border:2.5px solid var(--purple);border-radius:14px;padding:6px;position:relative}
+  .blocks .empty{color:var(--text3);font-size:.85rem;padding:0 4px}
+  .blk{position:relative;width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .2s var(--spring),background .2s;animation:pop .25s var(--spring)}
+  @keyframes pop{from{transform:scale(.4)}}
+  .blk.slot{background:transparent;border:2px dashed var(--border);box-shadow:none;animation:none;cursor:default}
+  .blk.now{background:var(--orange);transform:scale(1.12)}
+  .blk.bad{background:var(--red)}
+  .blk .n{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#fff;color:var(--blue);font-size:.75rem;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .blk .x{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--text2);color:var(--card);font-size:.7rem;line-height:20px;text-align:center}
+  .looprow{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--purple);font-size:.9rem}
+  .looprow button{width:34px;height:34px;border-radius:50%;background:rgba(175,82,222,.12);color:var(--purple);font-size:1.2rem;font-weight:800}
+  .looprow b{min-width:28px;text-align:center;font-size:1.1rem}
+  .pad{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .key{width:58px;height:58px;border-radius:16px;background:var(--card);color:var(--blue);font-size:1.7rem;font-weight:800;box-shadow:0 4px 14px rgba(40,50,120,.1),inset 0 -3px 0 rgba(0,0,0,.06);
+    transition:transform .12s}
+  .key:active{transform:scale(.92)}
+  .key.small{font-size:1.1rem;color:var(--text2)}
+  .key.run{width:auto;padding:0 22px;background:var(--green);color:#fff;font-size:1.05rem}
+  .key.run.stop{background:var(--red)}
+  .key:disabled{opacity:.4}
+  @media (max-width:520px){ .key{width:52px;height:52px} .blk{width:42px;height:42px;font-size:1.3rem} }
+  /* Dark mode: a night lab instead of black. */
+  .kg-dark #stage{background:linear-gradient(var(--night2),var(--night) 70%)}
+  .kg-dark .board{background:#2d3470;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.06)}
+  .kg-dark .cell{background:#3a4285;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  .kg-dark .cell.rock{background:#262c5c}
+  .kg-dark .prog,.kg-dark .key{box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .kg-dark .blk .n{background:var(--night)}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="field" id="field"></div>
+  <div class="dock" id="dock" hidden>
+    <div class="prog"><span class="lbl">Program</span><div class="blocks" id="blocks"></div></div>
+    <div class="looprow" id="looprow" hidden>🔁 Repeat the program <button id="lm" aria-label="Fewer repeats">−</button><b id="ln">1</b><button id="lp" aria-label="More repeats">+</button> times</div>
+    <div class="pad">
+      <button class="key" data-d="3" aria-label="Add a left block">←</button>
+      <button class="key" data-d="0" aria-label="Add an up block">↑</button>
+      <button class="key" data-d="2" aria-label="Add a down block">↓</button>
+      <button class="key" data-d="1" aria-label="Add a right block">→</button>
+      <button class="key small" id="undo" aria-label="Remove the last block">⌫</button>
+      <button class="key run" id="run">▶ Run</button>
+    </div>
+  </div>
+</main>
+<script src="kit.js?v=20"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), field = document.getElementById('field'), dock = document.getElementById('dock');
+  const blocksEl = document.getElementById('blocks'), runBtn = document.getElementById('run'), loopRow = document.getElementById('looprow');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
+  // Directions: 0 up, 1 right, 2 down, 3 left.
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], ARROW = ['↑', '→', '↓', '←'];
+  // Maps: R robot, B battery, G gem, # rock, . floor. Each level adds one idea.
+  // reps = tap a block to repeat it. loop = repeat the whole program. slots = most blocks allowed.
+  const LEVELS = [
+    { name: 'First steps', map: ['.....', 'R...B', '.....'], tip: 'Tap → to add a block, then press Run. Get the robot to the battery 🔋!' },
+    { name: 'Go up', map: ['....B', '....#', 'R....'], tip: 'Mix ↑ and → blocks. The robot does them in order.' },
+    { name: 'Around the rock', map: ['.....', 'R.#.B', '.....'], tip: 'Rocks block the way. Plan a path around it.' },
+    { name: 'Down the hall', map: ['R.#..', '..#..', '....B'] },
+    { name: 'Grab the gem', map: ['..G..', 'R...B', '.....'], tip: 'Pick up every gem 💎 before you reach the battery.' },
+    { name: 'Two gems', map: ['G.#..', '...#G', 'R...B'] },
+    { name: 'Big steps', reps: true, map: ['........', 'R......B', '........'], tip: 'New! Tap a block to make it repeat: → ×7 is one block.' },
+    { name: 'Long way round', reps: true, map: ['R.......', '######..', 'B.......'], tip: 'Use ← too. Try to do it in 3 blocks.' },
+    { name: 'Gem run', reps: true, map: ['R...G...', '.######.', 'G......B'] },
+    { name: 'Spiral', reps: true, map: ['R......', '######.', '.B...#.', '.#####.', '.......'] },
+    { name: 'Gem maze', reps: true, map: ['R..#....', '.#.#.##.', '.#...#G.', '.###.#.#', 'G....#.B'] },
+    { name: 'Big field', reps: true, map: ['..G.....', '.##..##.', 'R....G.B', '.##..##.', '.....G..'] },
+    { name: 'Stairs', reps: true, loop: true, slots: 2, map: ['...#B', '..#..', '.#...', '#....', 'R...#'], tip: 'New! Only 2 blocks fit. Use 🔁 to repeat the whole program.' },
+    { name: 'Down the stairs', reps: true, loop: true, slots: 2, map: ['R..#...', '#....#.', '..#....', '..#...B'], tip: 'Find the pattern, then repeat it.' },
+    { name: 'Snake climb', reps: true, loop: true, slots: 4, map: ['B.G..', '####.', '.....', '.####', '..G..', '####.', 'R....'], tip: 'Four blocks and a loop. Look for the pattern!' }
+  ];
+  const GROUPS = [{ name: 'First programs', from: 0, to: 6 }, { name: 'Repeats', from: 6, to: 12 }, { name: 'Loops', from: 12, to: 15 }];
+  const MAX_BLOCKS = 12;
+  let level = 0, L = null, grid = [], W = 0, H = 0, start = null, goal = null, gems = [], prog = [], loops = 1, par = 0;
+  let running = false, stopFlag = false, fails = 0, board = null, bot = null, T = 64, playing = false;
+
+  KG.mount({ title: 'Robot Path', game: 'robot-path', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'blocks', label: 'Blocks', value: 0 }], onRestart: intro });
+
+  function parse(){
+    grid = L.map.map(r => [...r]); H = grid.length; W = grid[0].length; gems = [];
+    grid.forEach((r, y) => r.forEach((c, x) => {
+      if(c === 'R') start = { x, y };
+      if(c === 'B') goal = { x, y };
+      if(c === 'G') gems.push({ x, y });
+    }));
+  }
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] !== '#';
+  // Fewest blocks that solve the level: each block is one step, or one straight run when blocks repeat.
+  function fewest(){
+    if(L.loop) return L.slots;
+    const all = (1 << gems.length) - 1, seen = new Set(), q = [[start.x, start.y, 0, -1, 0, 0]];
+    while(q.length){
+      q.sort((a, b) => a[5] - b[5]);
+      const [x, y, m, d, r, c] = q.shift(), k = [x, y, m, d, r].join();
+      if(seen.has(k)) continue; seen.add(k);
+      if(x === goal.x && y === goal.y && m === all) return c;
+      for(let nd = 0; nd < 4; nd++){
+        const nx = x + DX[nd], ny = y + DY[nd]; if(!open(nx, ny)) continue;
+        const gi = gems.findIndex(g => g.x === nx && g.y === ny), nm = gi < 0 ? m : m | (1 << gi);
+        const same = L.reps && nd === d && r < 9;
+        q.push([nx, ny, nm, nd, same ? r + 1 : 1, c + (same ? 0 : 1)]);
+      }
+    }
+    return 99;
+  }
+
+  /* ---------- drawing ---------- */
+  function draw(){
+    field.innerHTML = '';
+    const aw = field.clientWidth - 30, ah = field.clientHeight - 70;
+    T = Math.max(28, Math.floor(Math.min(84, (aw - 20) / W - 4, (ah - 20) / H - 4)));
+    board = document.createElement('div'); board.className = 'board';
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${W},${T}px)`;
+    grid.forEach((r, y) => r.forEach((c, x) => {
+      const el = document.createElement('div'); el.className = 'cell' + (c === '#' ? ' rock' : '');
+      if(c === '#') el.textContent = '🪨';
+      if(c === 'B') el.textContent = '🔋';
+      if(c === 'G'){ const g = document.createElement('span'); g.className = 'gem'; g.textContent = '💎'; el.appendChild(g); }
+      el.dataset.k = x + ',' + y; board.appendChild(el);
+    }));
+    bot = document.createElement('div'); bot.className = 'bot'; bot.innerHTML = '<span>🤖</span>';
+    board.appendChild(bot); field.appendChild(board);
+    place(start.x, start.y, true);
+  }
+  function place(x, y, instant){
+    if(instant){ bot.style.transition = 'none'; requestAnimationFrame(() => bot.style.transition = ''); }
+    bot.style.transform = `translate(${10 + x * (T + 4)}px,${10 + y * (T + 4)}px)`;
+  }
+  const cellEl = (x, y) => board.querySelector(`[data-k="${x},${y}"]`);
+  function drawProg(now = -1, bad = -1){
+    blocksEl.innerHTML = '';
+    blocksEl.classList.toggle('loop', !!L.loop);
+    const cap = L.loop ? L.slots : MAX_BLOCKS;
+    prog.forEach((b, i) => {
+      const el = document.createElement('button');
+      el.className = 'blk' + (i === now ? ' now' : '') + (i === bad ? ' bad' : '');
+      el.innerHTML = `${ARROW[b.d]}${b.n > 1 ? `<span class="n">×${b.n}</span>` : ''}<span class="x" aria-hidden="true">✕</span>`;
+      el.setAttribute('aria-label', `${['Up', 'Right', 'Down', 'Left'][b.d]} ${b.n} ${b.n > 1 ? 'times' : 'time'}. Tap to ${L.reps ? 'change how many times' : 'remove'}.`);
+      el.onclick = e => {
+        if(running) return;
+        if(e.target.classList.contains('x') || !L.reps){ prog.splice(i, 1); KG.sfx('drop'); }
+        else { b.n = b.n % 9 + 1; KG.tone(440 + b.n * 60, .06, 'triangle', .08); }
+        drawProg();
+      };
+      blocksEl.appendChild(el);
+    });
+    if(L.loop) for(let i = prog.length; i < cap; i++){ const s = document.createElement('span'); s.className = 'blk slot'; blocksEl.appendChild(s); }
+    if(!prog.length && !L.loop){ const e = document.createElement('span'); e.className = 'empty'; e.textContent = KG.isTouch ? 'Tap the arrows below to add blocks' : 'Click the arrows below, or press arrow keys'; blocksEl.appendChild(e); }
+    document.getElementById('ln').textContent = loops;
+    KG.stat('blocks', prog.length);
+  }
+
+  /* ---------- building the program ---------- */
+  function add(d){
+    if(running || !playing) return;
+    const cap = L.loop ? L.slots : MAX_BLOCKS;
+    if(prog.length >= cap){ KG.toast(L.loop ? `Only ${cap} blocks fit. Use 🔁 to repeat them!` : 'That is a lot of blocks! Run it and see.'); KG.sfx('bad'); return; }
+    prog.push({ d, n: 1 }); KG.sfx('pop'); drawProg();
+  }
+  dock.querySelectorAll('[data-d]').forEach(b => b.onclick = () => add(+b.dataset.d));
+  document.getElementById('undo').onclick = () => { if(!running && prog.length){ prog.pop(); KG.sfx('drop'); drawProg(); } };
+  document.getElementById('lm').onclick = () => { if(!running && loops > 1){ loops--; KG.sfx('tick'); drawProg(); } };
+  document.getElementById('lp').onclick = () => { if(!running && loops < 9){ loops++; KG.sfx('tick'); drawProg(); } };
+  runBtn.onclick = () => running ? (stopFlag = true) : run();
+  addEventListener('keydown', e => {
+    if(!playing || KG.panelOpen()) return;
+    const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+    if(e.key in map){ e.preventDefault(); add(map[e.key]); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); document.getElementById('undo').click(); }
+    else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); runBtn.click(); }
+  });
+
+  /* ---------- running ---------- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function reset(){
+    board.querySelectorAll('.trail').forEach(c => c.classList.remove('trail'));
+    board.querySelectorAll('.gem.got').forEach(g => g.classList.remove('got'));
+    bot.classList.remove('bonk', 'win'); place(start.x, start.y, true);
+  }
+  async function run(){
+    if(!prog.length){ KG.toast('Add some blocks first!'); KG.sfx('bad'); return; }
+    running = true; stopFlag = false; runBtn.textContent = '■ Stop'; runBtn.classList.add('stop');
+    reset(); await wait(150);
+    let x = start.x, y = start.y; const got = new Set(); let result = 'short', badAt = -1, edge = false;
+    outer: for(let t = 0; t < (L.loop ? loops : 1); t++){
+      for(let i = 0; i < prog.length; i++){
+        drawProg(i);
+        for(let k = 0; k < prog[i].n; k++){
+          if(stopFlag){ result = 'stop'; break outer; }
+          const d = prog[i].d, nx = x + DX[d], ny = y + DY[d];
+          if(!open(nx, ny)){
+            result = 'bonk'; badAt = i; edge = !(nx >= 0 && ny >= 0 && nx < W && ny < H);
+            bot.style.transform += ` translate(${DX[d] * T * .22}px,${DY[d] * T * .22}px)`; await wait(140);
+            place(x, y); bot.classList.add('bonk'); KG.sfx('bad'); break outer;
+          }
+          x = nx; y = ny; place(x, y); cellEl(x, y).classList.add('trail');
+          KG.tone(300 + y * 30 + x * 15, .05, 'square', .03);
+          await wait(240);
+          const gi = gems.findIndex(g => g.x === x && g.y === y);
+          if(gi >= 0 && !got.has(gi)){ got.add(gi); cellEl(x, y).querySelector('.gem').classList.add('got'); KG.sfx('good'); }
+          if(x === goal.x && y === goal.y && got.size === gems.length){ result = 'win'; break outer; }
+        }
+      }
+    }
+    running = false; runBtn.textContent = '▶ Run'; runBtn.classList.remove('stop');
+    if(result === 'win') return done();
+    drawProg(-1, badAt);
+    if(result === 'stop') return reset();
+    fails++;
+    if(result === 'bonk') KG.toast(`Bonk! Block ${badAt + 1} runs into ${edge ? 'the edge' : 'a rock'}. Fix it and run again.`);
+    else if(x === goal.x && y === goal.y) KG.toast('Collect every 💎 before the battery!');
+    else KG.toast(L.loop ? 'Not there yet. Add more blocks or more repeats.' : 'The robot stopped early. Add more blocks!');
+    setTimeout(() => { if(!running) reset(); }, 1100);
+  }
+  function done(){
+    playing = false; bot.classList.add('win'); KG.sfx('win'); KG.confetti(50);
+    const used = prog.length;
+    let stars = used <= par ? 3 : used <= par + 2 ? 2 : 1;
+    if(L.loop) stars = fails === 0 ? 3 : fails <= 2 ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `robot ${level + 1}`); KG.track('programs', 1);
+    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    const tip = stars === 3 ? ' Perfect program!' : L.loop ? ' Try it with fewer wrong runs for 3 stars.' : ` It can be done in ${par} block${par > 1 ? 's' : ''}. Can you find it?`;
+    if(level === LEVELS.length - 1){
+      KG.badge('robot-done'); KG.xp(40, 'every robot');
+      KG.panel({ emoji: '🏆', wait: 1200, title: 'Master coder!', text: `${'⭐'.repeat(stars)}<br>You programmed all ${LEVELS.length} robots, with repeats and loops. That's real coding!`,
+        buttons: [{ label: 'All levels', onClick: chooser }] });
+      return;
+    }
+    KG.panel({ emoji: '🤖', wait: 1100, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Your program used ${used} block${used > 1 ? 's' : ''}.${tip}`,
+      buttons: [{ label: 'Next level', onClick: () => go(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+
+  function go(i){
+    level = i; L = LEVELS[i]; parse(); par = fewest();
+    prog = []; loops = 1; fails = 0; playing = true; running = false;
+    dock.hidden = false; loopRow.hidden = !L.loop;
+    draw(); drawProg();
+    KG.stat('level', i + 1);
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
+    tipEl.textContent = L.tip || (L.loop ? `Repeat a ${L.slots} block pattern.` : `Can you do it in ${par} blocks?`);
+    if(L.tip) KG.toast(L.tip);
+  }
+  function hide(){ playing = false; dock.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function chooser(){ hide(); KG.levelMap({ emoji: '🤖', title: 'Robot levels', levels: LEVELS, groups: GROUPS, onPick: go, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    hide(); KG.stat('level', 1); KG.stat('blocks', 0);
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🤖', title: 'Robot Path', text: `Program the robot! Line up arrow blocks, press Run, and watch it follow your code to the battery. ${LEVELS.length} levels with repeats and loops.`,
+      how: [KG.isTouch ? 'Tap the arrows to add blocks.' : 'Click the arrows, or use the arrow keys.', 'Press ▶ Run to start the robot.', 'Bonk? Find the wrong block and fix it. That\'s debugging!', 'Fewer blocks earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => go(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing && !running){ draw(); } }, 150); });
+  intro();
+})();
+</script>
+</body>
+</html>

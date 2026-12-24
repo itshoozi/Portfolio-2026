@@ -297,7 +297,8 @@
     'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 },
     'letter-road':      { name: 'Letter Road',     emoji: '🛣️', stars: 45 },
     'mouse-practice':   { name: 'Mouse Practice',  emoji: '🕹️', stars: 54 },
-    'toddler-mouse': { name: 'Toddler Mouse',   emoji: '🧸', stars: 15 }
+    'toddler-mouse': { name: 'Toddler Mouse',   emoji: '🧸', stars: 15 },
+    'robot-path':    { name: 'Robot Path',      emoji: '🤖', stars: 45 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -336,7 +337,8 @@
     { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 15 Typing Races in the top 3' },
     { id: 'road-done',   emoji: '🛣️', name: 'Road master',      how: 'Drive all 15 Letter Road levels' },
     { id: 'practice-done', emoji: '🕹️', name: 'Mouse master',   how: 'Finish all 18 Mouse Practice levels' },
-    { id: 'toddler-stickers', emoji: '📒', name: 'Sticker book', how: 'Collect all 30 Toddler Mouse stickers' }
+    { id: 'toddler-stickers', emoji: '📒', name: 'Sticker book', how: 'Collect all 30 Toddler Mouse stickers' },
+    { id: 'robot-done',  emoji: '🤖', name: 'Robot coder',      how: 'Program all 15 Robot Path robots' }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -404,7 +406,8 @@
     { id: 'races',   ev: 'races',   n: 3,   text: 'Finish 3 typing races', game: 'typing-race' },
     { id: 'dodges',  ev: 'dodges',  n: 40,  text: 'Dodge 40 things on Letter Road', game: 'letter-road' },
     { id: 'moves',   ev: 'moves',   n: 30,  text: 'Do 30 mouse moves', game: 'mouse-practice' },
-    { id: 'scenes',  ev: 'scenes',  n: 3,   text: 'Finish 3 toddler games', game: 'toddler-mouse' }
+    { id: 'scenes',  ev: 'scenes',  n: 3,   text: 'Finish 3 toddler games', game: 'toddler-mouse' },
+    { id: 'programs', ev: 'programs', n: 3, text: 'Program 3 robots', game: 'robot-path' }
   ];
   const QUEST_XP = 40, QUEST_COINS = 25, ALL_QUESTS_COINS = 60;
   // Today's 3 quests: one "anything" quest and two game quests, picked the same way all day.
