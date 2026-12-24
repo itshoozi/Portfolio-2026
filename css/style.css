@@ -1424,3 +1424,10 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .lb-count{position:absolute;top:30px;left:24px;font-size:.8rem;color:rgba(255,255,255,0.7);letter-spacing:.04em;pointer-events:none;font-variant-numeric:tabular-nums}
 .lb-stage{will-change:transform}
 @media(max-width:640px){.lb-nav{width:40px;height:40px;background:rgba(0,0,0,0.35)}.lb-prev{left:8px}.lb-next{right:8px}}
+
+/* Pull quote, redesigned: a soft card with a large accent quote mark,
+   quote text in the body font so it reads cleanly on phones. */
+.pull-quote{position:relative;margin:2.25rem 0;padding:2.4rem 1.6rem 1.5rem;border:1px solid var(--border);border-left:1px solid var(--border);border-radius:20px;background:color-mix(in srgb,var(--accent,var(--blue)) 5%,var(--bg))}
+.pull-quote::before{content:"\201C";position:absolute;top:.35rem;left:1.25rem;font-family:Georgia,'Times New Roman',serif;font-size:4.2rem;line-height:1;color:var(--accent,var(--blue));opacity:.55;pointer-events:none}
+.pull-quote p{font-family:var(--sans)!important;font-style:normal!important;font-weight:500!important;font-size:clamp(1.08rem,2.6vw,1.32rem)!important;line-height:1.55!important;letter-spacing:-.01em;color:var(--text)!important;margin:0!important;text-wrap:pretty}
+.pull-quote cite{display:block;margin-top:1rem;font-style:normal;font-size:.82rem;font-weight:500;color:var(--text3)}
