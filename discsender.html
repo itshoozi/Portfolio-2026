@@ -3,21 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>DiscSender — Making Discord Webhooks Simple | Jeremy Pringle — Freelance Web Designer & Developer, Rochester MN</title>
-<meta name="description" content="Jeremy Pringle built and owned DiscSender — a webhook tool for Discord that grew to 10,000+ downloads, evolving from a basic web app to a full-featured native Flutter app with savable webhooks and customizable embeds.">
-<meta name="keywords" content="Jeremy Pringle, Discord webhook tool, DiscSender, Flutter app developer, open source developer Rochester MN, Discord developer tools, startup product designer">
+<title>DiscSender: Discord webhooks you can see first | Jeremy Pringle, Rochester MN</title>
+<meta name="description" content="DiscSender lets anyone write and schedule Discord webhook messages and see them before they send. From a 2020 web form to an Android app with 10,000+ downloads to a full 2026 rebuild, designed and built by Jeremy Pringle.">
+<meta name="keywords" content="Jeremy Pringle, Discord webhook tool, DiscSender, Discord embed builder, Flutter app developer, developer Rochester MN, product designer">
 <meta name="author" content="Jeremy Pringle">
 <link rel="canonical" href="https://jeremypringle.com/discsender">
 <meta property="og:type" content="article">
-<meta property="og:title" content="DiscSender — Making Discord Webhooks Simple | Jeremy Pringle">
-<meta property="og:description" content="DiscSender: I made webhooks simple. From 2020 it grew from a basic web app to a full-featured native Flutter app with 10,000+ downloads, savable webhooks, and customizable embeds.">
-<meta property="og:image" content="img/seo-main.png">
+<meta property="og:title" content="DiscSender: Discord webhooks you can see first">
+<meta property="og:description" content="DiscSender lets anyone write and schedule Discord webhook messages and see them before they send. From a 2020 web form to an Android app with 10,000+ downloads to a full 2026 rebuild, designed and built by Jeremy Pringle.">
+<meta property="og:image" content="https://jeremypringle.com/img/projects/discsender-og.jpg">
 <meta property="og:url" content="https://jeremypringle.com/discsender">
-<meta property="og:site_name" content="Jeremy Pringle — Freelance Designer & Developer, Rochester MN">
+<meta property="og:site_name" content="Jeremy Pringle">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="DiscSender — Making Discord Webhooks Simple | Jeremy Pringle">
-<meta name="twitter:description" content="DiscSender: I made webhooks simple. From 2020 it grew from a basic web app to a full-featured native Flutter app with 10,000+ downloads, savable webhooks, and customizable embeds.">
-<meta name="twitter:image" content="img/seo-main.png">
+<meta name="twitter:title" content="DiscSender: Discord webhooks you can see first">
+<meta name="twitter:description" content="DiscSender lets anyone write and schedule Discord webhook messages and see them before they send. From a 2020 web form to an Android app with 10,000+ downloads to a full 2026 rebuild, designed and built by Jeremy Pringle.">
+<meta name="twitter:image" content="https://jeremypringle.com/img/projects/discsender-og.jpg">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -33,14 +33,39 @@
     {
       "@type": "Article",
       "@id": "https://jeremypringle.com/discsender#article",
-      "headline": "DiscSender — Making Discord Webhooks Simple",
-      "description": "Jeremy Pringle built and owned DiscSender — a webhook tool for Discord that grew to 10,000+ downloads, evolving from a basic web app to a full-featured native Flutter app with savable webhooks and customizable embeds.",
+      "headline": "DiscSender: Discord webhooks you can see first",
+      "description": "DiscSender lets anyone write and schedule Discord webhook messages and see them before they send. From a 2020 web form to an Android app with 10,000+ downloads to a full 2026 rebuild, designed and built by Jeremy Pringle.",
       "author": {"@id": "https://jeremypringle.com/#person"},
-      "dateModified": "2026-01-01",
-      "about": {"@type": "SoftwareApplication", "name": "DiscSender", "applicationCategory": "UtilitiesApplication", "url": "https://discsender.com"}
+      "dateModified": "2026-12-24",
+      "image": "https://jeremypringle.com/img/projects/discsender-og.jpg",
+      "about": {"@type": "SoftwareApplication", "name": "DiscSender", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "url": "https://discsender.jeremypringle.com"}
     }
   ]
 }</script>
+<style>
+  .case-hero .case-h1 em{color:#5865F2}
+  .ds-links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+  .case-top-img.ds-top{margin-top:clamp(1.5rem,4vw,3rem)}
+  .ds-time{max-width:1080px;margin:0 auto clamp(1rem,3vw,2rem);padding:0 clamp(1.25rem,5vw,3rem);position:relative;z-index:10}
+  .ds-time ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+  .ds-time ol::before{content:'';position:absolute;left:7px;right:0;top:7px;height:2px;background:linear-gradient(90deg,#5865F2 74%,rgba(88,101,242,.18))}
+  .ds-time a{display:block;position:relative;padding:1.9rem 1rem .5rem 0;color:inherit;text-decoration:none}
+  .ds-time a::before{content:'';position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#5865F2;border:3px solid #fff;box-shadow:0 0 0 2px #5865F2;box-sizing:border-box}
+  .ds-time li:last-child a::before{background:#fff}
+  .ds-time b{display:block;font-size:.95rem;font-weight:600;color:var(--text);letter-spacing:-.01em}
+  .ds-time i{display:block;font-style:normal;font-size:.78rem;font-weight:500;color:#5865F2;margin-bottom:.2rem}
+  .ds-time span{display:block;font-size:.82rem;line-height:1.5;color:var(--text2);margin-top:.15rem}
+  .ds-time a:focus-visible{outline:2px solid #5865F2;outline-offset:6px;border-radius:6px}
+  @media(max-width:680px){
+    .ds-time ol{grid-template-columns:1fr}
+    .ds-time ol::before{left:7px;right:auto;top:8px;bottom:2.5rem;width:2px;height:auto;background:linear-gradient(#5865F2 74%,rgba(88,101,242,.18))}
+    .ds-time a{padding:0 0 1.5rem 2rem}
+  }
+  .prose-section{scroll-margin-top:90px}
+  .case-img.ds-pic{margin:2.25rem 0 .9rem}
+  .ds-cap{font-size:.8rem!important;color:var(--text3)!important;margin-bottom:2rem!important;line-height:1.6!important}
+  .case-body .prose-content h3{margin-top:2.75rem}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,77 +96,131 @@
   <div class="case-hero-inner">
     <div class="case-tag" style="--tag-color:rgba(88,101,242,.25);--tag-bg:rgba(88,101,242,.07);--tag-accent:#5865F2">
       <div class="tag-dot" style="background:#5865F2"></div>
-      <span>Flutter · Web App · Discord · Product Design</span>
+      <span>Product Design · Flutter · Discord</span>
     </div>
     <h1 class="case-h1">I made webhooks<br><em>simple.</em></h1>
-    <p class="case-sub">DiscSender started in mid-2020 as a basic web app for sending Discord webhooks. Over time I grew it into a full-featured native Flutter app — with savable webhooks, customizable embeds, and more functionality than I imagined at the start.</p>
+    <p class="case-sub">DiscSender lets anyone post polished messages to a Discord channel without a bot or any code. It started in 2020 as one web form, grew into an Android app, and in 2026 I redesigned and rebuilt it from scratch.</p>
     <div class="case-meta-row">
-            <div class="case-meta"><span class="case-meta-label">Project</span><span class="case-meta-val">DiscSender</span></div>
+      <div class="case-meta"><span class="case-meta-label">Project</span><span class="case-meta-val">DiscSender</span></div>
       <div class="case-meta"><span class="case-meta-label">Role</span><span class="case-meta-val">Founder & Owner</span></div>
       <div class="case-meta"><span class="case-meta-label">Started</span><span class="case-meta-val">Mid-2020</span></div>
-      <div class="case-meta"><span class="case-meta-label">Status</span><span class="case-meta-val">Deprecated</span></div>
+      <div class="case-meta"><span class="case-meta-label">Status</span><span class="case-meta-val">Live, rebuilt in 2026</span></div>
+    </div>
+    <div class="ds-links">
+      <a href="https://discsender.jeremypringle.com" class="btn-p" target="_blank" rel="noopener">Open DiscSender ↗</a>
+      <a href="#today" class="btn-g">See what's new</a>
     </div>
   </div>
 </header>
 
-<div class="stat-banner" role="region" aria-label="Key results">
-        <div class="stat-cell"><span class="stat-num" style="color:#5865F2">10,000+</span><span class="stat-lbl">Downloads across<br>web and native app</span></div>
-      <div class="stat-cell"><span class="stat-num" style="color:var(--blue)">Flutter</span><span class="stat-lbl">Fully native app —<br>far beyond the original scope</span></div>
-      <div class="stat-cell"><span class="stat-num" style="color:var(--text)">Savable</span><span class="stat-lbl">Webhooks — reuse<br>without re-entering everything</span></div>
-      <div class="stat-cell"><span class="stat-num" style="color:var(--green)">Custom</span><span class="stat-lbl">Embeds — professional-looking<br>messages from anyone</span></div>
+<div class="stat-banner" role="region" aria-label="Key facts">
+  <div class="stat-cell"><span class="stat-num" style="color:#5865F2">10,000+</span><span class="stat-lbl">Downloads of the<br>earlier versions</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">3 versions</span><span class="stat-lbl">Website, Android app<br>and today's rebuild</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">Free</span><span class="stat-lbl">No account<br>and no ads</span></div>
+  <div class="stat-cell"><span class="stat-num" style="color:var(--text)">Any screen</span><span class="stat-lbl">Phone, tablet<br>or computer</span></div>
+</div>
+
+<div class="case-top-img ds-top reveal">
+  <picture>
+    <source media="(max-width:680px)" width="1600" height="1000" srcset="img/projects/discsender-card.webp">
+    <img width="2200" height="1238" decoding="async" fetchpriority="high" src="img/projects/discsender-hero.webp" alt="The new DiscSender on a desktop monitor, a laptop and a phone, next to its smiling robot mascot">
+  </picture>
+</div>
+
+<div class="ds-time" role="navigation" aria-label="DiscSender through the years">
+  <ol>
+    <li><a href="#website"><i>2020</i><b>The website</b><span>One form that sent a message</span></a></li>
+    <li><a href="#app"><i>2021</i><b>The Android app</b><span>Saved webhooks and 10,000+ downloads</span></a></li>
+    <li><a href="#today"><i>2026</i><b>The new DiscSender</b><span>See it, send it or schedule it</span></a></li>
+    <li><a href="#next"><i>Next</i><b>Phone apps</b><span>From the same code</span></a></li>
+  </ol>
 </div>
 <main class="case-body" id="main-content">
 
   <div class="prose-section reveal">
     <div class="prose-sidebar"><div class="section-label">What It Is</div><div class="section-num">01</div></div>
     <div class="prose-content">
-      <h2>Discord webhooks — cleaned up and made accessible</h2>
-      <p>Discord webhooks are a powerful feature — they let you send messages into a channel from any external source, formatted however you like, appearing as if they're from a bot. But the raw webhook API isn't approachable. You need to know JSON, understand embed structure, and manage URLs yourself.</p>
-      <p><strong>DiscSender</strong> wraps all of that into a clean, intuitive interface. With features like <strong>savable webhooks</strong> and <strong>customizable message embeds</strong>, it makes webhooks something anyone can use — not just developers comfortable with raw API calls.</p>
-      <p>Whether you're sending professional announcements, building a notification system, or just making messages appear as if they're from a bot — DiscSender is the tool for the job.</p>
+      <h2>Discord webhooks, without the code</h2>
+      <p>A webhook is a link that posts into a Discord channel under any name and picture you like. It comes with every channel, but using one directly means writing JSON by hand, and you only find out how it looks once everyone else has seen it.</p>
+      <p><strong>DiscSender</strong> turns that into something you can type into. Six years and three versions later, the idea hasn't changed. Almost everything around it has.</p>
     </div>
   </div>
 
   <div class="divider"></div>
 
-  <div class="prose-section reveal">
-    <div class="prose-sidebar"><div class="section-label">The Evolution</div><div class="section-num">02</div></div>
+  <div class="prose-section reveal" id="website">
+    <div class="prose-sidebar"><div class="section-label">The Website</div><div class="section-num">02</div></div>
     <div class="prose-content">
-      <h2>From a basic web app to a native Flutter product</h2>
-      <p>Since mid-2020, DiscSender has evolved from a basic web app to a <strong>fully-featured native Flutter app</strong> — offering far more functionality than I ever imagined at the start. That evolution is the interesting part of the story.</p>
-      <p>Most side projects start with an idea, get a basic version live, and stop there. DiscSender kept going. The reason it grew was that the core value proposition — making webhooks simple and accessible — turned out to have more depth to it than the original web app captured. Going native with Flutter unlocked features and a user experience that the web version couldn't deliver, and it eventually reached over 10,000 downloads.</p>
-      <div class="step-list">
-        <div class="step"><div class="step-num">1</div><div><div class="step-title">Web app (2020)</div><div class="step-desc">Started as a streamlined webhook sender at DiscSender.com. Simple form, clean output, no setup required.</div></div></div>
-        <div class="step"><div class="step-num">2</div><div><div class="step-title">Savable webhooks</div><div class="step-desc">Users could save their webhook URLs and configurations — removing the friction of re-entering everything every time.</div></div></div>
-        <div class="step"><div class="step-num">3</div><div><div class="step-title">Customizable embeds</div><div class="step-desc">Visual embed builder so users could create professional-looking messages without writing JSON by hand.</div></div></div>
-        <div class="step"><div class="step-num">4</div><div><div class="step-title">Native Flutter app</div><div class="step-desc">Full product rebuild as a native Flutter application — better performance, more features, platform-native feel.</div></div></div>
-      </div>
+      <h2>2020: one form and a Send button</h2>
+      <p>DiscSender began as a web page. You pasted a webhook link, picked a name and a picture, wrote your message and sent it. The full version had one embed, with an author, a title, a footer and a color. A simple version left embeds out for people who didn't need them.</p>
+      <!-- To swap in or add an older screenshot of the first site: copy the ds-pic block below,
+           put the picture in img/projects/ and change src, width, height, alt and the caption. -->
+      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-original.webp" alt="The first DiscSender website on a laptop: a dark form for the webhook link, username, profile image, content and embed"></div>
+      <p class="ds-cap">The web panel as it looked in early 2021. The floating shapes come from its background.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prose-section reveal" id="app">
+    <div class="prose-sidebar"><div class="section-label">The Android App</div><div class="section-num">03</div></div>
+    <div class="prose-content">
+      <h2>2021: an app that remembered your webhooks</h2>
+      <p>The website made you paste everything again each time. The Flutter app on Google Play fixed that: you could <strong>save your webhooks</strong>, build an embed field by field and switch between light and dark. Together, the website and the app passed <strong>10,000 downloads</strong>.</p>
       <div class="store-row reveal">
         <div class="case-img"><img width="462" height="1000" loading="lazy" decoding="async" src="img/projects/discsender-1.jpg" alt="DiscSender store image: the webhook form, headline We made webhooks easy"></div>
         <div class="case-img"><img width="462" height="1000" loading="lazy" decoding="async" src="img/projects/discsender-2.jpg" alt="DiscSender in dark mode with the webhook form and settings"></div>
         <div class="case-img"><img width="462" height="1000" loading="lazy" decoding="async" src="img/projects/discsender-3.jpg" alt="DiscSender saved webhooks list, headline Save them for later"></div>
         <div class="case-img"><img width="462" height="1000" loading="lazy" decoding="async" src="img/projects/discsender-4.jpg" alt="DiscSender embed builder with title, color, author and footer fields, headline Embeds are fun"></div>
       </div>
-      <div class="case-img-caption">App store images from the Flutter app.</div>
-      <div class="stack-row">
-        <span class="stag">Flutter</span><span class="stag">Dart</span><span class="stag">Discord API</span><span class="stag">Web App</span><span class="stag">Product Design</span>
-      </div>
-      <div class="pull-quote">
-        <p>DiscSender grew from a simple web form into a full native Flutter app, with far more in it than I ever planned.</p>
-        <cite>Jeremy Pringle, founder of DiscSender</cite>
-      </div>
+      <p class="ds-cap">Store images from the last version, kept as they were.</p>
     </div>
   </div>
 
   <div class="divider"></div>
 
-  <div class="prose-section reveal">
-    <div class="prose-sidebar"><div class="section-label">What It Shows</div><div class="section-num">03</div></div>
+  <div class="prose-section reveal" id="today">
+    <div class="prose-sidebar"><div class="section-label">The New Design</div><div class="section-num">04</div></div>
     <div class="prose-content">
-      <h2>The pattern: simple idea, serious execution</h2>
-      <p>DiscSender follows a pattern that shows up across the products I've built and projects I've led: start with a clearly defined, genuinely useful idea and keep building until the product fully earns the value proposition.</p>
-      <p>A webhook sender sounds trivial. But the difference between a basic form that works and a native app with savable configurations, custom embeds, and a polished UX is the difference between a tool people use once and a tool people come back to. That gap is where real product work happens.</p>
-      <p>DiscSender is deprecated today, but its <strong>10,000+ downloads</strong> are proof of what a simple, well-executed idea can earn — even after retirement.</p>
+      <h2>2026: see the message before anyone else does</h2>
+      <p>The old versions were forms. The new one puts the message itself in the middle, drawn the way Discord will show it, and it changes as you type. Webhooks and templates sit on the left, the message's settings on the right, and on a phone it all folds into one column.</p>
+      <p>The whole workspace even picks up the color of your embed, so a red movie night and a green patch note feel like different rooms.</p>
+
+      <h3>Ask everyone at once</h3>
+      <p>Add a poll with up to ten answers, or put buttons under the message that lead to a sign-up, a stream or a ticket page.</p>
+      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-poll.webp" alt="DiscSender on a phone beside a poll asking what to watch on Friday"></div>
+
+      <h3>Write it now, send it later</h3>
+      <p>Pick a time, or repeat a message every day, week or month. It posts even when DiscSender is closed, and dates inside the message can move forward with each repeat. If the page is blank, describe what you want and let AI write the first draft.</p>
+      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-schedule.webp" alt="The schedule panel set to every Friday at 7 PM, beside the Write with AI panel"></div>
+
+      <h3>Everything one shortcut away</h3>
+      <p>Press Ctrl K to find any webhook, template or action. It comes in light and dark, with examples to start from: an announcement, an event, update notes, a poll, rules or going live.</p>
+      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-light.webp" alt="DiscSender in light mode on a laptop, with its search menu open in front"></div>
+
+      <h3>After you hit send</h3>
+      <div class="step-list">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">Fix a typo</div><div class="step-desc">Sent messages are kept on your device, so you can still change them on Discord.</div></div></div>
+        <div class="step"><div class="step-num">2</div><div><div class="step-title">Take it back</div><div class="step-desc">Delete a message without hunting for it in the channel.</div></div></div>
+        <div class="step"><div class="step-num">3</div><div><div class="step-title">Send it again</div><div class="step-desc">Save the good ones as templates.</div></div></div>
+        <div class="step"><div class="step-num">4</div><div><div class="step-title">Pass it on</div><div class="step-desc">Share a link that opens a copy for someone else, without your webhook in it.</div></div></div>
+      </div>
+      <p>Your webhooks and messages stay on your device and go straight to Discord. Two optional things use the server: scheduled messages wait there, encrypted, until it's time to post, and pictures you upload to get a link are stored there.</p>
+      <div class="stack-row">
+        <span class="stag">Flutter</span><span class="stag">Dart</span><span class="stag">Discord API</span><span class="stag">Web App</span><span class="stag">Product Design</span>
+      </div>
+      <div class="ds-links"><a href="https://discsender.jeremypringle.com" class="btn-p" target="_blank" rel="noopener">Try it yourself ↗</a></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="prose-section reveal" id="next">
+    <div class="prose-sidebar"><div class="section-label">What's Next</div><div class="section-num">05</div></div>
+    <div class="prose-content">
+      <h2>Back on phones, this time on both kinds</h2>
+      <p>The new DiscSender is one Flutter codebase, made to run on the web, Android, iPhone and iPad. The web version is live today. The phone apps come next, and the Android one is set up so people updating from the 2021 app keep the webhooks they saved.</p>
+      <p>A webhook sender sounds trivial. But the gap between a form that works and a tool people come back to is where the real product work happens.</p>
     </div>
   </div>
 
