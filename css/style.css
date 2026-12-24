@@ -1419,3 +1419,12 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 .arch-more-btn:hover{background:var(--surface2);border-color:var(--text3)}
 /* width/height attributes reserve space; keep the real aspect ratio when the image scales down */
 .case-top-img img,.case-img img,.case-body img,.project-image-large img{height:auto;max-width:100%;display:block}
+/* Review card */
+.review-card{margin:56px 0;padding:clamp(1.5rem,5vw,2.5rem);border-radius:24px;background:var(--surface,#fff);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.05);position:relative;overflow:hidden}
+.review-card::before{content:"\201C";position:absolute;top:-.15em;right:.2em;font:400 9rem/1 'Instrument Serif',serif;color:var(--text);opacity:.06;pointer-events:none}
+.review-card .rev-stars{color:#f5a623;margin:0 0 1rem;gap:3px}
+.review-card .rev-pull{margin:0 0 1.1rem;font:400 clamp(1.5rem,4.6vw,2rem)/1.2 'Instrument Serif',serif;color:var(--text);letter-spacing:-.01em}
+.prose-content .review-card .rev-body{font-size:.95rem!important;line-height:1.7!important;color:var(--text2);margin:0 0 1.5rem}
+.review-card .rev-hd{margin:0;padding-top:1.25rem;border-top:1px solid var(--border)}
+.review-card .rev-name{margin-bottom:2px}
+.review-card .rev-stats{font-size:.8rem}
