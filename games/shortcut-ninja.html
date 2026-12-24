@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Shortcut Ninja — Free Keyboard Shortcut Game for Kids | Jeremy Pringle</title>
+<meta name="description" content="A free game that teaches kids keyboard shortcuts. Fruit flies up with a job on it, like Copy or Undo. Press the right shortcut to slice it. 15 levels. No ads, no sign-up.">
+<link rel="canonical" href="https://jeremypringle.com/games/shortcut-ninja.html">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=6">
+<style>
+  #stage{background:linear-gradient(#fff7ec,#fdeee8 60%,#f7e3dc);overflow:hidden}
+  [hidden]{display:none!important}
+  .sky{position:absolute;inset:0;pointer-events:none}
+  .fruit{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;will-change:transform;z-index:2}
+  .fruit .f{font-size:64px;line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+  .fruit .tag{background:#fff;border-radius:100px;padding:5px 12px;font-weight:800;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .fruit .tag .keys{display:flex;gap:3px}
+  .cap{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:#f1f1f4;border:1px solid rgba(0,0,0,.1);
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.1);font-size:.8rem;font-weight:800;color:var(--text)}
+  .fruit .keys.later{opacity:0;transition:opacity .4s}
+  .fruit .keys.later.show{opacity:1}
+  .half{position:absolute;left:0;top:0;font-size:64px;line-height:1;pointer-events:none;z-index:2;will-change:transform}
+  .juice{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:1}
+  .slash{position:absolute;height:5px;border-radius:5px;background:linear-gradient(90deg,transparent,#fff,transparent);pointer-events:none;z-index:3;animation:slash .3s ease-out forwards}
+  @keyframes slash{from{opacity:1}to{opacity:0;transform:scaleX(1.4)}}
+  .miss{position:absolute;inset:0;background:rgba(255,59,48,.12);pointer-events:none;opacity:0;transition:opacity .3s;z-index:4}
+  .miss.on{opacity:1;transition:none}
+  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
+  .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
+  .bar{position:absolute;left:50%;top:54px;transform:translateX(-50%);width:min(320px,60%);height:8px;border-radius:8px;background:rgba(0,0,0,.07);z-index:6;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:8px;transition:width .3s var(--ease)}
+  .pads{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:6;padding:0 10px}
+  .pads button{flex:1;max-width:170px;height:58px;border-radius:16px;background:var(--card);font-weight:800;font-size:1.05rem;box-shadow:0 6px 18px rgba(0,0,0,.1),inset 0 -3px 0 rgba(0,0,0,.06)}
+  .pads button:active{transform:scale(.95)}
+  .learn{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px;text-align:left}
+  .learn div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:8px 12px}
+  .learn b{min-width:92px}
+  .learn span{color:var(--text3);font-size:.85rem}
+  /* Dark mode: a dojo at night. */
+  .kg-dark #stage{background:linear-gradient(#1e2550,#231d4d 60%,#2b1f45)}
+  .kg-dark .fruit .tag{background:#2c3366;color:var(--text)}
+  .kg-dark .cap{background:#3a4285;border-color:rgba(255,255,255,.12);color:var(--text)}
+  .kg-dark .bar{background:rgba(255,255,255,.1)}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Game area">
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+  <div class="miss" id="miss"></div>
+  <div class="pads" id="pads" hidden></div>
+</main>
+<script src="kit.js?v=21"></script>
+<script>
+(function(){
+  const stage = document.getElementById('stage'), pads = document.getElementById('pads'), missEl = document.getElementById('miss');
+  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip'), bar = document.getElementById('bar'), barFill = document.getElementById('barFill');
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const MOD = MAC ? '⌘' : 'Ctrl';
+  // Each shortcut: the key, its job, and what the job does.
+  const SC = {
+    c: { name: 'Copy', what: 'Copies what you picked' },
+    v: { name: 'Paste', what: 'Puts the copy where you are' },
+    x: { name: 'Cut', what: 'Copies it and takes it away' },
+    z: { name: 'Undo', what: 'Takes back your last change' },
+    a: { name: 'Select all', what: 'Picks everything on the page' },
+    s: { name: 'Save', what: 'Keeps your work safe' },
+    f: { name: 'Find', what: 'Searches for a word' },
+    b: { name: 'Bold', what: 'Makes words thick' },
+    i: { name: 'Italic', what: 'Makes words lean' },
+    u: { name: 'Underline', what: 'Draws a line under words' },
+    p: { name: 'Print', what: 'Sends the page to a printer' },
+    y: { name: 'Redo', what: 'Puts back what you undid' }
+  };
+  const keysFor = k => k === 'y' && MAC ? ['⌘', '⇧', 'Z'] : [MOD, k.toUpperCase()];
+  const capsHtml = k => keysFor(k).map(c => `<span class="cap">${c}</span>`).join('');
+  const ALL = Object.keys(SC);
+  // Each level teaches new shortcuts (new), mixes in ones from before (keys), and gets a little faster.
+  // hide = the keys stay hidden for a moment so you remember them yourself.
+  const LEVELS = [
+    { name: 'Copy and paste', keys: ['c', 'v'], new: ['c', 'v'], goal: 8 },
+    { name: 'Cut', keys: ['x', 'c', 'v'], new: ['x'], goal: 10 },
+    { name: 'Undo', keys: ['z', 'x', 'c', 'v'], new: ['z'], goal: 10 },
+    { name: 'Select all', keys: ['a', 'z', 'c', 'v'], new: ['a'], goal: 12 },
+    { name: 'Fruit salad', keys: ['c', 'v', 'x', 'z', 'a'], goal: 14 },
+    { name: 'Save', keys: ['s', 'z', 'c', 'v'], new: ['s'], goal: 12 },
+    { name: 'Find', keys: ['f', 's', 'a', 'c'], new: ['f'], goal: 12 },
+    { name: 'Bold and italic', keys: ['b', 'i', 'z'], new: ['b', 'i'], goal: 12 },
+    { name: 'Underline', keys: ['u', 'b', 'i', 's'], new: ['u'], goal: 14 },
+    { name: 'Print and redo', keys: ['p', 'y', 'z', 's'], new: ['p', 'y'], goal: 14 },
+    { name: 'Writer', keys: ['b', 'i', 'u', 's', 'z', 'y'], goal: 16 },
+    { name: 'Memory test', keys: ['c', 'v', 'x', 'z'], hide: true, goal: 14, tip: 'The keys hide for a moment. Can you remember them?' },
+    { name: 'Memory test 2', keys: ['a', 's', 'f', 'p', 'y'], hide: true, goal: 16 },
+    { name: 'Speed slice', keys: ALL, goal: 18 },
+    { name: 'Shortcut master', keys: ALL, hide: true, goal: 22 }
+  ];
+  const GROUPS = [{ name: 'Copy and paste', from: 0, to: 5 }, { name: 'Writing', from: 5, to: 11 }, { name: 'Ninja', from: 11, to: 15 }];
+  const FRUITS = [['🍉', '#ff4d6d'], ['🍊', '#ff9f1c'], ['🍎', '#e63946'], ['🍋', '#ffd60a'], ['🍇', '#9b5de5'], ['🍑', '#ff8fab'], ['🥝', '#80b918'], ['🍍', '#ffc300'], ['🍐', '#b5e48c']];
+
+  let level = 0, L = null, fruits = [], halves = [], hearts = 3, sliced = 0, combo = 0, lastSlice = 0, spawnAt = 0, playing = false, last = 0, nextId = 1, plainNag = 0;
+
+  KG.mount({ title: 'Shortcut Ninja', game: 'shortcut-ninja', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'hearts', label: 'Hearts', value: '❤️❤️❤️' }], onRestart: intro });
+
+  const W = () => stage.clientWidth, H = () => stage.clientHeight;
+  function spawn(){
+    const k = KG.pick(L.keys), [emoji, color] = KG.pick(FRUITS);
+    const el = document.createElement('div'); el.className = 'fruit';
+    // On a phone the fruit shows the keys, and you tap the job. With a keyboard it shows the job, and you press the keys.
+    el.innerHTML = KG.isTouch
+      ? `<div class="f">${emoji}</div><div class="tag"><span class="keys">${capsHtml(k)}</span></div>`
+      : `<div class="f">${emoji}</div><div class="tag">${SC[k].name}<span class="keys${L.hide ? ' later' : ''}">${capsHtml(k)}</span></div>`;
+    stage.appendChild(el);
+    const w = W(), h = H(), x = KG.rand(w * .18, w * .82), y = h + 30;
+    const top = KG.rand(h * .22, h * .42), time = Math.max(3.2, 5.6 - level * .16); // seconds in the air
+    const g = 8 * (y - top) / (time * time), vy = -Math.sqrt(2 * g * (y - top));
+    const vx = (w / 2 - x) / time * KG.rand(.3, .9);
+    const f = { id: nextId++, k, emoji, color, el, x, y, vx, vy, g, born: performance.now(), spin: KG.rand(-40, 40), rot: 0 };
+    fruits.push(f); move(f);
+    if(L.hide && !KG.isTouch) setTimeout(() => { const s = el.querySelector('.keys'); if(s) s.classList.add('show'); }, 2300);
+    KG.tone(300 + Math.random() * 80, .12, 'sine', .05, 0, 520);
+    if(KG.isTouch) refreshPads();
+  }
+  function move(f){ f.el.style.transform = `translate(${f.x - 40}px,${f.y - 40}px)`; f.el.firstChild.style.transform = `rotate(${f.rot}deg)`; }
+
+  function slice(f){
+    fruits = fruits.filter(o => o !== f);
+    const now = performance.now();
+    combo = now - lastSlice < 1300 ? combo + 1 : 1; lastSlice = now;
+    sliced++; barFill.style.width = Math.min(100, sliced / L.goal * 100) + '%';
+    KG.sfx('good'); KG.tone(900 + combo * 80, .08, 'triangle', .08);
+    // Two halves fly apart, juice splashes, and a white slash shows the cut.
+    const cx = f.x, cy = f.y - 10;
+    [-1, 1].forEach(side => {
+      const h = document.createElement('div'); h.className = 'half'; h.textContent = f.emoji;
+      h.style.clipPath = side < 0 ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)';
+      stage.appendChild(h);
+      halves.push({ el: h, x: cx - 32, y: cy - 32, vx: side * KG.rand(120, 200) + f.vx * .3, vy: -KG.rand(150, 260), g: 900, rot: 0, spin: side * KG.rand(120, 240) });
+    });
+    for(let i = 0; i < 12; i++){
+      const j = document.createElement('div'); j.className = 'juice'; j.style.background = f.color; stage.appendChild(j);
+      halves.push({ el: j, x: cx, y: cy, vx: KG.rand(-260, 260), vy: KG.rand(-320, 60), g: 900, rot: 0, spin: 0, life: .7 });
+    }
+    const s = document.createElement('div'); s.className = 'slash'; const len = 150;
+    s.style.cssText = `width:${len}px;left:${cx - len / 2}px;top:${cy}px;transform:rotate(${KG.rand(-35, 35)}deg)`; stage.appendChild(s); setTimeout(() => s.remove(), 320);
+    f.el.remove();
+    KG.float(cx, cy - 50, combo > 2 ? `${SC[f.k].name}! ×${combo}` : SC[f.k].name + '!');
+    KG.track('shortcuts', 1);
+    if(sliced >= L.goal) return win();
+    if(KG.isTouch) refreshPads();
+  }
+  function lose(f){
+    fruits = fruits.filter(o => o !== f); f.el.remove();
+    hearts--; combo = 0; KG.sfx('bad');
+    missEl.classList.add('on'); setTimeout(() => missEl.classList.remove('on'), 60);
+    KG.stat('hearts', hearts > 0 ? '❤️'.repeat(hearts) : '💔');
+    KG.toast(`Missed ${SC[f.k].name}. It's ${keysFor(f.k).join(' + ')}`);
+    if(hearts <= 0) return gameOver();
+    if(KG.isTouch) refreshPads();
+  }
+  // The job buttons on a phone: always one that matches the oldest fruit, plus two others.
+  let padFor = 0;
+  function refreshPads(){
+    const oldest = fruits[0];
+    if(!oldest){ pads.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    if(padFor === oldest.id) return; padFor = oldest.id;
+    const others = KG.shuffle(L.keys.filter(k => k !== oldest.k)).slice(0, 2);
+    const opts = KG.shuffle([oldest.k, ...others]);
+    pads.innerHTML = '';
+    opts.forEach(k => { const b = document.createElement('button'); b.textContent = SC[k].name; b.onclick = () => press(k); pads.appendChild(b); });
+  }
+  function press(k){
+    if(!playing) return;
+    const f = fruits.find(o => o.k === k);
+    if(f) slice(f);
+    else { combo = 0; KG.sfx('bad'); KG.toast(fruits.length ? `No ${SC[k].name} fruit right now` : 'Wait for a fruit!'); }
+  }
+  addEventListener('keydown', e => {
+    if(!playing || KG.panelOpen()) return;
+    const key = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if(!mod){
+      if(L.keys.includes(key) && !e.repeat && performance.now() - plainNag > 2500){ plainNag = performance.now(); KG.toast(`Hold ${MOD} and press ${key.toUpperCase()}`); }
+      return;
+    }
+    // Redo is Ctrl+Y on Windows and ⌘+Shift+Z on a Mac. Either one works here.
+    let k = key;
+    if(key === 'z' && e.shiftKey) k = 'y';
+    if(!SC[k]) return;
+    e.preventDefault(); e.stopPropagation();
+    if(!e.repeat) press(k);
+  }, true);
+
+  function frame(now){
+    if(!playing) return;
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if(KG.panelOpen()){ spawnAt += dt * 1000; return requestAnimationFrame(frame); }
+    const most = 1 + Math.floor(level / 4), gap = Math.max(750, 2300 - level * 110);
+    if(now > spawnAt && fruits.length < most && sliced + fruits.length < L.goal){ spawn(); spawnAt = now + gap; }
+    for(const f of fruits.slice()){
+      f.vy += f.g * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.spin * dt; move(f);
+      if(f.vy > 0 && f.y > H() + 50) lose(f);
+      if(!playing) return;
+    }
+    halves = halves.filter(h => {
+      h.vy += h.g * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.spin * dt;
+      if(h.life !== undefined){ h.life -= dt; h.el.style.opacity = Math.max(0, h.life / .7); }
+      h.el.style.transform = `translate(${h.x}px,${h.y}px) rotate(${h.rot}deg)`;
+      if(h.y > H() + 80 || (h.life !== undefined && h.life <= 0)){ h.el.remove(); return false; }
+      return true;
+    });
+    requestAnimationFrame(frame);
+  }
+
+  function clear(){ fruits.forEach(f => f.el.remove()); halves.forEach(h => h.el.remove()); fruits = []; halves = []; }
+  function win(){
+    playing = false; setTimeout(clear, 900);
+    const stars = hearts;
+    KG.sfx('win'); KG.confetti(60);
+    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `ninja ${level + 1}`); KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(level === LEVELS.length - 1){
+      KG.badge('ninja-done'); KG.xp(40, 'every shortcut');
+      KG.panel({ emoji: '🥷', wait: 1200, title: 'Shortcut master!', text: `${'⭐'.repeat(stars)}<br>You know all ${ALL.length} shortcuts by heart. Try them for real in your next document!`, buttons: [{ label: 'All levels', onClick: chooser }] });
+      return;
+    }
+    const tip = stars < 3 ? ' Finish without missing a fruit for 3 stars.' : ' No fruit missed!';
+    KG.panel({ emoji: '🥷', wait: 1100, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>You sliced ${sliced} fruits.${tip}`,
+      buttons: [{ label: 'Next level', onClick: () => teach(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function gameOver(){
+    playing = false; setTimeout(clear, 600); KG.sfx('lose');
+    KG.panel({ emoji: '🍉', wait: 1000, title: 'Out of hearts', text: `You sliced ${sliced} of ${L.goal}. Here are the keys again:`, html: learnHtml(L.keys),
+      buttons: [{ label: 'Try again', onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  const learnHtml = keys => `<div class="learn">${keys.map(k => `<div><b>${SC[k].name}</b><span class="keys" style="display:flex;gap:3px">${capsHtml(k)}</span><span>${SC[k].what}</span></div>`).join('')}</div>`;
+
+  // Before a level with new shortcuts, show what they are.
+  function teach(i){
+    const N = LEVELS[i];
+    if(!N.new) return go(i);
+    hide();
+    KG.panel({ emoji: '🥷', title: `New: ${N.new.map(k => SC[k].name).join(' and ')}`, html: learnHtml(N.new),
+      text: KG.isTouch ? 'Fruit shows the keys. Tap the job that matches!' : `Hold ${MOD}, then press the letter.`, buttons: [{ label: `Play level ${i + 1}`, onClick: () => go(i) }] });
+  }
+  function go(i){
+    clear(); level = i; L = LEVELS[i]; hearts = 3; sliced = 0; combo = 0; padFor = 0;
+    KG.stat('level', i + 1); KG.stat('hearts', '❤️❤️❤️');
+    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
+    tipEl.textContent = L.tip || (KG.isTouch ? 'Tap the job that matches the keys' : `Slice ${L.goal} fruits with shortcuts`);
+    bar.hidden = false; barFill.style.width = '0';
+    pads.hidden = !KG.isTouch; pads.innerHTML = '';
+    if(KG.isTouch) L.keys.slice(0, 3).forEach(k => { const b = document.createElement('button'); b.textContent = SC[k].name; b.onclick = () => press(k); pads.appendChild(b); });
+    if(L.tip) KG.toast(L.tip);
+    playing = true; last = performance.now(); spawnAt = last + 900;
+    requestAnimationFrame(frame);
+  }
+  function hide(){ playing = false; clear(); bar.hidden = true; pads.hidden = true; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function chooser(){ hide(); KG.levelMap({ emoji: '🥷', title: 'Ninja levels', levels: LEVELS, groups: GROUPS, onPick: teach, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function intro(){
+    hide(); KG.stat('level', 1); KG.stat('hearts', '❤️❤️❤️');
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: '🥷', title: 'Shortcut Ninja', text: `Fruit flies up with a computer job on it, like Copy or Undo. Use the shortcut to slice it before it falls! ${LEVELS.length} levels, ${ALL.length} shortcuts.`,
+      how: KG.isTouch
+        ? ['Each fruit shows the keys for a shortcut.', 'Tap the job that those keys do.', 'Don\'t let fruit fall. You have 3 hearts.', 'On a computer, you press the real keys!']
+        : [`Hold ${MOD} and press the letter, like ${MOD} + C for Copy.`, 'Slice the fruit before it falls.', 'You have 3 hearts. Missed fruit costs one.', 'Quick slices in a row make a combo.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => teach(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  intro();
+})();
+</script>
+</body>
+</html>
