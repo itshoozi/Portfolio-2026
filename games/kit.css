@@ -61,3 +61,32 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
   border-radius:100px;font-weight:600;font-size:.9rem;z-index:25;opacity:0;transition:opacity .2s}
 .kg-toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Shared progress: chip in the bar, XP pill, banners, progress card */
+.kg-me{display:flex;align-items:center;gap:.45rem;height:40px;padding:0 .7rem 0 .45rem;border-radius:100px;background:var(--bg);font-size:.8rem;font-weight:700;color:var(--text)}
+.kg-me:hover{background:rgba(0,0,0,.07)}
+.kg-me.bump{animation:kgBump .5s var(--spring)}
+@keyframes kgBump{40%{transform:scale(1.12)}}
+.kg-me-e{font-size:1.2rem;line-height:1}
+.kg-me-t{display:flex;flex-direction:column;gap:3px;line-height:1}
+.kg-me-t i{display:block;width:44px;height:4px;border-radius:4px;background:rgba(0,0,0,.1);overflow:hidden;position:relative}
+.kg-me-t i::after{content:'';position:absolute;inset:0;width:var(--p);background:var(--blue);border-radius:4px}
+.kg-me-s{font-variant-numeric:tabular-nums;color:var(--text2)}
+@media (max-width:560px){.kg-me-s{display:none}.kg-me{padding:0 .55rem 0 .4rem}.kg-me-t i{width:32px}}
+.kg-pill{position:fixed;z-index:40;background:var(--blue);color:#fff;font-weight:800;font-size:.8rem;padding:.35rem .75rem;border-radius:100px;
+  pointer-events:none;animation:kgPill 1.5s var(--ease) forwards;white-space:nowrap}
+@keyframes kgPill{0%{opacity:0;transform:translateY(-6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
+.kg-banner{position:absolute;left:50%;top:1rem;transform:translate(-50%,-140%);z-index:35;background:linear-gradient(135deg,#5e5ce6,#0071e3);color:#fff;
+  font-weight:800;font-size:1rem;padding:.75rem 1.25rem;border-radius:18px;box-shadow:0 12px 30px rgba(0,60,160,.3);transition:transform .45s var(--spring);text-align:center;max-width:92%}
+.kg-banner.on{transform:translate(-50%,0)}
+.kg-me-card{margin-top:.5rem}
+.kg-me-big{font-size:3rem;line-height:1}
+.kg-me-rank{font-weight:800;font-size:1.15rem;margin:.35rem 0 .6rem}
+.kg-xpbar{height:12px;border-radius:12px;background:var(--bg);overflow:hidden}
+.kg-xpbar i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,#34c759,#0071e3);transition:width .6s var(--ease)}
+.kg-me-sub{font-size:.82rem;color:var(--text3);margin-top:.4rem}
+.kg-me-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:1rem}
+.kg-me-row div{background:var(--bg);border-radius:14px;padding:.55rem .3rem;display:flex;flex-direction:column;gap:.15rem}
+.kg-me-row b{font-size:1rem}
+.kg-me-row span{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}
+.kg-me-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;margin-top:.9rem;font-size:1.5rem}

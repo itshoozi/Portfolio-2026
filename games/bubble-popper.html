@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{background:#eaf5ff;cursor:crosshair;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -17,7 +17,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas></main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -46,7 +46,7 @@
   let bubbles = [], fx = [], drops = [];
   const bg = Array.from({ length: 22 }, () => ({ xf: Math.random(), yf: Math.random(), r: KG.rand(3, 9), sp: KG.rand(.015, .04), ph: Math.random() * TAU }));
 
-  KG.mount({ title: 'Bubble Popper', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'time', label: 'Time', value: ROUND }], onRestart: intro });
+  KG.mount({ title: 'Bubble Popper', game: 'bubble-popper', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'time', label: 'Time', value: ROUND }], onRestart: intro });
 
   function layout(){
     const r = stage.getBoundingClientRect();
@@ -252,8 +252,13 @@
     const D = DIFF[diff], b = KG.best('bubble-' + diff, score);
     const great = b.isNew || (b.prev === null && score > 0);
     if(great){ KG.sfx('win'); KG.confetti(); } else KG.sfx('good');
-    KG.panel({ emoji: b.isNew ? '🏆' : '🎉', title: b.isNew ? 'New best!' : 'Time\'s up!',
-      text: popped ? `You popped ${popped} bubble${popped === 1 ? '' : 's'} and scored ${score} point${score === 1 ? '' : 's'}. Great popping!` : 'The bubbles floated away this time. Try popping one next round!',
+    const goal = diff === 'hard' ? [25, 45, 65] : [30, 60, 90], n = goal.filter(t => score >= t).length;
+    if(n) KG.stars(diff, n);
+    KG.xp(5 + Math.round(score / 3), D.label + ' round');
+    if(diff === 'hard' && score >= 60) KG.badge('bubble-hard');
+    const nextGoal = goal.find(t => score < t);
+    KG.panel({ emoji: b.isNew ? '🏆' : '🎉', wait: 1200, title: b.isNew ? 'New best!' : 'Time\'s up!',
+      text: popped ? `You popped ${popped} bubble${popped === 1 ? '' : 's'} and scored ${score} point${score === 1 ? '' : 's'}. Great popping!${n ? ' ' + '⭐'.repeat(n) : ''}${nextGoal ? ` Score ${nextGoal} for ${n + 1} star${n ? 's' : ''}.` : ''}` : 'The bubbles floated away this time. Try popping one next round!',
       buttons: [{ label: 'Play again', onClick: () => start(diff) }, { label: 'Change level', alt: true, onClick: intro }],
       best: `Best on ${D.label}: ${b.best}` });
   }

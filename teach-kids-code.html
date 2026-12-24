@@ -536,8 +536,37 @@
     <h2>Foundation Games</h2>
     <p>Mastering the tools of the trade: mouse skills & typing speed.</p>
   </div>
+  <a class="kg-strip" id="kgStrip" href="games/progress.html" hidden></a>
   <div class="res-grid" id="gameGrid"></div>
 </section>
+<style>
+  .kg-strip{display:flex;align-items:center;gap:.9rem;margin:0 0 1.25rem;padding:.85rem 1.1rem;border-radius:18px;background:#fff;color:#1d1d1f;
+    text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.06);flex-wrap:wrap}
+  .kg-strip[hidden]{display:none}
+  .kg-strip .e{font-size:1.8rem;line-height:1}
+  .kg-strip .t{flex:1;min-width:160px}
+  .kg-strip .t b{display:block;font-size:1rem}
+  .kg-strip .t small{color:#86868b;font-size:.82rem}
+  .kg-strip .xp{height:6px;border-radius:6px;background:#f0f0f3;margin-top:.4rem;overflow:hidden}
+  .kg-strip .xp i{display:block;height:100%;background:linear-gradient(90deg,#34c759,#0071e3)}
+  .kg-strip .go{font-weight:700;font-size:.85rem;color:#0071e3;white-space:nowrap}
+</style>
+<script>
+// Shows the player's saved game progress (from the local games) if there is any on this device.
+(function(){
+  try{
+    const d = JSON.parse(localStorage.getItem('kg:profile') || 'null'); if(!d || d.v !== 1) return;
+    const need = l => 50 * (l - 1) * (l + 2) / 2 | 0; let l = 1; while(d.xp >= need(l + 1)) l++;
+    const ranks = [['Rookie','🐣'],['Explorer','🧭'],['Clicker','🖱️'],['Key Finder','🔑'],['Builder','🧱'],['Maker','🛠️'],['Coder','💻'],['Hacker','🕹️'],['Engineer','⚙️'],['Inventor','💡'],['Wizard','🧙'],['Legend','🏆']];
+    const r = ranks[Math.min(l, ranks.length) - 1];
+    const stars = Object.values(d.games || {}).reduce((t, g) => t + Object.values(g.stars || {}).reduce((a, b) => a + b, 0), 0);
+    const badges = Object.keys(d.badges || {}).length, pct = Math.round((d.xp - need(l)) / (need(l + 1) - need(l)) * 100);
+    const el = document.getElementById('kgStrip');
+    el.innerHTML = `<span class="e">${r[1]}</span><span class="t"><b>Level ${l} · ${r[0]}</b><small>⭐ ${stars} stars · 🏅 ${badges} badges · 🔥 ${(d.streak && d.streak.n) || 0} day streak</small><span class="xp"><i style="width:${pct}%"></i></span></span><span class="go">My progress →</span>`;
+    el.hidden = false;
+  }catch(e){}
+})();
+</script>
 
 <!-- MODAL -->
 <div id="videoModal">

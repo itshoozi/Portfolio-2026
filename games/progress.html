@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>My Progress — Teach Kids Games | Jeremy Pringle</title>
+<meta name="description" content="Stars, levels and badges from the Teach Kids games, saved on this device.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css?v=3">
+<style>
+  #stage{overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#eef0ff,var(--bg) 380px)}
+  .wrap{max-width:880px;margin:0 auto;padding:1.5rem clamp(1rem,4vw,2rem) 3rem}
+  .hero{background:#fff;border-radius:28px;padding:clamp(1.25rem,4vw,2rem);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.06)}
+  .hero .kg-me-card{margin:0}
+  h3{font-size:1.1rem;letter-spacing:-.02em;margin:2rem 0 .75rem}
+  .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.75rem}
+  .g{display:flex;gap:.75rem;align-items:center;background:#fff;border-radius:18px;padding:.85rem 1rem;text-decoration:none;color:inherit;
+    box-shadow:0 4px 14px rgba(0,0,0,.04);transition:transform .2s var(--spring)}
+  .g:hover{transform:translateY(-2px)}
+  .g .e{font-size:2rem;line-height:1}
+  .g b{display:block;font-size:.95rem}
+  .g small{display:block;color:var(--text3);font-size:.78rem;margin-top:.15rem}
+  .g .sb{height:6px;border-radius:6px;background:var(--bg);margin-top:.4rem;overflow:hidden}
+  .g .sb i{display:block;height:100%;background:var(--yellow);border-radius:6px}
+  .g.new{opacity:.7}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+  .bd{background:#fff;border-radius:16px;padding:.8rem;text-align:center}
+  .bd .e{font-size:2rem;line-height:1.1}
+  .bd b{display:block;font-size:.85rem;margin-top:.3rem}
+  .bd small{display:block;color:var(--text3);font-size:.72rem;margin-top:.15rem;line-height:1.35}
+  .bd.off .e{filter:grayscale(1);opacity:.3}
+  .bd.off b{color:var(--text3)}
+  .note{color:var(--text3);font-size:.82rem;text-align:center;margin-top:2rem;line-height:1.5}
+  .note button{color:var(--red);font-weight:600;text-decoration:underline;font-size:.82rem}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="My progress">
+  <div class="wrap">
+    <div class="hero" id="hero"></div>
+    <h3>Games</h3>
+    <div class="games" id="games"></div>
+    <h3>Badges</h3>
+    <div class="badges" id="badges"></div>
+    <p class="note">Progress is saved in this browser on this device, so nothing is sent anywhere.<br>
+      <button id="wipe">Start fresh</button></p>
+  </div>
+</main>
+<script src="kit.js?v=4"></script>
+<script>
+(function(){
+  KG.mount({ title: 'My Progress', onRestart: () => { location.href = '../teach-kids-code.html#g-section'; } });
+  document.getElementById('kg-restart').remove();
+  const $ = id => document.getElementById(id);
+  function draw(){
+    const d = KG.progress.load();
+    $('hero').innerHTML = KG.progressHTML();
+    $('games').innerHTML = Object.entries(KG.GAMES).map(([id, g]) => {
+      const rec = d.games[id], got = rec ? Object.values(rec.stars || {}).reduce((a, b) => a + b, 0) : 0;
+      return `<a class="g${rec ? '' : ' new'}" href="${id}.html"><span class="e">${g.emoji}</span><span style="flex:1;min-width:0">
+        <b>${g.name}</b><small>${rec ? `⭐ ${got} of ${g.stars} · played ${rec.plays} time${rec.plays === 1 ? '' : 's'}` : 'Not played yet'}</small>
+        <span class="sb"><i style="width:${Math.min(100, got / g.stars * 100)}%"></i></span></span></a>`;
+    }).join('');
+    $('badges').innerHTML = KG.BADGES.map(b => `<div class="bd${d.badges[b.id] ? '' : ' off'}"><div class="e">${b.emoji}</div><b>${b.name}</b><small>${b.how}</small></div>`).join('');
+  }
+  $('wipe').onclick = () => KG.panel({ emoji: '🧹', title: 'Start fresh?', text: 'This clears every star, badge and level on this device. It can\'t be undone.',
+    buttons: [{ label: 'Keep my progress', onClick: () => {} }, { label: 'Clear it all', alt: true, onClick: () => {
+      Object.keys(localStorage).filter(k => k.startsWith('kg:') && k !== 'kg:muted').forEach(k => localStorage.removeItem(k)); draw(); KG.toast('All cleared'); location.reload(); } }] });
+  addEventListener('storage', draw);
+  draw();
+})();
+</script>
+</body>
+</html>

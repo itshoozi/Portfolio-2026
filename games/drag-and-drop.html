@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
@@ -61,7 +61,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -92,7 +92,7 @@
   let level = 0, moves = 0, total = 0, placed = 0, playing = false, S = 80;
   let items = [], targets = [], drag = null, trayEl = null, doneT = 0, hinted = false;
 
-  KG.mount({ title: 'Dragging and Dropping', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
+  KG.mount({ title: 'Dragging and Dropping', game: 'drag-and-drop', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const inset = (r, d) => ({ x: r.x + d, y: r.y + d, w: Math.max(1, r.w - d * 2), h: Math.max(1, r.h - d * 2) });
@@ -322,16 +322,17 @@
   function levelDone(){
     const n = items.length, extra = moves - n;
     const stars = extra <= 1 ? 3 : extra <= Math.ceil(n / 2) ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + n, `level ${level + 1}`);
     if(level === LEVELS.length - 1){ finish(); return; }
     KG.sfx('good');
     const cheer = stars === 3 ? 'Perfect dragging!' : stars === 2 ? 'Really good!' : 'You did it! It gets easier every time.';
-    KG.panel({ emoji: '⭐'.repeat(stars), title: `Level ${level + 1} done!`, text: `You put away ${n} things in ${moves} moves. ${cheer} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+    KG.panel({ emoji: '⭐'.repeat(stars), wait: 1000, title: `Level ${level + 1} done!`, text: `You put away ${n} things in ${moves} moves. ${cheer} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
       buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { total -= moves; startLevel(level); } }] });
   }
   function finish(){
     const b = KG.best('drag-moves', total, false);
-    KG.sfx('win'); KG.confetti();
-    KG.panel({ emoji: '🏆', title: 'You finished all 4!', text: `Matching, sorting and lots of shadows, all done in ${total} moves.${b.isNew ? ' That is a new best!' : ''}`,
+    KG.sfx('win'); KG.confetti(); KG.badge('drag-done'); KG.xp(40, 'all 4 levels');
+    KG.panel({ emoji: '🏆', wait: 1500, title: 'You finished all 4!', text: `Matching, sorting and lots of shadows, all done in ${total} moves.${b.isNew ? ' That is a new best!' : ''}`,
       buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Fewest moves: ${b.best}` : '' });
   }
   function intro(){

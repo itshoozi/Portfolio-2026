@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -30,6 +30,18 @@
   .bar{display:flex;gap:4px;margin-top:.25rem}
   .bar i{width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.1)}
   .bar i.on{background:var(--green)}
+  .bar i.g{box-shadow:0 0 0 2px #ffcc00}
+  .lvl b{color:var(--text)} .lvl b.low{color:var(--red)}
+  .combo{position:absolute;top:1rem;left:50%;transform:translateX(-50%) scale(.6);opacity:0;font-weight:800;font-size:1rem;color:#c2410c;
+    background:#fff3e0;padding:.35rem .9rem;border-radius:100px;transition:opacity .2s,transform .3s var(--spring);pointer-events:none;white-space:nowrap}
+  .combo b{color:#fff;background:#ff6b00;border-radius:8px;padding:0 .35rem;margin-left:.2rem}
+  .combo.on{opacity:1;transform:translateX(-50%) scale(1)}
+  .combo.pop{animation:cpop .25s var(--spring)}
+  @keyframes cpop{50%{transform:translateX(-50%) scale(1.15)}}
+  .prompt.gold .ch{background:linear-gradient(#fff7cc,#ffe680);box-shadow:0 12px 30px rgba(200,150,0,.25),inset 0 -6px 0 rgba(0,0,0,.05)}
+  .prompt.gold .ch.done{background:var(--green)}
+  .balloon.gold{font-size:3.6rem}
+  .kg-panel.list .kg-choices{flex-direction:column;align-items:stretch}
   /* keyboard */
   .kb{flex:0 0 auto;padding:.6rem .5rem max(.75rem,env(safe-area-inset-bottom));background:rgba(255,255,255,.75);border-top:1px solid var(--border);
     display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -50,13 +62,14 @@
 <main id="stage" aria-label="Game area">
   <div class="sky" id="sky">
     <div class="lvl" id="lvl"></div>
+    <div class="combo" id="combo" aria-live="polite"></div>
     <div class="prompt" id="prompt" aria-live="polite"></div>
     <div class="hint" id="hint"></div>
     <div class="bar" id="bar"></div>
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
@@ -73,14 +86,18 @@
     { name: 'Every letter', keys: 'abcdefghijklmnopqrstuvwxyz', tip: 'Every letter now. Take your time.' },
     { name: 'Little words', words: true, tip: 'Type each word one letter at a time.' }
   ];
-  const PER = 12;
-  const BALLOONS = ['🎈'];
-  const COLORS = ['#ff2d55', '#0071e3', '#34c759', '#ff9500', '#af52de'];
-  let level = 0, done = 0, item = '', pos = 0, keys = 0, right = 0, playing = false, last = '';
+  const PER = 12, RUSH = 60, GOLD_EVERY = 5;
+  const RUSH_STARS = [300, 700, 1200];
+  let mode = 'level', level = 0, done = 0, item = '', pos = 0, keys = 0, right = 0, playing = false, last = '';
+  let score = 0, combo = 0, bestCombo = 0, gold = false, mistakes = 0, timeLeft = 0, timer = null;
   const $ = id => document.getElementById(id);
   const keyEl = {};
+  // How far this player has got, saved on this device.
+  const save = () => KG.store.get('typing:save', { unlocked: 0, finished: false });
+  const setSave = v => KG.store.set('typing:save', Object.assign(save(), v));
 
-  KG.mount({ title: 'Easy Typing', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'aim', label: 'Right', value: '—' }], onRestart: intro });
+  KG.mount({ title: 'Easy Typing', game: 'easy-typing', onRestart: intro,
+    stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'score', label: 'Score', value: 0 }, { id: 'combo', label: 'Combo', value: 0 }] });
 
   // Build the on-screen keyboard once.
   const kb = $('kb');
@@ -93,18 +110,35 @@
   // Taps on the on-screen keys type too, so it works on a phone or tablet.
   kb.addEventListener('pointerdown', e => { const k = e.target.closest('.k'); if(k){ e.preventDefault(); press(k.dataset.k); } });
 
+  const starText = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
+  function stop(){ playing = false; clearInterval(timer); timer = null; clearKeys(); $('combo').classList.remove('on'); }
+  function clearStage(){ $('prompt').innerHTML = ''; $('hint').textContent = ''; $('lvl').textContent = ''; $('bar').innerHTML = ''; }
+
   function intro(){
-    playing = false; level = 0; keys = right = 0; KG.stat('level', 1); KG.stat('aim', '—');
-    $('prompt').innerHTML = ''; $('hint').textContent = ''; $('lvl').textContent = ''; $('bar').innerHTML = ''; clearKeys();
-    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: 'Find each letter on the keyboard and press it. There is no clock, so take as long as you need.',
-      how: ['Look at the big letter.', 'Find the glowing key and press it.', 'Each right key sends a balloon up!'],
-      buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Pick a level', alt: true, onClick: chooser }] });
+    stop(); clearStage();
+    const sv = save(), lv = Math.min(sv.unlocked, LEVELS.length - 1);
+    const btns = sv.unlocked > 0 || sv.finished
+      ? [{ label: sv.finished ? 'Balloon Rush' : `Keep going: level ${lv + 1}`, onClick: () => sv.finished ? startRush() : start(lv) }, { label: 'Pick a level', alt: true, onClick: chooser }]
+      : [{ label: 'Start', onClick: () => start(0) }, { label: 'Pick a level', alt: true, onClick: chooser }];
+    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: 'Find each letter and press it. Right keys in a row build a combo, and combos give more points.',
+      how: ['Press the glowing key.', 'Pop the gold balloons for bonus points.', 'Earn up to 3 stars on each level.', 'Finish all 5 to open Balloon Rush.'],
+      buttons: btns, best: sv.unlocked > 0 ? `${totalStars()} of 15 level stars so far` : '' });
   }
+  function totalStars(){ return LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0); }
   function chooser(){
-    KG.panel({ emoji: '🎯', title: 'Pick a level', buttons: LEVELS.map((L, i) => ({ label: `${i + 1}. ${L.name}`, alt: i > 0, onClick: () => start(i) })) });
+    const sv = save();
+    const btns = LEVELS.map((L, i) => {
+      const open = i <= sv.unlocked;
+      return { label: open ? `${i + 1}. ${L.name} ${KG.getStars('L' + i) ? '· ' + '⭐'.repeat(KG.getStars('L' + i)) : ''}` : `🔒 ${i + 1}. ${L.name}`, alt: i !== Math.min(sv.unlocked, 4),
+        onClick: () => open ? start(i) : (KG.toast(`Finish level ${i} first`), chooser()) };
+    });
+    btns.push({ label: sv.finished ? `🎈 Balloon Rush${KG.getBest('typing-rush') ? ' · best ' + KG.getBest('typing-rush') : ''}` : '🔒 Balloon Rush', alt: true,
+      onClick: () => sv.finished ? startRush() : (KG.toast('Finish all 5 levels to open it'), chooser()) });
+    KG.panel({ emoji: '🎯', title: 'Pick a level', cls: 'list', buttons: btns });
   }
+  function resetRun(){ done = 0; keys = right = 0; score = 0; combo = 0; bestCombo = 0; mistakes = 0; KG.stat('score', 0); KG.stat('combo', 0); }
   function start(i){
-    level = i; done = 0; playing = true; KG.stat('level', i + 1);
+    mode = 'level'; level = i; resetRun(); playing = true; KG.stat('level', i + 1);
     $('lvl').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
     const L = LEVELS[i];
     const allowed = L.words ? null : new Set(L.keys);
@@ -112,59 +146,119 @@
     KG.toast(L.tip); next();
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
+  function startRush(){
+    mode = 'rush'; resetRun(); playing = true; timeLeft = RUSH; KG.stat('level', '🎈');
+    Object.values(keyEl).forEach(el => el.classList.remove('dim'));
+    rushLabel(); KG.toast('Type as many as you can in 60 seconds!'); next();
+    clearInterval(timer);
+    timer = setInterval(() => { if(KG.panelOpen()) return; timeLeft--; rushLabel(); if(timeLeft <= 5 && timeLeft > 0) KG.sfx('tick'); if(timeLeft <= 0) rushDone(); }, 1000);
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function rushLabel(){ $('lvl').innerHTML = `Balloon Rush · <b class="${timeLeft <= 10 ? 'low' : ''}">${timeLeft}s</b>`; }
   function next(){
-    const L = LEVELS[level];
-    do { item = L.words ? KG.pick(WORDS) : KG.pick([...L.keys]); } while(item === last && (L.words || L.keys.length > 1));
+    let src;
+    if(mode === 'rush') src = Math.random() < .35 ? WORDS : [...LEVELS[3].keys];
+    else { const L = LEVELS[level]; src = L.words ? WORDS : [...L.keys]; }
+    do { item = KG.pick(src); } while(item === last && src.length > 1);
+    // Every few items a gold balloon shows up, worth bonus points.
+    gold = mode === 'rush' ? Math.random() < .18 : (done + 1) % GOLD_EVERY === 0;
     last = item; pos = 0; render(); bar();
   }
   function render(){
     const word = item.length > 1;
+    $('prompt').className = 'prompt' + (gold ? ' gold' : '');
     $('prompt').innerHTML = [...item].map((c, i) => `<div class="ch${word ? ' word' : ''}${i < pos ? ' done' : ''}${i === pos && word ? ' next' : ''}">${c === ';' ? ';' : c.toUpperCase()}</div>`).join('');
     clearKeys();
     if(pos >= item.length){ $('finger').textContent = ''; $('hint').innerHTML = KG.pick(['Nice!', 'Great job!', 'You got it!', 'Yes!']); return; }
     const want = item[pos];
     if(keyEl[want]) keyEl[want].classList.add('want');
     $('finger').textContent = FINGER[want] ? `Use your ${FINGER[want]}` : '';
-    $('hint').innerHTML = word ? `Type <b>${item.toUpperCase()}</b>` : `Press <b>${want === ';' ? ';' : want.toUpperCase()}</b>`;
+    $('hint').innerHTML = (gold ? '🌟 Gold balloon! ' : '') + (word ? `Type <b>${item.toUpperCase()}</b>` : `Press <b>${want === ';' ? ';' : want.toUpperCase()}</b>`);
   }
-  function bar(){ $('bar').innerHTML = Array.from({ length: PER }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join(''); }
+  function bar(){ $('bar').innerHTML = mode === 'rush' ? '' : Array.from({ length: PER }, (_, i) => `<i class="${i < done ? 'on' : ''}${(i + 1) % GOLD_EVERY === 0 ? ' g' : ''}"></i>`).join(''); }
   function clearKeys(){ Object.values(keyEl).forEach(k => k.classList.remove('want', 'good', 'bad')); }
   function flash(k, cls){ const el = keyEl[k]; if(!el) return; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 180); }
+  const mult = () => 1 + Math.floor(combo / 10);
 
+  function showCombo(){
+    const el = $('combo');
+    if(combo < 3){ el.classList.remove('on'); return; }
+    el.innerHTML = `🔥 ${combo} in a row${mult() > 1 ? ` <b>x${mult()}</b>` : ''}`;
+    el.classList.add('on'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
   function press(k){
     if(!playing || KG.panelOpen() || pos >= item.length) return;
     keys++;
     const want = item[pos];
     if(k === want){
-      right++; flash(k, 'good'); pos++;
-      if(pos >= item.length){ done++; KG.sfx('good'); balloon(); if(done >= PER){ setTimeout(levelDone, 300); render(); return; } setTimeout(() => playing && next(), 250); render(); }
-      else { KG.sfx('pop'); render(); }
+      right++; combo++; bestCombo = Math.max(bestCombo, combo); flash(k, 'good'); pos++;
+      const pts = 10 * mult(); score += pts; KG.stat('score', score); KG.stat('combo', combo);
+      if(combo === 10 || combo === 20 || combo === 30){ KG.toast(`Combo x${mult()}! Points count ${mult()} times`); KG.tone(880 + combo * 10, .15, 'triangle', .15); }
+      if(combo === 25) KG.badge('combo-25');
+      showCombo();
+      if(pos >= item.length){
+        done++; KG.sfx('good');
+        if(gold){ const bonus = 50 * mult(); score += bonus; KG.stat('score', score); KG.sfx('win'); const r = $('prompt').getBoundingClientRect(), st = $('stage').getBoundingClientRect(); KG.float(r.left + r.width / 2 - st.left, r.top - st.top, `+${bonus} gold!`, '#c99700'); }
+        balloon(gold);
+        if(mode === 'level' && done >= PER){ playing = false; render(); setTimeout(levelDone, 350); return; }
+        setTimeout(() => playing && next(), 220); render();
+      } else { KG.sfx('pop'); render(); }
     } else {
+      mistakes++; if(combo >= 5) KG.toast(`Combo of ${combo} ended. Start a new one!`);
+      combo = 0; KG.stat('combo', 0); showCombo();
       flash(k, 'bad'); KG.sfx('bad');
       const box = $('prompt').children[pos]; if(box){ box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
       $('hint').innerHTML = `That was <b>${k === ';' ? ';' : k.toUpperCase()}</b>. Look for the yellow key.`;
     }
-    KG.stat('aim', Math.round(right / keys * 100) + '%');
   }
-  function balloon(){
-    const sky = $('sky'); const b = document.createElement('div'); b.className = 'balloon';
+  function balloon(isGold){
+    const sky = $('sky'); const b = document.createElement('div'); b.className = 'balloon' + (isGold ? ' gold' : '');
     b.style.left = KG.rand(10, 85) + '%'; b.style.bottom = '0';
-    b.style.filter = `hue-rotate(${KG.randInt(0, 300)}deg)`;
-    b.innerHTML = `${KG.pick(BALLOONS)}<span>${item.length === 1 ? item.toUpperCase() : ''}</span>`;
+    if(!isGold) b.style.filter = `hue-rotate(${KG.randInt(0, 300)}deg)`;
+    b.innerHTML = `${isGold ? '🌟' : '🎈'}<span>${item.length === 1 && !isGold ? item.toUpperCase() : ''}</span>`;
     sky.appendChild(b); setTimeout(() => b.remove(), 1700);
   }
   function levelDone(){
-    playing = false; clearKeys();
+    stop();
     const pct = keys ? Math.round(right / keys * 100) : 100;
-    if(level === LEVELS.length - 1){
+    const stars = pct >= 95 ? 3 : pct >= 80 ? 2 : 1;
+    const had = KG.getStars('L' + level);
+    KG.stars('L' + level, stars);
+    KG.xp(20 + Math.round(score / 25), `level ${level + 1}`);
+    const last = level === LEVELS.length - 1;
+    const sv = save();
+    if(!last && sv.unlocked < level + 1) setSave({ unlocked: level + 1 });
+    const line = `${pct}% right · best combo ${bestCombo} · ${score} points`;
+    const more = stars < 3 ? `Get ${stars === 1 ? '80' : '95'}% right for ${stars === 1 ? '2' : '3'} stars.` : 'Perfect!';
+    if(last){
+      const first = !sv.finished;
+      setSave({ unlocked: LEVELS.length - 1, finished: true });
+      KG.badge('typing-done');
       KG.sfx('win'); KG.confetti();
-      const b = KG.best('typing-right', pct, true);
-      KG.panel({ emoji: '🏆', title: 'You can type words!', text: `You finished every level, and ${pct}% of your key presses were right.`, buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Best: ${b.best}% right` : '' });
+      // The finish screen stays until the player picks what to do next, and its buttons wait a moment so stray key presses can't skip it.
+      KG.panel({ emoji: '🏆', title: first ? 'You can type words!' : 'Words level done!', wait: 1500,
+        text: `${starText(stars)}<br>${line}.${first ? ' You opened Balloon Rush, a 60 second bonus game!' : ''}`,
+        buttons: [{ label: '🎈 Play Balloon Rush', onClick: startRush }, { label: 'Pick a level', alt: true, onClick: chooser }],
+        best: `${totalStars()} of 15 level stars` });
       return;
     }
     KG.sfx('win'); KG.confetti(60);
-    KG.panel({ emoji: pct >= 90 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : '⭐', title: `Level ${level + 1} done!`, text: `Next: ${LEVELS[level + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => start(level + 1) }, { label: 'Play this again', alt: true, onClick: () => start(level) }] });
+    KG.panel({ emoji: stars === 3 ? '🌟' : '🎉', title: `Level ${level + 1} done!`, wait: 1000,
+      text: `${starText(stars)}${stars > had && had ? ' · new stars!' : ''}<br>${line}. ${more}`,
+      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }] });
+  }
+  function rushDone(){
+    stop();
+    const b = KG.best('typing-rush', score);
+    const stars = RUSH_STARS.filter(t => score >= t).length;
+    if(stars) KG.stars('rush', stars);
+    KG.xp(10 + Math.round(score / 20), 'Balloon Rush');
+    KG.sfx(b.isNew || stars === 3 ? 'win' : 'good'); if(b.isNew) KG.confetti(80);
+    const nextT = RUSH_STARS.find(t => score < t);
+    KG.panel({ emoji: b.isNew ? '🏆' : '🎈', title: b.isNew ? 'New best!' : 'Time\'s up!', wait: 1500,
+      text: `${starText(stars)}<br>${score} points · ${done} balloons · best combo ${bestCombo}.${nextT ? ` Get ${nextT} for ${stars + 1} star${stars ? 's' : ''}.` : ''}`,
+      buttons: [{ label: 'Go again', onClick: startRush }, { label: 'Pick a level', alt: true, onClick: chooser }],
+      best: b.best !== null ? `Best: ${b.best} points` : '' });
   }
   addEventListener('keydown', e => {
     if(e.ctrlKey || e.metaKey || e.altKey) return;

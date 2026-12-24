@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{background:#eef4ff;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -34,7 +34,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -70,7 +70,7 @@
   let aim = -Math.PI / 2, recoil = 0, baseWob = 0, lastChar = '', recentWords = [], hintKey = '', mouseTold = false;
   const clouds = Array.from({ length: 4 }, (_, i) => ({ xf: i / 4 + Math.random() * .15, yf: KG.rand(.08, .4), s: KG.rand(.7, 1.2), sp: KG.rand(6, 14) }));
 
-  KG.mount({ title: 'Keyboard Jab', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Wave', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
+  KG.mount({ title: 'Keyboard Jab', game: 'keyboard-jab', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Wave', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
 
   /* ---------- on-screen keyboard ---------- */
   const keyEls = {};
@@ -446,9 +446,13 @@
     const lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
     const b = KG.best('jab-score', score);
     if(won || b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
+    const n = won ? 3 : wave >= 3 ? 2 : wave >= 1 ? 1 : 0;
+    if(n) KG.stars('waves', n);
+    KG.xp(5 + Math.round(score / 15), `wave ${wave + 1}`);
+    if(won) KG.badge('jab-win');
     const buttons = [{ label: 'Play again', onClick: () => start(0) }];
     if(!won && wave > 0) buttons.push({ label: `Try wave ${wave + 1} again`, alt: true, onClick: () => start(wave) });
-    KG.panel({ emoji: won ? '🏆' : b.isNew ? '🌟' : '⌨️',
+    KG.panel({ emoji: won ? '🏆' : b.isNew ? '🌟' : '⌨️', wait: 1500,
       title: won ? 'You cleared every wave!' : b.isNew ? 'New best score!' : correct ? 'Nice typing!' : 'Good try!',
       text: won ? 'Home row, top row, bottom row, every letter and whole words. Amazing!' : `You made it to wave ${wave + 1}: ${WAVES[wave].name.toLowerCase()}. Keep practicing and you'll get even faster!`,
       how: [`Score: <b>${score}</b>${b.isNew ? ' (new best!)' : ''}`, `Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`],

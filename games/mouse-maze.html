@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#fff6db 0,transparent 45%),radial-gradient(circle at 85% 90%,#e8f2ff 0,transparent 45%),var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -43,7 +43,7 @@
   let path = [], drawing = false, pid = null, fades = [], peekUntil = 0, nudgeAt = 0, fails = 0, hintI = 0;
   let level = 0, times = [], t0 = 0, timing = false, playing = false, won = false, timerId = 0, raf = 0, doneT = 0;
 
-  KG.mount({ title: 'Mouse Maze', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'time', label: 'Time', value: '0s' }], onRestart: intro });
+  KG.mount({ title: 'Mouse Maze', game: 'mouse-maze', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'time', label: 'Time', value: '0s' }], onRestart: intro });
 
   /* ---------- geometry ---------- */
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -276,17 +276,19 @@
     KG.toast(i === 0 ? 'Press on the mouse and draw a path to the cheese 🧀' : 'A bigger maze. Take your time!');
   }
   function levelDone(){
+    const stars = fails === 0 ? 3 : fails <= 2 ? 2 : 1;
+    KG.stars('L' + level, stars); KG.xp(15 + level * 5, `maze ${level + 1}`);
     if(level === LEVELS.length - 1){ finish(); return; }
     const secs = times[level];
     const note = fails === 0 ? ' And no bumps at all!' : '';
-    KG.panel({ emoji: '🧀', title: `Level ${level + 1} done!`, text: `The mouse found the cheese in ${secs} second${secs === 1 ? '' : 's'}.${note} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
+    KG.panel({ emoji: '🧀', wait: 1000, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>The mouse found the cheese in ${secs} second${secs === 1 ? '' : 's'}.${note} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
       buttons: [{ label: 'Next maze', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }] });
   }
   function finish(){
     const totalSecs = times.reduce((a, b) => a + (b || 0), 0);
     const b = KG.best('maze-time', totalSecs, false);
-    KG.sfx('win'); KG.confetti();
-    KG.panel({ emoji: '🏆', title: 'You beat all 5 mazes!', text: `From tiny to giant in ${totalSecs} seconds. The mouse is very full now!${b.isNew ? ' That is a new best time!' : ''}`,
+    KG.sfx('win'); KG.confetti(); KG.badge('maze-done'); KG.xp(40, 'all 5 mazes');
+    KG.panel({ emoji: '🏆', wait: 1500, title: 'You beat all 5 mazes!', text: `From tiny to giant in ${totalSecs} seconds. The mouse is very full now!${b.isNew ? ' That is a new best time!' : ''}`,
       buttons: [{ label: 'Play again', onClick: intro }], best: b.best !== null ? `Best time: ${b.best}s` : '' });
   }
   function intro(){

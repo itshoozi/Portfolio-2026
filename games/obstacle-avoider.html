@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=2">
+<link rel="stylesheet" href="kit.css?v=3">
 <style>
   #stage{background:#cdeac0;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -30,7 +30,7 @@
   <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div>
   <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div>
 </main>
-<script src="kit.js?v=3"></script>
+<script src="kit.js?v=4"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -59,7 +59,7 @@
   }));
 
   const heartText = () => '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(3 - Math.max(0, hearts));
-  KG.mount({ title: 'Obstacle Avoider', stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'stars', label: 'Stars', value: 0 }, { id: 'hearts', label: 'Hearts', value: heartText() }], onRestart: intro });
+  KG.mount({ title: 'Obstacle Avoider', game: 'obstacle-avoider', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'stars', label: 'Stars', value: 0 }, { id: 'hearts', label: 'Hearts', value: heartText() }], onRestart: intro });
 
   const laneX = i => roadX + laneW * (i + .5);
 
@@ -317,8 +317,12 @@
     state = 'over'; stopLoop(); draw();
     const b = KG.best(BEST_KEY, score);
     if(b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
-    KG.panel({ emoji: b.isNew ? '🏆' : '🏁', title: b.isNew ? 'New best score!' : KG.pick(['Great driving!', 'Nice job!', 'What a ride!']),
-      text: `You scored ${score} points and picked up ${stars} star${stars === 1 ? '' : 's'}.`,
+    const goal = [50, 150, 300], n = goal.filter(t => score >= t).length, nextGoal = goal.find(t => score >= 0 && score < t);
+    if(n) KG.stars('drive', n);
+    KG.xp(5 + Math.round(score / 6), 'drive');
+    if(score >= 200) KG.badge('drive-200');
+    KG.panel({ emoji: b.isNew ? '🏆' : '🏁', wait: 1200, title: b.isNew ? 'New best score!' : KG.pick(['Great driving!', 'Nice job!', 'What a ride!']),
+      text: `You scored ${score} points and picked up ${stars} star${stars === 1 ? '' : 's'}.${n ? '<br>' + '⭐'.repeat(n) : ''}${nextGoal ? ` Score ${nextGoal} for ${n + 1} gold star${n ? 's' : ''}.` : ''}`,
       buttons: [{ label: 'Drive again', onClick: start }, { label: 'Menu', alt: true, onClick: intro }],
       best: `Best score: ${b.best}` });
   }
