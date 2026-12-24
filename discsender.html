@@ -65,6 +65,13 @@
   .case-img.ds-pic{margin:2.25rem 0 .9rem}
   .ds-cap{font-size:.8rem!important;color:var(--text3)!important;margin-bottom:2rem!important;line-height:1.6!important}
   .case-body .prose-content h3{margin-top:2.75rem}
+  /* On phones the old store pictures become a row you swipe, big enough to read */
+  @media(max-width:680px){
+    .case-body .prose-content{min-width:0}
+    .case-body .prose-content .store-row{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:2rem calc(50% - 50vw) .75rem;padding:.5rem calc(50vw - 50%) 1.75rem;scroll-padding:0 calc(50vw - 50%)}
+    .case-body .prose-content .store-row::-webkit-scrollbar{display:none}
+    .case-body .prose-content .store-row .case-img{flex:0 0 76%;scroll-snap-align:start;box-shadow:0 12px 26px rgba(0,0,0,.08)}
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,8 +129,8 @@
 
 <div class="case-top-img ds-top reveal">
   <picture>
-    <source media="(max-width:680px)" width="1600" height="1000" srcset="img/projects/discsender-card.webp">
-    <img width="2200" height="1238" decoding="async" fetchpriority="high" src="img/projects/discsender-hero.webp" alt="The new DiscSender on a desktop monitor, a laptop and a phone, next to its smiling robot mascot">
+    <source media="(max-width:680px)" width="1200" height="1600" srcset="img/projects/discsender-hero-m.webp">
+    <img width="2200" height="1238" decoding="async" fetchpriority="high" src="img/projects/discsender-hero.webp" alt="The new DiscSender with a movie night message on its screens, next to its smiling robot mascot">
   </picture>
 </div>
 
@@ -154,8 +161,9 @@
       <h2>2020: one form and a Send button</h2>
       <p>DiscSender began as a web page. You pasted a webhook link, picked a name and a picture, wrote your message and sent it. The full version had one embed, with an author, a title, a footer and a color. A simple version left embeds out for people who didn't need them.</p>
       <!-- To swap in or add an older screenshot of the first site: copy the ds-pic block below,
-           put the picture in img/projects/ and change src, width, height, alt and the caption. -->
-      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-original.webp" alt="The first DiscSender website on a laptop: a dark form for the webhook link, username, profile image, content and embed"></div>
+           put the picture in img/projects/ and change src, width, height, alt and the caption.
+           The <source> line is the close-up that phones get, so change it too, or delete it to use one picture everywhere. -->
+      <div class="case-img ds-pic"><picture><source media="(max-width:680px)" width="1200" height="1700" srcset="img/projects/discsender-original-m.webp"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-original.webp" alt="The first DiscSender website on a laptop: a dark form for the webhook link, username, profile image, content and embed"></picture></div>
       <p class="ds-cap">The web panel as it looked in early 2021. The floating shapes come from its background.</p>
     </div>
   </div>
@@ -188,15 +196,15 @@
 
       <h3>Ask everyone at once</h3>
       <p>Add a poll with up to ten answers, or put buttons under the message that lead to a sign-up, a stream or a ticket page.</p>
-      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-poll.webp" alt="DiscSender on a phone beside a poll asking what to watch on Friday"></div>
+      <div class="case-img ds-pic"><picture><source media="(max-width:680px)" width="1200" height="1600" srcset="img/projects/discsender-poll-m.webp"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-poll.webp" alt="DiscSender on a phone beside a poll asking what to watch on Friday"></picture></div>
 
       <h3>Write it now, send it later</h3>
       <p>Pick a time, or repeat a message every day, week or month. It posts even when DiscSender is closed, and dates inside the message can move forward with each repeat. If the page is blank, describe what you want and let AI write the first draft.</p>
-      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-schedule.webp" alt="The schedule panel set to every Friday at 7 PM, beside the Write with AI panel"></div>
+      <div class="case-img ds-pic"><picture><source media="(max-width:680px)" width="1200" height="1920" srcset="img/projects/discsender-schedule-m.webp"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-schedule.webp" alt="The schedule panel set to every Friday at 7 PM, beside the Write with AI panel"></picture></div>
 
       <h3>Everything one shortcut away</h3>
       <p>Press Ctrl K to find any webhook, template or action. It comes in light and dark, with examples to start from: an announcement, an event, update notes, a poll, rules or going live.</p>
-      <div class="case-img ds-pic"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-light.webp" alt="DiscSender in light mode on a laptop, with its search menu open in front"></div>
+      <div class="case-img ds-pic"><picture><source media="(max-width:680px)" width="1200" height="1600" srcset="img/projects/discsender-light-m.webp"><img width="1600" height="1067" loading="lazy" decoding="async" src="img/projects/discsender-light.webp" alt="DiscSender in light mode, with its search menu open in front of a laptop"></picture></div>
 
       <h3>After you hit send</h3>
       <div class="step-list">
