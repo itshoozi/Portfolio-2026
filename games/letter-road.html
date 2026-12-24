@@ -49,8 +49,8 @@
   const WORDS2 = 'zoom van bus map zip box cab vroom jump beep honk turn car stop zebra moon city taxi neon quick'.split(' ');
   // keys: letters on the lanes. v: speed at the start and end. gap: seconds between rows. two: how often two lanes are blocked.
   const LEVELS = [
-    { name: 'F and J',      keys: 'fj',          rows: 16, v: [10, 12], gap: 1.9,  two: 0,   th: 0, tip: 'F and J have little bumps. Rest your pointer fingers there!' },
-    { name: 'D and K',      keys: 'dfjk',        rows: 18, v: [10, 13], gap: 1.8,  two: .15, th: 0 },
+    { name: 'F and J',      keys: 'fj',          rows: 16, v: [8, 11], gap: 2,  two: 0,   th: 0, tip: 'F and J have little bumps. Rest your pointer fingers there!' },
+    { name: 'D and K',      keys: 'dfjk',        rows: 18, v: [9, 12], gap: 1.85,  two: .15, th: 0 },
     { name: 'Left hand',    keys: 'asdf',        rows: 20, v: [11, 14], gap: 1.75, two: .25, th: 0 },
     { name: 'Right hand',   keys: 'hjkl',        rows: 22, v: [11, 15], gap: 1.7,  two: .3,  th: 0 },
     { name: 'Home row',     keys: HOME,          rows: 24, v: [12, 16], gap: 1.6,  two: .4,  th: 0 },
@@ -67,7 +67,7 @@
   ];
   const GROUPS = [{ name: 'Meadow', from: 0, to: 5 }, { name: 'Desert', from: 5, to: 10 }, { name: 'Night city', from: 10, to: 15 }];
   const ENDLESS_AT = 5;
-  const LANES = [-.64, 0, .64], ZC = 3, FAR = 150;
+  const LANES = [-.64, 0, .64], ZC = 9, FAR = 150;
 
   let W = 0, H = 0, dpr = 1, hz = 0, y0 = 0, rw0 = 0, padH = 0;
   let mode = 'idle', level = 0, L = LEVELS[0], th = THEMES[0], endless = false;
@@ -78,7 +78,7 @@
   KG.mount({ title: 'Letter Road', game: 'letter-road', onRestart: intro,
     onPause: () => { if(mode === 'play' || mode === 'count') mode = 'pause:' + mode; },
     onResume: () => { if(mode.startsWith('pause:')) mode = mode.slice(6); },
-    stats: [{ id: 'lv', label: 'Level', value: 1 }, { id: 'hp', label: 'Hearts', value: '❤️❤️❤️' }, { id: 'score', label: 'Score', value: 0 }] });
+    stats: [{ id: 'lv', label: 'Level', value: 1 }, { id: 'hp', label: 'Hearts', value: '❤️ 3' }, { id: 'score', label: 'Score', value: 0 }] });
 
   /* ---------- the road, seen from behind the car ---------- */
   function onResize(){
@@ -121,11 +121,11 @@
     const bottom = H;
     for(let y = Math.floor(hz) + 1; y < bottom; y += 2){
       const dz = ZC * (y0 - hz) / (y - hz); if(dz > FAR) continue;
-      const wz = pos + dz, rw = rwAt(dz), cx = cxAt(dz), band = Math.floor(wz / 3.2) & 1;
+      const wz = pos + dz, rw = rwAt(dz), cx = cxAt(dz), band = Math.floor(wz / 5) & 1;
       g.fillStyle = th.grass[band]; g.fillRect(0, y, W, 2);
       g.fillStyle = th.rumble[band]; g.fillRect(cx - rw * 1.1, y, rw * 2.2, 2);
       g.fillStyle = th.road[band]; g.fillRect(cx - rw, y, rw * 2, 2);
-      if(Math.floor(wz / 4.5) % 2 === 0){ g.fillStyle = 'rgba(255,255,255,.8)'; const d = rw * .025; g.fillRect(cx - rw * .32 - d, y, d * 2, 2); g.fillRect(cx + rw * .32 - d, y, d * 2, 2); }
+      if(Math.floor(wz / 6) % 2 === 0){ g.fillStyle = 'rgba(255,255,255,.8)'; const d = rw * .025; g.fillRect(cx - rw * .32 - d, y, d * 2, 2); g.fillRect(cx + rw * .32 - d, y, d * 2, 2); }
     }
     // A soft haze where the road meets the sky.
     const fg = g.createLinearGradient(0, hz - 2, 0, hz + (y0 - hz) * .18);
@@ -143,10 +143,10 @@
     const list = [];
     // Trees, cactuses or buildings by the road.
     for(let k = Math.ceil((pos + 1) / 7); k * 7 < pos + FAR; k++){
-      const dz = k * 7 - pos; if(dz < 1.2) continue;
+      const dz = k * 7 - pos; if(dz < ZC * .8) continue;
       list.push({ dz, side: k });
     }
-    objs.forEach(o => { const dz = o.z - pos; if(dz > .9 && dz < FAR) list.push({ dz, o }); });
+    objs.forEach(o => { const dz = o.z - pos; if(dz > ZC * .7 && dz < FAR) list.push({ dz, o }); });
     list.sort((a, b) => b.dz - a.dz);
     const next = nextObj();
     for(const it of list){
@@ -164,7 +164,7 @@
         let off = LANES[i];
         if(ln.blocked){
           if(o.slide && o.slide.from === i){ off = lerp(LANES[o.slide.from], LANES[o.slide.to], o.slide.t); }
-          const x = cx + off * rw, s = rw * .44;
+          const x = cx + off * rw, s = rw * .52;
           g.globalAlpha = a * .25; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, s * .45, s * .1, 0, 0, 7); g.fill(); g.globalAlpha = 1;
           emoji(ln.obs, x, y + s * .06, s, a);
           if(o.slide && !o.slide.done && dz < 70) emoji(o.slide.to > o.slide.from ? '➡️' : '⬅️', x, y - s * .95, s * .4, a);
@@ -176,7 +176,7 @@
     }
   }
   function drawPlate(ln, x, y, rw, a, hot){
-    const w = rw * .36, h = rw * .24, top = y - h * 1.05;
+    const w = rw * .4, h = rw * .27, top = y - h * 1.05;
     g.globalAlpha = a;
     g.fillStyle = 'rgba(0,0,0,.18)'; rrect(x - w / 2, top + h * .12, w, h, h * .28); g.fill();
     g.fillStyle = hot ? '#ffd66b' : '#ffffff'; rrect(x - w / 2, top, w, h, h * .28); g.fill();
@@ -250,7 +250,7 @@
     if(hintT > 0 && mode === 'play'){
       const t = KG.isTouch ? 'Tap the letter of an open lane' : 'Press the letter of an open lane';
       g.font = `700 ${Math.max(14, Math.min(20, W * .035))}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const tw = g.measureText(t).width + 28, y = hz + (y0 - hz) * .2;
+      const tw = g.measureText(t).width + 28, y = hz * .72;
       g.globalAlpha = Math.min(1, hintT); g.fillStyle = 'rgba(29,29,31,.78)'; rrect(W / 2 - tw / 2, y - 18, tw, 36, 18); g.fill();
       g.fillStyle = '#fff'; g.fillText(t, W / 2, y + 1); g.globalAlpha = 1;
     }
@@ -353,7 +353,7 @@
   function crash(){
     hearts--; crashes++; streak = 0; slowT = 1.2; shake = .45; flash = 1.1;
     KG.sfx('bad'); floatAtCar('Crash!', 'var(--red)');
-    KG.stat('hp', hearts > 0 ? '❤️'.repeat(hearts) : '💔');
+    KG.stat('hp', hearts > 0 ? `❤️ ${hearts}` : '💔');
     if(hearts <= 0){ mode = 'over'; setTimeout(crashedOut, 700); }
   }
   function pass(o){
@@ -442,9 +442,9 @@
 
   /* ---------- levels ---------- */
   function reset(){
-    pos = 0; objs = []; spawned = 0; passed = 0; nextZ = 26; expect = 1; carL = 0; targetL = 0; lane = 1;
+    pos = 0; objs = []; spawned = 0; passed = 0; nextZ = ZC + 40; expect = 1; carL = 0; targetL = 0; lane = 1;
     hearts = 3; score = 0; streak = 0; crashes = 0; mistakes = 0; slowT = 0; shake = 0; flash = 0; jump = 0; padFor = null; curNow = 0;
-    KG.stat('hp', '❤️❤️❤️'); KG.stat('score', 0);
+    KG.stat('hp', '❤️ 3'); KG.stat('score', 0);
   }
   function startLevel(i){
     endless = false; level = i; L = LEVELS[i]; th = THEMES[L.th]; reset();
