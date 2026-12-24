@@ -16,6 +16,14 @@
   #cv{position:absolute;left:0;bottom:0;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
   #wrap.shake{animation:shake .32s ease-in-out 3}
   @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-7px,2px) rotate(-.6deg)}75%{transform:translate(7px,-2px) rotate(.6deg)}}
+  #ov{position:absolute;left:0;bottom:0;display:block;pointer-events:none;z-index:2}
+  .goalbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:9px;max-width:calc(100% - 20px);
+    padding:8px 14px 8px 8px;border-radius:100px;background:rgba(255,255,255,.95);box-shadow:0 4px 18px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06);
+    font-weight:600;font-size:.9rem;line-height:1.25;pointer-events:none;animation:gIn .4s var(--spring)}
+  .goalbar[hidden]{display:none}
+  .goalbar b{flex:none;min-width:28px;height:28px;padding:0 6px;border-radius:100px;background:var(--text);color:#fff;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+  .goalbar .pct{flex:none;color:var(--muted,#6e6e73);font-variant-numeric:tabular-nums;font-size:.8rem}
+  @keyframes gIn{from{opacity:0;transform:translate(-50%,-8px)}}
   .ring{position:absolute;left:0;top:0;border:2px solid rgba(0,0,0,.3);border-radius:50%;pointer-events:none;display:none;z-index:4}
 
   .palette{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;
@@ -43,14 +51,15 @@
 </head>
 <body>
 <main id="stage" aria-label="Sand drawing area">
-  <div id="wrap"><canvas id="cv"></canvas><div class="ring" id="ring"></div></div>
+  <div id="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
   <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
 </main>
-<script src="kit.js?v=13"></script>
+<script src="kit.js?v=14"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
   const pal = document.getElementById('pal'), ring = document.getElementById('ring');
+  const ov = document.getElementById('ov'), og = ov.getContext('2d'), goalEl = document.getElementById('goal');
   const g = cv.getContext('2d');
   const COLORS = [['Sand', '#e2c48d'], ['Red', '#ff3b30'], ['Orange', '#ff9500'], ['Yellow', '#ffcc00'], ['Green', '#34c759'], ['Blue', '#0071e3'], ['Purple', '#af52de'], ['Pink', '#ff2d55']];
   const RGB = COLORS.map(c => { const n = parseInt(c[1].slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; });
@@ -58,10 +67,14 @@
   const BRUSH = { small: 9, big: 22 };            // brush radius in screen pixels
 
   let CELL = 4, gw = 0, gh = 0, img = null, px = null, wake = null, grains = 0;
+  let wall = null, kd = null, roofAt = null;   // wall: 1 for fixed level walls. kd: each grain's color (8 = rainbow). roofAt[x]: no pouring at or below this row
   let color = 0, big = false, eraser = false, shaking = false, shakeMin = 0, shakeEnd = 0, raf = 0, dirty = false;
   const pointers = new Map();
 
-  KG.mount({ title: 'Sand Drawing', game: 'sand', stats: [], onRestart: intro });
+  KG.mount({ title: 'Sand Drawing', game: 'sand', stats: [{ id: 'goal', label: 'Goal', value: '0%' }, { id: 'left', label: 'Sand', value: '∞' }], onRestart: intro });
+  const statsEl = document.querySelector('.kg-stats');
+  // Level mode. mode is 'free' (draw anything) or 'level' (fill the cups).
+  let mode = 'free', lv = 0, cups = [], budget = 0, used = 0, won = false, outWarned = false, tick = 0, lastPct = -1;
 
   /* ---------- colors ---------- */
   // ImageData is RGBA bytes; on every common device a Uint32 view reads them as ABGR.
@@ -90,6 +103,9 @@
     cv.width = gw; cv.height = gh;
     cv.style.width = gw * CELL + 'px'; cv.style.height = gh * CELL + 'px';
     img = g.createImageData(gw, gh); px = new Uint32Array(img.data.buffer); wake = new Uint8Array(gw); grains = 0;
+    wall = new Uint8Array(gw * gh); kd = new Uint8Array(gw * gh); roofAt = new Int16Array(gw).fill(32767);
+    ov.width = gw * CELL * DPR; ov.height = gh * CELL * DPR; ov.style.width = gw * CELL + 'px'; ov.style.height = gh * CELL + 'px';
+    if(mode === 'level'){ build(); return; }
     if(old){
       // keep the drawing, sitting on the floor
       const w = Math.min(ow, gw);
@@ -100,17 +116,21 @@
     }
     wake.fill(1); dirty = true; kick();
   }
+  const DPR = Math.min(2, devicePixelRatio || 1);
   const radius = () => (big ? BRUSH.big : BRUSH.small) / CELL;
   function mark(x){ wake[x] = 1; if(x > 0) wake[x - 1] = 1; if(x < gw - 1) wake[x + 1] = 1; }
 
   function pour(cx, cy, n, r, rgb){
+    const kind = color === 'rainbow' ? 8 : color;
     for(let k = 0; k < n; k++){
+      if(budget && used >= budget){ outOfSand(); return; }
       const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
       const x = Math.round(cx + Math.cos(a) * d), y = Math.round(cy + Math.sin(a) * d);
       if(x < 0 || x >= gw || y < 0 || y >= gh) continue;
+      if(y >= roofAt[x]){ roofNote(); continue; }
       const i = y * gw + x;
       if(px[i]) continue;
-      px[i] = grain(rgb); grains++; wake[x] = 1; dirty = true;
+      px[i] = grain(rgb); kd[i] = kind; grains++; used++; wake[x] = 1; dirty = true;
     }
   }
   function erase(cx, cy, r){
@@ -118,7 +138,7 @@
     const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(gh - 1, Math.ceil(cy + r));
     for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
       const dx = x - cx, dy = y - cy, i = y * gw + x;
-      if(dx * dx + dy * dy <= r2 && px[i]){ px[i] = 0; grains--; dirty = true; }
+      if(dx * dx + dy * dy <= r2 && px[i] && !wall[i]){ px[i] = 0; grains--; dirty = true; }
     }
     for(let x = x0; x <= x1; x++) mark(x);
   }
@@ -144,18 +164,18 @@
     if(shaking){
       // the floor is open: the bottom row falls out of the picture
       const b = (gh - 1) * w;
-      for(let k = 0; k < n; k++){ const i = b + list[k]; if(px[i]){ px[i] = 0; grains--; mark(list[k]); moved = true; } }
+      for(let k = 0; k < n; k++){ const i = b + list[k]; if(px[i] && !wall[i]){ px[i] = 0; grains--; mark(list[k]); moved = true; } }
     }
     for(let y = gh - 2; y >= 0; y--){
       const row = y * w, ltr = Math.random() < .5;
       for(let k = 0; k < n; k++){
         const x = list[ltr ? k : n - 1 - k], i = row + x, c = px[i];
-        if(!c) continue;
+        if(!c || wall[i]) continue;
         const b = i + w;
-        if(!px[b]){ px[b] = c; px[i] = 0; mark(x); moved = true; continue; }
+        if(!px[b]){ px[b] = c; kd[b] = kd[i]; px[i] = 0; mark(x); moved = true; continue; }
         const d = Math.random() < .5 ? -1 : 1;
-        if(x + d >= 0 && x + d < w && !px[b + d]){ px[b + d] = c; px[i] = 0; mark(x); mark(x + d); moved = true; continue; }
-        if(x - d >= 0 && x - d < w && !px[b - d]){ px[b - d] = c; px[i] = 0; mark(x); mark(x - d); moved = true; }
+        if(x + d >= 0 && x + d < w && !px[b + d]){ px[b + d] = c; kd[b + d] = kd[i]; px[i] = 0; mark(x); mark(x + d); moved = true; continue; }
+        if(x - d >= 0 && x - d < w && !px[b - d]){ px[b - d] = c; kd[b - d] = kd[i]; px[i] = 0; mark(x); mark(x - d); moved = true; }
       }
     }
     if(moved) dirty = true;
@@ -177,11 +197,13 @@
     for(let s = 0; s < steps; s++) if(step()) moved = true;
     if(dirty){ g.putImageData(img, 0, 0); dirty = false; }
     if(shaking && ((grains <= 0 && now > shakeMin) || now > shakeEnd)) endShake();
+    if(mode === 'level' && !won && (++tick % 10 === 0 || !moved)) measure(!moved && !pointers.size);
     if(pointers.size || moved || shaking) kick();   // otherwise stop: no work until the next touch
   }
 
   /* ---------- shake to clear ---------- */
   function shake(){
+    if(mode === 'level'){ KG.sfx('tick'); startLevel(lv); return; }
     if(shaking) return;
     if(grains <= 0){ KG.toast('Nothing to shake yet. Pour some sand!'); return; }
     shaking = true; shakeMin = performance.now() + 950; shakeEnd = performance.now() + 2600; pointers.clear();
@@ -199,7 +221,7 @@
     wrap.classList.remove('shake');
     KG.sfx('pop'); KG.toast('All clean! Draw something new ✨');
   }
-  function clearAll(){ if(px){ px.fill(0); grains = 0; dirty = true; kick(); } }
+  function clearAll(){ if(px){ px.fill(0); wall.fill(0); kd.fill(0); roofAt.fill(32767); grains = 0; dirty = true; wake.fill(1); kick(); } og.clearRect(0, 0, ov.width, ov.height); }
 
   /* ---------- pointer ---------- */
   function toGrid(e, r){ return { x: (e.clientX - r.left) / CELL, y: (e.clientY - r.top) / CELL }; }
@@ -211,7 +233,7 @@
     ring.style.transform = `translate(${e.clientX - wr.left - d / 2}px,${e.clientY - wr.top - d / 2}px)`;
   }
   wrap.addEventListener('pointerdown', e => {
-    if(KG.panelOpen() || shaking) return;
+    if(KG.panelOpen() || shaking || (mode === 'level' && won)) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
@@ -230,7 +252,7 @@
     for(let i = 0; i < list.length; i++){ const p = toGrid(list[i], r); stampLine(st.x, st.y, p.x, p.y, held); st.x = p.x; st.y = p.y; }
     kick();
   });
-  const lift = e => { pointers.delete(e.pointerId); };
+  const lift = e => { pointers.delete(e.pointerId); kick(); };
   wrap.addEventListener('pointerup', lift);
   wrap.addEventListener('pointercancel', lift);
   wrap.addEventListener('lostpointercapture', lift);
@@ -270,24 +292,193 @@
     const dot = sizeBtn.querySelector('.bdot'); dot.style.width = dot.style.height = (big ? 18 : 8) + 'px';
     sizeBtn.querySelector('.t').textContent = big ? 'Big' : 'Small';
     sizeBtn.setAttribute('aria-label', big ? 'Brush size: big' : 'Brush size: small');
+    const lvl = mode === 'level';
+    shakeBtn.querySelector('.ic').textContent = lvl ? '↺' : '🌀'; shakeBtn.querySelector('.t').textContent = lvl ? 'Retry' : 'Shake';
+    shakeBtn.setAttribute('aria-label', lvl ? 'Try this level again' : 'Shake to clear');
+    statsEl.style.display = lvl ? '' : 'none';
+  }
+
+  /* ---------- levels: fill the cups ---------- */
+  // Every level is drawn on a 100 x 100 square that sits on the floor, so slopes stay at 45 degrees on any screen.
+  // cup: [middle x, width, height, bottom y], fill: how high the line is (0-1), color: color number, layers: colors from the bottom up.
+  // ramp: [start x, start y, length, 1 = runs down to the right or -1 = down to the left]. roof: [left x, right x, y].
+  // sand: how much sand you get, compared with what the lines need. No sand number means as much as you like.
+  const R = 1, O = 2, Y = 3, G = 4, B = 5, PU = 6, PI = 7, S = 0;
+  const LEVELS = [
+    { name: 'First cup', say: 'Pour sand into the cup up to the line', cups: [{ at: [50, 44, 30, 100], fill: .55 }] },
+    { name: 'Tall glass', say: 'Fill the tall glass to the line', cups: [{ at: [50, 22, 50, 100], fill: .7 }] },
+    { name: 'Two cups', say: 'Fill both cups', cups: [{ at: [26, 30, 26, 100], fill: .6 }, { at: [74, 30, 26, 100], fill: .6 }] },
+    { name: 'Up on a shelf', say: 'This cup is up high. Try not to spill!', cups: [{ at: [50, 36, 22, 62], fill: .6 }] },
+    { name: 'Slide', say: 'The roof is in the way. Pour on the slide!', roofs: [[30, 100, 40]], ramps: [[12, 30, 40, 1]], cups: [{ at: [66, 36, 24, 100], fill: .55 }] },
+    { name: 'Funnel', say: 'Pour into the funnel', ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65 }] },
+    { name: 'Red cup', say: 'Fill the cup with red sand', cups: [{ at: [50, 40, 28, 100], fill: .55, color: R }] },
+    { name: 'Blue and yellow', say: 'Blue in one cup, yellow in the other', cups: [{ at: [26, 30, 26, 100], fill: .6, color: B }, { at: [74, 30, 26, 100], fill: .6, color: Y }] },
+    { name: 'Two layers', say: 'Green on the bottom, then pink on top', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
+    { name: 'Three cups', say: 'Red, yellow and blue', cups: [{ at: [18, 26, 24, 100], fill: .6, color: R }, { at: [50, 26, 24, 100], fill: .6, color: Y }, { at: [82, 26, 24, 100], fill: .6, color: B }] },
+    { name: 'Three layers', say: 'Purple, then orange, then plain sand on top', cups: [{ at: [50, 40, 42, 100], fill: .75, layers: [PU, O, S] }] },
+    { name: 'Shelf and stripes', say: 'Green up high. Blue then yellow down low', cups: [{ at: [30, 32, 22, 56], fill: .6, color: G }, { at: [72, 32, 24, 100], fill: .65, layers: [B, Y] }] },
+    { name: 'Every grain counts', say: 'Not much sand this time. Don\u2019t waste it!', sand: 1.5, cups: [{ at: [50, 36, 28, 100], fill: .6 }] },
+    { name: 'Careful slide', say: 'Use the slide, and save your sand', sand: 1.7, roofs: [[30, 100, 40]], ramps: [[12, 30, 40, 1]], cups: [{ at: [66, 36, 24, 100], fill: .55 }] },
+    { name: 'Red funnel', say: 'Red sand down the funnel', sand: 1.7, ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65, color: R }] },
+    { name: 'Zigzag', say: 'Orange sand down two slides', sand: 1.9, roofs: [[2, 34, 60]], ramps: [[10, 20, 30, 1], [54, 56, 24, -1]], cups: [{ at: [20, 24, 16, 100], fill: .6, color: O }] },
+    { name: 'Neat stripes', say: 'Blue, then sand on top. Don\u2019t waste any!', sand: 1.5, cups: [{ at: [50, 36, 34, 100], fill: .7, layers: [B, S] }] },
+    { name: 'Grand finale', say: 'Red up high. Yellow then purple under the roof', sand: 1.8, roofs: [[56, 100, 46]], ramps: [[42, 42, 22, 1]], cups: [{ at: [24, 28, 20, 50], fill: .6, color: R }, { at: [74, 30, 24, 100], fill: .6, layers: [Y, PU] }] }
+  ];
+  const GROUPS = [{ name: 'Fill it up', from: 0, to: 6 }, { name: 'Colors and layers', from: 6, to: 12 }, { name: 'Tricky pours', from: 12, to: 18 }];
+  const NAMES = COLORS.map(c => c[0].toLowerCase());
+
+  function setWall(x, y){
+    if(x < 0 || x >= gw || y < 0 || y >= gh) return;
+    const i = y * gw + x, k = .9 + Math.random() * .14;
+    wall[i] = 1; px[i] = pack(120 * k | 0, 116 * k | 0, 110 * k | 0); kd[i] = 255;
+  }
+  function build(){
+    clearAll(); won = false; outWarned = false; used = 0; lastPct = -1;
+    const L = LEVELS[lv], U = Math.min(gw, gh), u = U / 100, ox = (gw - U) / 2, oy = gh - U;
+    const X = v => Math.round(ox + v * u), Yc = v => Math.round(oy + v * u) - 1, T = Math.max(2, Math.round(U * .02));
+    (L.roofs || []).forEach(([a, b, y]) => { for(let x = X(a); x <= X(b); x++){ for(let t = 0; t < T; t++) setWall(x, Yc(y) + t); if(x >= 0 && x < gw) roofAt[x] = Math.min(roofAt[x], Yc(y)); } });
+    (L.ramps || []).forEach(([x0, y0, len, dir]) => {
+      const sx = X(x0), sy = Yc(y0), n = Math.round(len * u);
+      for(let k = 0; k <= n; k++) for(let t = 0; t <= T; t++) setWall(sx + k * dir, sy + k + t);
+    });
+    cups = L.cups.map(c => {
+      const [cx, w, h, bottom] = c.at, left = X(cx - w / 2), right = X(cx + w / 2), by = Math.min(gh - 1, Yc(bottom)), top = Yc(bottom - h);
+      for(let y = top; y <= by; y++) for(let t = 0; t < T; t++){ setWall(left + t, y); setWall(right - t, y); }
+      for(let x = left; x <= right; x++) for(let t = 0; t < T; t++) setWall(x, by - t);
+      const x0 = left + T, x1 = right - T, y1 = by - T, line = Math.round(y1 - (y1 - top) * c.fill);
+      const bands = c.layers || [c.color === undefined ? -1 : c.color];
+      return { x0, x1, top, y1, line, bands, done: false, p: 0 };
+    });
+    // How much sand you get: enough for every line, times the level's sand number.
+    const need = cups.reduce((t, c) => t + (c.x1 - c.x0 + 1) * (c.y1 - c.line + 1), 0);
+    budget = L.sand ? Math.round(need * L.sand) : 0;
+    wake.fill(1); dirty = true; kick();
+    goalEl.innerHTML = `<b>${lv + 1}</b><span>${L.say}</span>`; goalEl.hidden = false;
+    KG.stat('goal', '0%'); KG.stat('left', budget ? '100%' : '∞');
+    drawOverlay();
+  }
+  // How full each cup is. A cup is done when the space under its line is 90% full of the right sand.
+  function measure(settled){
+    let sum = 0, all = true;
+    cups.forEach(c => {
+      const rows = c.y1 - c.line + 1, per = rows / c.bands.length, w = c.x1 - c.x0 + 1;
+      let p = 0;
+      c.bands.forEach((want, k) => {
+        const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
+        let good = 0, cells = 0;
+        for(let y = ya; y <= yb; y++) for(let x = c.x0; x <= c.x1; x++){
+          const i = y * gw + x; cells++;
+          if(px[i] && !wall[i] && (want < 0 || kd[i] === want)) good++;
+        }
+        p += Math.min(1, good / Math.max(1, cells) / (want < 0 ? .9 : .85));
+      });
+      c.p = p / c.bands.length;
+      const was = c.done; c.done = c.p >= .999;
+      if(c.done && !was){ KG.sfx('good'); KG.float((c.x0 + c.x1) / 2 * CELL, wrap.offsetTop + wrap.clientHeight - (gh - c.line + 4) * CELL, 'Full!', '#34c759'); }
+      sum += c.p; if(!c.done) all = false;
+    });
+    const pct = Math.round(sum / cups.length * 100);
+    if(pct !== lastPct){ lastPct = pct; KG.stat('goal', pct + '%'); drawOverlay(); }
+    if(budget) KG.stat('left', Math.max(0, Math.round((1 - used / budget) * 100)) + '%');
+    if(!settled) return;
+    if(all) levelDone();
+    else if(budget && used >= budget) outOfSandEnd();
+  }
+  function rgba(i, a){ const c = i < 0 ? [29, 29, 31] : RGB[i]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+  function drawOverlay(){
+    og.setTransform(DPR, 0, 0, DPR, 0, 0); og.clearRect(0, 0, gw * CELL, gh * CELL);
+    const s = CELL;
+    cups.forEach(c => {
+      const w = (c.x1 - c.x0 + 1) * s, rows = c.y1 - c.line + 1, per = rows / c.bands.length;
+      c.bands.forEach((want, k) => {
+        const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
+        og.fillStyle = rgba(want, want < 0 ? .05 : .14); og.fillRect(c.x0 * s, ya * s, w, (yb - ya + 1) * s);
+      });
+      og.strokeStyle = c.done ? '#34c759' : 'rgba(29,29,31,.55)'; og.lineWidth = 2; og.setLineDash([7, 6]);
+      og.beginPath(); og.moveTo(c.x0 * s, c.line * s); og.lineTo((c.x1 + 1) * s, c.line * s); og.stroke(); og.setLineDash([]);
+      // The color to use, shown as dots above the cup (bottom layer on the left).
+      const cx = (c.x0 + c.x1 + 1) / 2 * s, cy = c.top * s - 16, n = c.bands.length;
+      c.bands.forEach((want, k) => {
+        const x = cx + (k - (n - 1) / 2) * 24;
+        og.beginPath(); og.arc(x, cy, 9, 0, Math.PI * 2); og.fillStyle = want < 0 ? '#fff' : rgba(want, 1); og.fill();
+        og.lineWidth = 2.5; og.strokeStyle = c.done ? '#34c759' : '#fff'; og.stroke();
+        if(want < 0){ og.fillStyle = 'rgba(29,29,31,.6)'; og.font = '700 11px Geist, sans-serif'; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText('?', x, cy + 1); }
+      });
+      if(n > 1){ og.fillStyle = 'rgba(29,29,31,.45)'; og.font = '600 10px Geist, sans-serif'; og.textAlign = 'center'; og.fillText('bottom → top', cx, cy - 18); }
+    });
+  }
+  let roofT = 0;
+  function roofNote(){ const t = performance.now(); if(t - roofT > 4000){ roofT = t; KG.toast('Sand can\u2019t go under the roof. Pour on the slide!'); } }
+  function outOfSand(){
+    if(outWarned) return; outWarned = true; pointers.clear();
+    KG.toast('Out of sand! Let it settle…'); KG.sfx('bad');
+  }
+  function outOfSandEnd(){
+    won = true; KG.sfx('bad');
+    const L = LEVELS[lv], pct = lastPct;
+    KG.panel({ emoji: '🏖️', wait: 700, title: 'Out of sand', text: `You got to ${pct}%. Pour right into the cup${L.cups.length > 1 ? 's' : ''} so less sand spills.`,
+      buttons: [{ label: 'Try again', onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function levelDone(){
+    won = true; pointers.clear();
+    const L = LEVELS[lv];
+    let inside = 0;
+    cups.forEach(c => { for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){ const i = y * gw + x; if(px[i] && !wall[i]) inside++; } });
+    const tidy = grains ? inside / grains : 1, left = budget ? 1 - used / budget : 0;
+    const n = budget ? (left >= .3 ? 3 : left >= .12 ? 2 : 1) : (tidy >= .7 ? 3 : tidy >= .45 ? 2 : 1);
+    KG.stars('L' + lv, n); KG.xp(15 + lv * 2, `sand level ${lv + 1}`); KG.track('sand', 1);
+    KG.unlock(Math.min(lv + 1, LEVELS.length - 1));
+    const tip = n < 3 ? (budget ? ' Save more sand for 3 stars.' : ' Spill less for 3 stars.') : '';
+    const how = budget ? `${Math.round(left * 100)}% of your sand left.` : `${Math.round(tidy * 100)}% of your sand went in the cup${cups.length > 1 ? 's' : ''}.`;
+    if(lv === LEVELS.length - 1){
+      KG.sfx('win'); KG.confetti(); KG.badge('sand-boss'); KG.xp(40, 'every sand level');
+      KG.panel({ emoji: '🏆', wait: 1200, title: 'Sand master!', text: `You finished all ${LEVELS.length} sand levels. ${how} Go back for 3 stars on every level.`,
+        buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Free draw', alt: true, onClick: free }] });
+      return;
+    }
+    KG.sfx('win'); KG.confetti(40);
+    KG.panel({ emoji: '⭐'.repeat(n), wait: 900, title: `Level ${lv + 1} done!`, text: `${how}${tip} Next: ${LEVELS[lv + 1].name.toLowerCase()}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(lv + 1) }, { label: 'Play again', alt: true, onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function startLevel(i){
+    KG.hidePanel(); pointers.clear();
+    if(shaking){ shaking = false; wrap.classList.remove('shake'); }
+    mode = 'level'; lv = i; eraser = false;
+    const want = LEVELS[i].cups.map(c => c.layers ? c.layers[0] : c.color).find(v => v !== undefined);
+    color = want === undefined ? 0 : want; ui(); build();
+  }
+  function chooser(){
+    KG.levelMap({ emoji: '🏖️', title: 'Sand levels', levels: LEVELS, groups: GROUPS, onPick: startLevel,
+      buttons: [{ label: 'Free draw', alt: true, onClick: free }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  function free(){
+    KG.hidePanel(); mode = 'free'; cups = []; budget = 0; won = false; goalEl.hidden = true;
+    clearAll(); color = 0; big = false; eraser = false; ui();
+    KG.toast(KG.isTouch ? 'Press and move your finger!' : 'Hold the button and move!');
   }
 
   function intro(){
     pointers.clear();
     if(shaking){ shaking = false; wrap.classList.remove('shake'); }
+    mode = 'free'; cups = []; budget = 0; goalEl.hidden = true;
     clearAll();
     color = 0; big = false; eraser = false; ui();
-    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: 'Pour colorful sand and watch it fall and pile up. There is no wrong way to play!',
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), total = LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
+    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: `Pour colorful sand and watch it fall and pile up. Draw anything you like, or try ${LEVELS.length} levels where you fill cups with sand.`,
       how: [KG.isTouch ? 'Press your finger down and move it to pour sand.' : 'Hold the mouse button down and move to pour sand.',
-        'Stay in one spot to make a big pile.',
+        'In levels, fill each cup up to the dashed line. The dots show which color to use.',
         'Tap a color at the bottom to change it. 🌈 makes a rainbow!',
-        'Press Shake to make it all fall away and start fresh.'],
-      buttons: [{ label: 'Start', onClick: () => KG.toast(KG.isTouch ? 'Press and move your finger!' : 'Hold the button and move!') }] });
+        'Press Shake to clear your drawing, or Retry to start a level again.'],
+      buttons: [{ label: at ? `Levels: keep going at ${at + 1}` : 'Play levels', onClick: () => startLevel(at) }, { label: 'Free draw', alt: true, onClick: free }, { label: 'All levels', alt: true, onClick: chooser }],
+      best: `${total} of ${LEVELS.length * 3} level stars` });
   }
 
   if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe(pal); }
   addEventListener('resize', resize);
-  ui(); resize(); intro();
+  ui(); resize();
+  // A link ending in #lv=7 opens that level straight away, for trying one out.
+  const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
+  if(jump >= 1 && jump <= LEVELS.length) startLevel(jump - 1); else intro();
 })();
 </script>
 </body>
