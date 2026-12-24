@@ -175,7 +175,7 @@
     // what's inside
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if(b.letter){ g.font = `800 ${r * .95}px ${FONT}`; g.fillStyle = `hsl(${b.hue},60%,38%)`; g.fillText(b.txt, 0, r * .06); }
-    else { g.globalAlpha = .95; g.font = `${r * .9}px ${EF}`; g.fillText(b.txt, 0, r * .06); g.globalAlpha = 1; }
+    else { g.globalAlpha = .95; g.fillStyle = '#000'; g.font = `${r * .9}px ${EF}`; g.fillText(b.txt, 0, r * .06); g.globalAlpha = 1; }
     // shine
     g.fillStyle = 'rgba(255,255,255,.8)';
     g.beginPath(); g.ellipse(-r * .4, -r * .42, r * .22, r * .11, -.75, 0, TAU); g.fill();
@@ -207,7 +207,7 @@
         const b = f.b, s = 1 + k * .6;
         g.globalAlpha = 1 - k; g.textAlign = 'center'; g.textBaseline = 'middle';
         if(b.letter){ g.font = `800 ${b.r * .95 * s}px ${FONT}`; g.fillStyle = `hsl(${b.hue},60%,38%)`; }
-        else g.font = `${b.r * .9 * s}px ${EF}`;
+        else { g.fillStyle = '#000'; g.font = `${b.r * .9 * s}px ${EF}`; }
         g.fillText(b.txt, f.x, f.y);
       } else {
         g.globalAlpha = (1 - k) * .6; g.strokeStyle = '#86868b'; g.lineWidth = 2;

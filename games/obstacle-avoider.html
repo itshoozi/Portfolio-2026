@@ -217,7 +217,7 @@
       if(d.kind === 'tree' && sideW > 40){
         const s = Math.min(sideW * .7, 46);
         g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.ellipse(x, y + s * .42, s * .36, s * .12, 0, 0, TAU); g.fill();
-        g.font = `${s}px ${EF}`; g.fillText('🌳', x, y);
+        g.fillStyle = '#000'; g.font = `${s}px ${EF}`; g.fillText('🌳', x, y);
       } else if(d.kind === 'flower'){
         g.fillStyle = d.col;
         for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; g.beginPath(); g.arc(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5, 2.6, 0, TAU); g.fill(); }
@@ -274,11 +274,11 @@
         const s = objS * (.82 + Math.sin(it.t * 6) * .06);
         g.save(); g.translate(x, y); g.rotate(Math.sin(it.t * 3) * .15);
         g.fillStyle = 'rgba(255,204,0,.28)'; g.beginPath(); g.arc(0, 0, s * .55, 0, TAU); g.fill();
-        g.font = `${s * .78}px ${EF}`; g.fillText('⭐', 0, s * .04);
+        g.fillStyle = '#000'; g.font = `${s * .78}px ${EF}`; g.fillText('⭐', 0, s * .04);
         g.restore();
       } else {
         g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x, y + objS * .38, objS * .42, objS * .13, 0, 0, TAU); g.fill();
-        g.font = `${objS * .9}px ${EF}`; g.fillText(it.e, x, y);
+        g.fillStyle = '#000'; g.font = `${objS * .9}px ${EF}`; g.fillText(it.e, x, y);
       }
     }
     const blink = inv > 0 && Math.floor(inv * 8) % 2 === 1;

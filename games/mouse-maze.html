@@ -188,7 +188,7 @@
       g.beginPath(); g.arc(tp.x, tp.y, cell * (.32 + .22 * k), 0, Math.PI * 2);
       g.strokeStyle = `rgba(0,113,227,${.45 * (1 - k)})`; g.lineWidth = 3; g.stroke();
     }
-    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; // a solid fill, or Chrome fades the emoji
     if(!won){ g.font = `${cell * .58}px ${EMOJI_FONT}`; g.fillText('🧀', gp.x, gp.y + cell * .03); }
     let hop = 0;
     if(now - nudgeAt < 500) hop = Math.sin((now - nudgeAt) / 500 * Math.PI * 3) * cell * .08;
