@@ -313,7 +313,7 @@
     { name: 'Funnel', say: 'Pour into the funnel', ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65 }] },
     { name: 'Red cup', say: 'Fill the cup with red sand', cups: [{ at: [50, 40, 28, 100], fill: .55, color: R }] },
     { name: 'Blue and yellow', say: 'Blue in one cup, yellow in the other', cups: [{ at: [26, 30, 26, 100], fill: .6, color: B }, { at: [74, 30, 26, 100], fill: .6, color: Y }] },
-    { name: 'Two layers', say: 'Green on the bottom, then pink on top', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
+    { name: 'Two layers', say: 'Green on the bottom, then pink on top. Pour side to side to keep it flat', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
     { name: 'Three cups', say: 'Red, yellow and blue', cups: [{ at: [18, 26, 24, 100], fill: .6, color: R }, { at: [50, 26, 24, 100], fill: .6, color: Y }, { at: [82, 26, 24, 100], fill: .6, color: B }] },
     { name: 'Three layers', say: 'Purple, then orange, then plain sand on top', cups: [{ at: [50, 40, 42, 100], fill: .75, layers: [PU, O, S] }] },
     { name: 'Shelf and stripes', say: 'Green up high. Blue then yellow down low', cups: [{ at: [30, 32, 22, 56], fill: .6, color: G }, { at: [72, 32, 24, 100], fill: .65, layers: [B, Y] }] },
@@ -370,7 +370,7 @@
           const i = y * gw + x; cells++;
           if(px[i] && !wall[i] && (want < 0 || kd[i] === want)) good++;
         }
-        p += Math.min(1, good / Math.max(1, cells) / (want < 0 ? .9 : .85));
+        p += Math.min(1, good / Math.max(1, cells) / (want < 0 ? .9 : .8));
       });
       c.p = p / c.bands.length;
       const was = c.done; c.done = c.p >= .999;
@@ -403,11 +403,10 @@
       const cx = (c.x0 + c.x1 + 1) / 2 * s, cy = c.top * s - 16, n = c.bands.length;
       if(c.bands[0] < 0) return;
       c.bands.forEach((want, k) => {
-        const x = cx + (k - (n - 1) / 2) * 24;
-        og.beginPath(); og.arc(x, cy, 9, 0, Math.PI * 2); og.fillStyle = rgba(want, 1); og.fill();
+        const x = cx, y = cy - k * 22;   // layers stack up like the sand: bottom color lowest
+        og.beginPath(); og.arc(x, y, 9, 0, Math.PI * 2); og.fillStyle = rgba(want, 1); og.fill();
         og.lineWidth = 2.5; og.strokeStyle = c.done ? '#34c759' : '#fff'; og.stroke();
       });
-      if(n > 1){ og.fillStyle = 'rgba(29,29,31,.45)'; og.font = '600 10px Geist, sans-serif'; og.textAlign = 'center'; og.fillText('bottom → top', cx, cy - 18); }
     });
   }
   let roofT = 0;
