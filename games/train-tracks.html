@@ -258,7 +258,7 @@
       if(now - smokeAt > 220){ smokeAt = now; const s = document.createElement('div'); s.className = 'smoke'; s.textContent = '💨'; s.style.left = x + 'px'; s.style.top = (y - T * .3) + 'px'; board.appendChild(s); setTimeout(() => s.remove(), 1000); }
       if(k >= 1){ i++; t0 = now; if(i % 2 === 0) KG.tone(1100, .03, 'square', .03);
         const cell = route[Math.floor(i / 2) - 1], g = cell && grid[cell.y][cell.x];
-        if(g && g.stop && !g.picked){ g.picked = true; const r = g.el.querySelector('.rider'); if(r) r.classList.add('gone'); KG.sfx('good'); KG.float(x, y, '+ ' + g.stop); }
+        if(g && g.stop && !g.picked){ g.picked = true; const r = g.el.querySelector('.rider'); if(r) r.classList.add('gone'); KG.sfx('good'); const br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(); KG.float(x + br.left - sr.left, y + br.top - sr.top - T * .4, '+ ' + g.stop); }
       }
       if(i < pts.length - 1) requestAnimationFrame(step); else done();
     };
