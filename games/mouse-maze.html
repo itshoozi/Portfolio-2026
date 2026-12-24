@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#fff6db 0,transparent 45%),radial-gradient(circle at 85% 90%,#e8f2ff 0,transparent 45%),var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
@@ -18,7 +18,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -169,7 +169,7 @@
     // the board
     const m = Math.max(10, cell * .2);
     g.save(); g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
-    g.fillStyle = '#fff'; rr(ox - m, oy - m, cols * cell + m * 2, rows * cell + m * 2, Math.min(28, m * 1.6)); g.fill(); g.restore();
+    g.fillStyle = KG.col('#fff', '#252b52'); rr(ox - m, oy - m, cols * cell + m * 2, rows * cell + m * 2, Math.min(28, m * 1.6)); g.fill(); g.restore();
 
     // everything else in cell units
     g.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
@@ -188,7 +188,7 @@
     if(path.length > 1){ stroke(path, 'rgba(0,113,227,.16)', LINE + .07); stroke(path, '#0071e3', LINE); }
     g.beginPath();
     segs.forEach(s => { g.moveTo(s[0].x, s[0].y); g.lineTo(s[1].x, s[1].y); });
-    g.strokeStyle = '#7f8bb3'; g.lineWidth = WALL * 2; g.lineCap = 'round'; g.stroke();
+    g.strokeStyle = KG.col('#7f8bb3', '#8f9be0'); g.lineWidth = WALL * 2; g.lineCap = 'round'; g.stroke();
     const fog = LEVELS[level].fog;
     if(fog && playing && !won){
       // Fog covers the maze except around the runner, so the player has to explore.
@@ -331,6 +331,7 @@
   }
 
   addEventListener('resize', fit);
+  addEventListener('kg-theme', fit);
   if(!KG.unlocked()){ const had = [0,1,2,3,4].filter(i => KG.getStars('L' + i)).length; if(had) KG.unlock([1, 3, 5, 9, 14][had - 1]); }
   intro();
 })();

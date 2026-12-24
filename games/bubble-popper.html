@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:#eaf5ff;cursor:crosshair;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -28,7 +28,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="ask" id="ask" hidden></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -111,7 +111,7 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     K = Math.max(.62, Math.min(1.2, Math.min(W, H) / 680));
     sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#f6fbff'); sky.addColorStop(1, '#dcefff');
+    sky.addColorStop(0, KG.col('#f6fbff', '#1d2350')); sky.addColorStop(1, KG.col('#dcefff', '#2b2f6e'));
   }
 
   /* ---------- level helpers ---------- */
@@ -364,7 +364,7 @@
     g.save(); g.translate(x, y); g.scale(sq, 2 - sq);
     if(b.hit) g.scale(1 + b.hit * .4, 1 + b.hit * .4);
     if(b.kind === 'spike'){
-      g.fillStyle = '#5b6470';
+      g.fillStyle = KG.col('#5b6470', '#8a91b8');
       g.beginPath();
       for(let i = 0; i < 14; i++){
         const a = i / 14 * TAU + b.t * .6, a2 = a + TAU / 28;
@@ -567,6 +567,7 @@
   addEventListener('keydown', e => { if(e.key === 'Escape' && state === 'play'){ e.preventDefault(); pause(); } });
 
   function onResize(){ layout(); if(!raf) draw(); }
+  addEventListener('kg-theme', onResize);
   if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
   else addEventListener('resize', onResize);
 

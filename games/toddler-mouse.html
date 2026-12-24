@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;overflow:clip;cursor:pointer}
   #stage.meadow{background:linear-gradient(#e9f8ff,#f4fff2 55%,#bfe8b0)}
@@ -52,11 +52,19 @@
   .scene-pick button{aspect-ratio:1;border-radius:22px;background:var(--bg);font-size:3.2rem;display:flex;align-items:center;justify-content:center;transition:transform .2s var(--spring),background .2s}
   .scene-pick button:hover{background:#fff4cc;transform:scale(1.05)}
   .scene-pick button.done{background:#eaf8ec}
+  /* Dark mode: a gentle night sky, still bright enough for little eyes. */
+  .kg-dark #stage.meadow{background:linear-gradient(#1d2350,#26306a 55%,#2f5a46)!important}
+  .kg-dark #stage.pond{background:linear-gradient(#1d2350 0,#26306a 45%,#1f4f7a 46%,#1b3f66 100%)!important}
+  .kg-dark .dots i{background:rgba(255,255,255,.1)}
+  .kg-dark .dots i.on,.kg-dark .stickers span.new{background:#5a4a1c}
+  .kg-dark .shape{border-color:rgba(255,255,255,.28)}
+  .kg-dark .scene-pick button:hover{background:#3b3570}
+  .kg-dark .scene-pick button.done{background:#28513f}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="dots" id="dots"></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), dotsEl = document.getElementById('dots');

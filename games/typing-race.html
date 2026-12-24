@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:linear-gradient(#e8f4ff,#f6f9ff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.8rem,3vh,1.6rem);padding:1rem}
   .track{width:min(900px,100%);background:#6b7480;border-radius:18px;padding:8px 0;box-shadow:0 14px 30px rgba(0,0,0,.12);position:relative;overflow:hidden}
@@ -42,6 +42,13 @@
   .touch .info{font-size:.85rem;gap:.8rem;align-items:center}
   .tapkb{display:none}
   .touch.kb-off .tapkb{display:inline-flex}
+  /* Dark mode */
+  .kg-dark .track{background:#3b4166;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .kg-dark .words{background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.3)}
+  .kg-dark .words .ok{color:var(--green)}
+  .kg-dark .words .cur{background:#6b5a1e;color:#fff6d0}
+  .kg-dark .words .bad{background:#6b2c3a;color:#ffe1e1}
+  .kg-dark .words .todo{color:var(--text3)}
 </style>
 </head>
 <body>
@@ -51,7 +58,7 @@
   <div class="info"><span id="wpm">0 words a minute</span><span id="acc">100% right</span><button class="kg-go alt tapkb" id="tapkb" style="min-height:36px;padding:0 1rem">Tap to type</button></div>
   <input id="kb" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type here">
 </main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);

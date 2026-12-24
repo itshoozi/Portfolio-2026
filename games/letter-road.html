@@ -9,13 +9,16 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:#9fd4ff}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .lvl-name{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-weight:700;color:#fff;font-size:.85rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.25)}
   #pad{position:absolute;left:0;right:0;bottom:0;display:none;gap:8px;justify-content:center;z-index:6;
     padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,0,0,.06)}
+  html.kg-dark #pad{background:rgba(24,28,60,.85);border-top-color:rgba(255,255,255,.08)}
+  html.kg-dark #pad button{background:var(--card);color:var(--text);box-shadow:0 3px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.25)}
+  html.kg-dark #pad button.no{background:#6b2c3a}
   .touch #pad{display:flex;box-sizing:border-box;height:calc(78px + env(safe-area-inset-bottom));align-items:flex-start}
   #pad button{flex:0 1 60px;min-width:44px;height:56px;border-radius:14px;background:#fff;color:#1d1d1f;font:800 1.5rem Geist,system-ui,sans-serif;
     box-shadow:0 3px 0 #d2d2d7,0 6px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -23,9 +26,9 @@
   #pad button.no{background:#ffe3e0}
 </style>
 </head>
-<body>
+<body class="kg-own-dark">
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div><div id="pad" aria-label="Letter keys"></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -38,9 +41,11 @@
   /* ---------- three places to drive ---------- */
   const THEMES = [
     { name: 'Meadow', sky: ['#7cc4ff', '#dff2ff'], grass: ['#86d06f', '#79c463'], road: ['#808892', '#79818b'], rumble: ['#ff6b5e', '#ffffff'],
-      far: '#b4dcae', hill: '#69b85f', side: ['🌳', '🌲', '🌼', '🌳', '🌻', '🌲'], obs: ['🪨', '🚧', '📦', '🪵'], sun: '#fff6c4' },
+      far: '#b4dcae', hill: '#69b85f', side: ['🌳', '🌲', '🌼', '🌳', '🌻', '🌲'], obs: ['🪨', '🚧', '📦', '🪵'], sun: '#fff6c4',
+      dk: { sky: ['#1d2457', '#4a4a9a'], grass: ['#2f5a4a', '#2a5243'], road: ['#4a4f6b', '#444962'], far: '#3b4a86', hill: '#2c5a52', sun: '#f4f0ff', night: true } },
     { name: 'Desert', sky: ['#ffb27a', '#ffe9cc'], grass: ['#f2d395', '#ebc985'], road: ['#8d8378', '#867c72'], rumble: ['#ff9f43', '#ffffff'],
-      far: '#f1c38f', hill: '#dd9f62', side: ['🌵', '🪨', '🌵', '🏜️', '🌵', '🪨'], obs: ['🌵', '🪨', '🛢️', '🚧'], sun: '#fff3cf' },
+      far: '#f1c38f', hill: '#dd9f62', side: ['🌵', '🪨', '🌵', '🏜️', '🌵', '🪨'], obs: ['🌵', '🪨', '🛢️', '🚧'], sun: '#fff3cf',
+      dk: { sky: ['#2a1f4f', '#8a4f7a'], grass: ['#6b5470', '#634d68'], road: ['#4d4660', '#474059'], far: '#6a4a78', hill: '#553c63', sun: '#ffe1c4', night: true } },
     { name: 'Night city', sky: ['#171b44', '#4b3f92'], grass: ['#2c3253', '#272c4a'], road: ['#41465b', '#3b4055'], rumble: ['#ffd166', '#6e6cf0'],
       far: '#353a74', hill: '#272c5c', side: ['🏢', '💡', '🏬', '🏙️', '💡', '🏢'], obs: ['🚧', '🛢️', '📦', '🚨'], sun: '#f2efff', night: true }
   ];
@@ -68,9 +73,13 @@
   const GROUPS = [{ name: 'Meadow', from: 0, to: 5 }, { name: 'Desert', from: 5, to: 10 }, { name: 'Night city', from: 10, to: 15 }];
   const ENDLESS_AT = 5;
   const LANES = [-.64, 0, .64], ZC = 9, FAR = 150;
+  // Dark mode drives the meadow and desert at dusk.
+  let thI = 0;
+  const themeFor = i => { thI = i; const t = THEMES[i]; return KG.dark() && t.dk ? Object.assign({}, t, t.dk) : t; };
+  addEventListener('kg-theme', () => { th = themeFor(thI); stage.style.background = th.sky[1]; });
 
   let W = 0, H = 0, dpr = 1, hz = 0, y0 = 0, rw0 = 0, padH = 0;
-  let mode = 'idle', level = 0, L = LEVELS[0], th = THEMES[0], endless = false;
+  let mode = 'idle', level = 0, L = LEVELS[0], th = null, endless = false;
   let pos = 0, speed = 0, objs = [], spawned = 0, passed = 0, nextZ = 0, wallAt = [], expect = 1;
   let carL = 0, targetL = 0, lane = 1, hearts = 3, score = 0, streak = 0, crashes = 0, mistakes = 0, slowT = 0, shake = 0, flash = 0, jump = 0;
   let countT = 0, bgX = 0, endT = 0, hintT = 0, padFor = null, lastT = 0, misses = [];
@@ -447,7 +456,7 @@
     KG.stat('hp', '❤️ 3'); KG.stat('score', 0);
   }
   function startLevel(i){
-    endless = false; level = i; L = LEVELS[i]; th = THEMES[L.th]; reset();
+    endless = false; level = i; L = LEVELS[i]; th = themeFor(L.th); reset();
     wallAt = [];
     for(let k = 1; k <= (L.walls || 0); k++) wallAt.push(Math.round(L.rows * k / ((L.walls || 0) + 1)));
     nameEl.textContent = `${i + 1}. ${L.name}`; KG.stat('lv', i + 1);
@@ -492,7 +501,7 @@
     return [...new Set(LEVELS.slice(0, at + 1).map(l => l.keys).join(''))].join('');
   }
   function startEndless(){
-    endless = true; level = 0; th = THEMES[Math.min(2, Math.floor(Math.min(KG.unlocked(), 14) / 5))]; reset(); wallAt = [];
+    endless = true; level = 0; th = themeFor(Math.min(2, Math.floor(Math.min(KG.unlocked(), 14) / 5))); reset(); wallAt = [];
     nameEl.textContent = 'Endless road'; KG.stat('lv', 0);
     stage.style.background = th.sky[1];
     spawn(); onResize(); mode = 'count'; countT = 2.4;
@@ -512,7 +521,7 @@
     KG.levelMap({ emoji: '🗺️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
   }
   function intro(){
-    mode = 'idle'; endless = false; level = 0; L = LEVELS[0]; th = THEMES[0]; reset(); nameEl.textContent = '';
+    mode = 'idle'; endless = false; level = 0; L = LEVELS[0]; th = themeFor(0); reset(); nameEl.textContent = '';
     stage.style.background = th.sky[1]; wallAt = []; spawn(); syncPad();
     const at = Math.min(KG.unlocked(), LEVELS.length - 1), open = KG.unlocked() >= ENDLESS_AT;
     const btns = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }];

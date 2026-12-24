@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair}
   .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -33,11 +33,15 @@
   .progress i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.1);transition:background .2s,transform .3s var(--spring)}
   .progress i.on{background:var(--green);transform:scale(1.2)}
   .lvl-name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5}
+  /* Dark mode */
+  .kg-dark .tgt.dbl::before{background:#eef0ff;color:#1b2042}
+  .kg-dark .tgt.decoy{background:#4a5078 !important}
+  .kg-dark .progress i{background:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');

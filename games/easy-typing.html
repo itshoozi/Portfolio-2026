@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -56,6 +56,15 @@
   .k.space{width:clamp(140px,40vw,300px)}
   @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,204,0,.35)}}
   .finger{font-size:.8rem;color:var(--text3);min-height:1.2em}
+  /* Dark mode */
+  .kg-dark .ch{background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 -6px 0 rgba(0,0,0,.2)}
+  .kg-dark .ch.done{background:var(--green);color:#10233a}
+  .kg-dark .prompt.gold .ch{background:linear-gradient(#5a4a1c,#8a6d1a);color:#fff3c4}
+  .kg-dark .bar i{background:rgba(255,255,255,.14)}
+  .kg-dark .combo{background:#3b2a52;color:#ffc58a}
+  .kg-dark .kb{background:rgba(24,28,60,.82)}
+  .kg-dark .k{background:var(--card);color:var(--text);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+  .kg-dark .k.bad{background:#6b2c3a}
 </style>
 </head>
 <body>
@@ -69,7 +78,7 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#eef0ff,var(--bg) 380px)}
   /* This page scrolls, so pop-ups, toasts and confetti stay pinned to the screen, not the top of the page. */
@@ -53,6 +53,8 @@
   .it.poor{opacity:.5}
   .note{color:var(--text3);font-size:.82rem;text-align:center;margin-top:2rem;line-height:1.5}
   .note button{color:var(--red);font-weight:600;text-decoration:underline;font-size:.82rem}
+  /* Dark mode */
+  .kg-dark .hero,.kg-dark .g,.kg-dark .bd,.kg-dark .slot{background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -70,7 +72,7 @@
       <button id="wipe">Start fresh</button></p>
   </div>
 </main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   KG.mount({ title: 'My Progress', onRestart: () => { location.href = '../teach-kids-code.html#g-section'; } });

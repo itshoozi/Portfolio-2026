@@ -14,6 +14,26 @@
   KG.shuffle = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   KG.isTouch = matchMedia('(pointer:coarse)').matches;
 
+  /* ---------- dark mode ----------
+     Follows the device's own setting until the kid picks one with the moon button. */
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => { const t = store.get('theme', 'auto'); return t === 'dark' || (t === 'auto' && darkMQ.matches); };
+  function applyTheme(){
+    const d = isDark(); document.documentElement.classList.toggle('kg-dark', d);
+    const m = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+    m.content = d ? '#181c3c' : '#ffffff';
+    const b = document.getElementById('kg-theme'); if(b) b.innerHTML = d ? ICON_SUN : ICON_MOON;
+    window.dispatchEvent(new CustomEvent('kg-theme', { detail: { dark: d } }));
+  }
+  const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
+  const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  KG.dark = isDark;
+  // Games that paint on a canvas pick colors with this: KG.col(light, dark).
+  KG.col = (light, dark) => isDark() ? dark : light;
+  KG.setTheme = t => { store.set('theme', t); applyTheme(); };
+  darkMQ.addEventListener && darkMQ.addEventListener('change', () => { if(store.get('theme', 'auto') === 'auto') applyTheme(); });
+  applyTheme();
+
   /* ---------- sound ---------- */
   let ctx = null;
   // Sound has three settings: music and sounds, sounds only, or quiet.
@@ -110,10 +130,12 @@
       <div class="kg-spacer"></div>
       <div class="kg-stats">${stats}</div>
       <button class="kg-me" id="kg-me" aria-label="My progress"></button>
+      <button class="kg-btn" id="kg-theme" aria-label="Dark or light">${isDark() ? ICON_SUN : ICON_MOON}</button>
       <button class="kg-btn" id="kg-sound" aria-label="Music and sound">${soundIcon()}</button>
       <button class="kg-btn" id="kg-restart" aria-label="Start over">${ICON.restart}</button>
       ${document.documentElement.requestFullscreen ? `<button class="kg-btn" id="kg-full" aria-label="Full screen">${ICON.full}</button>` : ''}`;
     document.body.prepend(bar);
+    $('#kg-theme').onclick = () => { KG.setTheme(isDark() ? 'light' : 'dark'); KG.sfx('tick'); KG.toast(isDark() ? '🌙 Dark mode' : '☀️ Light mode'); };
     $('#kg-sound').onclick = () => {
       soundMode = { all: 'fx', fx: 'off', off: 'all' }[soundMode] || 'all';
       muted = soundMode === 'off'; store.set('sound', soundMode); store.set('muted', muted);

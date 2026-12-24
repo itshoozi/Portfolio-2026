@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:linear-gradient(#e9f6ff,#f2fbee 70%);display:flex;align-items:center;justify-content:center}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
@@ -32,11 +32,16 @@
   @keyframes smoke{to{transform:translate(-14px,-30px) scale(1.8);opacity:0}}
   .tile.hint{animation:hint .8s ease-in-out 3}
   @keyframes hint{50%{background:#ffe08a}}
+  /* Dark mode: the board turns into a moonlit field. */
+  .kg-dark .board{background:#2f5a46;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.08)}
+  .kg-dark .tile{background:#3c6e55;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+  .kg-dark .tile.turn:hover{background:#477f63}
+  .kg-dark .tile.on{background:#6d6236}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');

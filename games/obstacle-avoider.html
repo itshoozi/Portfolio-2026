@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:#cdeac0;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -36,6 +36,10 @@
   .ctl-row button span{display:block;font-size:1.2rem;margin-bottom:.1rem}
   .ctl-row button.on{border-color:var(--blue);background:#e8f2ff;color:var(--blue)}
   @media (max-height:520px){.pad{width:64px;height:64px;bottom:max(10px,env(safe-area-inset-bottom))}.pad svg{width:30px;height:30px}}
+  /* Dark mode */
+  html.kg-dark body.ctl-letters .pad{background:var(--card);box-shadow:0 6px 0 rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.3)}
+  html.kg-dark .pad.bad{background:#6b2c3a!important}
+  html.kg-dark .ctl-row button.on{background:#22335e}
 </style>
 </head>
 <body>
@@ -44,7 +48,7 @@
   <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b id="keyL"></b></div>
   <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><b id="keyR"></b></div>
 </main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   // The car color picked in the shop, and a lighter shade of it for the roof.
@@ -274,7 +278,7 @@
         for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; g.beginPath(); g.arc(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5, 2.6, 0, TAU); g.fill(); }
         g.fillStyle = '#ffb300'; g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill();
       } else {
-        g.strokeStyle = '#9fd18c'; g.lineWidth = 2; g.lineCap = 'round';
+        g.strokeStyle = KG.col('#9fd18c', '#356b55'); g.lineWidth = 2; g.lineCap = 'round';
         g.beginPath(); g.moveTo(x - 4, y + 4); g.lineTo(x - 6, y - 3); g.moveTo(x, y + 4); g.lineTo(x, y - 5); g.moveTo(x + 4, y + 4); g.lineTo(x + 6, y - 3); g.stroke();
       }
     }
@@ -303,12 +307,12 @@
   function draw(){
     g.save();
     if(shake > 0){ const m = shake * 14; g.translate(KG.rand(-m, m), KG.rand(-m, m) * .5); }
-    g.fillStyle = '#cdeac0'; g.fillRect(-20, -20, W + 40, H + 40);
+    g.fillStyle = KG.col('#cdeac0', '#22413a'); g.fillRect(-20, -20, W + 40, H + 40);
     drawDecor();
     // road and edges
-    g.fillStyle = '#a3aab3'; g.fillRect(roadX, -20, roadW, H + 40);
+    g.fillStyle = KG.col('#a3aab3', '#3d4363'); g.fillRect(roadX, -20, roadW, H + 40);
     g.fillStyle = 'rgba(0,0,0,.06)'; g.fillRect(roadX, -20, 10, H + 40); g.fillRect(roadX + roadW - 10, -20, 10, H + 40);
-    g.fillStyle = '#f5f5f7'; g.fillRect(roadX - 3, -20, 6, H + 40); g.fillRect(roadX + roadW - 3, -20, 6, H + 40);
+    g.fillStyle = KG.col('#f5f5f7', '#c4c8ee'); g.fillRect(roadX - 3, -20, 6, H + 40); g.fillRect(roadX + roadW - 3, -20, 6, H + 40);
     // moving lane dashes
     const period = Math.max(70, H * .14), dl = period * .45, off = (dist * H) % period;
     g.fillStyle = 'rgba(255,255,255,.85)';
@@ -403,6 +407,7 @@
   addEventListener('blur', pause);
 
   function onResize(){ layout(); if(!raf) draw(); }
+  addEventListener('kg-theme', onResize);
   if(window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
   else addEventListener('resize', onResize);
 

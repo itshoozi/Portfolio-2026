@@ -121,3 +121,26 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .kg-tile.lock{background:rgba(0,0,0,.04);box-shadow:none;opacity:.7}
 .kg-tile.lock b{font-size:.95rem}
 .kg-panel{max-height:calc(100% - .5rem);overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- Dark mode: deep navy and soft purple, never plain black ---------- */
+html.kg-dark{color-scheme:dark;
+  --bg:#1b2042;--card:#252b52;--text:#eef0ff;--text2:#c4c8ee;--text3:#8d93c6;--border:rgba(255,255,255,.09);
+  --blue:#4c9cff;--green:#3fd47a;--red:#ff6b6b;--yellow:#ffd54a;--orange:#ffab40;--purple:#c58cff;--pink:#ff6fa0;--teal:#4fd1e6;
+  --night:#141833;--night2:#1e2550;--glow1:#2f2b6e;--glow2:#16416a}
+html.kg-dark body{background:var(--night)}
+html.kg-dark .kg-bar{background:rgba(24,28,60,.92)}
+html.kg-dark .kg-back:hover,html.kg-dark .kg-btn:hover,html.kg-dark .kg-me:hover{background:rgba(255,255,255,.08)}
+html.kg-dark .kg-overlay{background:rgba(16,19,44,.66)}
+html.kg-dark .kg-panel{box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+html.kg-dark .kg-toast{background:#eef0ff;color:#1b2042}
+html.kg-dark .kg-me-t i,html.kg-dark .kg-q-t i{background:rgba(255,255,255,.12)}
+html.kg-dark .kg-tile{background:var(--night2);box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.06)}
+html.kg-dark .kg-tile span em{color:rgba(255,255,255,.18)}
+html.kg-dark .kg-tile.now{background:var(--blue);box-shadow:0 3px 0 #2462b8}
+html.kg-dark .kg-tile.lock{background:rgba(255,255,255,.04)}
+/* Every game gets a soft night sky behind it unless it draws its own. */
+html.kg-dark #stage{background:radial-gradient(circle at 15% 10%,var(--glow1) 0,transparent 48%),radial-gradient(circle at 88% 92%,var(--glow2) 0,transparent 50%),var(--night)!important}
+html.kg-dark body.kg-own-dark #stage{background:var(--night)!important}
+#kg-theme svg{width:19px;height:19px}
+@media (max-width:560px){.kg-bar{gap:.35rem}.kg-btn{width:34px;height:34px}.kg-btn svg{width:18px;height:18px}#kg-theme svg{width:17px;height:17px}}
+@media (max-width:420px){#kg-full{display:none}}

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:var(--bg)}
   #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;background:linear-gradient(180deg,#fbfdff 0,#fdfaf3 60%,#f8f1e3 100%);cursor:crosshair;touch-action:none}
@@ -54,7 +54,7 @@
   <div id="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
   <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
 </main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
@@ -402,7 +402,7 @@
         const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
         og.fillStyle = rgba(want, want < 0 ? .05 : .14); og.fillRect(c.x0 * s, ya * s, w, (yb - ya + 1) * s);
       });
-      og.strokeStyle = c.done ? '#34c759' : 'rgba(29,29,31,.55)'; og.lineWidth = 2; og.setLineDash([7, 6]);
+      og.strokeStyle = c.done ? '#34c759' : KG.col('rgba(29,29,31,.55)', 'rgba(238,240,255,.55)'); og.lineWidth = 2; og.setLineDash([7, 6]);
       og.beginPath(); og.moveTo(c.x0 * s, c.line * s); og.lineTo((c.x1 + 1) * s, c.line * s); og.stroke(); og.setLineDash([]);
       // The color to use, shown as dots above the cup (bottom layer on the left).
       const cx = (c.x0 + c.x1 + 1) / 2 * s, cy = c.top * s - 16, n = c.bands.length;
@@ -482,6 +482,7 @@
 
   if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe(pal); }
   addEventListener('resize', resize);
+  addEventListener('kg-theme', resize);
   ui(); resize();
   // A link ending in #lv=7 opens that level straight away, for trying one out.
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);

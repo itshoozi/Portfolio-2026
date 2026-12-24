@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=5">
+<link rel="stylesheet" href="kit.css?v=6">
 <style>
   #stage{background:var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
@@ -20,7 +20,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=17"></script>
+<script src="kit.js?v=18"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -30,10 +30,12 @@
   const FOODS = ['🍓', '🍎', '🧁', '🍪', '🍉', '🌶️', '🍌', '🍩', '🍇', '🥕', '🍕', '🥨'];
   const EMOJI_FONT = 'system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const THEMES = [
-    { top: '#eaf4ff', bot: '#f8fbff', wall: '#b8cce6', move: '#8fb0dd' },
-    { top: '#fbf3e8', bot: '#fffaf4', wall: '#dcc6ab', move: '#c9a77f' },
-    { top: '#fff0ea', bot: '#fff9f6', wall: '#f0b9a6', move: '#e6907a' }
+    { top: '#eaf4ff', bot: '#f8fbff', wall: '#b8cce6', move: '#8fb0dd', dk: { top: '#1c2352', bot: '#262c62', wall: '#4b5ca8', move: '#6b7fd0' } },
+    { top: '#fbf3e8', bot: '#fffaf4', wall: '#dcc6ab', move: '#c9a77f', dk: { top: '#2a2346', bot: '#352b55', wall: '#7a6290', move: '#a084b8' } },
+    { top: '#fff0ea', bot: '#fff9f6', wall: '#f0b9a6', move: '#e6907a', dk: { top: '#2e1f42', bot: '#3a2650', wall: '#a45a74', move: '#d07a8e' } }
   ];
+  // Dark mode swaps each place for its night colors.
+  const T = () => KG.dark() ? theme.dk : theme;
 
   /* Each level is a few stages. A stage is a recipe; its walls are built fresh
      every time, so no two plays look the same. Sizes are in grid cells. */
@@ -281,7 +283,7 @@
     const c = wallImg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const k = Math.min(6, cell * .09), path = new Path2D();
     walls.forEach(w => { const x = ox + w.x * cell, y = oy + w.y * cell; path.rect(x + k, y + k, Math.max(.1, w.w * cell - 2 * k), Math.max(.1, w.h * cell - 2 * k)); });
-    c.fillStyle = c.strokeStyle = theme.wall; c.lineWidth = 2 * k; c.lineJoin = 'round';
+    c.fillStyle = c.strokeStyle = T().wall; c.lineWidth = 2 * k; c.lineJoin = 'round';
     c.fill(path); c.stroke(path);
   }
 
@@ -293,7 +295,7 @@
   function draw(now, t){
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const fx = ox, fy = oy, fw = FW * cell, fh = FH * cell;
-    const grd = g.createLinearGradient(0, fy, 0, fy + fh); grd.addColorStop(0, theme.top); grd.addColorStop(1, theme.bot);
+    const grd = g.createLinearGradient(0, fy, 0, fy + fh); grd.addColorStop(0, T().top); grd.addColorStop(1, T().bot);
     g.save(); g.shadowColor = 'rgba(0,0,0,.07)'; g.shadowBlur = 18; g.shadowOffsetY = 4;
     rr(fx, fy, fw, fh, 18); g.fillStyle = grd; g.fill(); g.restore();
     g.save(); rr(fx, fy, fw, fh, 18); g.clip();
@@ -306,7 +308,7 @@
     // walls
     g.save(); g.shadowColor = 'rgba(40,50,80,.16)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
     g.drawImage(wallImg, 0, 0, W, H);
-    movers.forEach(w => { const r = rectAt(w, t), p = px(r); rr(p.x, p.y, r.w * cell, r.h * cell, Math.min(8, cell * .14)); g.fillStyle = theme.move; g.fill(); });
+    movers.forEach(w => { const r = rectAt(w, t), p = px(r); rr(p.x, p.y, r.w * cell, r.h * cell, Math.min(8, cell * .14)); g.fillStyle = T().move; g.fill(); });
     g.restore();
     gates.forEach(w => {
       if(w.open) w.fade = Math.max(0, w.fade - .05);
@@ -561,6 +563,7 @@
   }
 
   addEventListener('resize', onResize);
+  addEventListener('kg-theme', () => paintWalls());
   fit(); intro(); requestAnimationFrame(loop);
 })();
 </script>
