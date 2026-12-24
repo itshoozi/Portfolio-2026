@@ -68,9 +68,9 @@
   /* On phones the old store pictures become a row you swipe, big enough to read */
   @media(max-width:680px){
     .case-body .prose-content{min-width:0}
-    .case-body .prose-content .store-row{display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:2rem calc(50% - 50vw) .75rem;padding:.5rem calc(50vw - 50%) 1.75rem;scroll-padding:0 calc(50vw - 50%)}
+    .case-body .prose-content .store-row{--g:clamp(1.25rem,5vw,3rem);display:flex;gap:.75rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:1.75rem calc(-1*var(--g)) 0;padding:.25rem var(--g) 1.75rem;scroll-padding:0 var(--g)}
     .case-body .prose-content .store-row::-webkit-scrollbar{display:none}
-    .case-body .prose-content .store-row .case-img{flex:0 0 76%;scroll-snap-align:start;box-shadow:0 12px 26px rgba(0,0,0,.08)}
+    .case-body .prose-content .store-row .case-img{flex:0 0 66%;scroll-snap-align:start;box-shadow:0 12px 26px rgba(0,0,0,.08)}
   }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
