@@ -42,15 +42,10 @@
     }
   ]
 }</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=32">
 <style>
-  .case-h1 em{color:#5865F2}
+  .case-hero .case-h1 em{color:#5865F2}
   .ds-links{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
-  .ds-top{margin-top:clamp(1.5rem,4vw,3rem)}
+  .case-top-img.ds-top{margin-top:clamp(1.5rem,4vw,3rem)}
   .ds-time{max-width:1080px;margin:0 auto clamp(1rem,3vw,2rem);padding:0 clamp(1.25rem,5vw,3rem);position:relative;z-index:10}
   .ds-time ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
   .ds-time ol::before{content:'';position:absolute;left:7px;right:0;top:7px;height:2px;background:linear-gradient(90deg,#5865F2 74%,rgba(88,101,242,.18))}
@@ -67,10 +62,16 @@
     .ds-time a{padding:0 0 1.5rem 2rem}
   }
   .prose-section{scroll-margin-top:90px}
-  .ds-pic{margin:2.25rem 0 .9rem}
+  .case-img.ds-pic{margin:2.25rem 0 .9rem}
   .ds-cap{font-size:.8rem!important;color:var(--text3)!important;margin-bottom:2rem!important;line-height:1.6!important}
-  .prose-content h3{margin-top:2.75rem}
+  .case-body .prose-content h3{margin-top:2.75rem}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="fonts/Les-Flos-Sans.woff2" as="font" type="font/woff2" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=32">
+
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
