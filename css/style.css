@@ -279,8 +279,8 @@ nav.scrolled .nav-progress{bottom:0;left:20px;right:20px;width:calc(var(--scroll
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-33.33%, 0, 0); } /* Adjusting for 3 sets of clones */
 }
-.mi{display:flex;align-items:center;gap:1.5rem;padding:0 2rem;font-family:var(--punch);font-size:.71rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);white-space:nowrap;transition:color .2s} /* matches the "What I do" .eyebrow — Smirnoft's native weight (400){color:var(--text2)}@media (hover:hover){ not synthetic-bold */
-.mi:hover{color:var(--text2)}}
+.mi{display:flex;align-items:center;gap:1.5rem;padding:0 2rem;font-family:var(--punch);font-size:.71rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);white-space:nowrap;transition:color .2s} /* matches the "What I do" .eyebrow — Smirnoft's native weight (400), not synthetic-bold */
+@media (hover:hover){.mi:hover{color:var(--text2)}}
 .tarku-brand {
   font-family: 'Rollcage', var(--sans);
   color: var(--tarku) !important;
