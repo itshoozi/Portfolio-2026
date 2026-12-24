@@ -371,7 +371,7 @@
           if(px[i] && !wall[i]){ full++; if(want < 0 || kd[i] === want) good++; }
         }
         // Each part must be 90% full, and mostly the right color. Layers get extra room, since a pile pokes into the layer above.
-        const fillP = Math.min(1, full / Math.max(1, cells) / .9), colorP = want < 0 ? 1 : Math.min(1, good / Math.max(1, cells) / (c.bands.length > 1 ? .6 : .8));
+        const fillP = Math.min(1, full / Math.max(1, cells) / .9), colorP = want < 0 ? 1 : Math.min(1, good / Math.max(1, cells) / (c.bands.length > 1 ? .45 : .8));
         p += (fillP + colorP) / 2;
       });
       c.p = p / c.bands.length;
