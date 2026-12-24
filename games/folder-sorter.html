@@ -147,17 +147,19 @@
 
   // Build the list of files for a level, mixing every kind in.
   function makeFiles(){
-    const out = [];
+    const out = [], used = new Set();
+    // Pick a name nobody on the desk has yet, so two files never look the same.
+    const fresh = list => { const open = list.filter(n => !used.has(n)); const n = KG.pick(open.length ? open : list); used.add(n); return n; };
     for(let i = 0; i < L.count; i++){
       const kind = L.kinds[i % L.kinds.length], K = KINDS[kind];
       let name;
       const sub = L.sub && L.sub.includes(kind) ? KG.pick(SUBS[kind]) : null;
-      if(sub) name = KG.pick(sub.names);
+      if(sub) name = fresh(sub.names);
       else if(L.tricky && kind !== 'junk' && Math.random() < .55){
         // A name borrowed from another kind, so the ending is the only clue.
         const other = KG.pick(L.kinds.filter(k => k !== kind && k !== 'junk'));
-        name = KG.pick(KINDS[other].names);
-      } else name = KG.pick(K.names);
+        name = fresh(KINDS[other].names);
+      } else name = fresh(K.names);
       out.push({ id: nextId++, kind, sub: sub ? sub.name : null, name, ext: KG.pick(K.ext) });
     }
     return KG.shuffle(out);
@@ -241,7 +243,7 @@
 
   function drop(f, k){
     select(null);
-    if(k !== f.kind){ return wrong(f, `${f.name}.${f.ext} is a ${KINDS[f.kind].word}. It goes in ${KINDS[f.kind].folder}.`); }
+    if(k !== f.kind){ return wrong(f, `${L.show === 'icon' ? f.name : f.name + '.' + f.ext} is a ${KINDS[f.kind].word}. It goes in ${KINDS[f.kind].folder}.`); }
     if(f.sub) return askSub(f, k);
     right(f, k);
   }
