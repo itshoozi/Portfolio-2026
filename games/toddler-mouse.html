@@ -80,7 +80,7 @@
   function setMeter(f){ meter.hidden = false; meter.firstChild.style.width = Math.min(100, f * 100) + '%'; }
   function sp(cls, x, y, ch, size){ const e = document.createElement('div'); e.className = 'sp ' + cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.fontSize = size + 'px'; e.textContent = ch; stage.appendChild(e); return e; }
   function on(el, ev, fn, o){ el.addEventListener(ev, fn, o); cleanup.push(() => el.removeEventListener(ev, fn, o)); }
-  function clearScene(){ cleanup.forEach(f => f()); cleanup = []; stage.querySelectorAll(':scope > :not(#sceneName):not(#meter)').forEach(e => e.remove()); stage.className = ''; meter.hidden = true; nameEl.textContent = ''; }
+  function clearScene(){ cleanup.forEach(f => f()); cleanup = []; stage.querySelectorAll(':scope > :not(#sceneName):not(#meter):not(.kg-overlay)').forEach(e => e.remove()); stage.className = ''; meter.hidden = true; nameEl.textContent = ''; }
   function W(){ return stage.clientWidth; } function H(){ return stage.clientHeight; }
   const where = e => { const r = stage.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; return pointer; };
 
