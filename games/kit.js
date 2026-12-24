@@ -58,7 +58,7 @@
     bar.className = 'kg-bar';
     const stats = (opts.stats || []).map(s => `<div class="kg-chip"><b id="kg-${s.id}">${s.value ?? 0}</b><span>${s.label}</span></div>`).join('');
     bar.innerHTML = `
-      <a class="kg-back" aria-label="Back to Teach Kids" href="../teach-kids-code.html#g-section">${ICON.back}<span class="kg-back-t">Teach Kids</span></a>
+      <a class="kg-back" aria-label="Back to Teach Kids" href="../teach-kids-code.html#back=${(location.pathname.split('/').pop() || '').replace(/[^\w.-]/g, '')}">${ICON.back}<span class="kg-back-t">Teach Kids</span></a>
       <div class="kg-title">${opts.title}</div>
       <div class="kg-spacer"></div>
       <div class="kg-stats">${stats}</div>

@@ -167,6 +167,7 @@
   @media (hover:hover){.res-jump a:hover{ color: var(--res-text); border-color: currentColor; }}
   .res-jump a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
   #v-section, #a-section, #g-section { scroll-margin-top: 90px; }
+  .res-card.res-return { box-shadow: 0 0 0 3px var(--blue), 0 10px 30px rgba(0,0,0,.08); transition: box-shadow .6s; }
   .vcat-group[hidden] { display: none; }
   .vcat-h { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; margin-bottom: .35rem; }
   .vcat-h h3 { font-size: 1.6rem; font-weight: 700; letter-spacing: 0; }
@@ -1486,6 +1487,8 @@ function renderContent() {
   resources.forEach(r => {
     const card = document.createElement('div');
     card.className = 'res-card reveal';
+    card.dataset.title = r.Title;
+    if (LOCAL_GAMES[r.Title]) card.dataset.local = LOCAL_GAMES[r.Title].file;
     card.onclick = () => openModal(r);
     
     let thumbHtml = '';
@@ -1645,6 +1648,8 @@ function openModal(r) {
     <div class="modal-links">${linksHtml}<button type="button" class="vm-back" id="vmBack" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg><span>${r.Type === 'Video' ? 'Back to all videos' : r.Type === 'App' ? 'Back to all apps' : 'Back to all games'}</span></button></div>
   `;
 
+  modal._y = window.scrollY;
+  modal._title = r.Title;
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
   // Lets the phone's back button or swipe close the window instead of leaving the page.
@@ -1661,11 +1666,66 @@ function closeModal(fromHistory) {
   modalVideo.innerHTML = ''; // Stop video
   document.body.style.overflow = '';
   if (fromHistory !== true && history.state && history.state.vm) history.back();
+  // Put the page back where it was when the window opened, after the browser's own back step.
+  const y = modal._y || 0;
+  window.scrollTo(0, y);
+  requestAnimationFrame(() => window.scrollTo(0, y));
+  setTimeout(() => window.scrollTo(0, y), 80);
 }
 window.addEventListener('popstate', () => closeModal(true));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 renderContent();
+
+// Coming back from a game: land on that game's card, not the top of the section.
+// The page sets its own scroll so late-loading pictures above can't push the card away.
+(function returnSpot() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const KEY = 'tkc-return';
+  // Remember where we were whenever a game on this site is opened.
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="games/"]');
+    if (!a) return;
+    try { sessionStorage.setItem(KEY, JSON.stringify({ file: a.getAttribute('href'), y: window.scrollY })); } catch (err) {}
+  }, true);
+
+  let target = null, y = null;
+  const m = location.hash.match(/^#back=([\w-]+\.html)$/);
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (err) {}
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  if (m) {
+    target = 'games/' + m[1];
+    history.replaceState(history.state, '', location.pathname + location.search + '#g-section');
+  } else if (saved && nav.type === 'back_forward') {
+    target = saved.file; y = saved.y;
+  } else if (location.hash) {
+    const el = document.querySelector(location.hash.replace(/[^#\w-]/g, ''));
+    if (el) { const go = () => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 90); go(); addEventListener('load', go); }
+    return;
+  } else return;
+  try { sessionStorage.removeItem(KEY); } catch (err) {}
+
+  const card = target && document.querySelector('.res-card[data-local="' + target + '"]');
+  const where = () => {
+    if (card) {
+      card.classList.add('in');
+      const r = card.getBoundingClientRect();
+      return r.top + window.scrollY - Math.max(90, (window.innerHeight - r.height) / 2);
+    }
+    if (y != null) return y;
+    const g = document.getElementById('g-section');
+    return g ? g.getBoundingClientRect().top + window.scrollY - 90 : 0;
+  };
+  let moved = false;
+  const stop = () => { moved = true; };
+  ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+  const go = () => { if (!moved) window.scrollTo(0, where()); };
+  go(); requestAnimationFrame(go); addEventListener('load', go); setTimeout(go, 400); setTimeout(go, 1200);
+  if (card) { card.classList.add('res-return'); setTimeout(() => card.classList.remove('res-return'), 2200); }
+})();
+// Safari can show the page from memory after a back swipe; keep it where it was.
+addEventListener('pageshow', e => { if (e.persisted) { const m = document.getElementById('videoModal'); if (m && !m.classList.contains('active')) document.body.style.overflow = ''; } });
 
 </script>
 
