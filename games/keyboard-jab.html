@@ -34,7 +34,7 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
-<script src="kit.js?v=11"></script>
+<script src="kit.js?v=12"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage');
@@ -57,6 +57,41 @@
     { name: 'Words', words: true, count: 12, fall: [12, 10.5], every: [3.4, 2.6] }
   ];
   const MAX_LANDED = 5;
+  const ABC = 'abcdefghijklmnopqrstuvwxyz';
+  const HOMEWORDS = 'as ask dad sad lad add all fall hall glad flask gas has half lass'.split(' ');
+  const ANIMALS = 'cat dog cow pig owl bee ant fox bat hen yak emu frog fish lion bear duck goat seal crab'.split(' ');
+  const WORDS5 = 'happy apple tiger zebra robot pizza smile lemon cloud train plant ocean'.split(' ');
+  // Missions teach a few keys at a time. lives: how many blocks may land.
+  const MISSIONS = [
+    { name: 'F and J', keys: 'fj', count: 8, fall: [10, 9], every: [2.5, 2.1] },
+    { name: 'D and K', keys: 'dkfj', count: 10, fall: [10, 8.5], every: [2.4, 2] },
+    { name: 'S and L', keys: 'sdfjkl', count: 12, fall: [9.5, 8.5], every: [2.3, 1.9] },
+    { name: 'A and ;', keys: HOME, count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'Home row speed', keys: HOME, count: 16, fall: [8, 6.5], every: [1.8, 1.3] },
+    { name: 'G and H', keys: 'dfghjk', count: 12, fall: [9, 8], every: [2.2, 1.8] },
+    { name: 'The middle row', keys: 'asdfghjkl', count: 16, fall: [8.5, 7], every: [2, 1.5] },
+    { name: 'Home row words', words: HOMEWORDS, count: 10, fall: [12, 10.5], every: [3.4, 2.8] },
+    { name: 'E and I', keys: 'eidkfj', count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'R and U', keys: 'rufjei', count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'T and Y', keys: 'tyrugh', count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'Q, W, O and P', keys: 'qwopasl;', count: 14, fall: [9.5, 8], every: [2.2, 1.7] },
+    { name: 'The top row', keys: 'qwertyuiop', count: 16, fall: [9, 7.5], every: [2.1, 1.6] },
+    { name: 'V, B, N and M', keys: 'vbnmfj', count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'Z, X and C', keys: 'zxcasd', count: 12, fall: [9.5, 8], every: [2.3, 1.8] },
+    { name: 'The bottom row', keys: 'zxcvbnm', count: 16, fall: [9, 7.5], every: [2.1, 1.6] },
+    { name: 'Every letter', keys: ABC, count: 18, fall: [8.5, 7], every: [1.9, 1.4] },
+    { name: 'Short words', words: WORDS3, count: 10, fall: [12, 10.5], every: [3.4, 2.6] },
+    { name: 'Speedy letters', keys: ABC, count: 22, fall: [7, 5.5], every: [1.5, 1.1] },
+    { name: 'Four letter words', words: WORDS4, count: 12, fall: [12.5, 11], every: [3.6, 2.8] },
+    { name: 'Mixed words', words: WORDS3.concat(WORDS4), count: 14, fall: [11, 9.5], every: [3, 2.3] },
+    { name: 'Animal words', words: ANIMALS, count: 12, fall: [11.5, 10], every: [3.2, 2.5] },
+    { name: 'Lightning letters', keys: ABC, count: 26, fall: [6.5, 5], every: [1.3, .95], lives: 4 },
+    { name: 'Word master', words: WORDS4.concat(WORDS5), count: 16, fall: [12, 10], every: [3.2, 2.4], lives: 4 }
+  ];
+  const MGROUPS = [{ name: 'Home row', from: 0, to: 8 }, { name: 'Reach up and down', from: 8, to: 16 }, { name: 'Speed and words', from: 16, to: 24 }];
+  let mode = 'endless', mi = 0;
+  const curWave = () => mode === 'mission' ? MISSIONS[mi] : WAVES[wave];
+  const lives = () => mode === 'mission' ? (MISSIONS[mi].lives || MAX_LANDED) : MAX_LANDED;
   const TOUCH = KG.isTouch;
   const lerp = (a, b, t) => a + (b - a) * t;
   if(TOUCH) document.body.classList.add('touch');
@@ -70,7 +105,7 @@
   let aim = -Math.PI / 2, recoil = 0, baseWob = 0, lastChar = '', recentWords = [], hintKey = '', mouseTold = false;
   const clouds = Array.from({ length: 4 }, (_, i) => ({ xf: i / 4 + Math.random() * .15, yf: KG.rand(.08, .4), s: KG.rand(.7, 1.2), sp: KG.rand(6, 14) }));
 
-  KG.mount({ title: 'Keyboard Jab', game: 'keyboard-jab', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Wave', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
+  KG.mount({ title: 'Keyboard Jab', game: 'keyboard-jab', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Level', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
 
   /* ---------- on-screen keyboard ---------- */
   const keyEls = {};
@@ -107,8 +142,9 @@
     if(hintKey && keyEls[hintKey]) keyEls[hintKey].classList.add('hint');
   }
   function setDim(){
-    const Wv = state === 'intro' ? null : WAVES[wave];
-    for(const ch in keyEls) keyEls[ch].classList.toggle('dim', !!(Wv && !Wv.words && !Wv.keys.includes(ch)));
+    const Wv = state === 'intro' ? null : curWave();
+    const set = !Wv ? null : Wv.keys ? Wv.keys : Array.isArray(Wv.words) ? Wv.words.join('') : null;
+    for(const ch in keyEls) keyEls[ch].classList.toggle('dim', !!(set && !set.includes(ch)));
   }
 
   /* ---------- layout ---------- */
@@ -143,11 +179,11 @@
     return { x, y: top + Math.min(1, b.p) * (groundY - bh - top), w };
   }
   function spawn(){
-    const Wv = WAVES[wave], prog = spawned / Wv.count;
+    const Wv = curWave(), prog = spawned / Wv.count;
     const live = blocks.filter(b => !b.dead);
     let text;
     if(Wv.words){
-      const pool = spawned < 5 ? WORDS3 : WORDS3.concat(WORDS4, WORDS4);
+      const pool = Array.isArray(Wv.words) ? Wv.words : spawned < 5 ? WORDS3 : WORDS3.concat(WORDS4, WORDS4);
       const firsts = new Set(live.map(b => b.text[0]));
       // Words on screen never share a first letter, so the first key always picks one clear target.
       let cand = pool.filter(w => !firsts.has(w[0]) && !recentWords.includes(w));
@@ -173,10 +209,10 @@
     blocks.push(b); spawned++;
   }
   function startWave(){
-    const Wv = WAVES[wave];
+    const Wv = curWave();
     spawned = 0; spawnT = 2.3; waveClear = false; lastChar = '';
-    banner = { title: `Wave ${wave + 1}: ${Wv.name}`, sub: Wv.words ? 'Type each word, one letter at a time' : [...Wv.keys].map(c => c.toUpperCase()).join('  '), t: 0, dur: 2.3 };
-    KG.stat('wave', wave + 1); setDim();
+    banner = { title: mode === 'mission' ? `Mission ${mi + 1}: ${Wv.name}` : `Wave ${wave + 1}: ${Wv.name}`, sub: Wv.words ? 'Type each word, one letter at a time' : [...Wv.keys].map(c => c.toUpperCase()).join('  '), t: 0, dur: 2.3 };
+    KG.stat('wave', mode === 'mission' ? mi + 1 : wave + 1); setDim();
   }
   const lowest = arr => arr.reduce((a, b) => (!a || b.p > a.p) ? b : a, null);
   function hintBlock(){ return target && !target.dead ? target : lowest(blocks.filter(b => !b.dead)); }
@@ -187,7 +223,7 @@
     const live = blocks.filter(b => !b.dead);
     if(!live.length){ flashKey(ch, ''); return; }   // nothing to aim at (between waves): don't count it
     keys++;
-    if(!WAVES[wave].words){
+    if(!curWave().words){
       const m = lowest(live.filter(b => b.text === ch));
       if(m){ good(ch); zap(m); } else miss(ch);
       return;
@@ -245,12 +281,12 @@
     let level = 0;
     for(const l of landed) if(Math.abs(l.xf * W - G.x) < (l.w + G.w) / 2 - 4) level = Math.max(level, l.level + 1);
     landed.push({ xf: G.x / W, w: G.w, text: shown(b), color: b.color, level });
-    landedN++; KG.stat('ground', `${landedN}/${MAX_LANDED}`);
+    landedN++; KG.stat('ground', `${landedN}/${lives()}`);
     for(let i = 0; i < 10; i++) parts.push({ x: G.x + KG.rand(-G.w / 2, G.w / 2), y: groundY - 2, vx: KG.rand(-60, 60), vy: KG.rand(-120, -40), life: KG.rand(.3, .5), max: .5, c: '#c9b79c', r: KG.rand(2, 4) });
     KG.tone(180, .25, 'triangle', .12, 0, 110);
-    if(landedN >= MAX_LANDED){ endGame(false); return; }
+    if(landedN >= lives()){ if(mode === 'mission') missionEnd(false); else endGame(false); return; }
     if(landedN === 1) KG.toast('One landed. Zap them before they touch the ground!');
-    else if(landedN === MAX_LANDED - 1) KG.toast('Careful! One more fills the ground.');
+    else if(landedN === lives() - 1) KG.toast('Careful! One more fills the ground.');
   }
 
   addEventListener('keydown', e => {
@@ -278,7 +314,7 @@
   function update(dt){
     playTime += dt;
     if(banner){ banner.t += dt; if(banner.t >= banner.dur) banner = null; }
-    const Wv = WAVES[wave];
+    const Wv = curWave();
     if(spawned < Wv.count){
       spawnT -= dt;
       if(!banner && spawnT > .5 && !blocks.some(b => !b.dead)) spawnT = .5;   // screen is empty: send the next one soon
@@ -301,6 +337,7 @@
     setHint(hb ? (hb === target ? hb.text[hb.typed] : hb.text[0]) : '');
     if(spawned >= Wv.count && !blocks.length && !waveClear){
       waveClear = true;
+      if(mode === 'mission'){ missionEnd(true); return; }
       if(wave >= WAVES.length - 1){ endGame(true); return; }
       KG.sfx('good'); KG.confetti(50);
       KG.toast(KG.pick(['Wave cleared! 🎉', 'Nice work! ⭐', 'Awesome typing! 🚀']));
@@ -365,10 +402,10 @@
     for(const c of clouds){ const span = W + 160; drawCloud(((c.xf * span + playTime * c.sp) % span) - 80, c.yf * PH, c.s * Math.min(1, PH / 500)); }
     // ground, with an orange band that fills as blocks land
     g.fillStyle = '#d4ebc7'; g.fillRect(0, groundY, W, PH - groundY);
-    g.fillStyle = 'rgba(255,149,0,.4)'; g.fillRect(0, groundY, W * landedN / MAX_LANDED, PH - groundY);
+    g.fillStyle = 'rgba(255,149,0,.4)'; g.fillRect(0, groundY, W * landedN / lives(), PH - groundY);
     g.fillStyle = '#a8d398'; g.fillRect(0, groundY, W, 3);
     g.fillStyle = 'rgba(0,0,0,.12)';
-    for(let i = 1; i < MAX_LANDED; i++) g.fillRect(W * i / MAX_LANDED - 1, groundY + 5, 2, PH - groundY - 8);
+    for(let i = 1; i < lives(); i++) g.fillRect(W * i / lives() - 1, groundY + 5, 2, PH - groundY - 8);
     // landed blocks rest on the ground
     const lh = bh * .55;
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -423,10 +460,56 @@
     score = 0; correct = 0; keys = 0; streak = 0; misses = 0; playTime = 0; landedN = 0;
     spawned = 0; spawnT = 0; recentWords = []; lastChar = ''; aim = -Math.PI / 2; recoil = 0; baseWob = 0;
     setHint(''); for(const ch in keyEls) keyEls[ch].classList.remove('ok', 'no');
-    KG.stat('score', 0); KG.stat('ground', `0/${MAX_LANDED}`);
+    KG.stat('score', 0); KG.stat('ground', `0/${lives()}`);
   }
   function intro(){
-    stopLoop(); reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
+    stopLoop(); mode = 'endless'; reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
+    const stars = MISSIONS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
+    KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Letter blocks are falling! Type each letter to zap it with your laser.',
+      how: ['<b>Missions</b> teach the keyboard a few keys at a time, from F and J to whole words.', '<b>Endless</b> runs through every row until the ground fills up.'],
+      buttons: [{ label: KG.unlocked() ? 'Keep going' : 'Missions', onClick: chooser }, { label: 'Endless', alt: true, onClick: endless }],
+      best: `Missions: ${stars} of ${MISSIONS.length * 3} stars` });
+  }
+  function chooser(){
+    stopLoop(); mode = 'endless'; reset(); state = 'intro'; setDim(); draw();
+    KG.levelMap({ emoji: '⌨️', title: 'Missions', levels: MISSIONS, groups: MGROUPS, onPick: startMission, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+  }
+  function startMission(i){
+    stopLoop(); mode = 'mission'; mi = i; reset(); state = 'intro'; KG.stat('wave', i + 1); draw();
+    const M = MISSIONS[i];
+    const what = M.words ? 'Type each word, one letter at a time.' : `Keys: <b>${[...M.keys].map(c => c.toUpperCase()).join(' ')}</b>`;
+    KG.panel({ emoji: M.words ? '📝' : '🎯', title: `Mission ${i + 1}: ${M.name}`, wait: 400,
+      text: `Zap ${M.count} ${M.words ? 'words' : 'blocks'} before ${M.lives || MAX_LANDED} land.`,
+      how: [what, i === 0 ? 'Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the bumps on F and J?' : 'Keep your fingers on the home row between keys.', 'Hit only the keys you need. Extra presses lower your stars.'],
+      buttons: [{ label: 'Go!', onClick: () => { focusStage(); reset(); state = 'play'; startWave(); startLoop(); } }, { label: 'Missions', alt: true, onClick: chooser }] });
+  }
+  function missionEnd(won){
+    if(state !== 'play') return;
+    state = 'over'; stopLoop(); setHint(''); draw();
+    const M = MISSIONS[mi], last = mi === MISSIONS.length - 1;
+    const acc = keys ? Math.round(correct / keys * 100) : 100;
+    const lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
+    const stats = [`Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`];
+    if(!won){
+      KG.sfx('lose');
+      KG.panel({ emoji: '🧱', wait: 1000, title: 'The ground filled up', text: `Try mission ${mi + 1} again. Look for the yellow key if you get stuck.`, how: stats,
+        buttons: [{ label: 'Try again', onClick: () => startMission(mi) }, { label: 'Missions', alt: true, onClick: chooser }] });
+      return;
+    }
+    const n = landedN === 0 && acc >= 85 ? 3 : landedN <= 2 && acc >= 60 ? 2 : 1;
+    const had = KG.getStars('L' + mi);
+    KG.stars('L' + mi, n); KG.unlock(mi + 1); KG.xp(10 + n * 5, M.name);
+    KG.best('jab-lpm', lpm);
+    if(last) KG.badge('jab-missions');
+    KG.sfx('win'); KG.confetti();
+    const tip = n === 3 ? 'Perfect!' : landedN ? 'Zap every block for 3 stars.' : 'Press only the right keys for 3 stars.';
+    KG.panel({ emoji: n === 3 ? '🏆' : '🎉', wait: 1000, title: last ? 'You finished every mission!' : `Mission ${mi + 1} done!`,
+      text: `${'⭐'.repeat(n)}${'☆'.repeat(3 - n)} ${tip}${n < had ? ` Your best is still ${had} stars.` : ''}`, how: stats,
+      buttons: last ? [{ label: 'Missions', onClick: chooser }, { label: 'Play again', alt: true, onClick: () => startMission(mi) }]
+        : [{ label: 'Next mission', onClick: () => startMission(mi + 1) }, { label: 'Play again', alt: true, onClick: () => startMission(mi) }, { label: 'Missions', alt: true, onClick: chooser }] });
+  }
+  function endless(){
+    stopLoop(); mode = 'endless'; reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
     const best = KG.getBest('jab-score');
     const how = ['Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the little bumps on F and J?',
       'Type the letter on the lowest block to zap it. The <b>yellow key</b> shows where it is.',
@@ -434,11 +517,11 @@
       `If ${MAX_LANDED} blocks land on the ground, the game ends.`];
     if(TOUCH) how.push('No keyboard? Tap the keys at the bottom of the screen.');
     KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Letter blocks are falling! Type each letter to zap it with your laser.', how,
-      buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Skip to words', alt: true, onClick: () => start(WAVES.length - 1) }],
+      buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Skip to words', alt: true, onClick: () => start(WAVES.length - 1) }, { label: 'Back', alt: true, onClick: intro }],
       best: best !== null ? `Best score: ${best}` : '' });
   }
   function start(w){
-    focusStage(); reset(); wave = w; state = 'play'; startWave(); startLoop();
+    mode = 'endless'; focusStage(); reset(); wave = w; state = 'play'; startWave(); startLoop();
   }
   function endGame(won){
     state = 'over'; stopLoop(); setHint(''); draw();
@@ -462,7 +545,7 @@
     if(state !== 'play') return;
     state = 'paused'; stopLoop();
     KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. The blocks will wait for you!',
-      buttons: [{ label: 'Keep playing', onClick: resume }, { label: 'Start over', alt: true, onClick: intro }] });
+      buttons: [{ label: 'Keep playing', onClick: resume }, mode === 'mission' ? { label: 'Missions', alt: true, onClick: chooser } : { label: 'Start over', alt: true, onClick: intro }] });
   }
   function resume(){
     if(state !== 'paused') return;
@@ -477,7 +560,8 @@
   else addEventListener('resize', onResize);
 
   layout();
-  intro();
+  const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
+  if(jump >= 1 && jump <= MISSIONS.length) startMission(jump - 1); else intro();
 })();
 </script>
 </body>
