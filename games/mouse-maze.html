@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#fff6db 0,transparent 45%),radial-gradient(circle at 85% 90%,#e8f2ff 0,transparent 45%),var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
@@ -18,9 +18,11 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('garden');
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
   const nameEl = document.getElementById('lvlName');
   const LEVELS = [
@@ -169,12 +171,14 @@
     // the board
     const m = Math.max(10, cell * .2);
     g.save(); g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
-    g.fillStyle = KG.col('#fff', '#252b52'); rr(ox - m, oy - m, cols * cell + m * 2, rows * cell + m * 2, Math.min(28, m * 1.6)); g.fill(); g.restore();
+    g.fillStyle = KG.col('#f1dfb8', '#4a4270'); rr(ox - m, oy - m, cols * cell + m * 2, rows * cell + m * 2, Math.min(28, m * 1.6)); g.fill(); g.restore();
 
     // everything else in cell units
     g.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
-    g.fillStyle = 'rgba(255,204,0,.22)'; rr(goal.c + .1, goal.r + .1, .8, .8, .2); g.fill();
-    g.fillStyle = 'rgba(0,113,227,.07)'; rr(start.c + .1, start.r + .1, .8, .8, .2); g.fill();
+    // a gravel path
+    const hs = KG.tex.hash; for(let i = 0; i < cols * rows * 9; i++){ g.fillStyle = i % 2 ? 'rgba(120,80,30,.13)' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(hs(i, 1) * cols, hs(i, 2) * rows, .012 + hs(i, 3) * .024, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.55)'; rr(goal.c + .1, goal.r + .1, .8, .8, .2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.4)'; rr(start.c + .1, start.r + .1, .8, .8, .2); g.fill();
     if(now < peekUntil){
       const a = Math.min(1, (peekUntil - now) / 600);
       g.setLineDash([.1, .2]); stroke(route, `rgba(255,149,0,${.75 * a})`, .05); g.setLineDash([]);
@@ -188,7 +192,13 @@
     if(path.length > 1){ stroke(path, 'rgba(0,113,227,.16)', LINE + .07); stroke(path, '#0071e3', LINE); }
     g.beginPath();
     segs.forEach(s => { g.moveTo(s[0].x, s[0].y); g.lineTo(s[1].x, s[1].y); });
-    g.strokeStyle = KG.col('#7f8bb3', '#8f9be0'); g.lineWidth = WALL * 2; g.lineCap = 'round'; g.stroke();
+    // hedges: a dark base, a leafy top and a few flowers
+    g.lineCap = 'round'; g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 7; g.shadowOffsetY = 4; g.strokeStyle = KG.col('#2f7d43', '#1d4a45'); g.lineWidth = WALL * 2 + .05; g.stroke(); g.restore();
+    g.strokeStyle = KG.col('#4aa855', '#2f7565'); g.lineWidth = WALL * 1.5; g.stroke();
+    segs.forEach((s, q) => { const L = Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y), n = Math.max(2, Math.round(L * 9)), vx = (s[1].x - s[0].x) / L, vy = (s[1].y - s[0].y) / L;
+      for(let i = 0; i <= n; i++){ const a = hs(i, q), o = (hs(q, i) - .5) * WALL * 1.5, t = i / n * L, x = s[0].x + vx * t - vy * o, y = s[0].y + vy * t + vx * o;
+        if(a > .955){ g.fillStyle = ['#ff6fa0', '#fff', '#ffd84d'][i % 3]; g.beginPath(); g.arc(x, y, WALL * .42, 0, 7); g.fill(); g.fillStyle = '#ff9f43'; g.beginPath(); g.arc(x, y, WALL * .16, 0, 7); g.fill(); }
+        else { g.fillStyle = a > .5 ? KG.col('#77cc6b', '#439680') : KG.col('#3b9650', '#276457'); g.beginPath(); g.arc(x, y, WALL * (.3 + a * .25), 0, 7); g.fill(); } } });
     const fog = LEVELS[level].fog;
     if(fog && playing && !won){
       // Fog covers the maze except around the runner, so the player has to explore.

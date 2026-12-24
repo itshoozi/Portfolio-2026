@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:linear-gradient(#e9f6ff,#f2fbee 70%);display:flex;align-items:center;justify-content:center}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
@@ -39,13 +39,23 @@
   .kg-dark .tile{background:#3c6e55;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
   .kg-dark .tile.turn:hover{background:#477f63}
   .kg-dark .tile.on{background:#6d6236}
+  .board{background:#a86f3e;background-image:repeating-linear-gradient(0deg,rgba(90,50,15,.16) 0 2px,transparent 2px 25px),repeating-linear-gradient(92deg,rgba(255,255,255,.08) 0 3px,transparent 3px 17px);box-shadow:0 8px 0 #7a4c26,0 24px 34px rgba(40,60,20,.4),inset 0 0 0 3px rgba(255,255,255,.25)}
+  .tile{background-color:#a5d987;background-image:radial-gradient(circle at 18% 24%,#8bc76c 0 5%,transparent 6%),radial-gradient(circle at 82% 78%,#8bc76c 0 6%,transparent 7%),radial-gradient(circle at 74% 16%,#c3ec9f 0 4%,transparent 5%),radial-gradient(circle at 24% 84%,#c3ec9f 0 5%,transparent 6%);box-shadow:inset 0 -5px 0 rgba(40,90,20,.2),inset 0 3px 0 rgba(255,255,255,.35)}
+  .tile.turn:hover{background-color:#bce8a0}
+  .tile.on{background-color:#ffe88f}
+  .kg-dark .board{background-color:#4b3c64;box-shadow:0 8px 0 #2f2547,0 24px 34px rgba(0,0,0,.5)}
+  .kg-dark .tile{background-color:#4c8568;background-image:radial-gradient(circle at 18% 24%,#3f7359 0 5%,transparent 6%),radial-gradient(circle at 82% 78%,#3f7359 0 6%,transparent 7%)}
+  .kg-dark .tile svg{filter:brightness(1.35)}
+  .kg-dark .tile.on{background-color:#8f8140}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('railway');
   const stage = document.getElementById('stage');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
   // Directions: 0 up, 1 right, 2 down, 3 left. A piece lists the sides it joins before turning.

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:linear-gradient(#eef3ff,#f6f2ff 70%);display:flex;flex-direction:column;align-items:center}
   [hidden]{display:none!important}
@@ -64,6 +64,20 @@
   .kg-dark .cell.rock{background:#262c5c}
   .kg-dark .prog,.kg-dark .key{box-shadow:0 6px 20px rgba(0,0,0,.3)}
   .kg-dark .blk .n{background:var(--night)}
+  .board{background:#8a4b57;box-shadow:0 8px 0 #63333f,0 24px 34px rgba(40,10,40,.4),inset 0 0 0 3px rgba(255,255,255,.2)}
+  .cell{background-color:#f3b98c;background-image:radial-gradient(circle at 25% 30%,rgba(120,50,20,.12) 0 7%,transparent 8%),radial-gradient(circle at 70% 68%,rgba(120,50,20,.1) 0 10%,transparent 11%),radial-gradient(circle at 78% 22%,rgba(255,255,255,.35) 0 4%,transparent 5%);box-shadow:inset 0 -5px 0 rgba(130,50,20,.22),inset 0 3px 0 rgba(255,255,255,.35)}
+  .cell.rock{background-color:#b06a55;box-shadow:inset 0 5px 10px rgba(60,10,10,.35)}
+  .cell.trail::after{background:#fff;opacity:.85}
+  .blk{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 5px 8px rgba(0,0,0,.2)}
+  .kg-dark .board{background:#3b2d6b;box-shadow:0 8px 0 #251b49,0 24px 34px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.1)}
+  .kg-dark .cell{background-color:#6a549c}
+  .kg-dark .cell.rock{background-color:#3f2f70}
+  .key{box-shadow:0 5px 0 #c9cfe6,0 10px 16px rgba(40,10,40,.25)}
+  .key.run{box-shadow:0 5px 0 #1f9d45,0 10px 16px rgba(40,10,40,.25)}
+  .key:active{transform:translateY(4px)}
+  .kg-dark .key{box-shadow:0 5px 0 #171c42}
+  .kg-dark .key.run{box-shadow:0 5px 0 #1f7a45}
+  .looprow{background:var(--card);border-radius:100px;padding:.35rem 1rem}
 </style>
 </head>
 <body>
@@ -83,9 +97,11 @@
     </div>
   </div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('planet');
   const stage = document.getElementById('stage'), field = document.getElementById('field'), dock = document.getElementById('dock');
   const blocksEl = document.getElementById('blocks'), runBtn = document.getElementById('run'), loopRow = document.getElementById('looprow');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');

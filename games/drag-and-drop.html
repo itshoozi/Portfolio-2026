@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
@@ -60,13 +60,25 @@
   /* Dark mode */
   .kg-dark .tray{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
   .kg-dark .slot{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
+  .tray{background-color:#e2b27c;background-image:repeating-linear-gradient(0deg,rgba(90,50,15,.16) 0 2px,transparent 2px 25px),repeating-linear-gradient(92deg,rgba(255,255,255,.08) 0 3px,transparent 3px 17px);border:8px solid #b87d48;box-shadow:0 12px 22px rgba(0,0,0,.25),inset 0 8px 18px rgba(90,50,15,.35)}
+  .slot{background:#fff8ea;border-color:#b87d48;box-shadow:0 6px 12px rgba(0,0,0,.18),inset 0 5px 12px rgba(90,50,15,.18)}
+  .slot.filled{background:#e2f7e6}
+  .kg-dark .tray{background-color:#5a4a78;border-color:#7d6a9c;box-shadow:0 12px 22px rgba(0,0,0,.4),inset 0 8px 18px rgba(0,0,0,.3)}
+  .kg-dark .slot{background:#363d78;border-color:#8d93c6}
+  .bin{background-color:rgba(255,252,244,.93)!important;border-width:6px;box-shadow:0 12px 20px rgba(0,0,0,.22),inset 0 -14px 0 rgba(0,0,0,.05),inset 0 10px 18px rgba(0,0,0,.08)}
+  .kg-dark .bin{background-color:rgba(42,48,104,.95)!important}
+  @media(max-width:560px){.bin .lab{white-space:normal;flex-direction:column;gap:0;height:auto!important;padding-top:4px;line-height:1.1;text-align:center;font-size:.8rem}}
+  .bin .lab{white-space:normal;text-align:center;line-height:1.1;padding:0 6px;font-size:clamp(.8rem,1.7vw,1.1rem)}
+  .kg-dark .bin .lab{filter:brightness(1.9) saturate(.8)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('playroom');
   const stage = document.getElementById('stage');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
 
@@ -180,12 +192,12 @@
       targets = cats.map(c => makeBin(c.key, `<span>${c.icon}</span>${c.word}`, c.c, c.ink, L.per));
       cats.forEach(c => KG.shuffle(c.items).slice(0, L.per).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
       items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
-      tip = cats.length === 2 ? `Put the ${cats[0].word.toLowerCase()} in one box and the ${cats[1].word.toLowerCase()} in the other.` : `Sort into ${cats.map(c => c.word.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+      const say = c => c.key === 'sea' ? 'sea things' : c.word.toLowerCase(); tip = cats.length === 2 ? `Put the ${say(cats[0])} in one box and the ${say(cats[1])} in the other.` : `Sort into ${cats.map(say).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
     }
     items.forEach((it, k) => { it.face.style.animationDelay = (120 + k * 60) + 'ms'; });
     nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = tip;
     layout();
-    KG.toast(i === 0 ? (KG.isTouch ? 'Hold a picture with your finger and slide it!' : 'Hold the button down on a picture and move!') : L.name + '!');
+    if(i === 0) KG.toast(KG.isTouch ? 'Hold a picture with your finger and slide it!' : 'Hold the button down on a picture and move!');
   }
 
   /* ---------- layout (runs on start and on every resize) ---------- */

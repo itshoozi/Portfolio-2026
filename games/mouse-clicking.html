@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair}
   .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -37,13 +37,19 @@
   .kg-dark .tgt.dbl::before{background:#eef0ff;color:#1b2042}
   .kg-dark .tgt.decoy{background:#4a5078 !important}
   .kg-dark .progress i{background:rgba(255,255,255,.14)}
+  .tgt{border:5px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.28),inset 0 -10px 0 rgba(0,0,0,.16),inset 0 8px 0 rgba(255,255,255,.28)}
+  .tgt::after{border-color:rgba(255,255,255,.55)}
+  .tgt span{font-size:52%}
+  .tgt.decoy{border-color:#eceff4}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('meadow');
   const stage = document.getElementById('stage');
   const COLORS = ['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de', '#30b0c7'];
   const FACES = ['⭐', '🍎', '🐞', '🎈', '🐟', '🌼', '🍪', '🐢'];

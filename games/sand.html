@@ -9,13 +9,14 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:var(--bg)}
-  #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;background:linear-gradient(180deg,#fbfdff 0,#fdfaf3 60%,#f8f1e3 100%);cursor:crosshair;touch-action:none}
+  #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;cursor:crosshair;touch-action:none}
   #cv{position:absolute;left:0;bottom:0;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
   #wrap.shake{animation:shake .32s ease-in-out 3}
   @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-7px,2px) rotate(-.6deg)}75%{transform:translate(7px,-2px) rotate(.6deg)}}
+  #bk{position:absolute;left:0;bottom:0;display:block;pointer-events:none}
   #ov{position:absolute;left:0;bottom:0;display:block;pointer-events:none;z-index:2}
   .goalbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:9px;max-width:calc(100% - 20px);
     padding:8px 14px 8px 8px;border-radius:100px;background:rgba(255,255,255,.95);box-shadow:0 4px 18px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06);
@@ -47,19 +48,31 @@
     .tool{height:40px;min-width:40px;padding:0 10px;font-size:.8rem}.tool .t{display:none}
     .sep{display:none}
   }
+  .ring.no{border-color:#ff3b30;background:rgba(255,59,48,.16)}
+  .ring.no::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+    background:linear-gradient(45deg,transparent 42%,#fff 42% 58%,transparent 58%),#ff3b30;box-shadow:0 0 0 3px #fff}
+  .sw.need{animation:need 1s ease-in-out infinite}
+  .sw.extra{opacity:.28}
+  @keyframes need{50%{transform:scale(1.22);box-shadow:0 0 0 6px rgba(255,204,0,.55)}}
+  .kg-dark .palette{background:rgba(24,28,60,.96);border-top-color:rgba(255,255,255,.1)}
+  .kg-dark .sw.on::after{border-color:#fff}
+  .kg-dark .tool.on{background:#eef0ff;color:#1d1d1f}
+  .kg-dark .sep{background:rgba(255,255,255,.16)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Sand drawing area">
-  <div id="wrap"><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
+  <div id="wrap"><canvas id="bk"></canvas><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
   <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('beach');
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
   const pal = document.getElementById('pal'), ring = document.getElementById('ring');
-  const ov = document.getElementById('ov'), og = ov.getContext('2d'), goalEl = document.getElementById('goal');
+  const bk = document.getElementById('bk'), bg = bk.getContext('2d'), ov = document.getElementById('ov'), og = ov.getContext('2d'), goalEl = document.getElementById('goal');
   const g = cv.getContext('2d');
   const COLORS = [['Sand', '#e2c48d'], ['Red', '#ff3b30'], ['Orange', '#ff9500'], ['Yellow', '#ffcc00'], ['Green', '#34c759'], ['Blue', '#0071e3'], ['Purple', '#af52de'], ['Pink', '#ff2d55']];
   const RGB = COLORS.map(c => { const n = parseInt(c[1].slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; });
@@ -67,7 +80,7 @@
   const BRUSH = { small: 9, big: 22 };            // brush radius in screen pixels
 
   let CELL = 4, gw = 0, gh = 0, img = null, px = null, wake = null, grains = 0;
-  let wall = null, kd = null, roofAt = null;   // wall: 1 for fixed level walls. kd: each grain's color (8 = rainbow). roofAt[x]: no pouring at or below this row
+  let wall = null, kd = null, roofAt = null, mask = null;   // wall: 1 for fixed level walls. kd: each grain's color (8 = rainbow). roofAt[x]: no pouring at or below this row. mask: which cup a cell is inside (1, 2, 3...)
   let color = 0, big = false, eraser = false, shaking = false, shakeMin = 0, shakeEnd = 0, raf = 0, dirty = false;
   const pointers = new Map();
 
@@ -103,7 +116,8 @@
     cv.width = gw; cv.height = gh;
     cv.style.width = gw * CELL + 'px'; cv.style.height = gh * CELL + 'px';
     img = g.createImageData(gw, gh); px = new Uint32Array(img.data.buffer); wake = new Uint8Array(gw); grains = 0;
-    wall = new Uint8Array(gw * gh); kd = new Uint8Array(gw * gh); roofAt = new Int16Array(gw).fill(32767);
+    wall = new Uint8Array(gw * gh); kd = new Uint8Array(gw * gh); roofAt = new Int16Array(gw).fill(32767); mask = new Uint8Array(gw * gh);
+    bk.width = gw * CELL * DPR; bk.height = gh * CELL * DPR; bk.style.width = gw * CELL + 'px'; bk.style.height = gh * CELL + 'px';
     ov.width = gw * CELL * DPR; ov.height = gh * CELL * DPR; ov.style.width = gw * CELL + 'px'; ov.style.height = gh * CELL + 'px';
     if(mode === 'level'){ build(); return; }
     if(old){
@@ -130,6 +144,7 @@
       if(y >= roofAt[x]){ roofNote(); continue; }
       const i = y * gw + x;
       if(px[i]) continue;
+      if(mask[i] && !accepts(mask[i] - 1, kind)){ turnAway(mask[i] - 1); continue; }
       px[i] = grain(rgb); kd[i] = kind; grains++; used++; wake[x] = 1; dirty = true;
     }
   }
@@ -155,6 +170,11 @@
 
   /* ---------- falling sand ---------- */
   // Only columns where something changed are looked at, so a quiet picture costs nothing.
+  // Moves a grain from i to j. A cup only lets in the color it needs next, so no pour can spoil it.
+  function go(i, j){
+    if(mask[j] && !mask[i] && !accepts(mask[j] - 1, kd[i])){ px[i] = 0; grains--; used--; turnAway(mask[j] - 1); return; }
+    px[j] = px[i]; kd[j] = kd[i]; px[i] = 0;
+  }
   function step(){
     const list = [];
     for(let x = 0; x < gw; x++) if(wake[x]){ list.push(x); wake[x] = 0; }
@@ -169,13 +189,22 @@
     for(let y = gh - 2; y >= 0; y--){
       const row = y * w, ltr = Math.random() < .5;
       for(let k = 0; k < n; k++){
-        const x = list[ltr ? k : n - 1 - k], i = row + x, c = px[i];
-        if(!c || wall[i]) continue;
+        const x = list[ltr ? k : n - 1 - k], i = row + x;
+        if(!px[i] || wall[i]) continue;
         const b = i + w;
-        if(!px[b]){ px[b] = c; kd[b] = kd[i]; px[i] = 0; mark(x); moved = true; continue; }
+        if(!px[b]){ go(i, b); mark(x); moved = true; continue; }
         const d = Math.random() < .5 ? -1 : 1;
-        if(x + d >= 0 && x + d < w && !px[b + d]){ px[b + d] = c; kd[b + d] = kd[i]; px[i] = 0; mark(x); mark(x + d); moved = true; continue; }
-        if(x - d >= 0 && x - d < w && !px[b - d]){ px[b - d] = c; kd[b - d] = kd[i]; px[i] = 0; mark(x); mark(x - d); moved = true; }
+        if(x + d >= 0 && x + d < w && !px[b + d]){ go(i, b + d); mark(x); mark(x + d); moved = true; continue; }
+        if(x - d >= 0 && x - d < w && !px[b - d]){ go(i, b - d); mark(x); mark(x - d); moved = true; continue; }
+        // Inside a cone the sand runs flat by itself: a grain walks toward a dip a few steps away.
+        const m = mask[i];
+        if(m && !cups[m - 1].flat){
+          for(const e of [d, -d]){
+            let hole = false;
+            for(let q = 1; q <= 9; q++){ const j = i + e * q; if(x + e * q < 0 || x + e * q >= w || mask[j] !== m || px[j]) break; if(!px[j + w]){ hole = true; break; } }
+            if(hole){ go(i, i + e); mark(x); mark(x + e); moved = true; break; }
+          }
+        }
       }
     }
     if(moved) dirty = true;
@@ -221,7 +250,7 @@
     wrap.classList.remove('shake');
     KG.sfx('pop'); KG.toast('All clean! Draw something new ✨');
   }
-  function clearAll(){ if(px){ px.fill(0); wall.fill(0); kd.fill(0); roofAt.fill(32767); grains = 0; dirty = true; wake.fill(1); kick(); } og.clearRect(0, 0, ov.width, ov.height); }
+  function clearAll(){ if(px){ px.fill(0); wall.fill(0); kd.fill(0); roofAt.fill(32767); mask.fill(0); grains = 0; dirty = true; wake.fill(1); kick(); } og.clearRect(0, 0, ov.width, ov.height); bg.clearRect(0, 0, bk.width, bk.height); }
 
   /* ---------- pointer ---------- */
   function toGrid(e, r){ return { x: (e.clientX - r.left) / CELL, y: (e.clientY - r.top) / CELL }; }
@@ -230,6 +259,8 @@
     const wr = wrap.getBoundingClientRect(), d = (big ? BRUSH.big : BRUSH.small) * (eraser ? 1.6 : 1) * 2;
     ring.style.display = 'block'; ring.style.width = ring.style.height = d + 'px';
     ring.style.borderStyle = eraser ? 'dashed' : 'solid';
+    const gx = Math.floor((e.clientX - wr.left) / CELL), gy = (e.clientY - cv.getBoundingClientRect().top) / CELL;
+    ring.classList.toggle('no', !eraser && gx >= 0 && gx < gw && gy >= roofAt[gx]);
     ring.style.transform = `translate(${e.clientX - wr.left - d / 2}px,${e.clientY - wr.top - d / 2}px)`;
   }
   wrap.addEventListener('pointerdown', e => {
@@ -295,127 +326,226 @@
     const lvl = mode === 'level';
     shakeBtn.querySelector('.ic').textContent = lvl ? '↺' : '🌀'; shakeBtn.querySelector('.t').textContent = lvl ? 'Retry' : 'Shake';
     shakeBtn.setAttribute('aria-label', lvl ? 'Try this level again' : 'Shake to clear');
-    statsEl.style.display = lvl ? '' : 'none';
+    statsEl.style.display = lvl ? '' : 'none'; coach();
   }
 
   /* ---------- levels: fill the cups ---------- */
   // Every level is drawn on a 100 x 100 square that sits on the floor, so slopes stay at 45 degrees on any screen.
-  // cup: [middle x, width, height, bottom y], fill: how high the line is (0-1), color: color number, layers: colors from the bottom up.
+  // cones and glasses: at [middle x, width at the top, height, bottom y], fill: how high the line is (0-1),
+  //   color: color number, layers: colors from the bottom up.
+  // A cone is easy: its wide mouth catches the sand, the sand levels itself, and what counts is how much is inside.
+  // A glass (last group) is the grown-up version: real piles, and the space under the line has to be full.
   // ramp: [start x, start y, length, 1 = runs down to the right or -1 = down to the left]. roof: [left x, right x, y].
   // sand: how much sand you get, compared with what the lines need. No sand number means as much as you like.
   const R = 1, O = 2, Y = 3, G = 4, B = 5, PU = 6, PI = 7, S = 0;
+  const cone = (x, w, h, b, fill, more) => Object.assign({ at: [x, w, h, b], fill, cone: true }, more);
+  const glass = (x, w, h, b, fill, more) => Object.assign({ at: [x, w, h, b], fill }, more);
   const LEVELS = [
-    { name: 'First cup', say: 'Pour sand into the cup up to the line', cups: [{ at: [50, 44, 30, 100], fill: .55 }] },
-    { name: 'Tall glass', say: 'Fill the tall glass to the line', cups: [{ at: [50, 22, 50, 100], fill: .7 }] },
-    { name: 'Two cups', say: 'Fill both cups', cups: [{ at: [26, 30, 26, 100], fill: .6 }, { at: [74, 30, 26, 100], fill: .6 }] },
-    { name: 'Up on a shelf', say: 'This cup is up high. Try not to spill!', cups: [{ at: [50, 36, 22, 62], fill: .6 }] },
-    { name: 'Slide', say: 'The roof is in the way. Pour on the slide!', roofs: [[30, 100, 40]], ramps: [[12, 30, 40, 1]], cups: [{ at: [66, 36, 24, 100], fill: .55 }] },
-    { name: 'Funnel', say: 'Pour into the funnel', ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65 }] },
-    { name: 'Red cup', say: 'Fill the cup with red sand', cups: [{ at: [50, 40, 28, 100], fill: .55, color: R }] },
-    { name: 'Blue and yellow', say: 'Blue in one cup, yellow in the other', cups: [{ at: [26, 30, 26, 100], fill: .6, color: B }, { at: [74, 30, 26, 100], fill: .6, color: Y }] },
-    { name: 'Two layers', say: 'Green on the bottom, then pink on top', cups: [{ at: [50, 40, 36, 100], fill: .7, layers: [G, PI] }] },
-    { name: 'Three cups', say: 'Red, yellow and blue', cups: [{ at: [18, 26, 24, 100], fill: .6, color: R }, { at: [50, 26, 24, 100], fill: .6, color: Y }, { at: [82, 26, 24, 100], fill: .6, color: B }] },
-    { name: 'Three layers', say: 'Purple, then orange, then plain sand on top', cups: [{ at: [50, 40, 42, 100], fill: .75, layers: [PU, O, S] }] },
-    { name: 'Shelf and stripes', say: 'Green up high. Blue then yellow down low', cups: [{ at: [30, 32, 22, 56], fill: .6, color: G }, { at: [72, 32, 24, 100], fill: .65, layers: [B, Y] }] },
-    { name: 'Every grain counts', say: 'Not much sand this time. Don\u2019t waste it!', sand: 1.5, cups: [{ at: [50, 36, 28, 100], fill: .6 }] },
-    { name: 'Careful slide', say: 'Use the slide, and save your sand', sand: 1.7, roofs: [[30, 100, 40]], ramps: [[12, 30, 40, 1]], cups: [{ at: [66, 36, 24, 100], fill: .55 }] },
-    { name: 'Red funnel', say: 'Red sand down the funnel', sand: 1.7, ramps: [[14, 30, 30, 1], [86, 30, 30, -1]], cups: [{ at: [50, 20, 22, 100], fill: .65, color: R }] },
-    { name: 'Zigzag', say: 'Orange sand down two slides', sand: 1.9, roofs: [[2, 34, 60]], ramps: [[10, 20, 30, 1], [54, 56, 24, -1]], cups: [{ at: [20, 24, 16, 100], fill: .6, color: O }] },
-    { name: 'Neat stripes', say: 'Blue, then sand on top. Don\u2019t waste any!', sand: 1.5, cups: [{ at: [50, 36, 34, 100], fill: .7, layers: [B, S] }] },
-    { name: 'Grand finale', say: 'Red up high. Yellow then purple under the roof', sand: 1.8, roofs: [[56, 100, 46]], ramps: [[42, 42, 22, 1]], cups: [{ at: [24, 28, 20, 50], fill: .6, color: R }, { at: [74, 30, 24, 100], fill: .6, layers: [Y, PU] }] }
+    { name: 'First cone', say: 'Pour sand into the cone, up to the line', cups: [cone(50, 56, 56, 94, .7)] },
+    { name: 'Tall cone', say: 'Fill the tall cone', cups: [cone(50, 38, 66, 94, .75)] },
+    { name: 'Two cones', say: 'Fill both cones', cups: [cone(27, 38, 46, 94, .75), cone(73, 38, 46, 94, .75)] },
+    { name: 'Three little cones', say: 'Three cones to fill', cups: [cone(18, 27, 36, 94, .75), cone(50, 27, 36, 94, .75), cone(82, 27, 36, 94, .75)] },
+    { name: 'Up high', say: 'This cone is up high!', cups: [cone(50, 40, 34, 66, .75)] },
+    { name: 'Two slides', say: 'Pour on the slides. They lead to the cone', ramps: [[12, 26, 30, 1], [88, 26, 30, -1]], cups: [cone(50, 34, 36, 98, .75)] },
+    { name: 'Strawberry', say: 'Fill the cone with red sand', cups: [cone(50, 48, 50, 94, .75, { color: R })] },
+    { name: 'Blue and yellow', say: 'Blue in one cone, yellow in the other', cups: [cone(27, 38, 46, 94, .75, { color: B }), cone(73, 38, 46, 94, .75, { color: Y })] },
+    { name: 'Two flavors', say: 'Green first, then pink on top', cups: [cone(50, 52, 56, 94, .85, { layers: [G, PI] })] },
+    { name: 'Three colors', say: 'Red, yellow and blue', cups: [cone(18, 28, 40, 94, .75, { color: R }), cone(50, 28, 40, 94, .75, { color: Y }), cone(82, 28, 40, 94, .75, { color: B })] },
+    { name: 'Triple cone', say: 'Purple, then orange, then plain sand', cups: [cone(50, 54, 62, 94, .9, { layers: [PU, O, S] })] },
+    { name: 'High and low', say: 'Green up high. Blue then yellow down low', cups: [cone(27, 34, 32, 60, .75, { color: G }), cone(75, 36, 46, 94, .85, { layers: [B, Y] })] },
+    { name: 'Under the awning', say: 'The awning blocks your sand. Pour on the slide!', roofs: [[32, 100, 38]], ramps: [[12, 28, 38, 1]], cups: [cone(63, 42, 26, 98, .75)] },
+    { name: 'Red slides', say: 'Red sand down the slides', ramps: [[12, 26, 30, 1], [88, 26, 30, -1]], cups: [cone(50, 34, 36, 98, .75, { color: R })] },
+    { name: 'Zigzag', say: 'Orange sand down two slides', roofs: [[0, 34, 58]], ramps: [[10, 18, 32, 1], [56, 52, 26, -1]], cups: [cone(22, 36, 20, 99, .75, { color: O })] },
+    { name: 'Every grain counts', say: 'You only get this much sand. Don\u2019t spill!', sand: 2, cups: [cone(50, 44, 50, 94, .75)] },
+    { name: 'Save your sand', say: 'Use the slide, and save some sand', sand: 2.4, roofs: [[32, 100, 38]], ramps: [[12, 28, 38, 1]], cups: [cone(63, 42, 26, 98, .75)] },
+    { name: 'Sundae party', say: 'Red up high. Yellow then purple under the awning', sand: 2.6, roofs: [[56, 100, 40]], ramps: [[40, 34, 26, 1]], cups: [cone(18, 32, 28, 56, .75, { color: R }), cone(72, 40, 28, 98, .8, { layers: [Y, PU] })] },
+    { name: 'Flat top', say: 'New: a glass! Fill every corner under the line', cups: [glass(50, 44, 30, 100, .5)] },
+    { name: 'Two flat tops', say: 'Fill the corners of both glasses', cups: [glass(27, 34, 28, 100, .55), glass(73, 34, 28, 100, .55)] },
+    { name: 'Flat stripes', say: 'Blue on the bottom, then sand. Move side to side!', cups: [glass(50, 44, 40, 100, .7, { layers: [B, S] })] },
+    { name: 'Sand master', say: 'Fill the corners, and don\u2019t run out of sand!', sand: 2.6, cups: [glass(50, 40, 34, 100, .6, { layers: [PU, PI] })] }
   ];
-  const GROUPS = [{ name: 'Fill it up', from: 0, to: 6 }, { name: 'Colors and layers', from: 6, to: 12 }, { name: 'Tricky pours', from: 12, to: 18 }];
-  const NAMES = COLORS.map(c => c[0].toLowerCase());
+  const GROUPS = [{ name: 'Sand cones', from: 0, to: 6 }, { name: 'Colors and flavors', from: 6, to: 12 }, { name: 'Slides and awnings', from: 12, to: 18 }, { name: 'Flat-top challenge', from: 18, to: 22 }];
+  const NAMES = COLORS.map((c, i) => i ? c[0].toLowerCase() : 'plain');
 
+  // Walls are see-through cells that stop sand. The planks, cones and awnings are painted over them.
   function setWall(x, y){
     if(x < 0 || x >= gw || y < 0 || y >= gh) return;
-    const i = y * gw + x, k = .9 + Math.random() * .14;
-    wall[i] = 1; px[i] = pack(120 * k | 0, 116 * k | 0, 110 * k | 0); kd[i] = 255;
+    const i = y * gw + x; wall[i] = 1; px[i] = 0x01000000; kd[i] = 255; mask[i] = 0;
   }
+  let shapes = { ramps: [], roofs: [] };
   function build(){
-    clearAll(); won = false; outWarned = false; used = 0; lastPct = -1; fullSince = 0;
+    clearAll(); won = false; outWarned = false; used = 0; lastPct = -1; fullSince = 0; ring.classList.remove('no');
     const L = LEVELS[lv], U = Math.min(gw, gh), u = U / 100, ox = (gw - U) / 2, oy = gh - U;
     const X = v => Math.round(ox + v * u), Yc = v => Math.round(oy + v * u) - 1, T = Math.max(2, Math.round(U * .02));
-    (L.roofs || []).forEach(([a, b, y]) => { for(let x = X(a); x <= X(b); x++){ for(let t = 0; t < T; t++) setWall(x, Yc(y) + t); if(x >= 0 && x < gw) roofAt[x] = Math.min(roofAt[x], Yc(y)); } });
+    shapes = { ramps: [], roofs: [], T };
+    (L.roofs || []).forEach(([a, b, y]) => {
+      const x0 = a <= 0 ? 0 : X(a), x1 = b >= 100 ? gw - 1 : X(b), yy = Yc(y); shapes.roofs.push({ x0, x1, y: yy });
+      for(let x = x0; x <= x1; x++){ for(let t = 0; t < T; t++) setWall(x, yy + t); roofAt[x] = Math.min(roofAt[x], yy); }
+    });
     (L.ramps || []).forEach(([x0, y0, len, dir]) => {
-      const sx = X(x0), sy = Yc(y0), n = Math.round(len * u);
+      const sx = X(x0), sy = Yc(y0), n = Math.round(len * u); shapes.ramps.push({ x: sx, y: sy, n, dir });
       for(let k = 0; k <= n; k++) for(let t = 0; t <= T; t++) setWall(sx + k * dir, sy + k + t);
     });
-    cups = L.cups.map(c => {
-      const [cx, w, h, bottom] = c.at, left = X(cx - w / 2), right = X(cx + w / 2), by = Math.min(gh - 1, Yc(bottom)), top = Yc(bottom - h);
-      for(let y = top; y <= by; y++) for(let t = 0; t < T; t++){ setWall(left + t, y); setWall(right - t, y); }
-      for(let x = left; x <= right; x++) for(let t = 0; t < T; t++) setWall(x, by - t);
-      const x0 = left + T, x1 = right - T, y1 = by - T, line = Math.round(y1 - (y1 - top) * c.fill);
-      const bands = c.layers || [c.color === undefined ? -1 : c.color];
-      return { x0, x1, top, y1, line, bands, done: false, p: 0 };
+    cups = L.cups.map((c, id) => {
+      const [cx, w, h, bottom] = c.at, mid = X(cx), by = Math.min(gh - 1, Yc(bottom)), top = Yc(bottom - h), hw = w * u / 2, tip = c.cone ? Math.max(1.5, hw * .1) : hw;
+      // Half of the inside width at row y: a cone gets narrower on the way down.
+      const half = y => Math.round(tip + (hw - tip) * (by - T - y) / Math.max(1, by - T - top));
+      for(let y = top; y <= by; y++){
+        const k = half(Math.min(y, by - T));
+        for(let t = 0; t < T; t++){ setWall(mid - k - 1 - t, y); setWall(mid + k + 1 + t, y); }
+        for(let x = mid - k; x <= mid + k; x++) if(y > by - T) setWall(x, y); else if(x >= 0 && x < gw) mask[y * gw + x] = id + 1;
+      }
+      // A cone has a wide lip that guides sand in.
+      if(c.cone){ const lip = Math.round(4 * u); for(let k = 1; k <= lip; k++) for(let t = 0; t <= T; t++){ setWall(mid - half(top) - 1 - k, top - k + t); setWall(mid + half(top) + 1 + k, top - k + t); } }
+      const y1 = by - T, line = Math.round(y1 - (y1 - top) * c.fill), bands = c.layers || [c.color === undefined ? -1 : c.color];
+      const rows = []; let need = 0; for(let y = y1; y >= line; y--){ need += 2 * half(y) + 1; rows.push(need); }
+      // Where each stripe ends, so every stripe holds the same amount of sand.
+      const ends = bands.map((_, k) => { const i = rows.findIndex(v => v >= need * (k + 1) / bands.length); return y1 - (i < 0 ? rows.length - 1 : i); });
+      return { mid, half, top, y1, by, line, bands, ends, need: need * .94, got: bands.map(() => 0), band: 0, flat: !c.cone, cone: !!c.cone, x0: mid - half(top), x1: mid + half(top), done: false, p: 0, under: 0 };
     });
-    // How much sand you get: enough for every line, times the level's sand number.
-    const need = cups.reduce((t, c) => t + (c.x1 - c.x0 + 1) * (c.y1 - c.line + 1), 0);
+    const need = cups.reduce((t, c) => t + c.need, 0);
     budget = L.sand ? Math.round(need * L.sand) : 0;
     wake.fill(1); dirty = true; kick();
     goalEl.innerHTML = `<b>${lv + 1}</b><span>${L.say}</span>`; goalEl.hidden = false;
     KG.stat('goal', '0%'); KG.stat('left', budget ? '100%' : '∞');
-    drawOverlay();
+    drawBack(); drawOverlay(); coach();
   }
-  // How full each cup is. A cup is done when the space under its line is 90% full of the right sand.
+  // Does cup n want this color right now?
+  function accepts(n, kind){ const c = cups[n]; if(!c) return true; if(c.done) return false; const want = c.bands[c.band]; return want < 0 || want === kind; }
+  let awayT = 0;
+  function turnAway(n){
+    const t = performance.now(), c = cups[n]; if(!c || c.done || t - awayT < 2600) return; awayT = t;
+    KG.toast(`This one needs ${NAMES[c.bands[c.band]]} sand now`); KG.sfx('bad'); coach();
+  }
+  // Point at the color to use next, and quiet the ones this level never needs.
+  function coach(){
+    const lvl = mode === 'level', next = lvl ? cups.filter(c => !c.done).map(c => c.bands[c.band]) : [], used2 = lvl ? cups.flatMap(c => c.bands) : [];
+    const any = !lvl || used2.includes(-1);
+    swatches.forEach((b, i) => { b.classList.toggle('need', !any && next.includes(i) && !next.includes(color)); b.classList.toggle('extra', !any && !used2.includes(i)); });
+    rainbow.classList.toggle('extra', !any);
+  }
+  // How full each cup is. Each stripe needs its share of sand in its own color.
   function measure(settled){
     let sum = 0, all = true;
-    cups.forEach(c => {
-      const rows = c.y1 - c.line + 1, per = rows / c.bands.length, w = c.x1 - c.x0 + 1;
-      let p = 0;
-      c.bands.forEach((want, k) => {
-        const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
-        let good = 0, full = 0, cells = 0, below = 0;
-        const lower = c.bands.slice(0, k);
-        for(let y = ya; y <= yb; y++) for(let x = c.x0; x <= c.x1; x++){
-          const i = y * gw + x; cells++;
-          if(px[i] && !wall[i]){ full++; if(want < 0 || kd[i] === want) good++; else if(lower.includes(kd[i])) below++; }
+    cups.forEach((c, id) => {
+      if(!c.done){
+        c.got.fill(0); let any = 0, under = 0, cells = 0;
+        for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){
+          const i = y * gw + x; if(mask[i] !== id + 1) continue; if(y >= c.line) cells++;
+          if(px[i]){ any++; if(y >= c.line) under++; const k = c.bands.indexOf(kd[i]); if(k >= 0) c.got[k]++; }
         }
-        // Each part must be 90% full and mostly the right color. In layers, a pile of the color
-        // underneath may poke up into the next stripe, as real sand does, but the stripe's own color must show too.
-        const n = Math.max(1, cells), fillP = Math.min(1, full / n / .9);
-        const colorP = want < 0 ? 1 : k === 0 ? Math.min(1, good / n / .8) : Math.min(1, (good + below) / n / .8, good / n / .3);
-        p += (fillP + colorP) / 2;
-      });
-      c.p = p / c.bands.length;
-      const was = c.done; c.done = c.p >= .999;
-      if(c.done && !was){ KG.sfx('good'); KG.float((c.x0 + c.x1) / 2 * CELL, wrap.offsetTop + wrap.clientHeight - (gh - c.line + 4) * CELL, 'Full!', '#34c759'); }
+        if(c.bands[0] < 0) c.got[0] = any;
+        const share = c.need / c.bands.length; c.under = under / Math.max(1, cells);
+        while(c.band < c.bands.length - 1 && c.got[c.band] >= share){
+          c.band++; KG.sfx('good'); KG.toast(`Great! Now ${NAMES[c.bands[c.band]]} sand`); drawOverlay(); coach();
+        }
+        let p = c.got.reduce((t, v) => t + Math.min(1, v / share), 0) / c.bands.length;
+        if(c.flat) p = Math.min(p, c.under / .94);   // a glass also needs its corners full
+        c.p = Math.min(1, p);
+        if(c.p >= .999){ c.done = true; c.p = 1; KG.sfx('good'); KG.float((c.x0 + c.x1) / 2 * CELL, wrap.offsetTop + wrap.clientHeight - (gh - c.line + 4) * CELL, 'Full!', '#1f9d45'); coach(); drawOverlay(); }
+      }
       sum += c.p; if(!c.done) all = false;
     });
-    const pct = Math.round(sum / cups.length * 100);
+    const pct = Math.floor(sum / cups.length * 100);
     if(pct !== lastPct){ lastPct = pct; KG.stat('goal', pct + '%'); drawOverlay(); }
     if(budget) KG.stat('left', Math.max(0, Math.round((1 - used / budget) * 100)) + '%');
-    // Win as soon as every cup has stayed full for a moment, even if spilled sand is still sliding.
-    const now = performance.now();
-    if(!all || pointers.size){ fullSince = 0; }
-    else if(!fullSince) fullSince = now;
-    if(all && !pointers.size && (settled || now - fullSince > 600)){ levelDone(); return; }
+    if(all){ levelDone(); return; }
     if(settled && budget && used >= budget) outOfSandEnd();
+  }
+
+  /* ---------- painting the level ---------- */
+  function shapeOf(c, up){ const s = CELL, k0 = c.half(up) + .5, k1 = c.half(c.y1) + .5, m = c.mid + .5; return [[(m - k0) * s, up * s], [(m + k0) * s, up * s], [(m + k1) * s, (c.y1 + 1) * s], [(m - k1) * s, (c.y1 + 1) * s]]; }
+  function poly(g, pts){ g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
+  // Behind the sand: stands, cone insides and the no-sand zone under each awning.
+  function drawBack(){
+    const s = CELL, W = gw * s, H = gh * s, T = shapes.T * s;
+    bg.setTransform(DPR, 0, 0, DPR, 0, 0); bg.clearRect(0, 0, W, H);
+    shapes.roofs.forEach(o => {
+      const x = o.x0 * s, w = (o.x1 - o.x0 + 1) * s, y = o.y * s + T;
+      bg.save(); bg.beginPath(); bg.rect(x, y, w, H - y); bg.clip();
+      bg.fillStyle = 'rgba(30,30,60,.26)'; bg.fillRect(x, y, w, H - y);
+      bg.strokeStyle = 'rgba(255,255,255,.2)'; bg.lineWidth = 9; for(let k = -H; k < w + H; k += 34){ bg.beginPath(); bg.moveTo(x + k, y); bg.lineTo(x + k - (H - y), H); bg.stroke(); }
+      bg.restore();
+    });
+    cups.forEach(c => {
+      const m = (c.mid + .5) * s, foot = (c.by + 1) * s;
+      if(c.cone){ // a wooden stand from the floor up to the cone
+        const y = (c.y1 - (c.y1 - c.top) * .38) * s, k = c.half(Math.round(y / s)) * s + T + 5;
+        KG.tex.wood(bg, m - k - 12, y, k * 2 + 24, Math.max(8, T), 40, '#c98f58', '#b87d48');
+        KG.tex.wood(bg, m - k - 8, y, 9, H - y, 40, '#b87d48', '#a56c3a'); KG.tex.wood(bg, m + k - 1, y, 9, H - y, 40, '#b87d48', '#a56c3a');
+      } else if(H - foot > 8) KG.tex.wood(bg, m - 12, foot, 24, H - foot, 40, '#c98f58', '#b87d48');
+      poly(bg, shapeOf(c, c.top)); bg.fillStyle = c.cone ? 'rgba(255,240,214,.92)' : 'rgba(235,248,255,.82)'; bg.fill();
+    });
+  }
+  // In front of the sand: planks, waffle cones, glass, lines and labels.
+  function drawFront(){
+    const s = CELL, T = shapes.T * s;
+    shapes.ramps.forEach(o => {
+      const len = o.n * s * Math.SQRT2; og.save(); og.translate((o.x + (o.dir < 0 ? 1 : 0)) * s, o.y * s); og.rotate(o.dir > 0 ? Math.PI / 4 : Math.PI * 3 / 4); if(o.dir < 0) og.scale(1, -1);
+      const th = Math.max(9, T * .95); og.shadowColor = 'rgba(0,0,0,.3)'; og.shadowBlur = 6; og.shadowOffsetY = 4; og.fillStyle = '#8a5a30'; og.fillRect(-4, 0, len + 8, th); og.shadowColor = 'transparent';
+      KG.tex.wood(og, -4, 0, len + 8, th, th * 3, '#d29a5e', '#c08748');
+      for(const k of [.08, .92]){ og.fillStyle = '#6b7280'; og.beginPath(); og.arc(len * k, th / 2, 3, 0, 7); og.fill(); } og.restore();
+    });
+    shapes.roofs.forEach(o => {
+      const x = o.x0 * s, w = (o.x1 - o.x0 + 1) * s, y = o.y * s, n = Math.max(3, Math.round(w / 42)), a = w / n, drop = T + 14;
+      og.save(); og.shadowColor = 'rgba(0,0,0,.28)'; og.shadowBlur = 8; og.shadowOffsetY = 5;
+      for(let k = 0; k < n; k++){ og.fillStyle = k % 2 ? '#fff' : '#ff5e57'; og.beginPath(); og.moveTo(x + k * a, y); og.lineTo(x + (k + 1) * a, y); og.lineTo(x + (k + 1) * a, y + drop); og.arc(x + (k + .5) * a, y + drop, a / 2, 0, Math.PI); og.closePath(); og.fill(); }
+      og.restore(); og.fillStyle = '#8a5a30'; og.fillRect(x, y - 4, w, 7);
+      // A clear sign: no pouring under here.
+      const sx = x + Math.min(w - 74, Math.max(74, w * (o.x0 === 0 ? .3 : .74))), sy = Math.max(y + drop + a / 2 + 26, gh * CELL - 30);
+      og.font = '700 13px Geist,system-ui,sans-serif'; og.textBaseline = 'middle'; og.textAlign = 'left'; const label = 'No pouring here', tw = og.measureText(label).width;
+      og.fillStyle = '#fff'; og.beginPath(); og.roundRect(sx - tw / 2 - 22, sy - 15, tw + 42, 30, 15); og.fill();
+      og.strokeStyle = '#ff3b30'; og.lineWidth = 3; og.beginPath(); og.arc(sx - tw / 2 - 6, sy, 7.5, 0, 7); og.moveTo(sx - tw / 2 - 11, sy - 5); og.lineTo(sx - tw / 2 - 1, sy + 5); og.stroke();
+      og.fillStyle = '#c22a20'; og.fillText(label, sx - tw / 2 + 8, sy + 1);
+    });
+    cups.forEach(c => {
+      const pts = shapeOf(c, c.top), t = Math.max(7, T);
+      if(!c.cone){
+        og.strokeStyle = 'rgba(120,170,205,.95)'; og.lineWidth = t; og.lineJoin = 'round'; og.beginPath(); og.moveTo(pts[0][0] - t / 2, pts[0][1]); og.lineTo(pts[3][0] - t / 2, pts[3][1] + t / 2); og.lineTo(pts[2][0] + t / 2, pts[2][1] + t / 2); og.lineTo(pts[1][0] + t / 2, pts[1][1]); og.stroke();
+        og.strokeStyle = 'rgba(255,255,255,.75)'; og.lineWidth = 3; og.beginPath(); og.moveTo(pts[0][0] - t * .65, pts[0][1] + 6); og.lineTo(pts[3][0] - t * .65, pts[3][1] - 8); og.stroke(); return;
+      }
+      // Waffle: thick sides, with the crisscross showing at the edges so the sand stays easy to see.
+      const wall = (a, b, d) => [[a[0], a[1]], [b[0], b[1]], [b[0] + d * t * .6, b[1] + t], [a[0] + d * t * 1.25, a[1]]];
+      [[pts[0], pts[3], -1], [pts[1], pts[2], 1]].forEach(([a, b, d]) => {
+        og.save(); poly(og, wall(a, b, d)); og.fillStyle = '#e0a45c'; og.fill(); og.clip(); og.strokeStyle = '#b97a35'; og.lineWidth = 2;
+        for(let y = a[1] - 200; y < b[1] + 200; y += 11){ og.beginPath(); og.moveTo(Math.min(a[0], b[0]) - 40, y); og.lineTo(Math.max(a[0], b[0]) + 40, y + 60); og.moveTo(Math.min(a[0], b[0]) - 40, y + 60); og.lineTo(Math.max(a[0], b[0]) + 40, y); og.stroke(); }
+        og.restore(); og.strokeStyle = '#a56a2c'; og.lineWidth = 1.5; poly(og, wall(a, b, d)); og.stroke();
+      });
+      og.fillStyle = '#c98a42'; og.beginPath(); og.moveTo(pts[3][0] - t * .6, pts[3][1]); og.lineTo(pts[2][0] + t * .6, pts[2][1]); og.lineTo((c.mid + .5) * s, pts[2][1] + t * 2.2); og.closePath(); og.fill();
+      const lip = Math.round(4 * Math.min(gw, gh) / 100) * s; og.lineCap = 'round'; og.lineWidth = t; og.strokeStyle = '#d2934a';
+      og.beginPath(); og.moveTo(pts[0][0] - lip, pts[0][1] - lip + t * .6); og.lineTo(pts[0][0] - t * .5, pts[0][1] + t * .3); og.moveTo(pts[1][0] + lip, pts[1][1] - lip + t * .6); og.lineTo(pts[1][0] + t * .5, pts[1][1] + t * .3); og.stroke(); og.lineCap = 'butt';
+    });
   }
   function rgba(i, a){ const c = i < 0 ? [29, 29, 31] : RGB[i]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
   function drawOverlay(){
     og.setTransform(DPR, 0, 0, DPR, 0, 0); og.clearRect(0, 0, gw * CELL, gh * CELL);
-    const s = CELL;
+    if(mode !== 'level') return;
+    const s = CELL; drawFront();
     cups.forEach(c => {
-      const w = (c.x1 - c.x0 + 1) * s, rows = c.y1 - c.line + 1, per = rows / c.bands.length;
+      const w = y => c.half(y) * s, m = (c.mid + .5) * s;
       c.bands.forEach((want, k) => {
-        const yb = c.y1 - Math.round(per * k), ya = c.y1 - Math.round(per * (k + 1)) + 1;
-        og.fillStyle = rgba(want, want < 0 ? .05 : .14); og.fillRect(c.x0 * s, ya * s, w, (yb - ya + 1) * s);
+        if(want < 0) return; const ya = c.ends[k], yb = k ? c.ends[k - 1] : c.y1 + 1;
+        og.beginPath(); og.moveTo(m - w(ya), ya * s); og.lineTo(m + w(ya), ya * s); og.lineTo(m + w(Math.min(yb, c.y1)), yb * s); og.lineTo(m - w(Math.min(yb, c.y1)), yb * s); og.closePath();
+        og.fillStyle = rgba(want, k === c.band && !c.done ? .22 : .1); og.fill();
+        if(k < c.bands.length - 1){ og.strokeStyle = rgba(want, .8); og.lineWidth = 2; og.setLineDash([4, 6]); og.beginPath(); og.moveTo(m - w(ya), ya * s); og.lineTo(m + w(ya), ya * s); og.stroke(); og.setLineDash([]); }
       });
-      og.strokeStyle = c.done ? '#34c759' : KG.col('rgba(29,29,31,.55)', 'rgba(238,240,255,.55)'); og.lineWidth = 2; og.setLineDash([7, 6]);
-      og.beginPath(); og.moveTo(c.x0 * s, c.line * s); og.lineTo((c.x1 + 1) * s, c.line * s); og.stroke(); og.setLineDash([]);
-      // The color to use, shown as dots above the cup (bottom layer on the left).
-      const cx = (c.x0 + c.x1 + 1) / 2 * s, cy = c.top * s - 16, n = c.bands.length;
+      const L = w(c.line) + 4; og.lineWidth = 6; og.strokeStyle = '#fff'; og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke();
+      og.strokeStyle = c.done ? '#1f9d45' : '#1d1d1f'; og.lineWidth = 3; og.setLineDash(c.done ? [] : [8, 6]); og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke(); og.setLineDash([]);
+      const cy = c.top * s - 26;
+      if(c.done){ og.beginPath(); og.arc(m, cy, 17, 0, 7); og.fillStyle = '#1f9d45'; og.fill(); og.strokeStyle = '#fff'; og.lineWidth = 4; og.lineCap = og.lineJoin = 'round'; og.beginPath(); og.moveTo(m - 7, cy); og.lineTo(m - 2, cy + 6); og.lineTo(m + 8, cy - 6); og.stroke(); og.lineCap = 'butt'; return; }
+      // The colors to use, in order from left to right. The one to pour now is big, finished ones get a tick.
       if(c.bands[0] < 0) return;
+      const n = c.bands.length, gap = 32;
+      og.fillStyle = 'rgba(255,255,255,.94)'; og.beginPath(); og.roundRect(m - (n * gap) / 2 - 8, cy - 18, n * gap + 16, 36, 18); og.fill();
       c.bands.forEach((want, k) => {
-        const x = cx, y = cy - k * 22;   // layers stack up like the sand: bottom color lowest
-        og.beginPath(); og.arc(x, y, 9, 0, Math.PI * 2); og.fillStyle = rgba(want, 1); og.fill();
-        og.lineWidth = 2.5; og.strokeStyle = c.done ? '#34c759' : '#fff'; og.stroke();
+        const x = m + (k - (n - 1) / 2) * gap; og.beginPath(); og.arc(x, cy, k === c.band ? 12 : 8, 0, 7); og.fillStyle = rgba(want, k > c.band ? .45 : 1); og.fill();
+        if(k === c.band){ og.lineWidth = 3; og.strokeStyle = '#1d1d1f'; og.stroke(); }
+        if(k < c.band){ og.strokeStyle = '#fff'; og.lineWidth = 2.5; og.beginPath(); og.moveTo(x - 4, cy); og.lineTo(x - 1, cy + 3); og.lineTo(x + 4, cy - 4); og.stroke(); }
       });
     });
   }
   let roofT = 0;
-  function roofNote(){ const t = performance.now(); if(t - roofT > 4000){ roofT = t; KG.toast('Sand can\u2019t go under the roof. Pour on the slide!'); } }
+  function roofNote(){ const t = performance.now(); if(t - roofT > 2500){ roofT = t; KG.toast('No pouring under the awning. Pour on the slide!'); } }
   function outOfSand(){
     if(outWarned) return; outWarned = true; pointers.clear();
     KG.toast('Out of sand! Let it settle…'); KG.sfx('bad');
@@ -423,20 +553,20 @@
   function outOfSandEnd(){
     won = true; KG.sfx('bad');
     const L = LEVELS[lv], pct = lastPct;
-    KG.panel({ emoji: '🏖️', wait: 700, title: 'Out of sand', text: `You got to ${pct}%. Pour right into the cup${L.cups.length > 1 ? 's' : ''} so less sand spills.`,
+    KG.panel({ emoji: '🏖️', wait: 700, title: 'Out of sand', text: `You got to ${pct}%. Pour right into the middle so less sand spills.`,
       buttons: [{ label: 'Try again', onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function levelDone(){
     won = true; pointers.clear();
     const L = LEVELS[lv];
     let inside = 0;
-    cups.forEach(c => { for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){ const i = y * gw + x; if(px[i] && !wall[i]) inside++; } });
+    cups.forEach(c => { for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){ const i = y * gw + x; if(px[i] && mask[i]) inside++; } });
     const tidy = grains ? inside / grains : 1, left = budget ? 1 - used / budget : 0;
-    const n = budget ? (left >= .3 ? 3 : left >= .12 ? 2 : 1) : (tidy >= .7 ? 3 : tidy >= .45 ? 2 : 1);
+    const n = budget ? (left >= .3 ? 3 : left >= .12 ? 2 : 1) : (tidy >= (shapes.ramps.length ? .45 : .7) ? 3 : tidy >= (shapes.ramps.length ? .25 : .45) ? 2 : 1);
     KG.stars('L' + lv, n); KG.xp(15 + lv * 2, `sand level ${lv + 1}`); KG.track('sand', 1);
     KG.unlock(Math.min(lv + 1, LEVELS.length - 1));
     const tip = n < 3 ? (budget ? ' Save more sand for 3 stars.' : ' Spill less for 3 stars.') : '';
-    const how = budget ? `${Math.round(left * 100)}% of your sand left.` : `${Math.round(tidy * 100)}% of your sand went in the cup${cups.length > 1 ? 's' : ''}.`;
+    const how = budget ? `${Math.round(left * 100)}% of your sand left.` : `${Math.round(tidy * 100)}% of your sand went in the cones and glasses.`.replace('cones and glasses', cups[0].cone ? (cups.length > 1 ? 'cones' : 'cone') : (cups.length > 1 ? 'glasses' : 'glass'));
     if(lv === LEVELS.length - 1){
       KG.sfx('win'); KG.confetti(); KG.badge('sand-boss'); KG.xp(40, 'every sand level');
       KG.panel({ emoji: '🏆', wait: 1200, title: 'Sand master!', text: `You finished all ${LEVELS.length} sand levels. ${how} Go back for 3 stars on every level.`,
@@ -452,7 +582,7 @@
     if(shaking){ shaking = false; wrap.classList.remove('shake'); }
     mode = 'level'; lv = i; eraser = false;
     const want = LEVELS[i].cups.map(c => c.layers ? c.layers[0] : c.color).find(v => v !== undefined);
-    color = want === undefined ? 0 : want; ui(); build();
+    color = want === undefined ? 0 : want; build(); ui();
   }
   function chooser(){
     KG.levelMap({ emoji: '🏖️', title: 'Sand levels', levels: LEVELS, groups: GROUPS, onPick: startLevel,
@@ -471,9 +601,9 @@
     clearAll();
     color = 0; big = false; eraser = false; ui();
     const at = Math.min(KG.unlocked(), LEVELS.length - 1), total = LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: `Pour colorful sand and watch it fall and pile up. Draw anything you like, or try ${LEVELS.length} levels where you fill cups with sand.`,
+    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: `Pour colorful sand and watch it fall and pile up. Draw anything you like, or try ${LEVELS.length} levels where you fill cones with sand.`,
       how: [KG.isTouch ? 'Press your finger down and move it to pour sand.' : 'Hold the mouse button down and move to pour sand.',
-        'In levels, fill each cup up to the dashed line. The dots show which color to use.',
+        'In levels, fill each cone up to the dashed line. The dots show which color to use.',
         'Tap a color at the bottom to change it. 🌈 makes a rainbow!',
         'Press Shake to clear your drawing, or Retry to start a level again.'],
       buttons: [{ label: at ? `Levels: keep going at ${at + 1}` : 'Play levels', onClick: () => startLevel(at) }, { label: 'Free draw', alt: true, onClick: free }, { label: 'All levels', alt: true, onClick: chooser }],
@@ -482,7 +612,7 @@
 
   if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe(pal); }
   addEventListener('resize', resize);
-  addEventListener('kg-theme', resize);
+  addEventListener('kg-theme', () => { if(mode === 'level') drawOverlay(); });
   ui(); resize();
   // A link ending in #lv=7 opens that level straight away, for trying one out.
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);

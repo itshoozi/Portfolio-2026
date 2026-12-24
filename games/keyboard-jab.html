@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:#eef4ff;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -34,13 +34,19 @@
   .kg-dark .key{box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
   .kg-dark .key.home{background:#2c3a72}
   .kg-dark .key.no{background:#6b2c3a;color:#ffd0d0}
+  .kg-dark .kb{background:rgba(24,28,60,.94)}
+  .kg-dark .key{background:#343c78;color:#eef0ff}
+  .kg-dark .key.hint{background:var(--yellow);color:#1d1d1f}
+  .kg-dark .key.ok{background:var(--green);color:#10233a}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('skyline');
   const stage = document.getElementById('stage');
   const cv = document.getElementById('cv');
   const g = cv.getContext('2d');
@@ -361,7 +367,11 @@
     const x = G.x + (b.p > .8 ? Math.sin(b.t * 30) * 1.2 : 0), y = G.y, w = G.w;
     g.fillStyle = 'rgba(0,0,0,.12)'; rrect(x - w / 2, y + 4, w, bh, 12); g.fill();
     g.fillStyle = b.color; rrect(x - w / 2, y, w, bh, 12); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.18)'; rrect(x - w / 2 + 3, y + 3, w - 6, bh * .42, 9); g.fill();
+    // painted crate: boards, a frame and corner nails
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x - w / 2 + 6, y + bh * .34, w - 12, 2); g.fillRect(x - w / 2 + 6, y + bh * .67, w - 12, 2);
+    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.2)'; rrect(x - w / 2 + 2.5, y + 2.5, w - 5, bh - 5, 10); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.3)'; rrect(x - w / 2 + 4, y + 2, w - 8, 4, 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; for(const [a, b2] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]){ g.beginPath(); g.arc(x + a * (w / 2 - 7), y + 7 + b2 * (bh - 14), 2, 0, TAU); g.fill(); }
     if(b === target){ g.lineWidth = 3; g.strokeStyle = '#ffcc00'; rrect(x - w / 2 - 4, y - 4, w + 8, bh + 8, 15); g.stroke(); }
     g.font = blockFont(); g.textBaseline = 'middle';
     const ty = y + bh * .53;
@@ -401,7 +411,7 @@
     g.restore();
   }
   function draw(){
-    g.fillStyle = sky; g.fillRect(0, 0, W, PH);
+    g.clearRect(0, 0, W, PH);
     g.fillStyle = KG.col('rgba(255,255,255,.75)', 'rgba(170,180,255,.14)');
     for(const c of clouds){ const span = W + 160; drawCloud(((c.xf * span + playTime * c.sp) % span) - 80, c.yf * PH, c.s * Math.min(1, PH / 500)); }
     // ground, with an orange band that fills as blocks land

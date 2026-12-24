@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
@@ -20,7 +20,8 @@
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
@@ -29,11 +30,13 @@
   const ME = PAL.icon;
   const FOODS = ['🍓', '🍎', '🧁', '🍪', '🍉', '🌶️', '🍌', '🍩', '🍇', '🥕', '🍕', '🥨'];
   const EMOJI_FONT = 'system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  // Three places to fly through, each with its own painted floor and walls.
   const THEMES = [
-    { top: '#eaf4ff', bot: '#f8fbff', wall: '#b8cce6', move: '#8fb0dd', dk: { top: '#1c2352', bot: '#262c62', wall: '#4b5ca8', move: '#6b7fd0' } },
-    { top: '#fbf3e8', bot: '#fffaf4', wall: '#dcc6ab', move: '#c9a77f', dk: { top: '#2a2346', bot: '#352b55', wall: '#7a6290', move: '#a084b8' } },
-    { top: '#fff0ea', bot: '#fff9f6', wall: '#f0b9a6', move: '#e6907a', dk: { top: '#2e1f42', bot: '#3a2650', wall: '#a45a74', move: '#d07a8e' } }
+    { kind: 'sky', top: '#6fc3ff', bot: '#dff4ff', dk: { kind: 'sky', top: '#141a4c', bot: '#4a4a98' } },
+    { kind: 'castle', top: '#e9d7b8', bot: '#d9bf98', brick: ['#b98a63', '#c4966d', '#ad7d57', '#c99f78'], mortar: '#8a6040', dk: { kind: 'castle', top: '#322a5c', bot: '#28224c', brick: ['#6d5f9e', '#7768aa', '#625492', '#8173b4'], mortar: '#3c3270' } },
+    { kind: 'volcano', top: '#ffb27a', bot: '#ff8f63', rock: '#6b3f4a', glow: '#ffb02e', dk: { kind: 'volcano', top: '#3a1f45', bot: '#5a2438', rock: '#2f2033', glow: '#ff8a3d' } }
   ];
+  KG.scene('balloons');
   // Dark mode swaps each place for its night colors.
   const T = () => KG.dark() ? theme.dk : theme;
 
@@ -73,7 +76,8 @@
   let mode = 'idle', level = 0, stageI = 0, recipe = null, theme = THEMES[0], endless = false;
   let score = 0, bumps = 0, stageBumps = 0, stageT0 = 0, clockOn = false, timeLeft = 0, meals = 0, hintI = 0;
   const told = {};
-  const wallImg = document.createElement('canvas');
+  const wallImg = document.createElement('canvas'), backImg = document.createElement('canvas');
+  let sparks = [], sparkT = 0;
 
   KG.mount({ title: 'Dragon Drop', game: 'dragon-drop', onRestart: intro,
     onPause: () => { if(mode === 'play'){ mode = 'pause'; release(); } },
@@ -277,14 +281,56 @@
     paintWalls();
   }
 
-  // Still walls are painted once into their own picture: one shape with softly rounded corners.
+  // The floor and the still walls are painted once, each into its own picture.
   function paintWalls(){
-    wallImg.width = W * dpr; wallImg.height = H * dpr;
+    const th = T(), X = KG.tex, h = X.hash;
+    [backImg, wallImg].forEach(i => { i.width = W * dpr; i.height = H * dpr; });
+    const b = backImg.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fw = FW * cell, fh = FH * cell, seed = Math.round(ox + walls.length * 7);
+    const gr = b.createLinearGradient(0, oy, 0, oy + fh); gr.addColorStop(0, th.top); gr.addColorStop(1, th.bot); b.fillStyle = gr; b.fillRect(ox, oy, fw, fh);
+    if(th.kind === 'sky'){
+      const dark = KG.dark();
+      if(dark) for(let i = 0; i < 70; i++){ b.fillStyle = `rgba(255,255,255,${.3 + h(i, 3) * .6})`; b.fillRect(ox + h(i, 1) * fw, oy + h(i, 2) * fh, 2, 2); }
+      else { b.fillStyle = 'rgba(255,240,170,.6)'; b.beginPath(); b.arc(ox + fw * .86, oy + fh * .16, cell * 1.05, 0, 7); b.fill(); b.fillStyle = '#ffe07a'; b.beginPath(); b.arc(ox + fw * .86, oy + fh * .16, cell * .72, 0, 7); b.fill(); }
+      // tiny floating islands, far away
+      for(let i = 0; i < 4; i++){
+        const x = ox + fw * (.14 + i * .25), y = oy + fh * (.3 + h(i, seed) * .5), s = cell * (.55 + h(i, 5) * .4);
+        b.globalAlpha = dark ? .35 : .5; b.fillStyle = dark ? '#5a5fa8' : '#a9c4d8'; b.beginPath(); b.moveTo(x - s, y); b.quadraticCurveTo(x - s * .3, y + s * 1.1, x, y + s * 1.2); b.quadraticCurveTo(x + s * .4, y + s, x + s, y); b.fill();
+        b.fillStyle = dark ? '#4c8f86' : '#8fd29a'; b.beginPath(); b.ellipse(x, y, s, s * .3, 0, 0, 7); b.fill(); b.beginPath(); b.arc(x - s * .2, y - s * .45, s * .3, 0, 7); b.fill(); b.globalAlpha = 1;
+      }
+    } else if(th.kind === 'castle'){
+      // big worn floor stones and a red carpet from the start
+      const u = cell; for(let r = 0; r < FH; r++) for(let i = -1; i < FW + 1; i++){ const x = ox + (i + (r % 2) * .5) * u, y = oy + r * u, v = h(i, r); b.fillStyle = v > .5 ? `rgba(255,255,255,${(v - .5) * .22})` : `rgba(60,30,0,${v * .14})`; b.beginPath(); b.roundRect(x + 2, y + 2, u - 4, u - 4, 7); b.fill(); if(v > .82){ b.strokeStyle = 'rgba(60,30,0,.2)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(x + u * .2, y + u * .3); b.lineTo(x + u * .45, y + u * .5); b.lineTo(x + u * .4, y + u * .8); b.stroke(); } }
+    } else {
+      // cracked ground with little lava pools
+      for(let i = 0; i < 60; i++){ const x = ox + h(i, 1) * fw, y = oy + h(i, 2) * fh, s = cell * (.2 + h(i, 3) * .5); b.fillStyle = i % 2 ? 'rgba(90,30,20,.12)' : 'rgba(255,230,180,.13)'; b.beginPath(); b.ellipse(x, y, s, s * .6, h(i, 4) * 3, 0, 7); b.fill(); }
+      for(let i = 0; i < 7; i++){ const x = ox + h(i, 11) * fw, y = oy + h(i, 12) * fh, s = cell * (.2 + h(i, 13) * .22); b.globalAlpha = .5; b.fillStyle = '#7a2f2a'; b.beginPath(); b.ellipse(x, y, s * 1.35, s * .8, 0, 0, 7); b.fill(); b.fillStyle = th.glow; b.beginPath(); b.ellipse(x, y, s, s * .55, 0, 0, 7); b.fill(); b.fillStyle = '#ffe58a'; b.beginPath(); b.ellipse(x - s * .2, y - s * .1, s * .4, s * .2, 0, 0, 7); b.fill(); b.globalAlpha = 1; }
+    }
+
     const c = wallImg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-    const k = Math.min(6, cell * .09), path = new Path2D();
-    walls.forEach(w => { const x = ox + w.x * cell, y = oy + w.y * cell; path.rect(x + k, y + k, Math.max(.1, w.w * cell - 2 * k), Math.max(.1, w.h * cell - 2 * k)); });
-    c.fillStyle = c.strokeStyle = T().wall; c.lineWidth = 2 * k; c.lineJoin = 'round';
-    c.fill(path); c.stroke(path);
+    const box = walls.map(w => ({ x: ox + w.x * cell, y: oy + w.y * cell, w: w.w * cell, h: w.h * cell }));
+    if(th.kind === 'sky'){
+      const puffs = []; box.forEach((w, q) => { // round puffs along every edge make each wall one big cloud
+        const r = Math.min(cell * .3, Math.min(w.w, w.h) * .55), st = r * .95;
+        for(let x = w.x + r * .7; x <= w.x + w.w - r * .7 + 1; x += st) [w.y + r * .75, w.y + w.h - r * .75].forEach((y, k) => puffs.push([x, y, r * (.85 + h(q + k, Math.round(x)) * .3)]));
+        for(let y = w.y + r * .7; y <= w.y + w.h - r * .7 + 1; y += st) [w.x + r * .75, w.x + w.w - r * .75].forEach((x, k) => puffs.push([x, y, r * (.85 + h(q + k, Math.round(y)) * .3)]));
+      });
+      const lay = (dy, col, k) => { c.fillStyle = col; box.forEach(w => { const i = Math.min(Math.min(w.w, w.h) * .2, cell * .24); c.fillRect(w.x + i, w.y + i + dy, w.w - 2 * i, w.h - 2 * i); }); puffs.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y + dy, r * k, 0, 7); c.fill(); }); };
+      const n = KG.dark(); lay(cell * .1, n ? '#3c4590' : '#a9c8e6', 1); lay(0, n ? '#8f9ae0' : '#ffffff', 1); c.globalAlpha = .5; c.fillStyle = n ? '#7480cf' : '#e3f0fb'; puffs.forEach(([x, y, r], i) => { if(i % 3 === 0){ c.beginPath(); c.arc(x + r * .2, y + r * .25, r * .55, 0, 7); c.fill(); } }); c.globalAlpha = 1;
+      return;
+    }
+    const p = new Path2D(); box.forEach(w => p.rect(w.x, w.y, w.w, w.h));
+    c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 10 * dpr; c.shadowOffsetY = 5 * dpr; c.fillStyle = th.mortar || th.rock; c.fill(p); c.restore();
+    c.save(); c.clip(p);
+    box.forEach(w => th.kind === 'castle' ? X.brick(c, w.x, w.y, w.w, w.h, cell, th.brick, th.mortar) : X.rock(c, w.x, w.y, w.w, w.h, cell, th.rock, th.glow));
+    c.restore();
+    box.forEach((w, q) => {
+      c.fillStyle = 'rgba(255,255,255,.28)'; if(!box.some(o => o !== w && Math.abs(o.y + o.h - w.y) < 2 && o.x < w.x + w.w && w.x < o.x + o.w)) c.fillRect(w.x, w.y, w.w, 3);
+      if(th.kind === 'castle'){
+        // ivy on some ends, and a flickering torch on big walls (the flame is drawn live)
+        if(q % 2 === 0) for(let i = 0; i < 9; i++){ c.fillStyle = i % 2 ? '#5da84c' : '#3f8a4a'; c.beginPath(); c.ellipse(w.x + h(i, q) * Math.min(w.w, cell * 1.3), w.y + h(q, i) * Math.min(w.h, cell * .45), cell * .075, cell * .05, h(i, 2) * 3, 0, 7); c.fill(); }
+      }
+    });
   }
 
   /* ---------- drawing ---------- */
@@ -293,30 +339,47 @@
   function emoji(ch, x, y, size){ g.font = `${size}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(ch, x, y); }
   const px = p => ({ x: ox + p.x * cell, y: oy + p.y * cell });
 
+  // Drifting clouds, dusty light or rising embers.
+  function ambience(kind, now, x, y, w, h){
+    const H2 = KG.tex.hash, s = now / 1000;
+    if(kind === 'sky'){ g.fillStyle = KG.col('rgba(255,255,255,.4)', 'rgba(150,160,230,.16)'); for(let i = 0; i < 5; i++){ const cx = x + ((H2(i, 1) * (w + 200) + s * (6 + i * 3)) % (w + 200)) - 100, cy = y + H2(i, 2) * h, r = cell * .26; [[0, 0, 1], [1.1, -.4, 1.3], [2.3, 0, 1]].forEach(([a, b, k]) => { g.beginPath(); g.arc(cx + a * r, cy + b * r, r * k, 0, 7); g.fill(); }); } }
+    else for(let i = 0; i < 16; i++){ const k = (H2(i, 3) + s * (.03 + H2(i, 4) * .05)) % 1, cx = x + (H2(i, 5) + Math.sin(s + i) * .01) * w; g.fillStyle = kind === 'volcano' ? `rgba(255,${190 + (i % 3) * 25},90,${.8 * (1 - k)})` : `rgba(255,245,210,${.45 * Math.sin(k * 3.14)})`; g.beginPath(); g.arc(cx, y + h - k * h, 1.5 + H2(i, 6) * 2.5, 0, 7); g.fill(); }
+  }
+  function nest(x, y, r){
+    g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x, y + r * .3, r * 1.05, r * .8, 0, 0, 7); g.fill();
+    g.fillStyle = '#8a5a30'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#6e4522'; g.beginPath(); g.arc(x, y, r * .72, 0, 7); g.fill(); g.lineCap = 'round'; g.lineWidth = Math.max(1.5, r * .09);
+    for(let i = 0; i < 26; i++){ const a = i * .7, q = a + .75, k = .74 + (i % 4) * .08; g.strokeStyle = ['#c98f58', '#a56c3a', '#dcae74'][i % 3]; g.beginPath(); g.moveTo(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k); g.lineTo(x + Math.cos(q) * r * (k + .06), y + Math.sin(q) * r * (k + .06)); g.stroke(); }
+  }
+  // Moving walls: storm clouds, stone blocks or glowing lava rock.
+  function mover(kind, x, y, w, h, now){
+    g.save(); g.shadowColor = kind === 'volcano' ? 'rgba(255,120,30,.75)' : 'rgba(0,0,0,.35)'; g.shadowBlur = kind === 'volcano' ? 14 + 5 * Math.sin(now / 220) : 8; g.shadowOffsetY = kind === 'volcano' ? 0 : 4;
+    rr(x, y, w, h, Math.min(10, Math.min(w, h) * .3)); g.fillStyle = kind === 'sky' ? '#7f8db8' : kind === 'castle' ? T().mortar : '#4a2430'; g.fill(); g.shadowColor = 'transparent'; g.clip(); g.translate(x, y);
+    if(kind === 'castle') KG.tex.brick(g, 0, 0, w, h, cell, T().brick, T().mortar); else if(kind === 'volcano') KG.tex.rock(g, 0, 0, w, h, cell, '#4a2430', '#ffb02e'); else { g.fillStyle = 'rgba(255,255,255,.25)'; for(let i = 0; i < 6; i++){ g.beginPath(); g.arc(w * (i + .5) / 6, h * (.3 + (i % 2) * .3), Math.min(w, h) * .4, 0, 7); g.fill(); } }
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, w, 3); g.restore();
+  }
   function draw(now, t){
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const fx = ox, fy = oy, fw = FW * cell, fh = FH * cell;
     const grd = g.createLinearGradient(0, fy, 0, fy + fh); grd.addColorStop(0, T().top); grd.addColorStop(1, T().bot);
     g.save(); g.shadowColor = 'rgba(0,0,0,.07)'; g.shadowBlur = 18; g.shadowOffsetY = 4;
     rr(fx, fy, fw, fh, 18); g.fillStyle = grd; g.fill(); g.restore();
-    g.save(); rr(fx, fy, fw, fh, 18); g.clip();
+    g.save(); rr(fx, fy, fw, fh, 18); g.clip(); g.drawImage(backImg, 0, 0, W, H);
+    const kind = T().kind, dt = Math.min(.05, (now - sparkT) / 1000 || 0); sparkT = now;
+    ambience(kind, now, fx, fy, fw, fh);
 
     // the start spot
     const sp = px(start);
-    g.beginPath(); g.arc(sp.x, sp.y, cell * .48, 0, 7); g.fillStyle = 'rgba(0,113,227,.07)'; g.fill();
-    g.setLineDash([4, 5]); g.strokeStyle = 'rgba(0,113,227,.25)'; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+    nest(sp.x, sp.y, cell * .56);
 
     // walls
-    g.save(); g.shadowColor = 'rgba(40,50,80,.16)'; g.shadowBlur = 10; g.shadowOffsetY = 3;
     g.drawImage(wallImg, 0, 0, W, H);
-    movers.forEach(w => { const r = rectAt(w, t), p = px(r); rr(p.x, p.y, r.w * cell, r.h * cell, Math.min(8, cell * .14)); g.fillStyle = T().move; g.fill(); });
-    g.restore();
+    movers.forEach(w => { const r = rectAt(w, t), p = px(r); mover(kind, p.x, p.y, r.w * cell, r.h * cell, now); });
     gates.forEach(w => {
       if(w.open) w.fade = Math.max(0, w.fade - .05);
       if(w.fade <= 0) return;
       const p = px(w); g.save(); g.globalAlpha = w.fade;
-      rr(p.x, p.y, w.w * cell, w.h * cell, Math.min(8, cell * .14)); g.fillStyle = '#ffd66b'; g.fill();
-      g.strokeStyle = '#e8b730'; g.lineWidth = 1.5; g.stroke();
+      g.save(); rr(p.x, p.y, w.w * cell, w.h * cell, 6); g.clip(); KG.tex.wood(g, p.x, p.y, w.w * cell, w.h * cell, cell, '#a56c3a', '#8f5a2e');
+      g.fillStyle = '#5d6470'; const wide = w.w > w.h; for(const k of [.14, .86]) wide ? g.fillRect(p.x + w.w * cell * k - 4, p.y, 8, w.h * cell) : g.fillRect(p.x, p.y + w.h * cell * k - 4, w.w * cell, 8); g.restore();
       emoji('🔒', p.x + w.w * cell / 2, p.y + w.h * cell / 2, Math.min(w.w, w.h) * cell * .8);
       g.restore();
     });
@@ -330,13 +393,18 @@
     gems.forEach(gm => { if(!gm.got){ const p = px(gm); emoji('💎', p.x, p.y + Math.sin(now / 350 + gm.b) * cell * .05, cell * .42); } });
     if(food){
       const p = px(food), pulse = .5 + .5 * Math.sin(now / 260), locked = gates.some(w => !w.open);
-      g.beginPath(); g.arc(p.x, p.y, cell * (.46 + .06 * pulse), 0, 7); g.fillStyle = locked ? 'rgba(0,0,0,.04)' : `rgba(52,199,89,${.12 + .1 * pulse})`; g.fill();
+      g.beginPath(); g.arc(p.x, p.y, cell * (.46 + .06 * pulse), 0, 7); g.fillStyle = locked ? 'rgba(255,255,255,.35)' : `rgba(255,255,255,${.6 + .25 * pulse})`; g.fill();
       const sz = cell * .62 * (mode === 'eat' ? Math.max(0, 1 - chomp * 1.8) : 1);
       if(sz > 1) emoji(foodEmoji, p.x, p.y + Math.sin(now / 400) * cell * .05, sz);
     }
 
+    // a trail of little flames while flying
+    if(held && mode === 'play' && Math.random() < .7) sparks.push({ x: dr.x + (Math.random() - .5) * .3, y: dr.y + .2, vx: (Math.random() - .5) * .8, vy: .5 + Math.random() * .7, life: .5, max: .5, r: .07 + Math.random() * .08 });
+    sparks = sparks.filter(s => (s.life -= dt) > 0);
+    sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; const p = px(s), k = s.life / s.max; g.globalAlpha = k * .9; g.fillStyle = k > .6 ? '#ffe58a' : k > .3 ? '#ff9f43' : '#ff5e57'; g.beginPath(); g.arc(p.x, p.y, s.r * cell * (.5 + k * .6), 0, 7); g.fill(); }); g.globalAlpha = 1;
+
     // the dragon
-    const d = px(dr), size = cell * .8 * (held ? 1.12 : 1) * (mode === 'eat' ? 1 + .25 * Math.sin(chomp * Math.PI) : 1);
+    const d = px(dr), size = cell * .92 * (held ? 1.12 : 1) * (mode === 'eat' ? 1 + .25 * Math.sin(chomp * Math.PI) : 1);
     if(!held && mode === 'play' && !back){
       const a = .5 + .5 * Math.sin(now / 300);
       g.beginPath(); g.arc(d.x, d.y, cell * (.5 + .08 * a), 0, 7); g.strokeStyle = `rgba(0,113,227,${.25 + .35 * a})`; g.lineWidth = 3; g.stroke();

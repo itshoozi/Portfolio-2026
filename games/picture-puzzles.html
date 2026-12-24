@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:#eef1f6}
   .lvl{position:absolute;left:0;right:0;top:10px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
@@ -37,13 +37,19 @@
   @keyframes shine{0%{filter:brightness(1)}40%{filter:brightness(1.25)}100%{filter:brightness(1)}}
   /* Dark mode */
   .kg-dark .board{background:#2b3157;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+  .board{background:#f7ecd8;box-shadow:0 0 0 10px #8a5a30,0 0 0 13px #6e4522,0 16px 26px rgba(0,0,0,.35),inset 0 3px 12px rgba(0,0,0,.25);border-radius:6px}
+  .done-pic{border-radius:6px}
+  .piece{filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+  .kg-dark .board{background:#2b3157;box-shadow:0 0 0 10px #6b5478,0 0 0 13px #4b3c64,0 16px 26px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('table');
   const stage = document.getElementById('stage');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
   // Each scene is painted from scratch: sky, ground, then emoji placed by hand.
@@ -120,6 +126,9 @@
     board.querySelectorAll('.cell').forEach(el => { const i = +el.dataset.i; el.style.cssText = `left:${(i % L.c) * cw}px;top:${(i / L.c | 0) * ch}px;width:${cw}px;height:${ch}px`; });
     // Where loose pieces may sit: beside the board when wide, below it when tall.
     const tray = wide ? { x: BX + BW + 16, y: top, w: W - BX - BW - 26, h: H - top - 10 } : { x: 10, y: BY + BH + 14, w: W - 20, h: H - BY - BH - 22 };
+    // Lay loose pieces out in rows with a little wobble, not in one heap.
+    const loose = pieces.filter(p => !p.home && (p.fx === undefined || p.reflow)), per = Math.max(1, Math.min(loose.length, Math.round(Math.sqrt(loose.length * (tray.w / cw) / Math.max(.1, tray.h / ch))))), lines = Math.ceil(loose.length / per);
+    loose.forEach((p, i) => { p.fx = Math.max(0, Math.min(1, (per > 1 ? (i % per) / (per - 1) : .5) + KG.rand(-.04, .04))); p.fy = Math.max(0, Math.min(1, (lines > 1 ? Math.floor(i / per) / (lines - 1) : .5) + KG.rand(-.03, .03))); p.reflow = false; });
     pieces.forEach(p => {
       p.el.style.width = (cw + 2 * M) + 'px'; p.el.style.height = (ch + 2 * M) + 'px';
       p.pi.style.backgroundSize = `${BW}px ${BH}px`; p.pi.style.backgroundPosition = `${M - p.col * cw}px ${M - p.row * ch}px`;

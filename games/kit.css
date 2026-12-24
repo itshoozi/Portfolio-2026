@@ -144,3 +144,32 @@ html.kg-dark body.kg-own-dark #stage{background:var(--night)!important}
 #kg-theme svg{width:19px;height:19px}
 @media (max-width:560px){.kg-bar{gap:.35rem}.kg-btn{width:34px;height:34px}.kg-btn svg{width:18px;height:18px}#kg-theme svg{width:17px;height:17px}}
 @media (max-width:420px){#kg-full{display:none}}
+
+/* ---------- Illustrated scenes and shared play style (art.js draws the scenes) ---------- */
+@font-face{font-family:'Les Flos';src:url('../fonts/Les-Flos-Sans.woff2') format('woff2');font-weight:400 900;font-display:swap}
+#stage{isolation:isolate}
+.kg-scene{position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+.kg-title,.kg-panel h2,.kg-banner{font-family:'Les Flos','Geist',sans-serif;letter-spacing:0;font-weight:400}
+.kg-title{font-size:1.2rem}
+.kg-panel h2{font-size:clamp(1.7rem,5.4vw,2.3rem);line-height:1.1}
+.kg-has-scene .kg-overlay{background:rgba(20,40,70,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+html.kg-dark .kg-has-scene .kg-overlay{background:rgba(10,12,34,.5)}
+.kg-panel{border:4px solid #fff;box-shadow:0 10px 0 rgba(0,0,0,.14),0 30px 70px rgba(0,0,0,.25)}
+html.kg-dark .kg-panel{border-color:#3a4285}
+.kg-go{box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.14)}
+.kg-go:active{transform:translateY(3px) scale(.98);box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}
+.kg-emoji{filter:drop-shadow(0 6px 5px rgba(0,0,0,.18));animation:kgHop 2.4s ease-in-out infinite}
+@keyframes kgHop{0%,70%,100%{transform:none}80%{transform:translateY(-9px) rotate(-5deg)}90%{transform:translateY(0) rotate(4deg)}}
+/* Hints sit along the top edge, over the level name, so they never cover the thing to look at. */
+.kg-toast{top:.5rem;max-width:calc(100% - 1.5rem);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+/* Level name and tip on solid pills: readable on any scene. */
+.kg-has-scene .lvl b,.kg-has-scene .lvl-name,.kg-has-scene .lvl span:not(:empty){display:table;margin-inline:auto;background:rgba(255,255,255,.93);color:#1d1d1f;border-radius:100px;padding:.28rem .85rem;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.kg-has-scene .lvl b:empty,.kg-has-scene .lvl-name:empty{display:none}
+.kg-has-scene .lvl span:not(:empty){margin-top:4px;color:#515154;font-weight:600;font-size:.8rem;padding:.16rem .75rem}
+html.kg-dark .kg-has-scene .lvl b,html.kg-dark .kg-has-scene .lvl-name,html.kg-dark .kg-has-scene .lvl span:not(:empty){background:rgba(32,38,84,.95);color:#eef0ff}
+/* Instruction bubbles in dark mode */
+html.kg-dark .ask,html.kg-dark .goalbar{background:#2c3366;color:#eef0ff;border-color:rgba(255,255,255,.14)}
+html.kg-dark .ask i{background:#3f4890}
+
+@media(min-width:700px){.kg-chip b{white-space:nowrap}.kg-chip,.kg-stats{flex:0 0 auto}}
+@media(max-width:560px){.kg-toast{width:max-content}}

@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:#bfe6ff;overflow:hidden}
   [hidden]{display:none!important}
@@ -77,6 +77,12 @@
   .kg-dark .chip,.kg-dark .tipbox{background:rgba(44,51,102,.92);color:var(--text)}
   .kg-dark .tipbox kbd,.kg-dark .learn kbd{background:#3a4285;color:var(--text);border-color:rgba(255,255,255,.12)}
   .kg-dark .sand{background:linear-gradient(#8f7a52,#6e5c3c)}
+  .cliffs{position:absolute;inset:0;pointer-events:none}
+  .fish{animation:swim 9s ease-in-out infinite alternate}
+  .fish:nth-child(even){animation-duration:13s;animation-delay:-5s}
+  @keyframes swim{from{transform:translateX(70px) rotate(4deg)}to{transform:translateX(-70px) rotate(-4deg)}}
+  .sand{background:radial-gradient(circle at 20% 40%,rgba(120,80,30,.2) 0 2px,transparent 3px) 0 0/34px 26px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.3) 0 2px,transparent 3px) 0 0/46px 32px,linear-gradient(#e6c98f,#c9a96a)}
+  @media (prefers-reduced-motion:reduce){.fish{animation:none}}
 </style>
 </head>
 <body>
@@ -87,7 +93,8 @@
   <div class="hud" id="hud" hidden><div class="chip" id="depth">0 m</div><div class="chip" id="airChip" hidden>Air <div class="airbar" id="airbar"><i id="airFill"></i></div></div></div>
   <div class="tipbox" id="tip" hidden></div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), sea = document.getElementById('sea'), water = document.getElementById('water');
@@ -136,6 +143,22 @@
 
   function el(cls, html, parent){ const d = document.createElement('div'); d.className = cls; if(html) d.innerHTML = html; (parent || water).appendChild(d); return d; }
 
+  // Painted scenery: sun and clouds up top, rocky walls with coral on both sides, and an old shipwreck near the floor.
+  function cliffs(w, top, floor){
+    const n = KG.dark(), r = KG.tex.hash, f = v => v.toFixed(0), side = Math.min(170, w * .15), end = floor + 60; let o = '';
+    o += `<circle cx="${f(w * .82)}" cy="${f(top * .42)}" r="${f(top * .2)}" fill="${n ? '#e8eaff' : '#ffd84d'}"/>`;
+    [[.12, .4], [.36, .22], [.64, .62]].forEach(([x, y]) => { x *= w; y *= top; const s = top * .1; o += `<g fill="${n ? '#4a5396' : '#fff'}" opacity=".9"><circle cx="${f(x)}" cy="${f(y)}" r="${f(s)}"/><circle cx="${f(x + s * 1.3)}" cy="${f(y - s * .6)}" r="${f(s * 1.35)}"/><circle cx="${f(x + s * 2.7)}" cy="${f(y)}" r="${f(s)}"/><rect x="${f(x)}" y="${f(y)}" width="${f(s * 2.7)}" height="${f(s)}"/></g>`; });
+    [[1, .24, 1.35], [2, .42, 1]].forEach(([k, a, m]) => [0, 1].forEach(q => { // two layers of rock on each side
+      const X = v => q ? w - v : v; let p = `M${X(-9)} ${f(top + 70)}`, at = [];
+      for(let y = top + 90, i = 0; y < end; y += 75, i++){ const v = side * m * (.32 + r(i, k * 10 + q) * .62) * Math.min(1, (y - top) / 420 + .25); p += ` L${f(X(v))} ${f(y)} L${f(X(v * .84))} ${f(y + 40)}`; at.push([X(v), y]); }
+      o += `<path d="${p} L${X(-9)} ${f(end)}Z" fill="#041c3d" opacity="${a}" stroke="#041c3d" stroke-width="16" stroke-linejoin="round"/>`;
+      if(k === 2) at.forEach(([x, y], i) => { const c = ['#ff7f9f', '#ffb347', '#b58cff', '#4fd6b0'][i % 4], s = 8 + r(i, q) * 9; if(r(i, q + 5) > .3) o += `<g stroke="${c}" stroke-width="${f(s * .55)}" stroke-linecap="round" opacity=".85"><path d="M${f(x)} ${f(y - 4)}v${f(-s * 2.2)}M${f(x)} ${f(y - s)}l${f(-s)} ${f(-s * 1.1)}M${f(x)} ${f(y - s * .8)}l${f(s)} ${f(-s * 1.3)}" fill="none"/></g>`; });
+    }));
+    const x = w * .2, y = floor + 30; // the shipwreck
+    o += `<g transform="translate(${f(x)} ${f(y)}) rotate(-9) scale(${Math.min(1, w / 760).toFixed(2)})"><path d="M-125 -62 L118 -62 Q104 14 62 22 L-78 22 Q-112 6 -125 -62Z" fill="#6d4a35"/><path d="M-119 -40H112M-110 -17H102M-96 6H84" stroke="#4e3324" stroke-width="4"/><rect x="-12" y="-176" width="11" height="116" fill="#5a3c2a"/><path d="M0 -168 Q52 -140 44 -92 L26 -100 L16 -84 L0 -92Z" fill="#d9cdb4" opacity=".75"/><g fill="#1d2c45" stroke="#c9a46a" stroke-width="4"><circle cx="-66" cy="-30" r="11"/><circle cx="-14" cy="-30" r="11"/><circle cx="38" cy="-30" r="11"/></g></g>`;
+    return `<svg width="100%" height="100%" aria-hidden="true">${o}</svg>`;
+  }
+
   // Build the sea: sky and boat on top, pearls down the middle, jellyfish in between, treasure on the floor.
   function build(){
     water.innerHTML = ''; items = []; jellies = [];
@@ -143,6 +166,7 @@
     water.style.height = WH + 'px'; water.style.setProperty('--sky', (H * SKY) + 'px');
     // The sub sits at 45% of the screen, so the deepest it can go is the bottom minus 55% of a screen.
     const top = H * SKY, floor = WH - H * .55 - 20;
+    el('cliffs', cliffs(water.clientWidth || 800, top, floor));
     el('wave').style.top = (top - 7) + 'px';
     el('boat', '⛵').style.top = top + 'px';
     for(let i = 0; i < 4; i++){ const r = el('ray'); r.style.left = (10 + i * 25) + '%'; r.style.transform = `rotate(${KG.rand(-18, 18)}deg)`; }

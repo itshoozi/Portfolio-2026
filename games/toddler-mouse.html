@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;overflow:clip;cursor:pointer}
   #stage.meadow{background:linear-gradient(#e9f8ff,#f4fff2 55%,#bfe8b0)}
@@ -60,13 +60,18 @@
   .kg-dark .shape{border-color:rgba(255,255,255,.28)}
   .kg-dark .scene-pick button:hover{background:#3b3570}
   .kg-dark .scene-pick button.done{background:#28513f}
+  .t,.tree{filter:drop-shadow(0 12px 8px rgba(0,0,0,.22))}
+  .dots i{background:rgba(255,255,255,.8);box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .shape{box-shadow:0 14px 24px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="dots" id="dots"></div></main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('balloons');
   const stage = document.getElementById('stage'), dotsEl = document.getElementById('dots');
   const T = KG.isTouch;
   const STICKERS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐤','🦆','🦉','🐝','🦋','🐞','🐢','🐙','🐠','🐳','🦄','🦕','🌈','🚂','🚀'];
@@ -140,8 +145,8 @@
 
   function clearScene(){
     cleanup.forEach(f => f()); cleanup = []; clearTimeout(hintT); hintFn = null; hand = null;
-    stage.querySelectorAll(':scope > :not(#dots):not(.kg-overlay)').forEach(e => e.remove());
-    stage.className = ''; dotsEl.innerHTML = '';
+    stage.querySelectorAll(':scope > :not(#dots):not(.kg-overlay):not(.kg-scene)').forEach(e => e.remove());
+    stage.className = ''; dotsEl.innerHTML = ''; KG.scene('balloons');
   }
 
   function home(){
@@ -201,7 +206,7 @@
 
   /* 🌳 Peekaboo: one big tree. Touch it (or move onto it) and a friend pops out. */
   function peek(done){
-    stage.className = 'meadow';
+    stage.className = 'meadow'; KG.scene('meadow');
     const need = 5; let n = 0, t = null, glow = null; dots(need);
     const animals = KG.shuffle(ANIMALS.slice());
     const add = () => {
@@ -228,7 +233,7 @@
 
   /* 🦆 Duck: one duck swims slowly across the pond. Tap it. */
   function duck(done){
-    stage.className = 'pond';
+    stage.className = 'pond'; KG.scene('pond');
     const need = 5; let n = 0, d = null, raf = 0, last = performance.now(); dots(need);
     const add = () => {
       const dir = Math.random() < .5 ? 1 : -1, size = Math.min(130, W() * .24);
@@ -262,7 +267,7 @@
 
   /* 🐝 Bee: the bee follows you. Take it to the flower. */
   function bee(done){
-    stage.className = 'meadow';
+    stage.className = 'meadow'; KG.scene('garden');
     const need = 5; let n = 0, f = null, glow = null; dots(need);
     const b = el('follower', W() / 2, H() / 2, '🐝'); b.p = { x: W() / 2, y: H() / 2 };
     const add = () => {
@@ -287,6 +292,7 @@
 
   /* 🖌️ Paint: color in the big circle. It turns into a picture. */
   function paint(done){
+    KG.scene('playroom');
     const c = document.createElement('canvas'); c.className = 'paint'; stage.appendChild(c);
     const dpr = Math.min(2, devicePixelRatio || 1); c.width = W() * dpr; c.height = H() * dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round';

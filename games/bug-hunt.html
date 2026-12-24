@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{background:linear-gradient(#f0f7ec,#f3f1ff 75%);display:flex;flex-direction:column;align-items:center}
   [hidden]{display:none!important}
@@ -97,6 +97,18 @@
   .kg-dark .cell.rock{background:#262c5c}
   .kg-dark .prog,.kg-dark .pick{box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .kg-dark .blk .n{background:var(--night)}
+  .board{background:#6d8f4e;box-shadow:0 8px 0 #4d6b35,0 24px 34px rgba(40,10,40,.4),inset 0 0 0 3px rgba(255,255,255,.2)}
+  .cell{background-color:#d9efb4;background-image:radial-gradient(circle at 25% 30%,rgba(60,110,30,.12) 0 7%,transparent 8%),radial-gradient(circle at 70% 68%,rgba(60,110,30,.1) 0 10%,transparent 11%),radial-gradient(circle at 78% 22%,rgba(255,255,255,.35) 0 4%,transparent 5%);box-shadow:inset 0 -5px 0 rgba(60,100,30,.22),inset 0 3px 0 rgba(255,255,255,.35)}
+  .cell.rock{background-color:#93b06a;box-shadow:inset 0 5px 10px rgba(60,10,10,.35)}
+  .cell.trail::after{background:#fff;opacity:.85}
+  .blk{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 5px 8px rgba(0,0,0,.2)}
+  .kg-dark .board{background:#2a5a58;box-shadow:0 8px 0 #1b3f3f,0 24px 34px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.1)}
+  .kg-dark .cell{background-color:#3f7d6d}
+  .kg-dark .cell.rock{background-color:#275248}
+  .step{border:3px solid #fff;box-shadow:0 5px 0 #b9cfa0,0 12px 18px rgba(30,70,20,.2)}
+  .task h2{font-family:'Les Flos','Geist',sans-serif;font-weight:400;font-size:1.5rem}
+  .looprow{background:var(--card);border-radius:100px;padding:.35rem 1rem}
+  .kg-dark .step{border-color:#3f4890;box-shadow:0 5px 0 #171c42,0 12px 18px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -110,9 +122,11 @@
     <div class="pad"><button class="key" id="run">▶ Run</button></div>
   </div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('forest');
   const field = document.getElementById('field'), dock = document.getElementById('dock'), pick = document.getElementById('pick');
   const blocksEl = document.getElementById('blocks'), runBtn = document.getElementById('run'), loopRow = document.getElementById('looprow'), progBox = document.getElementById('progBox');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');

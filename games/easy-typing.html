@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -65,6 +65,18 @@
   .kg-dark .kb{background:rgba(24,28,60,.82)}
   .kg-dark .k{background:var(--card);color:var(--text);box-shadow:0 2px 0 rgba(0,0,0,.45)}
   .kg-dark .k.bad{background:#6b2c3a}
+  .ch{border:5px solid #fff;box-shadow:0 10px 0 #d3dcec,0 22px 30px rgba(20,50,100,.3)}
+  .prompt.gold .ch{border-color:#ffd84d;box-shadow:0 10px 0 #e0ac1c,0 22px 30px rgba(120,80,0,.3)}
+  .kg-has-scene .lvl:not(:empty),.kg-has-scene .hint:not(:empty){background:rgba(255,255,255,.93);color:#1d1d1f;border-radius:100px;padding:.3rem .95rem;box-shadow:0 3px 10px rgba(0,0,0,.12);min-height:0}
+  .bar{background:rgba(255,255,255,.88);padding:7px 12px;border-radius:100px}
+  .bar i{background:rgba(0,0,0,.16)}
+  .kb{background:rgba(255,255,255,.93)}
+  .kg-dark .ch{border-color:#4a5396;box-shadow:0 10px 0 #171c42,0 22px 30px rgba(0,0,0,.45)}
+  html.kg-dark .kg-has-scene .lvl:not(:empty),html.kg-dark .kg-has-scene .hint:not(:empty){background:rgba(32,38,84,.95);color:#eef0ff}
+  .kg-dark .bar{background:rgba(32,38,84,.92)}
+  .kg-dark .bar i{background:rgba(255,255,255,.2)}
+  .kg-dark .kb{background:rgba(24,28,60,.95)}
+  .kg-dark .k.want{background:var(--yellow);color:#1d1d1f}
 </style>
 </head>
 <body>
@@ -78,9 +90,11 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
+  KG.scene('balloons');
   const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
   // Which finger presses each key (for touch typing hints).
   const FINGER = {};

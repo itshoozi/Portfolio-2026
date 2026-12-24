@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=6">
+<link rel="stylesheet" href="kit.css?v=7">
 <style>
   #stage{overflow-y:auto;touch-action:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#eef0ff,var(--bg) 380px)}
   /* This page scrolls, so pop-ups, toasts and confetti stay pinned to the screen, not the top of the page. */
@@ -74,7 +74,8 @@
       <button id="wipe">Start fresh</button></p>
   </div>
 </main>
-<script src="kit.js?v=24"></script>
+<script src="kit.js?v=25"></script>
+<script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.mount({ title: 'My Progress', onRestart: () => { location.href = '../teach-kids-code.html#g-section'; } });
@@ -85,7 +86,7 @@
     $('hero').innerHTML = KG.progressHTML();
     $('games').innerHTML = Object.entries(KG.GAMES).map(([id, g]) => {
       const rec = d.games[id], got = rec ? Object.values(rec.stars || {}).reduce((a, b) => a + b, 0) : 0;
-      return `<a class="g${rec ? '' : ' new'}" href="${id}.html"><span class="pic">${['light', 'dark'].map(t => `<img class="shot-${t}" loading="lazy" decoding="async" src="../img/games/${id}-${t}.webp" alt="">`).join('')}</span><span style="flex:1;min-width:0">
+      return `<a class="g${rec ? '' : ' new'}" href="${id}.html"><span class="pic">${['light', 'dark'].map(t => `<img class="shot-${t}" loading="lazy" decoding="async" src="../img/games/${id}-${t}.webp?v=2" alt="">`).join('')}</span><span style="flex:1;min-width:0">
         <b>${g.name}</b><small>${rec ? `⭐ ${got} of ${g.stars} · played ${rec.plays} time${rec.plays === 1 ? '' : 's'}` : 'Not played yet'}</small>
         <span class="sb"><i style="width:${Math.min(100, got / g.stars * 100)}%"></i></span></span></a>`;
     }).join('');
