@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bubble Popper — Free Kids Clicking Game | Jeremy Pringle</title>
-<meta name="description" content="A free bubble popping game for young kids. 24 levels: pop letters, sea animals and colors, spell words, and watch out for spiky bubbles. Plus a 60 second free play. No ads, no sign-up.">
+<meta name="description" content="A free bubble popping game for young kids. 52 levels: aim and pop, count, add, spell, rhyme, mix paint, finish patterns and copy songs. Free sea animals for your own reef, plus a new daily challenge. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/bubble-popper.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#eaf5ff;cursor:crosshair;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -23,19 +23,52 @@
   @keyframes askPop{from{transform:translateX(-50%) scale(.85)}to{transform:translateX(-50%) scale(1)}}
   .tips{display:grid;gap:.4rem;margin:.6rem 0 0;text-align:left}
   .tips div{display:flex;align-items:center;gap:.6rem;background:var(--bg);border-radius:14px;padding:.5rem .7rem;font-size:.92rem}
-  .tips span{font-size:1.4rem}
+  .tips span{font-size:1.4rem;flex:0 0 auto;min-width:1.7rem;text-align:center}
+  .tips.many{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .tips.many div{font-size:.78rem;line-height:1.3;padding:.4rem .55rem;gap:.4rem}
+  /* Thinking levels: a bigger question, and a kind hint along the bottom. */
+  .ask.big{display:block;width:max-content;white-space:normal;text-align:center;font-size:clamp(1.12rem,3.6vw,1.4rem);line-height:1.35;border-radius:24px;padding:.5rem 1.2rem}
+  .ask.big b{color:var(--blue)}
+  .ask.big svg,.help svg{width:1.25em;height:1.25em;vertical-align:-.25em;overflow:visible}
+  .gap{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.35em;text-align:center;border:2px dashed var(--blue);border-radius:10px;color:var(--blue);font-weight:800}
+  .dots{font-size:1.25em;letter-spacing:.08em;vertical-align:-.04em}
+  .sw{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+  .help{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;pointer-events:none;width:max-content;max-width:92%;
+    background:#fff6d8;color:#5a4300;border:2px solid #ffd95e;border-radius:20px;padding:.55rem 1.1rem;font-weight:700;font-size:1.05rem;line-height:1.35;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.14)}
+  .help[hidden],.reefbar[hidden],.reefcard[hidden]{display:none}
+  html.kg-dark .help{background:#4a3f1c;color:#fff0bf;border-color:#a58a35}
+  /* My reef */
+  .reefbar{position:absolute;left:0;right:0;top:12px;z-index:6;display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;padding:0 12px;pointer-events:none}
+  .reefbar div{background:rgba(255,255,255,.93);color:#1d1d1f;border-radius:20px;padding:.5rem 1rem;font-weight:700;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  .reefbar small{display:block;font-weight:600;font-size:.82rem;color:#515154}
+  .reefbar .kg-go{pointer-events:auto;min-height:46px;padding:0 1.3rem}
+  .reefcard{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:6;pointer-events:none;width:max-content;max-width:min(92%,430px)}
+  .friend{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--card);color:var(--text);border-radius:20px;padding:.7rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .friend>span{font-size:2.5rem;line-height:1;flex:0 0 auto}
+  .friend svg{width:3rem;height:3rem;display:block}
+  .friend b{display:block;font-size:1.05rem}
+  .friend i{font-style:normal;font-size:.92rem;color:var(--text2);line-height:1.4;display:block}
+  .kg-panel .friend{margin-top:.8rem;background:var(--bg);box-shadow:none}
+  .nextup{margin-top:.7rem;font-size:.92rem;font-weight:600;color:var(--text2)}
+  html.kg-dark .reefbar div{background:rgba(32,38,84,.95);color:#eef0ff}
+  html.kg-dark .reefbar small{color:#c4c8ee}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="ask" id="ask" hidden></div></main>
-<script src="kit.js?v=25"></script>
+<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="ask" id="ask" hidden></div><div class="help" id="help" role="status" hidden></div><div class="reefbar" id="reefbar" hidden></div><div class="reefcard" id="reefcard" hidden></div></main>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
-  KG.scene('sea');
+  const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let place = 'sea';
+  const go = name => { place = name; KG.scene(name); };
+  go('sea');
   const stage = document.getElementById('stage');
   const cv = document.getElementById('cv');
   const askEl = document.getElementById('ask');
+  const helpEl = document.getElementById('help');
+  const reefBar = document.getElementById('reefbar'), reefCard = document.getElementById('reefcard');
   const g = cv.getContext('2d');
   const TAU = Math.PI * 2;
   const EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -55,6 +88,8 @@
     medium: { label: 'Medium', r: [42, 60], shrink: .28, rise: [.15, .24], wob: [14, 28], every: [.78, .48], gold: .08 },
     hard:   { label: 'Hard',   r: [32, 48], shrink: .3,  rise: [.2, .34],  wob: [18, 34], every: [.62, .38], gold: .07 }
   };
+  // Thinking levels use big, slow bubbles: the hard part is the question.
+  const THINK = { r: [56, 70], shrink: .06, rise: [.08, .1], wob: [6, 12], every: [.95, .8], gold: 0 };
   // Special bubbles: chance each one appears in a level.
   const KINDS = {
     spike: { emoji: '🌵', tip: 'Spiky bubbles take away 3 points. Leave them alone!' },
@@ -63,7 +98,9 @@
     split: { emoji: '🫧', tip: 'Big dotted bubbles split into two small ones.' },
     tough: { emoji: '💪', tip: 'Thick bubbles need two pops.' }
   };
-  // goal.t: score (reach n points in time), count (pop n that match the rule), spell (pop letters in order), escape (pop n before lives get away).
+  // goal.t: score (reach n points in time), count (pop n that match the rule), spell (pop letters in order), escape (pop n before lives get away),
+  // quiz (answer steps made by goal.make, no clock), echo (copy a song that grows: rounds are the lengths, n is how many singers).
+  // Stars are saved by level number, so new levels only ever go at the end.
   const LEVELS = [
     { name: 'First pops',     d: 'easy',   time: 45, goal: { t: 'score', n: 15 } },
     { name: 'Gold rush',      d: 'easy',   time: 45, gold: .22, goal: { t: 'score', n: 30 } },
@@ -72,25 +109,200 @@
     { name: 'Watch the spikes', d: 'easy', time: 45, spike: .16, goal: { t: 'score', n: 25 } },
     { name: 'Combo time',     d: 'easy',   time: 45, every: .8, goal: { t: 'score', n: 40 } },
     { name: 'Blue only',      d: 'easy',   time: 50, goal: { t: 'count', n: 10, rule: { color: 'blue' } } },
-    { name: 'Hold on',        d: 'easy',   goal: { t: 'escape', n: 20, lives: 5 } },
+    { name: 'Hold on',        d: 'easy',   every: 1.5, goal: { t: 'escape', n: 20, lives: 5 } },
     { name: 'Ice bubbles',    d: 'medium', time: 45, ice: .07, goal: { t: 'score', n: 35 } },
     { name: 'Find the A',     d: 'medium', time: 50, goal: { t: 'count', n: 6, rule: { is: 'A' } } },
     { name: 'Split bubbles',  d: 'medium', time: 45, split: .22, goal: { t: 'score', n: 40 } },
-    { name: 'Bomb bubbles',   d: 'medium', time: 45, bomb: .07, goal: { t: 'score', n: 50 } },
+    { name: 'Bomb bubbles',   d: 'medium', time: 45, bomb: .07, goal: { t: 'score', n: 42 } },
     { name: 'Tough bubbles',  d: 'medium', time: 45, tough: .3, goal: { t: 'score', n: 35 } },
     { name: 'Spell words',    d: 'medium', time: 60, goal: { t: 'spell', words: ['SUN', 'DOG'] } },
     { name: 'Spiky sea',      d: 'medium', time: 50, spike: .2, goal: { t: 'count', n: 12, rule: { sea: 1 } } },
-    { name: 'Hold the line',  d: 'medium', goal: { t: 'escape', n: 30, lives: 5 } },
+    { name: 'Hold the line',  d: 'medium', every: 2.4, goal: { t: 'escape', n: 30, lives: 5 } },
     { name: 'Tiny bubbles',   d: 'hard',   time: 45, goal: { t: 'score', n: 30 } },
     { name: 'Green only',     d: 'hard',   time: 50, spike: .12, goal: { t: 'count', n: 12, rule: { color: 'green' } } },
     { name: 'Stormy mix',     d: 'hard',   time: 50, ice: .05, bomb: .05, split: .12, spike: .12, goal: { t: 'score', n: 45 } },
     { name: 'Longer words',   d: 'hard',   time: 75, goal: { t: 'spell', words: ['FISH', 'STAR'] } },
-    { name: 'Speed sea',      d: 'hard',   goal: { t: 'escape', n: 35, lives: 4 } },
-    { name: 'Bomb storm',     d: 'hard',   time: 50, bomb: .1, spike: .16, goal: { t: 'score', n: 60 } },
+    { name: 'Speed sea',      d: 'hard',   every: 3.1, goal: { t: 'escape', n: 30, lives: 5 } },
+    { name: 'Bomb storm',     d: 'hard',   time: 50, bomb: .1, spike: .16, goal: { t: 'score', n: 48 } },
     { name: 'Frozen spikes',  d: 'hard',   time: 55, ice: .07, spike: .18, goal: { t: 'count', n: 15, rule: { color: 'orange' } } },
-    { name: 'Bubble boss',    d: 'hard',   time: 75, ice: .04, bomb: .05, split: .12, tough: .15, spike: .14, gold: .08, goal: { t: 'score', n: 80 } }
+    { name: 'Bubble boss',    d: 'hard',   time: 75, ice: .04, bomb: .05, split: .12, tough: .15, spike: .14, gold: .08, goal: { t: 'score', n: 80 } },
+    // Number reef
+    { name: 'Count to ten',   d: 'think', icon: '🔢', text: 'Pop the numbers in order, from 1 up to 10.', tips: [['1️⃣', 'Start with 1. Then find 2, then 3.'], ['✨', 'Stuck? Wait a moment and the right bubble will glow.']], goal: { t: 'quiz', make: () => countBy(1, 10, 1) } },
+    { name: 'How many fish?', d: 'think', icon: '🐟', text: 'Look inside each bubble and count the fish.', tips: [['👀', 'Asked for 3 fish? Pop a bubble with 3 fish in it.']], goal: { t: 'quiz', make: () => some([1, 2, 3, 4, 5, 2, 3, 4]).map(n => dots(n, 5)) } },
+    { name: 'Blast off',      d: 'think', icon: '🚀', text: 'Count back from 10 to 1 to launch the rocket.', tips: [['🔟', 'Going back means one less each time: 10, 9, 8.']], rocket: 1, goal: { t: 'quiz', make: () => countBy(10, 1, -1) } },
+    { name: 'Bigger, smaller', d: 'think', icon: '🐘', text: 'Pop numbers that are bigger or smaller. The question changes, so read it again.', tips: [['🐘', '8 is bigger than 5.'], ['🐜', '2 is smaller than 5.']], goal: { t: 'quiz', make: () => [cmp(5, 1, 4), cmp(5, 0, 3), cmp(3, 1, 3), cmp(7, 0, 3)] } },
+    { name: 'Make five',      d: 'think', icon: '🖐️', text: 'Find the missing number that makes 5.', tips: [['🖐️', 'Hold up 5 fingers. Fold down 2. How many are left? 3! So 2 + 3 = 5.']], goal: { t: 'quiz', make: () => [...some([1, 2, 3, 4]), ...some([1, 2, 3, 4])].map((a, i) => fillTo(5, a, i > 3)) } },
+    { name: 'Skip by twos',   d: 'think', icon: '🐰', text: 'Hop over a number each time: 2, 4, 6, all the way to 20.', tips: [['🐰', 'Hop 2 more each time. After 2 comes 4.']], goal: { t: 'quiz', make: () => countBy(2, 20, 2) } },
+    { name: 'Odd and even',   d: 'think', icon: '🧦', text: 'First pop even numbers, then odd ones.', tips: [['🧦', 'Even numbers make pairs: 2, 4, 6, 8, 10.'], ['☝️', 'Odd numbers have one left over: 1, 3, 5, 7, 9.']], goal: { t: 'quiz', make: () => [parity(0, 5), parity(1, 5)] } },
+    { name: 'Adding up',      d: 'think', icon: '➕', text: 'Add the two numbers and pop the answer.', tips: [['➕', '2 + 3 means 2 and 3 more. Count them all: 5.']], goal: { t: 'quiz', make: () => [[1, 1], [2, 1], [2, 2], ...some([[3, 2], [4, 1], [3, 3], [5, 2], [4, 4], [6, 3], [5, 5], [7, 1]]).slice(0, 5)].map(([a, b]) => sum(a, b)) } },
+    // Word pond
+    { name: 'ABC trail',      d: 'think', icon: '🔤', text: 'Pop the letters in ABC order, from A to J.', tips: [['🎵', 'Sing the ABC song and stop at the gap.']], goal: { t: 'quiz', make: () => abc('ABCDEFGHIJ') } },
+    { name: 'Big and small',  d: 'think', icon: '🔠', text: 'Every big letter has a small one. Match them up.', tips: [['🅰️', 'Big A goes with small a. Big B goes with small b.']], goal: { t: 'quiz', make: () => some('ABDEGHMNQRT').slice(0, 8).map(caseMatch) } },
+    { name: 'Picture words',  d: 'think', icon: '🐱', text: 'Copy the word under the picture, one letter at a time.', tips: [['✏️', 'Letters go in order. For CAT, pop C, then A, then T.']], goal: { t: 'quiz', make: () => ['CAT', 'PIG', 'DUCK'].flatMap(w => spell(w)) } },
+    { name: 'First letters',  d: 'think', icon: '🐻', text: 'Say each picture out loud. Which letter does it start with?', tips: [['🐻', 'BEAR starts with B.']], goal: { t: 'quiz', make: () => some('BCDFMPST').map(startsWith) } },
+    { name: 'Missing letter', d: 'think', icon: '🕳️', text: 'One letter fell out of the word. Pop it to put it back.', tips: [['🐶', 'D and G with a gap in the middle? O makes DOG.']], goal: { t: 'quiz', make: () => some(['CAT', 'DOG', 'PIG', 'BUS', 'SUN', 'BED', 'FOX', 'HAT', 'BEE', 'COW']).slice(0, 8).map(w => missing(w)) } },
+    { name: 'Rhyme time',     d: 'think', icon: '🎶', text: 'Find the words that sound the same at the end.', tips: [['🎩', 'CAT and HAT rhyme. CAT and DOG do not.']], goal: { t: 'quiz', make: () => some(RHYMES).slice(0, 8).map(rhyme) } },
+    { name: 'Secret words',   d: 'think', icon: '🤫', text: 'This time only the picture helps you. Spell the word!', tips: [['🐸', 'Say the word slowly and listen for each sound.'], ['✨', 'If you get stuck, the next letter will glow.']], goal: { t: 'quiz', make: () => ['SUN', 'FOX', 'FROG'].flatMap(w => spell(w, true)) } },
+    // Paint room
+    { name: 'Shape hunt',     d: 'think', icon: '🔺', text: 'Find shapes by name, then by counting their sides.', tips: [['🔺', 'A triangle has 3 straight sides.'], ['🟦', 'A square has 4 sides, all the same length.']], goal: { t: 'quiz', make: () => [...some(['circle', 'triangle', 'square', 'star', 'heart']).map(shapeNamed), ...some([3, 4, 5, 6]).map(sides)] } },
+    { name: 'What comes next?', d: 'think', icon: '🔁', text: 'The animals line up in a pattern. Pop the one that comes next.', tips: [['🔁', '🐸🐝🐸🐝 and then? 🐸 comes next.']], goal: { t: 'quiz', make: () => [pattern('AB', 3), pattern('AB', 3), pattern('ABC', 3)].flat() } },
+    { name: 'Paint mixer',    d: 'think', icon: '🎨', text: 'Pop two paints to mix a new color.', tips: [['🟠', 'Red and yellow make orange.'], ['🟢', 'Blue and yellow make green.'], ['🟣', 'Red and blue make purple.']], goal: { t: 'quiz', make: () => ['orange', 'green', 'purple', 'pink', 'light blue', 'gray'].map(mix) } },
+    { name: 'Copy the song',  d: 'think', icon: '🎵', text: 'The animals sing one by one. Pop them in the same order.', tips: [['👀', 'Watch who lights up. Then it is your turn.'], ['🎵', 'The song gets one note longer each time.']], goal: { t: 'echo', n: 4, rounds: [1, 2, 3, 4] } },
+    { name: 'Two clues',      d: 'think', icon: '🔎', text: 'Now there are two clues. The shape and the color both have to match.', tips: [['🔎', 'Looking for a red star? A blue star will not do, and a red heart will not do.']], goal: { t: 'quiz', make: () => twoClues(6, 2) } },
+    { name: 'Not that one!',  d: 'think', icon: '🙅', text: 'Read the little word NOT. Pop everything else.', tips: [['🙅', 'Not a star? Then hearts, circles and squares are all fine.']], goal: { t: 'quiz', make: () => [notShape('star', 3), notColor('red', 3), notShape('circle', 3), notColor('blue', 3)] } },
+    { name: 'Tricky patterns', d: 'think', icon: '🧶', text: 'These patterns have a twist. Say them out loud to hear it.', tips: [['🧶', '🐸🐸🐝🐸🐸🐝 and then? 🐸 again.']], goal: { t: 'quiz', make: () => [pattern('AAB', 3), pattern('ABB', 3), pattern('ABC', 3), pattern('ABBC', 2)].flat() } },
+    // Bubble planet
+    { name: 'Falling bubbles', d: 'think', flow: 'down', hearts: 5, icon: '🪐', text: 'On this planet bubbles fall down! Add and take away.', tips: [['➖', '7 − 2 means start with 7 and take 2 away: 5.'], ['❤️', 'Each oops costs a heart.']], goal: { t: 'quiz', make: () => { const s = some([[4, 3], [5, 4], [6, 2], [3, 5]]), m = some([[5, 1], [6, 2], [7, 3], [8, 4], [9, 3]]); return [0, 1, 2, 3].flatMap(i => [sum(...s[i]), minus(...m[i])]); } } },
+    { name: 'Side wind',      d: 'think', flow: 'side', hearts: 5, icon: '💨', text: 'The wind blows sideways. Count by fives up to 50.', tips: [['🖐️', 'Every hand has 5 fingers: 5, 10, 15, 20.']], goal: { t: 'quiz', make: () => countBy(5, 50, 5) } },
+    { name: 'Lights out',     d: 'think', dark: 1, hearts: 5, icon: '🔦', text: 'It is dark! Your pointer is a flashlight. Find the letters to spell the words.', touch: 'It is dark! Tap to move your flashlight, then tap a bubble in the light to pop it. Find the letters to spell the words.', tips: [['🔦', 'You can always see where the bubbles are. Shine the light to see inside.']], goal: { t: 'quiz', make: () => ['MOON', 'STAR'].flatMap(w => spell(w)) } },
+    { name: 'Perfect tens',   d: 'think', spike: .1, hearts: 5, icon: '🔟', text: 'Pop two numbers that make 10 together. You pick the first one!', tips: [['🔟', '6 and 4 make 10. So do 9 and 1.']], goal: { t: 'quiz', make: () => [1, 2, 3, 4, 5].map(tens) } },
+    { name: 'Long song',      d: 'think', hearts: 5, icon: '🎼', text: 'Five singers and a longer song. Watch closely.', tips: [['🎼', 'Say the animals out loud in order. It helps you remember.']], goal: { t: 'echo', n: 5, rounds: [2, 3, 4, 5] } },
+    { name: 'Planet party',   d: 'think', spike: .08, hearts: 5, icon: '🎉', text: 'The last party! A bit of everything you know, one question at a time.', goal: { t: 'quiz', make: () => [quizOf.sum(), quizOf.first(), quizOf.pattern(), mix(pk(['orange', 'green', 'purple'])), quizOf.dots(), quizOf.rhyme(), quizOf.minus(), quizOf.two(), quizOf.missing(), quizOf.next(), quizOf.sides(), tens()] } }
   ];
-  const GROUPS = [{ name: 'Bubble beach', from: 0, to: 8 }, { name: 'Deep sea', from: 8, to: 16 }, { name: 'Storm sky', from: 16, to: 24 }];
+  const GROUPS = [
+    { name: 'Bubble beach', from: 0, to: 8, scene: 'beach' }, { name: 'Deep sea', from: 8, to: 16, scene: 'sea' }, { name: 'Storm sky', from: 16, to: 24, scene: 'skyline' },
+    { name: 'Number reef', from: 24, to: 32, scene: 'sea' }, { name: 'Word pond', from: 32, to: 39, scene: 'pond' }, { name: 'Paint room', from: 39, to: 46, scene: 'playroom' }, { name: 'Bubble planet', from: 46, to: 52, scene: 'planet' }
+  ];
+  const groupOf = i => GROUPS.find(gr => i >= gr.from && i < gr.to) || GROUPS[0];
+  /* ---------- questions for the thinking levels ----------
+     A step is one question: ask() is the text on top, ok(c) says if what is in a bubble is right,
+     good() makes a right bubble, pool() makes any bubble, help(c) explains a wrong pop,
+     need is how many to pop. Contents look like { set, v }: only the same set can match. */
+  let rnd = Math.random; // the daily swaps this for the day's own numbers
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const pk = a => a[Math.floor(rnd() * a.length)];
+  const some = list => { const a = [...list]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const GAP = '<span class="gap">?</span>';
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', CLEAR = 'abdeghmnqrt'; // small letters that do not look like another big letter
+  const num = v => ({ set: 'num', v, txt: String(v), letter: true });
+  const let1 = v => ({ set: 'let', v, txt: v, letter: true });
+  const low = v => ({ set: 'low', v, txt: v, letter: true });
+  const pic = v => ({ set: 'pic', v, txt: PICS[v], letter: false });
+  const emo = v => ({ set: 'emo', v, txt: v, letter: false });
+  const PICS = {
+    CAT: '🐱', DOG: '🐶', PIG: '🐷', COW: '🐮', FOX: '🦊', BEE: '🐝', SUN: '☀️', HAT: '🎩', BAT: '🦇', RAT: '🐀', FROG: '🐸', TREE: '🌳', KEY: '🔑', GOAT: '🐐', BOAT: '⛵', COAT: '🧥',
+    BOX: '📦', SOCKS: '🧦', CAR: '🚗', STAR: '⭐', GUITAR: '🎸', SNAKE: '🐍', CAKE: '🎂', MOON: '🌙', SPOON: '🥄', BALLOON: '🎈', MOUSE: '🐭', HOUSE: '🏠', BEAR: '🐻', CHAIR: '🪑', PEAR: '🍐',
+    TRAIN: '🚂', PLANE: '✈️', RAIN: '🌧️', DUCK: '🦆', FISH: '🐟', LION: '🦁', PIZZA: '🍕', BUS: '🚌', BED: '🛏️', TIGER: '🐯', MONKEY: '🐵', DRUM: '🥁', DOOR: '🚪', FLOWER: '🌼', LEMON: '🍋'
+  };
+  // Each row rhymes, and no two rows rhyme with each other.
+  const RHYMES = [['CAT', 'HAT', 'BAT', 'RAT'], ['DOG', 'FROG'], ['BEE', 'TREE', 'KEY'], ['GOAT', 'BOAT', 'COAT'], ['FOX', 'BOX', 'SOCKS'], ['CAR', 'STAR', 'GUITAR'], ['SNAKE', 'CAKE'], ['MOON', 'SPOON', 'BALLOON'], ['MOUSE', 'HOUSE'], ['BEAR', 'CHAIR', 'PEAR'], ['TRAIN', 'PLANE', 'RAIN']];
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const dotsText = (a, b = 0) => `<span class="dots">${'●'.repeat(a)}${'○'.repeat(b)}</span>`;
+
+  function countBy(from, to, by){
+    const all = []; for(let v = from; by > 0 ? v <= to : v >= to; v += by) all.push(v);
+    const top = Math.max(from, to), n = Math.abs(by);
+    return all.map((v, i) => ({ set: 'num', need: 1, ok: c => c.set === 'num' && c.v === v, good: () => num(v),
+      pool: () => num(Math.random() < .6 ? KG.pick(all) : KG.randInt(1, top)),
+      ask: () => i ? `${i > 3 ? '… ' : ''}${all.slice(Math.max(0, i - 3), i).join(' &nbsp;')} &nbsp;${GAP}` : `Start with <b>${v}</b>`,
+      help: () => !i ? `Start with ${v}.` : by === 1 ? `After ${all[i - 1]} comes ${v}.` : by < 0 ? `One less than ${all[i - 1]} is ${v}.` : `${all[i - 1]} and ${n} more makes ${v}.` }));
+  }
+  function abc(letters){
+    return [...letters].map((v, i) => ({ set: 'let', need: 1, ok: c => c.set === 'let' && c.v === v, good: () => let1(v),
+      pool: () => let1(Math.random() < .6 ? KG.pick([...letters]) : KG.pick([...ABC])),
+      ask: () => i ? `${i > 3 ? '… ' : ''}${[...letters].slice(Math.max(0, i - 3), i).join(' &nbsp;')} &nbsp;${GAP}` : `Start with <b>${v}</b>`,
+      help: () => i ? `After ${letters[i - 1]} comes ${v}.` : `Start with ${v}.` }));
+  }
+  const fishWord = n => `${n} fish`;
+  function dots(n, top){
+    return { set: 'dots', need: 1, ok: c => c.set === 'dots' && c.v === n, good: () => ({ set: 'dots', v: n, ink: KG.randInt(0, 5) }), pool: () => ({ set: 'dots', v: KG.randInt(1, top), ink: KG.randInt(0, 5) }),
+      ask: () => `Find <b>${n}</b> fish`, help: c => `That bubble has ${fishWord(c.v)}. Look for ${n}.` };
+  }
+  function cmp(n, big, need){
+    return { set: 'num', need, many: 1, ok: c => c.set === 'num' && (big ? c.v > n : c.v < n), good: () => num(big ? KG.randInt(n + 1, 10) : KG.randInt(1, n - 1)), pool: () => num(KG.randInt(1, 10)),
+      ask: () => `Pop numbers <b>${big ? 'bigger' : 'smaller'}</b> than <b>${n}</b>`, help: c => c.v === n ? `${n} is the same as ${n}. Look for ${big ? 'bigger' : 'smaller'} ones.` : `${c.v} is not ${big ? 'bigger' : 'smaller'} than ${n}.` };
+  }
+  function parity(odd, need){
+    return { set: 'num', need, many: 1, ok: c => c.set === 'num' && c.v % 2 === odd, good: () => num(KG.randInt(1, 5) * 2 - odd), pool: () => num(KG.randInt(1, 10)),
+      ask: () => `Pop <b>${odd ? 'odd' : 'even'}</b> numbers`, help: c => c.v % 2 ? `${c.v} is odd. When you make pairs, one is left over.` : `${c.v} is even. It makes pairs with none left over.` };
+  }
+  const answer = (v, ask, help) => ({ set: 'num', need: 1, ok: c => c.set === 'num' && c.v === v, good: () => num(v), pool: () => num(Math.max(1, v + KG.randInt(-4, 4))), ask: () => ask, help: () => help });
+  const sum = (a, b) => answer(a + b, `${a} + ${b} = ${GAP}`, `Count them all: ${dotsText(a)} + ${dotsText(b)}`);
+  const minus = (a, b) => answer(a - b, `${a} − ${b} = ${GAP}`, `Start with ${a}, take away ${b}: ${dotsText(a - b, b)} How many ● are left?`);
+  const fillTo = (n, a, flip) => answer(n - a, flip ? `${GAP} + ${a} = ${n}` : `${a} + ${GAP} = ${n}`, `${dotsText(a, n - a)} Count the empty ones.`);
+  const nextNum = (from, by) => answer(from + by * 3, `${from} &nbsp;${from + by} &nbsp;${from + by * 2} &nbsp;${GAP}`, `It goes up by ${by} each time.`);
+  function tens(){
+    const st = { set: 'num', need: 2, slots: 1, first: 0, ok: c => c.set === 'num' && (st.first ? c.v === 10 - st.first : c.v < 10), good: () => num(st.first ? 10 - st.first : KG.randInt(1, 9)), pool: () => num(KG.randInt(1, 9)),
+      hit: c => { if(!st.first) st.first = c.v; else st.second = c.v; },
+      ask: () => `${st.first ? `<b>${st.first}</b>` : GAP} + ${st.second ? `<b>${st.second}</b>` : GAP} = 10`, help: c => `${st.first} + ${c.v} makes ${st.first + c.v}, not 10.` };
+    return st;
+  }
+  function caseMatch(L){
+    const v = L.toLowerCase();
+    return { set: 'low', need: 1, ok: c => c.set === 'low' && c.v === v, good: () => low(v), pool: () => low(KG.pick([...CLEAR])), ask: () => `Find the small letter for <b>${L}</b>`, help: c => `That is small ${c.v}. Big ${L} goes with small ${v}.` };
+  }
+  // Letters for a word. hide: the letters still to come are not shown.
+  function spell(w, hide){
+    return [...w].map((v, i) => ({ set: 'let', need: 1, ok: c => c.set === 'let' && c.v === v, good: () => let1(v), pool: () => let1(Math.random() < .5 ? KG.pick([...w]) : KG.pick([...ABC])),
+      ask: () => `${PICS[w]} ${[...w].map((c, k) => k < i ? `<b>${c}</b>` : k === i ? (hide ? GAP : `<span class="gap">${c}</span>`) : hide ? '<u>_</u>' : `<u>${c}</u>`).join(' ')}`,
+      help: () => `The next letter is ${v}.`, word: i === w.length - 1 ? w : '' }));
+  }
+  function startsWith(L){
+    const all = Object.keys(PICS).filter(w => w.length < 7 && w !== 'CHAIR'); // CHAIR has a ch sound
+    return { set: 'pic', need: 1, ok: c => c.set === 'pic' && c.v[0] === L, good: () => pic(KG.pick(all.filter(w => w[0] === L))), pool: () => pic(KG.pick(all)), ask: () => `What starts with <b>${L}</b>?`, help: c => `${c.v} starts with ${c.v[0]}. Look for ${L}.` };
+  }
+  function missing(w){
+    const i = ri(0, w.length - 1), v = w[i];
+    return { set: 'let', need: 1, ok: c => c.set === 'let' && c.v === v, good: () => let1(v), pool: () => let1(KG.pick([...(Math.random() < .5 ? 'AEIOU' : ABC)])), ask: () => `${PICS[w]} ${[...w].map((c, k) => k === i ? GAP : c).join(' ')}`, help: () => `The word is ${w}. Look for ${v}.`, word: w };
+  }
+  function rhyme(row){
+    const lead = pk(row), rest = row.filter(w => w !== lead), others = RHYMES.filter(r => r !== row).flat();
+    return { set: 'pic', need: 1, ok: c => c.set === 'pic' && rest.includes(c.v), good: () => pic(KG.pick(rest)), pool: () => pic(KG.pick(others)), ask: () => `What rhymes with ${PICS[lead]} <b>${lead}</b>?`, help: c => c.v === lead ? 'Find a different word that rhymes.' : `${c.v} does not rhyme with ${lead}. Listen to the end.` };
+  }
+  /* shapes: one path in a -1 to 1 box, used on the canvas and in the text */
+  const poly = (n, turn = 0, r2 = 0) => 'M' + Array.from({ length: r2 ? n * 2 : n }, (_, i) => { const a = -Math.PI / 2 + turn + i * TAU / (r2 ? n * 2 : n), r = r2 && i % 2 ? r2 : 1; return (Math.cos(a) * r).toFixed(3) + ' ' + (Math.sin(a) * r).toFixed(3); }).join('L') + 'Z';
+  const SHAPES = { circle: 'M-.9 0A.9 .9 0 1 1 .9 0A.9 .9 0 1 1 -.9 0Z', triangle: 'M0 -.92L1 .8L-1 .8Z', square: 'M-.82 -.82H.82V.82H-.82Z', star: poly(5, 0, .45), heart: 'M0 .92C-1.5 -.1 -.9 -1 -.42 -.88C-.15 -.82 0 -.6 0 -.45C0 -.6 .15 -.82 .42 -.88C.9 -1 1.5 -.1 0 .92Z', pentagon: poly(5), hexagon: poly(6) };
+  const SIDES = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+  const INK = { red: '#f0383b', blue: '#1c6cf0', yellow: '#ffc800', green: '#1fa34a' };
+  const PATHS = {}; Object.keys(SHAPES).forEach(k => { PATHS[k] = new Path2D(SHAPES[k]); });
+  const shape = (v, col) => ({ set: 'shape', v, col });
+  const anyInk = () => KG.pick(Object.keys(INK));
+  const shapeIcon = (v, col) => `<svg viewBox="-1.1 -1.1 2.2 2.2"><path d="${SHAPES[v]}" fill="${INK[col]}"/></svg>`;
+  const SIMPLE = ['circle', 'triangle', 'square', 'star', 'heart'];
+  const shapeNamed = v => ({ set: 'shape', need: 1, ok: c => c.set === 'shape' && c.v === v, good: () => shape(v, anyInk()), pool: () => shape(KG.pick(SIMPLE), anyInk()), ask: () => `Pop a <b>${v}</b>`, help: c => `That is a ${c.v}. Look for a ${v}.` });
+  function sides(n){
+    const v = Object.keys(SIDES).find(k => SIDES[k] === n);
+    return { set: 'shape', need: 1, ok: c => c.set === 'shape' && SIDES[c.v] === n, good: () => shape(v, anyInk()), pool: () => shape(KG.pick(['circle', ...Object.keys(SIDES)]), anyInk()), ask: () => `Pop the shape with <b>${n}</b> sides`,
+      help: c => SIDES[c.v] ? `A ${c.v} has ${SIDES[c.v]} sides. Look for ${n}.` : c.v === 'circle' ? 'A circle is round. It has no straight sides.' : `Count the sides. Look for ${n}.` };
+  }
+  function twoClues(n, need){
+    const pairs = some(['star', 'heart', 'circle', 'square'].flatMap(s => Object.keys(INK).map(col => [s, col]))).slice(0, n);
+    return pairs.map(([s, col]) => twoClue(s, col, need));
+  }
+  const twoClue = (s, col, need) => ({ set: 'shape', need, ok: c => c.set === 'shape' && c.v === s && c.col === col, good: () => shape(s, col),
+    // Most of the others match one clue, so both really matter.
+    pool: () => { const r = Math.random(), list = ['star', 'heart', 'circle', 'square']; return r < .4 ? shape(s, anyInk()) : r < .8 ? shape(KG.pick(list), col) : shape(KG.pick(list), anyInk()); },
+    ask: () => `Pop a <b>${col} ${s}</b> ${shapeIcon(s, col)}`, help: c => `That is a ${c.col} ${c.v}. Look for a ${col} ${s}.` });
+  const notShape = (s, need) => ({ set: 'shape', need, many: 1, ok: c => c.set === 'shape' && c.v !== s, good: () => shape(KG.pick(SIMPLE.filter(x => x !== s)), anyInk()), pool: () => shape(Math.random() < .55 ? s : KG.pick(SIMPLE), anyInk()),
+    ask: () => `Pop what is <b>not</b> a ${s}`, help: () => `That one is a ${s}. Leave those.` });
+  const notColor = (col, need) => ({ set: 'shape', need, many: 1, ok: c => c.set === 'shape' && c.col !== col, good: () => shape(KG.pick(SIMPLE), KG.pick(Object.keys(INK).filter(x => x !== col))), pool: () => shape(KG.pick(SIMPLE), Math.random() < .55 ? col : anyInk()),
+    ask: () => `Pop what is <b>not</b> ${col} <span class="sw" style="background:${INK[col]}"></span>`, help: () => `That one is ${col}. Leave those.` });
+  /* paint: two colors make a third */
+  const PAINT = { red: '#f0383b', yellow: '#ffd21f', blue: '#1c6cf0', white: '#ffffff', black: '#2b2b33' };
+  const MIX = { orange: ['red', 'yellow', '#ff8a1f'], green: ['blue', 'yellow', '#2fae4e'], purple: ['red', 'blue', '#8a45d6'], pink: ['red', 'white', '#ff9fc0'], 'light blue': ['blue', 'white', '#8fc4ff'], gray: ['black', 'white', '#9a9aa5'] };
+  const sw = col => `<span class="sw" style="background:${col}"></span>`;
+  function mix(name){
+    const [a, b, out] = MIX[name], st = { set: 'paint', need: 2, slots: 1, left: [a, b], used: [], out, ok: c => c.set === 'paint' && st.left.includes(c.v), good: () => ({ set: 'paint', v: KG.pick(st.left.length ? st.left : [a, b]) }), pool: () => ({ set: 'paint', v: KG.pick(Object.keys(PAINT)) }),
+      hit: c => { st.left = st.left.filter(x => x !== c.v); st.used.push(c.v); },
+      ask: () => `Make <b>${name}</b> ${sw(out)} = ${[0, 1].map(k => st.used[k] ? sw(PAINT[st.used[k]]) : GAP).join(' + ')}`,
+      help: c => st.used.includes(c.v) ? `You already have ${c.v}. Now add ${st.left[0]}.` : `${cap(a)} and ${b} make ${name}.` };
+    return st;
+  }
+  /* patterns */
+  const BAND = ['🐸', '🐝', '🐙', '🦀', '🐢', '🐳', '🦊', '🐷'];
+  function pattern(form, n){
+    const cast = some(BAND), kinds = [...new Set(form)], unit = [...form].map(ch => cast[kinds.indexOf(ch)]), mates = cast.slice(0, kinds.length + 2);
+    return Array.from({ length: n }, (_, k) => { const v = unit[k % unit.length];
+      return { set: 'emo', need: 1, ok: c => c.set === 'emo' && c.v === v, good: () => emo(v), pool: () => emo(KG.pick(mates)), ask: () => `${unit.join('').repeat(2)}${Array.from({ length: k }, (_, j) => unit[j % unit.length]).join('')} ${GAP}`, help: () => `This part repeats: ${unit.join('')}` }; });
+  }
+  // One question of each kind, for the last level and the daily.
+  const quizOf = {
+    sum: () => sum(ri(2, 5), ri(1, 5)), minus: () => { const a = ri(5, 9); return minus(a, ri(1, 4)); }, dots: () => dots(ri(3, 6), 6), first: () => startsWith(pk('BCDFMPST')),
+    rhyme: () => rhyme(pk(RHYMES)), missing: () => missing(pk(['CAT', 'DOG', 'PIG', 'BUS', 'SUN', 'BED', 'FOX', 'HAT', 'BEE', 'COW', 'DUCK', 'FISH', 'FROG'])), sides: () => sides(ri(3, 6)),
+    pattern: () => pattern(pk(['AAB', 'ABB', 'ABC']), 3)[ri(0, 2)], two: () => twoClues(1, 1)[0], next: () => { const by = pk([2, 5, 10]); return nextNum(by * ri(1, 3), by); },
+    small: () => caseMatch(pk('ABDEGHMNQRT')), five: () => { const n = pk([5, 6, 8, 10]); return fillTo(n, ri(1, n - 1), rnd() < .5); }, mix: () => mix(pk(Object.keys(MIX))), tens: () => tens()
+  };
+  const DAILY = { name: 'Daily ten', d: 'think', daily: 1, icon: '📅', goal: { t: 'quiz', make: () => some(Object.keys(quizOf)).slice(0, 10).map(k => quizOf[k]()) } };
   const lerp = (a, b, t) => a + (b - a) * t;
   stage.tabIndex = -1;
 
@@ -99,6 +311,9 @@
   let elapsed = 0, score = 0, popped = 0, combo = 0, lastPop = -9, spawnT = 0, lastSec = ROUND;
   let got = 0, escaped = 0, wi = 0, ci = 0, freezeT = 0, shakeT = 0;
   let bubbles = [], fx = [], drops = [];
+  // Thinking levels: the questions, which one we are on, and how it is going.
+  let steps = [], si = 0, stepGot = 0, stepMiss = 0, stepT = 0, graceT = 0, misses = 0, streak = 0, doneT = 0, helpT = 0, echo = null;
+  let lamp = { x: 0, y: 0 }, lost = { li: -1, n: 0 };
   const bg = Array.from({ length: 22 }, () => ({ xf: Math.random(), yf: Math.random(), r: KG.rand(3, 9), sp: KG.rand(.015, .04), ph: Math.random() * TAU }));
 
   KG.mount({ title: 'Bubble Popper', game: 'bubble-popper', onPause: () => pause(),
@@ -119,7 +334,9 @@
   /* ---------- level helpers ---------- */
   const G = () => mode === 'level' ? LV.goal : null;
   const roundTime = () => mode === 'level' ? (LV.time || 0) : ROUND;
-  const D = () => DIFF[mode === 'level' ? LV.d : diff];
+  const D = () => mode === 'level' && LV.d === 'think' ? THINK : DIFF[mode === 'level' ? LV.d : diff];
+  const thinking = () => mode === 'level' && (LV.goal.t === 'quiz' || LV.goal.t === 'echo');
+  const flow = () => (mode === 'level' && LV.flow) || 'up';
   const goldChance = () => mode !== 'level' ? D().gold : LV.gold !== undefined ? LV.gold : (G().t === 'score' ? D().gold : 0);
   const word = () => G().words[wi] || '';
   const needChar = () => word()[ci] || '';
@@ -133,9 +350,12 @@
     if(R.color) return b.hue === COLORS[R.color][0];
     return false;
   }
+  const starScore = n => Math.ceil(LV.goal.n * [0, 1, 1.35, 1.7][n]);
   function askHTML(){
     const q = G(); if(!q) return '';
-    if(q.t === 'score') return `🎯 Score <b>${q.n}</b> points`;
+    if(q.t === 'quiz') return steps[si] ? steps[si].ask() + (steps[si].need > 1 && !steps[si].slots ? ` <u>${stepGot}/${steps[si].need}</u>` : '') : '🎉 You did it!';
+    if(q.t === 'echo') return !echo || echo.phase === 'done' ? '🎉 What a song!' : echo.phase === 'play' ? `👆 Your turn! <u>${echo.k}/${echo.len}</u>` : '👀 Watch and listen';
+    if(q.t === 'score') return score < q.n ? `🎯 Score <b>${q.n}</b> points` : score < starScore(3) ? `✅ Goal! Next star at <b>${starScore(score < starScore(2) ? 2 : 3)}</b>` : '🏆 3 stars! Keep popping';
     if(q.t === 'escape') return `Pop ${q.n} &nbsp;${'❤️'.repeat(Math.max(0, q.lives - escaped))}${'🤍'.repeat(Math.min(q.lives, escaped))}`;
     if(q.t === 'spell'){ const w = word(); return `✏️ Spell ${[...w].map((c, k) => k < ci ? `<b>${c}</b>` : k === ci ? c : `<u>${c}</u>`).join(' ')}`; }
     const R = q.rule;
@@ -146,14 +366,23 @@
   }
   function goalText(){
     const q = G(); if(!q) return '–';
+    if(q.t === 'quiz') return `${got}/${steps.reduce((t, s) => t + s.need, 0)}`;
+    if(q.t === 'echo') return `${got}/${q.rounds.length}`;
     if(q.t === 'score') return q.n;
     if(q.t === 'spell') return `${wi}/${q.words.length}`;
     return `${got}/${q.n}`;
   }
+  // The chips in the bar mean something else in thinking levels.
+  function chip(id, label){ const el = document.getElementById('kg-' + id); if(el && el.nextElementSibling) el.nextElementSibling.textContent = label; }
+  function setChips(){
+    const th = thinking();
+    chip('score', th ? 'Streak' : 'Score'); chip('time', !th ? 'Time' : LV.hearts ? 'Hearts' : 'Oops');
+    if(th){ KG.stat('score', streak); KG.stat('time', LV.hearts ? Math.max(0, LV.hearts - misses) : misses); }
+  }
   function refreshGoal(bump){
     KG.stat('goal', goalText());
     if(mode !== 'level'){ askEl.hidden = true; return; }
-    askEl.hidden = false; askEl.innerHTML = askHTML();
+    askEl.hidden = false; askEl.classList.toggle('big', thinking()); askEl.innerHTML = askHTML();
     if(bump){ askEl.classList.remove('pop'); void askEl.offsetWidth; askEl.classList.add('pop'); }
   }
 
@@ -163,17 +392,21 @@
     const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
     lastT = t;
     if(state === 'play') update(dt);
-    draw();
+    if(state === 'reef') drawReef(dt); else draw();
   }
   function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
   function stopLoop(){ cancelAnimationFrame(raf); raf = 0; }
 
   function progress(){
     const T = roundTime();
+    if(thinking()) return steps.length ? si / steps.length : 0;
     if(T) return Math.min(1, elapsed / T);
     return Math.min(1, got / G().n);
   }
-  const bx = b => b.xf * W + Math.sin(b.t * b.wf + b.ph) * b.wob;
+  const sway = b => Math.sin(b.t * b.wf + b.ph) * b.wob;
+  const bx = b => b.xf * W + (b.dir === 'side' ? 0 : sway(b));
+  const by = b => b.yf * H + (b.dir === 'side' ? sway(b) : 0);
+  const gone = b => b.dir === 'down' ? b.yf * H > H + b.r + 10 : b.dir === 'side' ? b.xf * W > W + b.r + 10 : b.yf * H <= -b.r - 10;
 
   function update(dt){
     elapsed += dt;
@@ -186,16 +419,21 @@
         if(sec === 10) KG.toast('10 seconds left!');
       }
       if(left <= 0){ if(mode === 'level') levelEnd(G().t === 'score' && score >= G().n); else endRound(); return; }
-    } else {
+    } else if(!thinking()){
       const sec = Math.floor(elapsed); if(sec !== lastSec){ lastSec = sec; KG.stat('time', sec); }
     }
     freezeT = Math.max(0, freezeT - dt); shakeT = Math.max(0, shakeT - dt);
     const slow = freezeT > 0 ? .12 : 1;
     spawnT -= dt * slow;
-    if(spawnT <= 0 && bubbles.length < 16){ spawn(); spawnT = lerp(D().every[0], D().every[1], progress()) * (mode === 'level' && LV.every ? LV.every : 1) * KG.rand(.75, 1.25); }
-    for(const b of bubbles){ b.t += dt; b.yf -= b.rise * dt * slow; if(b.hit) b.hit = Math.max(0, b.hit - dt); }
+    if(thinking() && updateThink(dt)) return;
+    if(spawnT <= 0 && !echo && !doneT && bubbles.length < (thinking() ? (W < 560 ? 8 : 11) : 16)){ spawn(); spawnT = lerp(D().every[0], D().every[1], progress()) * (mode === 'level' && LV.every ? LV.every : 1) * KG.rand(.75, 1.25); }
+    for(const b of bubbles){
+      b.t += dt;
+      if(b.dir === 'side') b.xf += b.rise * dt * slow; else b.yf += (b.dir === 'down' ? 1 : -1) * b.rise * dt * slow;
+      if(b.hit) b.hit = Math.max(0, b.hit - dt);
+    }
     // Bubbles that reach the top float away. Only "Hold on" levels count them.
-    const away = bubbles.filter(b => !b.dead && b.yf * H <= -b.r - 10);
+    const away = bubbles.filter(b => !b.dead && gone(b));
     if(away.length && mode === 'level' && G().t === 'escape'){
       const lost = away.filter(b => b.kind !== 'spike').length;
       if(lost){
@@ -203,7 +441,7 @@
         if(escaped >= G().lives){ levelEnd(false); return; }
       }
     }
-    bubbles = bubbles.filter(b => !b.dead && b.yf * H > -b.r - 10);
+    bubbles = bubbles.filter(b => !b.dead && !gone(b));
     for(const f of fx) f.t += dt;
     fx = fx.filter(f => f.t < f.dur);
     for(const d of drops){ d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 520 * K * dt; d.life -= dt; }
@@ -213,6 +451,7 @@
 
   function pickKind(){
     if(mode !== 'level') return Math.random() < D().gold ? 'gold' : 'normal';
+    if(thinking() && !answerNear()) return 'normal'; // an answer has to come first
     let r = Math.random();
     for(const k of ['spike', 'ice', 'bomb', 'split', 'tough']){
       const p = LV[k] || 0;
@@ -246,19 +485,28 @@
     if(kind === 'split') r *= 1.25;
     if(at) r = Math.max(KG.isTouch ? 24 : 18, at.r);
     const wob = KG.rand(Dd.wob[0], Dd.wob[1]) * K;
-    const minX = r + wob + 6, maxX = W - r - wob - 6;
+    const minX = r + wob + 6, maxX = W - r - wob - 6, dir = flow();
     let x = at ? Math.max(minX, Math.min(maxX, at.x)) : W / 2;
-    if(!at && maxX > minX){
+    let sy = 0;
+    if(!at && dir === 'side'){
+      let tries = 0; const top = Math.min(H * .3, 84) + r + wob, low = H - r - wob - 14;
+      do { sy = KG.rand(top, Math.max(top, low)); x = startYf !== undefined ? KG.rand(r, W * .6) : -r - 4; tries++; }
+      while(tries < 14 && bubbles.some(o => Math.hypot(bx(o) - x, by(o) - sy) < o.r + r + 10));
+    } else if(!at && startYf !== undefined && maxX > minX){
       let tries = 0;
       do { x = KG.rand(minX, maxX); tries++; }
-      while(tries < 8 && bubbles.some(o => o.yf * H > H - o.r * 3 && Math.abs(o.xf * W - x) < o.r + r + 8));
+      while(tries < 20 && bubbles.some(o => Math.hypot(bx(o) - x, by(o) - startYf * H) < o.r + r + 8));
+    } else if(!at && maxX > minX){
+      let tries = 0; const y0 = dir === 'down' ? -r : H + r;
+      do { x = KG.rand(minX, maxX); tries++; }
+      while(tries < (thinking() ? 24 : 8) && bubbles.some(o => Math.abs(by(o) - y0) < (o.r + r) * 1.25 && Math.abs(o.xf * W - x) < o.r + r + 8));
     }
     const hasContent = kind === 'normal' || kind === 'tough' || kind === 'split';
-    const c = hasContent ? content() : { letter: false, txt: kind === 'gold' ? '⭐' : KINDS[kind].emoji };
+    const c = hasContent ? (thinking() ? quizContent() : content()) : { letter: false, txt: kind === 'gold' ? '⭐' : KINDS[kind].emoji };
     const b = {
-      xf: x / W, yf: at ? at.y / H : startYf !== undefined ? startYf : 1 + (r + 4) / H, r, wob, wf: KG.rand(1.2, 2.2), ph: Math.random() * TAU,
-      rise: lerp(Dd.rise[0], Dd.rise[1], p) * KG.rand(.85, 1.15) * (kind === 'gold' ? 1.1 : kind === 'split' ? .85 : 1) * (at ? 1.15 : 1),
-      hue: kind === 'ice' ? 190 : kind === 'bomb' ? 8 : hueFor(), kind, gold: kind === 'gold', content: hasContent, letter: c.letter, txt: c.txt,
+      xf: x / W, yf: at ? at.y / H : dir === 'side' ? sy / H : startYf !== undefined ? startYf : dir === 'down' ? -(r + 4) / H : 1 + (r + 4) / H, r, wob, dir, c, wf: KG.rand(1.2, 2.2), ph: Math.random() * TAU,
+      rise: lerp(Dd.rise[0], Dd.rise[1], p) * (thinking() ? KG.rand(.95, 1.05) : KG.rand(.85, 1.15)) * (kind === 'gold' ? 1.1 : kind === 'split' ? .85 : 1) * (at ? 1.15 : 1),
+      hue: kind === 'ice' ? 190 : kind === 'bomb' ? 8 : c.set === 'shape' || c.set === 'paint' ? 205 : hueFor(), kind, gold: kind === 'gold', content: hasContent, letter: c.letter, txt: c.txt,
       hp: kind === 'tough' ? 2 : 1, hit: 0, t: 0
     };
     if(at){ b.xf = x / W; b.ph = at.ph; b.wob = wob * .6; }
@@ -267,15 +515,23 @@
   }
 
   /* ---------- popping ---------- */
+  stage.addEventListener('pointermove', e => { if(state !== 'play' || !LV || !LV.dark) return; const rc = stage.getBoundingClientRect(); lamp = { x: e.clientX - rc.left, y: e.clientY - rc.top }; });
   stage.addEventListener('pointerdown', e => {
-    if(state !== 'play' || e.target.closest('.kg-overlay')) return;
+    if(e.target.closest('.kg-overlay, .reefbar')) return;
     const rc = stage.getBoundingClientRect();
     const px = e.clientX - rc.left, py = e.clientY - rc.top;
+    if(state === 'reef'){ reefTap(px, py); return; }
+    if(state !== 'play') return;
+    if(mode === 'level' && LV.dark){
+      // A finger has no hover: the first tap moves the light, the next one pops.
+      const far = Math.hypot(px - lamp.x, py - lamp.y) > lampR() * .8; lamp = { x: px, y: py };
+      if(far && e.pointerType !== 'mouse') return;
+    }
     const slop = e.pointerType === 'mouse' ? 4 : 12;
     let best = null, bd = Infinity;
     for(const b of bubbles){
       if(b.dead) continue;
-      const d = Math.hypot(px - bx(b), py - b.yf * H);
+      const d = Math.hypot(px - bx(b), py - by(b));
       if(d < b.r + slop && d / b.r < bd){ bd = d / b.r; best = b; }
     }
     if(best) pop(best);
@@ -294,7 +550,8 @@
 
   function pop(b, chained){
     if(state !== 'play' || b.dead) return;
-    const x = bx(b), y = b.yf * H;
+    const x = bx(b), y = by(b);
+    if(thinking()){ thinkPop(b, x, y); return; }
     if(b.kind === 'tough' && b.hp > 1 && !chained){
       b.hp--; b.hit = .25; KG.tone(330, .08, 'square', .12);
       fx.push({ kind: 'ring', x, y, r: b.r, t: 0, dur: .25, col: `hsl(${b.hue},70%,50%)` });
@@ -341,7 +598,7 @@
     if(b.kind === 'bomb'){
       KG.tone(120, .3, 'sawtooth', .18, 0, 60); shakeT = .25;
       fx.push({ kind: 'boom', x, y, r: b.r * 3.2, t: 0, dur: .4 });
-      bubbles.filter(o => !o.dead && o !== b && o.kind !== 'spike' && Math.hypot(bx(o) - x, o.yf * H - y) < b.r * 3.2).forEach(o => pop(o, true));
+      bubbles.filter(o => !o.dead && o !== b && o.kind !== 'spike' && Math.hypot(bx(o) - x, by(o) - y) < b.r * 3.2).forEach(o => pop(o, true));
     }
 
     // Goals
@@ -355,16 +612,21 @@
         if(wi >= q.words.length){ refreshGoal(true); levelEnd(true); return; }
       }
       refreshGoal(true);
-    } else refreshGoal();
+    } else {
+      const was = score - pts;
+      if(was < q.n && score >= q.n) KG.sfx('win');
+      refreshGoal(was < q.n && score >= q.n);
+    }
   }
 
   /* ---------- drawing ---------- */
   function drawBubble(b){
-    const x = bx(b), y = b.yf * H, r = b.r;
+    const x = bx(b), y = by(b), r = b.r;
     const sq = 1 + Math.sin(b.t * 2.4 + b.ph) * .035;
     const strong = mode === 'level' && G().rule && G().rule.color;
     g.save(); g.translate(x, y); g.scale(sq, 2 - sq);
     if(b.hit) g.scale(1 + b.hit * .4, 1 + b.hit * .4);
+    if(b.grow && b.t < .3){ const k = .4 + b.t * 2; g.scale(k, k); }
     if(b.kind === 'spike'){
       g.fillStyle = KG.col('#5b6470', '#8a91b8');
       g.beginPath();
@@ -381,6 +643,9 @@
       gr.addColorStop(0, 'rgba(240,242,245,.95)'); gr.addColorStop(1, 'rgba(120,128,140,.95)');
     } else if(strong){
       gr.addColorStop(0, `hsla(${b.hue},90%,92%,.7)`); gr.addColorStop(.6, `hsla(${b.hue},85%,66%,.62)`); gr.addColorStop(1, `hsla(${b.hue},85%,48%,.9)`);
+    } else if(thinking() || KG.dark() || place !== 'sea'){
+      // Milky bubbles, so what is inside stays easy to read on any background.
+      gr.addColorStop(0, `hsla(${b.hue},90%,98%,.94)`); gr.addColorStop(.68, `hsla(${b.hue},85%,92%,.86)`); gr.addColorStop(1, `hsla(${b.hue},80%,68%,.86)`);
     } else {
       gr.addColorStop(0, `hsla(${b.hue},90%,97%,.35)`); gr.addColorStop(.65, `hsla(${b.hue},85%,82%,.28)`); gr.addColorStop(1, `hsla(${b.hue},80%,62%,.62)`);
     }
@@ -394,13 +659,11 @@
       g.beginPath(); g.moveTo(r * .2, -r * .9); g.lineTo(r * .05, -r * .55); g.lineTo(r * .3, -r * .35); g.lineTo(r * .1, -r * .1); g.stroke();
     }
     // what's inside
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    if(b.letter){ g.font = `800 ${r * .95}px ${FONT}`; g.fillStyle = strong ? '#fff' : `hsl(${b.hue},60%,38%)`; g.fillText(b.txt, 0, r * .06); }
-    else { g.globalAlpha = .95; g.fillStyle = '#000'; g.font = `${r * .9}px ${EF}`; g.fillText(b.txt, 0, r * .06); g.globalAlpha = 1; }
+    drawInside(b.c, r, strong ? '#fff' : `hsl(${b.hue},60%,34%)`);
     // shine
     g.fillStyle = 'rgba(255,255,255,.8)';
-    g.beginPath(); g.ellipse(-r * .4, -r * .42, r * .22, r * .11, -.75, 0, TAU); g.fill();
-    g.beginPath(); g.arc(-r * .1, -r * .64, r * .05, 0, TAU); g.fill();
+    if(b.c.set){ g.beginPath(); g.ellipse(-r * .6, -r * .62, r * .17, r * .07, -.78, 0, TAU); g.fill(); } // out of the way of what is inside
+    else { g.beginPath(); g.ellipse(-r * .4, -r * .42, r * .22, r * .11, -.75, 0, TAU); g.fill(); g.beginPath(); g.arc(-r * .1, -r * .64, r * .05, 0, TAU); g.fill(); }
     g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = r * .05; g.lineCap = 'round';
     g.beginPath(); g.arc(0, 0, r * .8, .25, 1.15); g.stroke();
     if(b.gold){
@@ -414,20 +677,26 @@
     g.beginPath(); g.moveTo(x, y - s * 2); g.quadraticCurveTo(x, y, x + s * 2, y); g.quadraticCurveTo(x, y, x, y + s * 2);
     g.quadraticCurveTo(x, y, x - s * 2, y); g.quadraticCurveTo(x, y, x, y - s * 2); g.fill();
   }
-  // Little fish that swim past behind the bubbles.
-  const SWIM = [['🐠', .2, 26, 34], ['🐟', .42, -18, 28], ['🐡', .63, 14, 34], ['🐠', .8, -24, 26], ['🐢', .33, 9, 44]];
+  // Little visitors that swim or fly past behind the bubbles.
+  const SWIM = {
+    sea: [['🐠', .2, 26, 34], ['🐟', .42, -18, 28], ['🐡', .63, 14, 34], ['🐠', .8, -24, 26], ['🐢', .33, 9, 44]],
+    beach: [['🦋', .3, -16, 26], ['🐝', .42, -24, 20], ['🦋', .55, -12, 22]], skyline: [['🦋', .3, -14, 24], ['🦋', .5, -22, 20]],
+    pond: [['🦋', .28, -14, 26], ['🐝', .36, -24, 20], ['🦆', .56, -10, 38]], planet: [['🛸', .24, 20, 38], ['🛸', .4, -13, 26]]
+  };
   function swim(){
     const s = performance.now() / 1000, span = W + 160; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.globalAlpha = .55;
-    SWIM.forEach(([e, y, v, z], i) => { const x = (((i * 331 + s * v) % span) + span) % span - 80; g.save(); g.translate(x, y * H + Math.sin(s * 1.3 + i) * 9); if(v > 0) g.scale(-1, 1); g.font = `${z * K}px ${EF}`; g.fillText(e, 0, 0); g.restore(); });
+    (SWIM[place] || []).forEach(([e, y, v, z], i) => { const x = (((i * 331 + s * v) % span) + span) % span - 80; g.save(); g.translate(x, y * H + Math.sin(s * 1.3 + i) * 9); if(v > 0) g.scale(-1, 1); g.font = `${z * K}px ${EF}`; g.fillText(e, 0, 0); g.restore(); });
     g.globalAlpha = 1;
   }
   function draw(){
     g.save();
-    if(shakeT > 0) g.translate(KG.rand(-4, 4) * shakeT * 3, KG.rand(-4, 4) * shakeT * 3);
+    if(shakeT > 0 && !CALM) g.translate(KG.rand(-4, 4) * shakeT * 3, KG.rand(-4, 4) * shakeT * 3);
     g.clearRect(-20, -20, W + 40, H + 40); swim();
     g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.5;
     for(const p of bg){ g.beginPath(); g.arc(p.xf * W + Math.sin(p.yf * 12 + p.ph) * 8, p.yf * H, p.r, 0, TAU); g.stroke(); }
     for(const b of bubbles) if(!b.dead) drawBubble(b);
+    if(mode === 'level' && LV.dark) drawDark();
+    if(thinking()) drawHints();
     for(const f of fx){
       const k = f.t / f.dur;
       if(f.kind === 'ring'){
@@ -438,10 +707,11 @@
         g.beginPath(); g.arc(f.x, f.y, f.r * (.4 + k * .6), 0, TAU); g.fill();
       } else if(f.kind === 'txt'){
         const b = f.b, s = 1 + k * .6;
-        g.globalAlpha = 1 - k; g.textAlign = 'center'; g.textBaseline = 'middle';
-        if(b.letter){ g.font = `800 ${b.r * .95 * s}px ${FONT}`; g.fillStyle = `hsl(${b.hue},60%,38%)`; }
-        else { g.fillStyle = '#000'; g.font = `${b.r * .9 * s}px ${EF}`; }
-        g.fillText(b.txt, f.x, f.y);
+        g.globalAlpha = 1 - k; g.save(); g.translate(f.x, f.y); g.scale(s, s); drawInside(b.c, b.r, `hsl(${b.hue},60%,38%)`); g.restore();
+      } else if(f.kind === 'splash'){
+        g.globalAlpha = (1 - k) * .85; g.fillStyle = f.col; g.beginPath(); g.arc(f.x, f.y, f.r * (.3 + k * .9), 0, TAU); g.fill();
+      } else if(f.kind === 'rocket'){
+        g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.save(); g.translate(W / 2, H * (1.05 - k * k * 1.3)); g.rotate(-TAU / 8); g.font = `${130 * K}px ${EF}`; g.fillText('🚀', 0, 0); g.restore();
       } else {
         g.globalAlpha = (1 - k) * .6; g.strokeStyle = '#86868b'; g.lineWidth = 2;
         g.beginPath(); g.arc(f.x, f.y, 8 + k * 18, 0, TAU); g.stroke();
@@ -453,6 +723,244 @@
     g.restore();
   }
 
+  /* ---------- playing the thinking levels ---------- */
+  function showHelp(text, secs = 4.5){ helpEl.innerHTML = text; helpEl.hidden = false; helpT = secs; }
+  function hideHelp(){ helpEl.hidden = true; helpT = 0; }
+  const wanted = b => !b.dead && !!steps[si] && b.kind !== 'spike' && steps[si].ok(b.c);
+  // Is there a right bubble with enough way left to go? If not, the next one has to be right, so no question is ever stuck.
+  const answerNear = () => !!echo || doneT > 0 || bubbles.some(b => wanted(b) && (b.dir === 'side' ? b.xf < .55 : b.dir === 'down' ? b.yf < .5 : b.yf > .5));
+  function quizContent(){
+    const st = steps[si]; if(!st) return emo('⭐');
+    if(!answerNear() || Math.random() < (st.many ? .4 : .2)) return st.good();
+    let c, n = 0; do c = st.pool(); while(st.ok(c) && ++n < 30);
+    return c;
+  }
+  function fillScreen(){ KG.shuffle(W < 560 ? [.5, .72, .95] : [.42, .58, .76, .95]).forEach(y => { spawn(flow() === 'down' ? 1 - y : y).grow = true; }); }
+  // The right bubble glows after a mistake, or when nothing has been popped for a while.
+  const glowing = () => !doneT && !!steps[si] && (stepMiss > 0 || stepT > (LV.hearts ? 14 : 9));
+
+  function updateThink(dt){
+    if(helpT > 0){ helpT -= dt; if(helpT <= 0) hideHelp(); }
+    if(doneT > 0){ doneT -= dt; if(doneT <= 0){ levelEnd(true); return true; } }
+    stepT += dt; graceT = Math.max(0, graceT - dt);
+    if(echo) updateEcho(dt);
+    return false;
+  }
+  function oops(text){
+    misses++; stepMiss++; streak = 0; setChips(); showHelp(text);
+    if(LV.hearts && misses >= LV.hearts){ levelEnd(false); return true; }
+    return false;
+  }
+  const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+  function thinkPop(b, x, y){
+    if(doneT > 0) return;
+    if(echo){ singTap(b); return; }
+    const st = steps[si];
+    if(b.kind === 'spike'){
+      b.dead = true; shakeT = .3; KG.sfx('bad'); burst(x, y, b.r, '#6e7681');
+      stepMiss--; oops('Ouch, a spiky one! Leave those alone.'); return;
+    }
+    if(!st.ok(b.c)){
+      if(graceT > 0 || b.t < .3) return; // it was right a moment ago, or only just appeared
+      b.dead = true; KG.tone(240, .12, 'triangle', .12); burst(x, y, b.r, '#a1a1a6');
+      fx.push({ kind: 'txt', x, y, r: b.r, t: 0, dur: .32, b });
+      oops(st.help(b.c)); return;
+    }
+    b.dead = true; got++; stepGot++; streak++; graceT = .4; stepT = 0; KG.track('pops', 1);
+    const col = b.c.set === 'shape' ? INK[b.c.col] : b.c.set === 'paint' ? PAINT[b.c.v] : `hsl(${b.hue},75%,55%)`;
+    KG.tone(SCALE[Math.min(streak - 1, SCALE.length - 1)], .16, 'triangle', .2);
+    burst(x, y, b.r, col); fx.push({ kind: 'txt', x, y, r: b.r, t: 0, dur: .32, b });
+    if(streak % 5 === 0) KG.float(x, y - b.r - 14, `${streak} in a row!`, '#ff9500');
+    if(st.hit) st.hit(b.c);
+    if(stepGot >= st.need){
+      if(st.out){ fx.push({ kind: 'splash', x, y, r: b.r * 3, t: 0, dur: .6, col: st.out }); KG.sfx('good'); }
+      if(st.word){ KG.sfx('good'); KG.float(x, y + b.r * .4, st.word + '!', '#34c759'); }
+      si++; stepGot = 0; stepMiss = 0; hideHelp();
+      if(si >= steps.length) finish();
+      else if(steps[si].set !== st.set){
+        // A new kind of question: the old bubbles make room for new ones.
+        bubbles.forEach(o => { if(!o.dead){ o.dead = true; fx.push({ kind: 'ring', x: bx(o), y: by(o), r: o.r, t: 0, dur: .3, col: `hsl(${o.hue},70%,60%)` }); } });
+        fillScreen();
+      }
+    }
+    setChips(); refreshGoal(true);
+  }
+  function finish(){
+    doneT = CALM ? .6 : 1.2; hideHelp(); KG.sfx('win');
+    bubbles.forEach(o => { if(!o.dead){ o.dead = true; burst(bx(o), by(o), o.r, `hsl(${o.hue},75%,60%)`); } });
+    if(LV.rocket && !CALM) fx.push({ kind: 'rocket', t: 0, dur: 1.3 });
+  }
+
+  /* copy the song: singers stay where they are, light up in order, then wait for the same order back */
+  const SINGERS = [['🐸', 125, 392], ['🐳', 210, 523], ['🐙', 330, 659], ['🐝', 45, 784], ['🦀', 8, 988]];
+  function startEcho(){
+    const q = LV.goal, spots = q.n === 4 ? [[.28, .38], [.72, .38], [.28, .76], [.72, .76]] : [[.24, .34], [.76, .34], [.5, .56], [.24, .8], [.76, .8]];
+    echo = { song: [], k: 0, len: q.rounds[0], phase: 'show', t: -.9, on: -1 };
+    for(let i = 0; i < q.rounds[q.rounds.length - 1]; i++){ const last = echo.song[i - 1]; echo.song.push(KG.randInt(0, q.n - 1)); if(echo.song[i] === last) echo.song[i] = (last + 1) % q.n; }
+    const r = Math.min(W * .15, H * .15, 92);
+    bubbles = spots.map(([xf, yf], i) => ({ xf, yf, r, wob: 3, wf: 1.4, ph: i * 1.7, rise: 0, dir: 'up', hue: SINGERS[i][1], kind: 'normal', content: true, letter: false, c: emo(SINGERS[i][0]), hp: 1, hit: 0, t: 0, who: i }));
+    refreshGoal();
+  }
+  function sing(i){ const b = bubbles.find(o => o.who === i); if(b){ b.hit = .5; b.lit = elapsed + .42; } KG.tone(SINGERS[i][2], .36, 'triangle', .2); }
+  function updateEcho(dt){
+    const e = echo; e.t += dt;
+    if(e.phase === 'show' && e.t > 0){
+      const beat = .72, i = Math.floor(e.t / beat);
+      if(i !== e.on && i < e.len){ e.on = i; sing(e.song[i]); }
+      if(i >= e.len){ e.phase = 'play'; e.k = 0; e.on = -1; stepT = 0; refreshGoal(true); }
+    }
+  }
+  function replay(wait){ echo.phase = 'show'; echo.t = -wait; echo.on = -1; echo.k = 0; refreshGoal(true); }
+  function singTap(b){
+    const e = echo; if(e.phase !== 'play'){ if(e.phase === 'show') showHelp('Watch first. Your turn comes next.', 1.8); return; }
+    if(b.who !== e.song[e.k]){
+      KG.tone(220, .2, 'triangle', .12);
+      if(!oops(`Nearly! That was ${SINGERS[b.who][0]}. Watch the song again.`)) replay(1.6);
+      return;
+    }
+    sing(b.who); e.k++; streak++; KG.track('pops', 1);
+    if(e.k >= e.len){
+      got++; stepMiss = 0; hideHelp();
+      const q = LV.goal;
+      if(got >= q.rounds.length){ e.phase = 'done'; setChips(); refreshGoal(true); finish(); return; }
+      KG.sfx('good'); e.len = q.rounds[got]; replay(1.5); KG.toast('Lovely! One more note.');
+    }
+    setChips(); refreshGoal();
+  }
+
+  /* ---------- what is inside a bubble ---------- */
+  const DICE = { 1: [[0, 0]], 2: [[-.4, -.22], [.4, .22]], 3: [[-.42, -.34], [.42, -.34], [0, .36]], 4: [[-.4, -.36], [.4, -.36], [-.4, .36], [.4, .36]], 5: [[-.46, -.42], [.46, -.42], [0, 0], [-.46, .42], [.46, .42]], 6: [[-.38, -.52], [.38, -.52], [-.38, 0], [.38, 0], [-.38, .52], [.38, .52]] };
+  const FISH_INK = ['#ff7a2f', '#e0447c', '#2f7de0', '#1c9c78', '#9550d8', '#d99a00'];
+  function littleFish(x, y, s, col){
+    g.fillStyle = col; g.beginPath(); g.ellipse(x - s * .15, y, s * .72, s * .48, 0, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(x + s * .4, y); g.lineTo(x + s, y - s * .46); g.lineTo(x + s, y + s * .46); g.closePath(); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x - s * .48, y - s * .1, s * .17, 0, TAU); g.fill();
+    g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(x - s * .51, y - s * .1, s * .09, 0, TAU); g.fill();
+  }
+  function drawInside(c, r, ink){
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if(c.set === 'dots'){ DICE[c.v].forEach(([x, y]) => littleFish(x * r, y * r, r * (c.v < 4 ? .36 : .31), FISH_INK[c.ink])); return; }
+    if(c.set === 'shape'){
+      const s = r * .52; g.save(); g.scale(s, s); g.fillStyle = INK[c.col]; g.fill(PATHS[c.v]); g.lineWidth = .1; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.28)'; g.stroke(PATHS[c.v]); g.restore(); return;
+    }
+    if(c.set === 'paint'){
+      // A blob of paint with its name on it, so nobody has to guess the color.
+      g.fillStyle = PAINT[c.v]; g.beginPath(); g.arc(0, 0, r * .72, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = r * .05; g.stroke();
+      g.fillStyle = c.v === 'white' || c.v === 'yellow' ? '#3a3000' : '#fff'; g.font = `800 ${r * .4}px ${FONT}`; g.fillText(c.v, 0, r * .04); return;
+    }
+    if(c.set === 'pic'){
+      g.fillStyle = '#000'; g.font = `${r * .74}px ${EF}`; g.fillText(c.txt, 0, -r * .2);
+      g.fillStyle = ink; g.font = `800 ${r * (c.v.length > 5 ? .28 : .34)}px ${FONT}`; g.fillText(c.v, 0, r * .5); return;
+    }
+    if(c.letter){ g.font = `800 ${r * [0, .95, .84, .62][c.txt.length]}px ${FONT}`; g.fillStyle = ink; g.fillText(c.txt, 0, r * .06); }
+    else { g.fillStyle = '#000'; g.font = `${r * .9}px ${EF}`; g.fillText(c.txt, 0, r * .06); }
+  }
+  const lampR = () => Math.max(105, 165 * K);
+  function drawDark(){
+    const R = lampR(), gr = g.createRadialGradient(lamp.x, lamp.y, R * .8, lamp.x, lamp.y, R * 1.2);
+    gr.addColorStop(0, 'rgba(8,10,38,0)'); gr.addColorStop(1, 'rgba(8,10,38,.95)');
+    g.fillStyle = gr; g.fillRect(-20, -20, W + 40, H + 40);
+    g.strokeStyle = 'rgba(255,244,190,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(lamp.x, lamp.y, R, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(190,205,255,.5)'; g.lineWidth = 2;
+    for(const b of bubbles) if(!b.dead){ g.beginPath(); g.arc(bx(b), by(b), b.r, 0, TAU); g.stroke(); }
+  }
+  function drawHints(){
+    // In a song, the next singer glows after 3 misses on the same tune.
+    const glow = glowing(), nudge = echo && echo.phase === 'play' && stepMiss > 2 ? echo.song[echo.k] : -1;
+    for(const b of bubbles){
+      if(b.dead || !(echo ? b.lit > elapsed || b.who === nudge : glow && wanted(b))) continue;
+      const x = bx(b), y = by(b), k = (Math.sin(b.t * 5) + 1) / 2;
+      g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.arc(x, y, b.r * 1.14 + k * 3, 0, TAU); g.stroke();
+      g.strokeStyle = '#ffb700'; g.lineWidth = 5; g.stroke();
+    }
+  }
+
+  /* ---------- my reef: every 2 finished levels, a new friend moves in ---------- */
+  const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${body}</svg>`;
+  const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x - r * .2}" cy="${y}" r="${r * .6}" fill="#1d1d2b"/><circle cx="${x - r * .4}" cy="${y - r * .25}" r="${r * .2}" fill="#fff"/>`;
+  const DRAWN = {
+    clown: svg(`<path d="M76 50 L96 30 Q90 50 96 70Z" fill="#ff7a1f"/><path d="M40 26 Q56 8 70 32Z" fill="#f2600c"/><path d="M44 74 Q56 90 66 70Z" fill="#f2600c"/><ellipse cx="46" cy="50" rx="38" ry="26" fill="#ff8a2b"/><path d="M34 25.500 Q42 50 34 74.500 L25 71 Q31 50 25 29Z" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><path d="M62 26.500 Q70 50 62 73.500 L53 75.500 Q59 50 53 24.500Z" fill="#fff" stroke="#3a2a2a" stroke-width="2"/><path d="M46 52 Q60 50 52 64 Q44 64 46 52Z" fill="#f2600c"/>${eye(19, 45)}<path d="M11 57 Q16 61 21 58" fill="none" stroke="#8c3405" stroke-width="2.500" stroke-linecap="round"/>`),
+    star: svg(`<path d="M50 8 L61 36 L92 38 L68 58 L77 90 L50 72 L23 90 L32 58 L8 38 L39 36Z" fill="#ff8458" stroke="#ff8458" stroke-width="12" stroke-linejoin="round"/><path d="M50 14 V30 M85 41 L70 46 M72 82 L63 69 M28 82 L37 69 M15 41 L30 46" stroke="#ffc2a3" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/>${eye(42, 49)}${eye(58, 49)}<path d="M43 59 Q50 66 57 59" fill="none" stroke="#a13d1c" stroke-width="3" stroke-linecap="round"/>`),
+    jelly: svg(`<g fill="none" stroke-linecap="round" stroke-width="5"><path d="M28 50 q-7 12 0 22 t0 20" stroke="#d58cf0"/><path d="M42 50 q7 12 0 24 t0 22" stroke="#b66ee0"/><path d="M58 50 q-7 12 0 24 t0 22" stroke="#d58cf0"/><path d="M72 50 q7 12 0 22 t0 20" stroke="#b66ee0"/></g><path d="M12 52 Q12 8 50 8 Q88 8 88 52 Q80 60 72 52 Q65 60 58 52 Q50 60 42 52 Q35 60 28 52 Q20 60 12 52Z" fill="#e3a6f7"/><path d="M24 34 Q28 20 42 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>${eye(41, 37)}${eye(59, 37)}<path d="M45 45 Q50 49 55 45" fill="none" stroke="#7a3ca0" stroke-width="2.500" stroke-linecap="round"/>`),
+    horse: svg(`<path d="M66 40 Q84 44 72 62 Q66 56 64 50Z" fill="#ffd36b"/><path d="M48 24 Q66 34 60 52 Q54 68 56 76 Q58 92 44 90 Q34 88 38 80 Q42 76 46 81" fill="none" stroke="#f2a51e" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 40 l7 -3 M57 50 l7 0 M54 60 l7 3" stroke="#c97f08" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="24" r="14" fill="#f2a51e"/><path d="M36 27 L16 33 Q12 37 18 39 L40 36Z" fill="#f2a51e"/><path d="M42 12 L45 3 L50 10 L57 5 L57 14Z" fill="#ffd36b"/>${eye(42, 22)}`),
+    manta: svg(`<path d="M62 54 Q80 62 96 84" fill="none" stroke="#2f4a78" stroke-width="4" stroke-linecap="round"/><path d="M22 40 Q8 34 8 44 Q14 44 22 50Z M30 32 Q22 20 14 28 Q22 30 26 38Z" fill="#2f4a78"/><path d="M20 38 Q36 22 60 6 Q58 28 68 42 Q74 52 66 60 Q52 60 30 92 Q30 66 20 54 Q16 46 20 38Z" fill="#456aa6"/><path d="M36 40 Q50 32 56 20 M38 58 Q44 64 38 76" fill="none" stroke="#86a8dc" stroke-width="5" stroke-linecap="round"/>${eye(29, 39, 4)}${eye(27, 54, 4)}`),
+    narwhal: svg(`<path d="M22 46 L0 22 L29 39Z" fill="#fff3cf" stroke="#d6b978" stroke-width="2" stroke-linejoin="round"/><path d="M8 32 l5 -3 M14 39 l6 -4" stroke="#d6b978" stroke-width="2"/><path d="M78 52 Q90 48 92 32 Q100 44 97 54 Q100 62 92 68 Q88 62 76 64Z" fill="#6d86b4"/><path d="M16 54 Q18 32 48 32 Q74 32 86 56 Q74 76 46 78 Q16 78 16 54Z" fill="#8ba3cf"/><path d="M19 64 Q44 74 70 68 Q58 78 44 78 Q24 77 19 64Z" fill="#eef3ff"/><path d="M44 70 Q46 86 58 86 Q60 74 54 68Z" fill="#6d86b4"/><g fill="#6d86b4"><circle cx="50" cy="42" r="3"/><circle cx="60" cy="46" r="2.500"/><circle cx="56" cy="38" r="2"/><circle cx="68" cy="50" r="2.500"/></g>${eye(31, 51)}<path d="M20 60 Q25 65 31 62" fill="none" stroke="#3f5684" stroke-width="2.500" stroke-linecap="round"/>`)
+  };
+  // [picture, name, a true fact, how high it lives (0 top, 1 bottom), size]
+  const FRIENDS = [
+    ['🐟', 'Little fish', 'Fish breathe under water with gills.', .3, 38], ['🦀', 'Crab', 'Most crabs walk sideways.', .93, 42], ['🐚', 'Sea snail', 'A sea snail makes its own shell, and the shell grows with it.', .95, 36],
+    ['🐠', 'Reef fish', 'Many reef fish sleep at night, tucked into the coral.', .5, 42], ['🐢', 'Sea turtle', 'Sea turtles swim up to breathe air, just like you.', .4, 56], ['🦐', 'Shrimp', 'A shrimp can zip backwards by flicking its tail.', .74, 34],
+    ['🐙', 'Octopus', 'An octopus has 8 arms and 3 hearts.', .8, 52], ['🐡', 'Pufferfish', 'A pufferfish gulps water to puff up like a ball.', .6, 42], ['🦆', 'Duck', 'Water rolls right off a duck\'s feathers.', .13, 42],
+    ['clown', 'Clownfish', 'Clownfish live safely among stinging sea anemones.', .66, 44], ['🦞', 'Lobster', 'If a lobster loses a claw, it can grow a new one.', .92, 48], ['🐬', 'Dolphin', 'A dolphin breathes through a hole on top of its head.', .24, 62],
+    ['star', 'Sea star', 'A sea star has no brain. Most have 5 arms.', .94, 42], ['🦑', 'Squid', 'A squid zooms along by squirting water.', .48, 48], ['🐧', 'Penguin', 'Penguins cannot fly, but they are super swimmers.', .16, 44],
+    ['jelly', 'Jellyfish', 'Jellyfish have no bones, no brain and no heart.', .34, 52], ['🦪', 'Oyster', 'Some oysters make pearls inside their shells.', .96, 36], ['🦦', 'Sea otter', 'Sea otters float on their backs while they eat.', .12, 44],
+    ['horse', 'Seahorse', 'Seahorse dads carry the eggs until the babies are born.', .7, 48], ['🦈', 'Shark', 'A shark has no bones. Its skeleton is bendy, like your ears.', .44, 68], ['🐍', 'Sea snake', 'Sea snakes hold their breath under water.', .84, 42],
+    ['manta', 'Manta ray', 'A manta ray flaps its fins like wings.', .28, 72], ['🐊', 'Saltwater crocodile', 'It is the biggest reptile alive today.', .88, 60], ['🐳', 'Whale', 'Whales are not fish. They are mammals, like us.', .2, 72],
+    ['narwhal', 'Narwhal', 'A narwhal\'s long tusk is really a tooth.', .56, 68], ['🐋', 'Blue whale', 'The blue whale is the biggest animal we know of, ever.', .38, 96]
+  ];
+  const TREASURES = [['⚓', 'an anchor'], ['🏺', 'an old jar'], ['👑', 'a crown'], ['💎', 'a gem'], ['🗿', 'a stone head'], ['🧭', 'a compass'], ['🏰', 'a castle'], ['🔔', 'a bell'], ['🎺', 'a trumpet'], ['🔑', 'a key'], ['🎁', 'a present'], ['🏆', 'a gold cup']];
+  const PIC_IMG = {}; Object.keys(DRAWN).forEach(k => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(DRAWN[k]); PIC_IMG[k] = im; });
+  const friendPic = i => DRAWN[FRIENDS[i][0]] || FRIENDS[i][0];
+  const levelsDone = () => LEVELS.reduce((t, _, i) => t + (KG.getStars('L' + i) ? 1 : 0), 0);
+  const friendsFree = () => Math.min(FRIENDS.length, Math.floor(levelsDone() / 2));
+  const dailyLog = () => KG.store.get('bubble-popper-daily', { day: '', n: 0 });
+  let reef = null;
+  function openReef(){
+    stopLoop(); go('sea'); mode = 'free'; resetRound(); state = 'reef';
+    const n = friendsFree(), days = Math.min(TREASURES.length, dailyLog().n), left = n < FRIENDS.length ? 2 - levelsDone() % 2 : 0;
+    reef = { days, t: 0, pals: FRIENDS.slice(0, n).map((f, i) => ({ i, f, x: ((i * 397 + 420) % 1000) / 1000, v: (i % 2 ? 1 : -1) * (f[3] > .9 ? .008 : .02 + (i % 5) * .005), ph: i * 1.3, hop: 0, px: 0, py: 0 })) };
+    reefBar.innerHTML = `<div>🐚 My reef: ${n} of ${FRIENDS.length} friends<small>${n ? KG.isTouch ? 'Tap a friend to say hello.' : 'Click a friend to say hello.' : 'It is quiet in here.'}${left ? ` Finish ${left} more level${left > 1 ? 's' : ''} to meet ${n ? 'the next one' : 'your first friend'}.` : ' Everyone is here!'}${days < TREASURES.length ? ' Each Daily ten adds a treasure.' : ''}</small></div><button class="kg-go">Done</button>`;
+    reefBar.querySelector('button').onclick = intro; reefBar.hidden = false; reefCard.hidden = true; askEl.hidden = true;
+    setChips(); startLoop();
+  }
+  function reefTap(x, y){
+    let best = null, bd = 70;
+    for(const p of reef.pals){ const d = Math.hypot(p.px - x, p.py - y) - p.f[4] * K * .4; if(d < bd){ bd = d; best = p; } }
+    if(!best || bd > 26) return;
+    best.hop = 1; KG.tone(SCALE[best.i % SCALE.length], .2, 'triangle', .18); KG.tone(SCALE[(best.i + 2) % SCALE.length], .25, 'triangle', .15, .12);
+    burst(best.px, best.py, 18, '#ffffff');
+    reefCard.innerHTML = `<div class="friend"><span>${friendPic(best.i)}</span><div><b>${best.f[1]}</b><i>${best.f[2]}</i></div></div>`; reefCard.hidden = false;
+  }
+  function drawReef(dt){
+    const s = reef.t += dt;
+    for(const p of bg){ p.yf -= p.sp * dt; if(p.yf < -.05){ p.yf = 1.05; p.xf = Math.random(); } }
+    for(const d of drops){ d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 200 * K * dt; d.life -= dt; }
+    drops = drops.filter(d => d.life > 0); for(const f of fx) f.t += dt; fx = fx.filter(f => f.t < f.dur);
+    g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.5;
+    for(const p of bg){ g.beginPath(); g.arc(p.xf * W + Math.sin(p.yf * 12 + p.ph) * 8, p.yf * H, p.r, 0, TAU); g.stroke(); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+    for(let i = 0; i < reef.days; i++){ g.font = `${38 * K}px ${EF}`; g.fillText(TREASURES[i][0], W * (.06 + ((i * 5) % 12) * .08), H * (.955 - (i % 2) * .055)); }
+    const span = W + 160;
+    for(const p of reef.pals){
+      const [k, , , yf, size] = p.f, z = size * Math.max(.72, K); p.hop = Math.max(0, p.hop - dt * 1.4);
+      const x = (((p.x * span + s * p.v * (CALM ? .3 : 1) * W) % span) + span) % span - 80, y = 84 + (H - 84 - z * .5) * yf + (yf > .9 ? 0 : Math.sin(s * 1.1 + p.ph) * 8) - Math.sin(p.hop * Math.PI) * 26;
+      p.px = x; p.py = y; g.save(); g.translate(x, y); if(p.v > 0) g.scale(-1, 1); if(p.hop) g.scale(1 + p.hop * .25, 1 + p.hop * .25);
+      if(PIC_IMG[k]) { if(PIC_IMG[k].complete) g.drawImage(PIC_IMG[k], -z * .6, -z * .6, z * 1.2, z * 1.2); } else { g.font = `${z}px ${EF}`; g.fillText(k, 0, 0); }
+      g.restore();
+    }
+    for(const f of fx){ const k = f.t / f.dur; if(f.kind !== 'ring') continue; g.globalAlpha = 1 - k; g.strokeStyle = f.col; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, f.r * (1 + k), 0, TAU); g.stroke(); }
+    for(const d of drops){ g.globalAlpha = Math.max(0, d.life / d.max); g.fillStyle = d.col; g.beginPath(); g.arc(d.x, d.y, d.r, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+
+  /* ---------- daily ten: the same ten questions for everybody, new ones each day ---------- */
+  function startDaily(){
+    stopLoop(); LV = DAILY; mode = 'level'; state = 'intro'; go('beach'); resetRound(); draw();
+    const d = dailyLog(), done = d.day === KG.today(), t = TREASURES[d.n];
+    KG.panel({ emoji: '📅', title: 'Daily ten', wait: 400, text: `Ten questions, new every day. No clock.${done ? ' You did today\'s already, but you can play it again.' : t ? ` Finish them to put ${t[1]} ${t[0]} in your reef.` : ''}`,
+      buttons: [{ label: 'Go!', onClick: () => play() }, { label: 'Back', alt: true, onClick: intro }], best: d.n ? `Days played: ${d.n}` : '' });
+  }
+  function dailyEnd(){
+    const d = dailyLog(), first = d.day !== KG.today(), t = first ? TREASURES[d.n] : null;
+    if(first){ d.n++; d.day = KG.today(); }
+    KG.store.set('bubble-popper-daily', d); KG.xp(first ? 25 : 5, 'Daily ten');
+    KG.sfx('win'); KG.confetti();
+    KG.panel({ emoji: '📅', wait: 1000, title: 'Daily ten done!', text: misses ? `All ten answered, with ${misses} oops${misses === 1 ? '' : 'es'} on the way. Come back tomorrow for ten new ones.` : 'All ten with no oops at all! Come back tomorrow for ten new ones.',
+      html: t ? `<div class="friend"><span>${t[0]}</span><div><b>You found ${t[1]}!</b><i>It is in your reef now.</i></div></div>` : '',
+      buttons: [{ label: 'See my reef', onClick: openReef }, { label: 'Levels', alt: true, onClick: chooser }], best: `Days played: ${d.n}` });
+  }
+
   /* ---------- flow ---------- */
   function focusStage(){
     if(document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
@@ -462,24 +970,28 @@
     elapsed = 0; score = 0; popped = 0; combo = 0; lastPop = -9; spawnT = .25;
     got = 0; escaped = 0; wi = 0; ci = 0; freezeT = 0; shakeT = 0;
     bubbles = []; fx = []; drops = [];
+    si = 0; stepGot = 0; stepMiss = 0; stepT = 0; graceT = 0; misses = 0; streak = 0; doneT = 0; echo = null; hideHelp();
+    reefBar.hidden = reefCard.hidden = true;
+    if(mode === 'level' && LV.goal.t === 'quiz'){ rnd = LV.daily ? KG.seeded('bubble-popper ' + KG.today()) : Math.random; steps = LV.goal.make(); rnd = Math.random; } else steps = [];
+    lamp = { x: W / 2, y: H * .5 };
     const T = roundTime(); lastSec = T || 0;
-    KG.stat('score', 0); KG.stat('time', T || 0); refreshGoal();
+    KG.stat('score', 0); KG.stat('time', T || 0); setChips(); refreshGoal();
   }
   function bestLine(){
     const parts = Object.keys(DIFF).map(k => { const v = KG.getBest('bubble-' + k); return v !== null ? `${DIFF[k].label} ${v}` : null; }).filter(Boolean);
     return parts.length ? 'Best: ' + parts.join(' · ') : '';
   }
   function intro(){
-    stopLoop(); state = 'intro'; mode = 'free'; resetRound(); draw();
-    const verb = KG.isTouch ? 'Tap' : 'Click';
+    stopLoop(); go('sea'); state = 'intro'; mode = 'free'; resetRound(); draw();
+    const verb = KG.isTouch ? 'Tap' : 'Click', dl = dailyLog();
     const stars = LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-    KG.panel({ emoji: '🐳', title: 'Bubble Popper', text: 'Bubbles are floating up! Pop them to win stars.',
-      how: [`${verb} a bubble to pop it.`, '24 levels: find letters, sea animals and colors, spell words, and watch out for spikes.', 'Free play is a 60 second round on Easy, Medium or Hard.'],
-      buttons: [{ label: KG.unlocked() ? 'Keep going' : 'Levels', onClick: chooser }, { label: 'Free play', alt: true, onClick: freePick }],
+    KG.panel({ emoji: '🐳', title: 'Bubble Popper', text: 'Pop bubbles to win stars.',
+      how: [`${verb} a bubble to pop it.`, `${LEVELS.length} levels: aim, count, spell and mix paint.`, 'Every 2 levels, meet a new reef friend.'],
+      buttons: [{ label: KG.unlocked() ? 'Keep going' : 'Levels', onClick: chooser }, { label: `Daily ten${dl.day === KG.today() ? ' ✅' : ''}`, alt: true, onClick: startDaily }, { label: 'My reef', alt: true, onClick: openReef }, { label: 'Free play', alt: true, onClick: freePick }],
       best: `Levels: ${stars} of ${LEVELS.length * 3} stars` });
   }
   function freePick(){
-    stopLoop(); state = 'intro'; mode = 'free'; resetRound(); draw();
+    stopLoop(); go('sea'); state = 'intro'; mode = 'free'; resetRound(); draw();
     const verb = KG.isTouch ? 'Tap' : 'Click';
     KG.panel({ emoji: '🫧', title: 'Free play', text: `Pop as many as you can in ${ROUND} seconds.`,
       how: [`${verb} a bubble to pop it.`, 'Gold ⭐ bubbles are worth 5 points!', 'Pop them quickly, one after another, for a combo bonus.', 'Missed bubbles just float away. No worries!'],
@@ -488,10 +1000,11 @@
   }
   function chooser(){
     stopLoop(); state = 'intro'; mode = 'free'; resetRound(); draw();
-    KG.levelMap({ emoji: '🫧', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+    KG.levelMap({ emoji: '🫧', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'My reef', alt: true, onClick: openReef }, { label: 'Back', alt: true, onClick: intro }] });
   }
   function levelBrief(L){
     const q = L.goal;
+    if(q.t === 'quiz' || q.t === 'echo') return (KG.isTouch && L.touch || L.text) + (L.hearts ? ` You have ${L.hearts} hearts.` : ' No clock, so take your time.');
     if(q.t === 'score') return `Score ${q.n} points in ${L.time} seconds.`;
     if(q.t === 'escape') return `Pop ${q.n} bubbles. If ${q.lives} float away, try again.`;
     if(q.t === 'spell') return `Pop the letters in order to spell ${q.words.join(' and ')}. You have ${L.time} seconds.`;
@@ -499,20 +1012,22 @@
     return `Pop ${q.n} ${what} in ${L.time} seconds. Skip the rest.`;
   }
   function startLevel(i){
-    li = i; LV = LEVELS[i]; mode = 'level'; state = 'intro'; stopLoop(); resetRound(); draw();
+    li = i; LV = LEVELS[i]; mode = 'level'; state = 'intro'; stopLoop(); go(groupOf(i).scene); resetRound(); draw();
     // Tell them about special bubbles the first time a level has them, and always on this level.
-    const tips = Object.keys(KINDS).filter(k => LV[k]).map(k => `<div><span>${KINDS[k].emoji}</span>${KINDS[k].tip}</div>`).join('');
-    KG.panel({ emoji: '🫧', title: `Level ${i + 1}: ${LV.name}`, text: levelBrief(LV), html: tips ? `<div class="tips">${tips}</div>` : '', wait: 400,
+    const tips = Object.keys(KINDS).filter(k => LV[k]).map(k => `<div><span>${KINDS[k].emoji}</span>${thinking() && k === 'spike' ? 'Spiky bubbles hurt. Leave them alone!' : KINDS[k].tip}</div>`).concat((LV.tips || []).map(([e, s]) => `<div><span>${e}</span><p>${s}</p></div>`)).join('');
+    KG.panel({ emoji: LV.icon || '🫧', title: `Level ${i + 1}: ${LV.name}`, text: levelBrief(LV), html: tips ? `<div class="tips${tips.split('<span>').length > 4 ? ' many' : ''}">${tips}</div>` : '', wait: 400,
       buttons: [{ label: 'Go!', onClick: () => play() }, { label: 'Levels', alt: true, onClick: chooser }] });
   }
   function play(){
     focusStage(); resetRound(); state = 'play';
-    spawn(.78); spawn(.95);
+    if(LV.goal.t === 'echo') startEcho();
+    else if(thinking()) fillScreen();
+    else { spawn(.78); spawn(.95); }
     refreshGoal(true);
     startLoop();
   }
   function start(d){
-    mode = 'free'; diff = d; focusStage(); resetRound(); state = 'play';
+    mode = 'free'; diff = d; go('sea'); focusStage(); resetRound(); state = 'play';
     // A few bubbles already on the way up so there is something to pop right away.
     spawn(.78); spawn(.95);
     KG.toast(KG.isTouch ? 'Tap the bubbles!' : 'Click the bubbles!');
@@ -520,30 +1035,41 @@
   }
   function levelEnd(won){
     if(state !== 'play') return;
-    state = 'over'; stopLoop(); draw(); askEl.hidden = true;
-    const q = LV.goal, last = li === LEVELS.length - 1;
+    state = 'over'; stopLoop(); draw(); askEl.hidden = true; hideHelp();
+    if(LV.daily){ dailyEnd(); return; }
+    const q = LV.goal, last = li === LEVELS.length - 1, th = thinking();
     if(!won){
       KG.sfx('lose');
-      const why = q.t === 'escape' ? `${q.lives} bubbles floated away. You popped ${got} of ${q.n}.`
-        : q.t === 'score' ? `You scored ${score} of ${q.n}. So close!`
+      const why = q.t === 'quiz' ? `You got ${goalText().replace('/', ' of ')} right. There is no clock, so look twice before you pop.`
+        : q.t === 'echo' ? `You copied ${got} of ${q.rounds.length} songs. Try saying the animals out loud as they light up.`
+        : q.t === 'escape' ? `${q.lives} bubbles floated away. You popped ${got} of ${q.n}.`
+        : q.t === 'score' ? `You scored ${score} of ${q.n}.${score >= q.n * .7 ? ' So close!' : ''}`
         : q.t === 'spell' ? `Time ran out. You spelled ${wi} of ${q.words.length} words.`
         : `Time ran out. You popped ${got} of ${q.n}.`;
-      KG.panel({ emoji: '💦', wait: 900, title: 'Try again!', text: why,
-        buttons: [{ label: 'Try again', onClick: () => startLevel(li) }, { label: 'Levels', alt: true, onClick: chooser }] });
+      // Lost the same level 3 times in a row? Let them move on and come back later.
+      if(lost.li === li) lost.n++; else lost = { li, n: 1 };
+      const skip = lost.n >= 3 && !last && !KG.getStars('L' + li);
+      KG.panel({ emoji: '💦', wait: 900, title: 'Try again!', text: why + (skip ? ' Tricky one! You can skip it and come back later.' : ''),
+        buttons: [{ label: 'Try again', onClick: () => startLevel(li) }, ...(skip ? [{ label: 'Skip for now', alt: true, onClick: () => { KG.unlock(li + 1); startLevel(li + 1); } }] : []), { label: 'Levels', alt: true, onClick: chooser }] });
       return;
     }
+    lost = { li: -1, n: 0 };
     let n;
-    if(q.t === 'score') n = score >= q.n * 1.7 ? 3 : score >= q.n * 1.35 ? 2 : 1;
+    if(th) n = misses <= 1 ? 3 : misses <= 4 ? 2 : 1;
+    else if(q.t === 'score') n = score >= q.n * 1.7 ? 3 : score >= q.n * 1.35 ? 2 : 1;
     else if(q.t === 'escape') n = escaped <= 1 ? 3 : escaped <= q.lives - 2 ? 2 : 1;
     else { const f = 1 - elapsed / LV.time; n = f >= .4 ? 3 : f >= .18 ? 2 : 1; }
-    const had = KG.getStars('L' + li);
+    const had = KG.getStars('L' + li), before = friendsFree();
     KG.stars('L' + li, n); KG.unlock(li + 1); KG.xp(8 + n * 4, LV.name);
     if(last) KG.badge('bubble-boss');
     KG.sfx('win'); KG.confetti();
-    const tip = n >= 3 ? 'Perfect!' : q.t === 'score' ? `Score ${Math.ceil(q.n * (n === 1 ? 1.35 : 1.7))} for ${n + 1} stars.` : q.t === 'escape' ? 'Let fewer float away for more stars.' : 'Finish faster for more stars.';
+    const now = friendsFree(), G2 = groupOf(li), fresh = !last && li + 1 === G2.to;
+    const extra = now > before ? `<div class="friend"><span>${friendPic(now - 1)}</span><div><b>${FRIENDS[now - 1][1]} joined your reef!</b><i>${FRIENDS[now - 1][2]}</i></div></div>`
+      : !had && now < FRIENDS.length ? '<div class="nextup">🫧 One more new level to meet your next reef friend.</div>' : '';
+    const tip = n >= 3 ? 'Perfect!' : th ? (n === 2 ? 'Make 1 oops or none for 3 stars.' : 'Make 4 oopses or fewer for 2 stars.') : q.t === 'score' ? `Score ${Math.ceil(q.n * (n === 1 ? 1.35 : 1.7))} for ${n + 1} stars.` : q.t === 'escape' ? 'Let fewer float away for more stars.' : 'Finish faster for more stars.';
     KG.panel({ emoji: n === 3 ? '🏆' : '🎉', wait: 1000, title: last ? 'You beat Bubble Popper!' : `Level ${li + 1} done!`,
-      text: `${'⭐'.repeat(n)}${'☆'.repeat(3 - n)} ${tip}${n < had ? ` Your best is still ${had} stars.` : ''}`,
-      buttons: last ? [{ label: 'Levels', onClick: chooser }, { label: 'Play again', alt: true, onClick: () => startLevel(li) }]
+      text: `${'⭐'.repeat(n)}${'☆'.repeat(3 - n)} ${tip}${n < had ? ` Your best is still ${had} stars.` : ''}${fresh ? ` Next stop: ${groupOf(li + 1).name}!` : ''}`, html: extra,
+      buttons: last ? [{ label: 'My reef', onClick: openReef }, { label: 'Levels', alt: true, onClick: chooser }, { label: 'Play again', alt: true, onClick: () => startLevel(li) }]
         : [{ label: 'Next level', onClick: () => startLevel(li + 1) }, { label: 'Play again', alt: true, onClick: () => startLevel(li) }, { label: 'Levels', alt: true, onClick: chooser }] });
   }
   function endRound(){

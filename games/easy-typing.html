@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Easy Typing — Free First Keyboard Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="A calm, no-time-limit typing game for young kids. Find each letter on the keyboard, starting with F and J and building up to short words.">
+<meta name="description" content="A calm, no-time-limit typing game for young kids. Find each letter on the keyboard, starting with F and J and building up to capitals, sentences and silly stories.">
 <link rel="canonical" href="https://jeremypringle.com/games/easy-typing.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{display:flex;flex-direction:column;background:linear-gradient(#eaf3ff,var(--bg) 60%)}
   .sky{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:0}
@@ -17,10 +17,8 @@
   .prompt{display:flex;gap:.35rem}
   .ch{width:clamp(64px,18vw,130px);height:clamp(80px,22vw,160px);border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;
     font-size:clamp(3rem,13vw,6.5rem);font-weight:800;color:var(--text);box-shadow:0 12px 30px rgba(0,0,0,.08),inset 0 -6px 0 rgba(0,0,0,.05);transition:transform .2s var(--spring),background .2s,color .2s}
-  .ch.word{width:clamp(48px,13vw,100px);height:clamp(64px,17vw,130px);font-size:clamp(2.2rem,9vw,5rem)}
   .ch.done{background:var(--green);color:#fff;transform:translateY(-6px)}
   .ch.next{outline:4px solid var(--blue);outline-offset:4px}
-  .ch.shake{animation:shake .35s}
   @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
   .hint{color:var(--text2);font-size:1rem;min-height:1.5em;text-align:center;padding:0 1rem}
   .hint b{color:var(--blue)}
@@ -37,44 +35,119 @@
   .combo b{color:#fff;background:#ff6b00;border-radius:8px;padding:0 .35rem;margin-left:.2rem}
   .combo.on{opacity:1;transform:translateX(-50%) scale(1)}
   .combo.pop{animation:cpop .25s var(--spring)}
-  @keyframes cpop{50%{transform:translateX(-50%) scale(1.15)}}
+  @keyframes cpop{50%{transform:scale(1.15)}}
   .prompt.gold .ch{background:linear-gradient(#fff7cc,#ffe680);box-shadow:0 12px 30px rgba(200,150,0,.25),inset 0 -6px 0 rgba(0,0,0,.05)}
   .prompt.gold .ch.done{background:var(--green)}
   .balloon.gold{font-size:3.6rem}
-  .kg-panel.list .kg-choices{flex-direction:column;align-items:stretch}
-  /* keyboard */
-  .kb{flex:0 0 auto;padding:.6rem .5rem max(.75rem,env(safe-area-inset-bottom));background:rgba(255,255,255,.75);border-top:1px solid var(--border);
-    display:flex;flex-direction:column;align-items:center;gap:6px}
-  .row{display:flex;gap:6px}
-  .k{position:relative;width:clamp(26px,8.4vw,58px);height:clamp(40px,10vw,56px);border-radius:10px;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.12);
-    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(.8rem,3.4vw,1.15rem);text-transform:uppercase;color:var(--text2);transition:transform .1s,background .15s}
-  .k.bump::after{content:'';position:absolute;bottom:7px;width:12px;height:2px;border-radius:2px;background:var(--text3)}
-  .k.dim{opacity:.35}
-  .k.want{background:var(--yellow);color:var(--text);animation:pulse 1.2s infinite}
-  .k.good{background:var(--green);color:#fff;transform:translateY(2px)}
-  .k.bad{background:#ffd9d6;transform:translateY(2px)}
-  .k.space{width:clamp(140px,40vw,300px)}
-  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,204,0,.35)}}
-  .finger{font-size:.8rem;color:var(--text3);min-height:1.2em}
   /* Dark mode */
   .kg-dark .ch{background:var(--card);box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 -6px 0 rgba(0,0,0,.2)}
   .kg-dark .ch.done{background:var(--green);color:#10233a}
   .kg-dark .prompt.gold .ch{background:linear-gradient(#5a4a1c,#8a6d1a);color:#fff3c4}
   .kg-dark .bar i{background:rgba(255,255,255,.14)}
   .kg-dark .combo{background:#3b2a52;color:#ffc58a}
-  .kg-dark .kb{background:rgba(24,28,60,.82)}
-  .kg-dark .k{background:var(--card);color:var(--text);box-shadow:0 2px 0 rgba(0,0,0,.45)}
-  .kg-dark .k.bad{background:#6b2c3a}
   .ch{border:5px solid #fff;box-shadow:0 10px 0 #d3dcec,0 22px 30px rgba(20,50,100,.3)}
   .prompt.gold .ch{border-color:#ffd84d;box-shadow:0 10px 0 #e0ac1c,0 22px 30px rgba(120,80,0,.3)}
   .kg-has-scene .lvl:not(:empty),.kg-has-scene .hint:not(:empty){background:rgba(255,255,255,.93);color:#1d1d1f;border-radius:100px;padding:.3rem .95rem;box-shadow:0 3px 10px rgba(0,0,0,.12);min-height:0}
   .bar{background:rgba(255,255,255,.88);padding:7px 12px;border-radius:100px}
   .bar i{background:rgba(0,0,0,.16)}
-  .kb{background:rgba(255,255,255,.93)}
   .kg-dark .ch{border-color:#4a5396;box-shadow:0 10px 0 #171c42,0 22px 30px rgba(0,0,0,.45)}
   html.kg-dark .kg-has-scene .lvl:not(:empty),html.kg-dark .kg-has-scene .hint:not(:empty){background:rgba(32,38,84,.95);color:#eef0ff}
   .kg-dark .bar{background:rgba(32,38,84,.92)}
   .kg-dark .bar i{background:rgba(255,255,255,.2)}
+  /* keyboard: one unit is one key wide, and the rows lean over like on a real keyboard */
+  .kb{--u:min(60px,calc((100vw - 14px)/10.25));--n:10.25;--kh:clamp(38px,8vh,54px);--g:6px;position:relative;flex:0 0 auto;padding:.6rem 0 max(.6rem,env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.93);border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .kb.full{--u:min(52px,calc((100vw - 14px)/12.5));--n:12.5;--kh:clamp(34px,6.4vh,48px)}
+  .keys{width:calc(var(--u)*var(--n));display:flex;flex-direction:column;gap:var(--g)}
+  .row{display:flex;margin-left:calc(var(--u)*var(--o))}
+  .kb.full .row{margin-left:calc(var(--u)*var(--of))}
+  .row.num,.row.bar1,.k.x{display:none}
+  .kb.nums .row.num,.kb.full .row.bar1,.kb.full .k.x{display:flex}
+  .k{position:relative;flex:0 0 auto;width:calc(var(--u)*var(--w,1) - var(--g));margin:0 calc(var(--g)/2);height:var(--kh);border-radius:10px;background:#fff;box-shadow:inset 0 -4px 0 var(--c),0 2px 0 rgba(0,0,0,.14);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:3px;font-weight:700;font-size:clamp(.8rem,calc(var(--u)*.36),1.15rem);line-height:1.05;text-transform:uppercase;color:var(--text2);transition:transform .1s,background .15s}
+  .k small{font-size:.72em;line-height:1}
+  .k.shift,.k.space{font-size:clamp(.6rem,calc(var(--u)*.26),.85rem);text-transform:none}
+  .k.bump::after{content:'';position:absolute;bottom:7px;width:12px;height:2px;border-radius:2px;background:var(--text3)}
+  .k.dim{opacity:.35}
+  .k.want{background:var(--yellow);color:var(--text);animation:pulse 1.2s infinite}
+  .k.good{background:var(--green);color:#fff;transform:translateY(2px)}
+  .k.bad{background:#ffd9d6;transform:translateY(2px)}
+  .k.held{background:#cfe5ff;transform:translateY(2px)}
+  .kb.blank .k:not(.want):not(.shift):not(.space){color:transparent}
+  @keyframes pulse{50%{box-shadow:inset 0 -4px 0 var(--c),0 0 0 6px rgba(255,204,0,.35)}}
+  .hands{display:flex;align-items:center;justify-content:center;gap:.7rem;width:100%;min-height:44px;padding:0 .4rem}
+  .finger{font-size:.85rem;font-weight:600;color:var(--text2);text-align:center;line-height:1.25}
+  .hand{flex:0 0 auto;width:42px;height:44px;overflow:visible}
+  .hand.r{transform:scaleX(-1)}
+  .hand .f{fill:#fff;stroke:#b4bfd3;stroke-width:3;transition:fill .15s}
+  .hand .nail{stroke:none}
+  .hand .lit{fill:var(--yellow);stroke:#c99700}
+  @media (min-width:900px){
+    .hands{min-height:1.3em}
+    .hand{position:absolute;bottom:26px;width:118px;height:130px}
+    .hand.l{left:max(6px,calc(50% - var(--u)*var(--n)/2 - 138px))} .hand.r{right:max(6px,calc(50% - var(--u)*var(--n)/2 - 138px))}
+  }
+  @media (max-width:560px){.kb{--g:4px;--kh:46px}.kb.full{--g:3px;--kh:42px}.k{border-radius:7px}}
+  /* sentence and story pages */
+  .paper{position:relative;display:flex;align-items:center;gap:1.1rem;max-width:min(760px,calc(100vw - 1.5rem));padding:1rem 1.5rem 1rem 2.6rem;border-radius:18px;border:4px solid #fff;color:#22304a;
+    background:linear-gradient(90deg,transparent 1.7rem,#ffb3b3 1.7rem,#ffb3b3 calc(1.7rem + 2px),transparent calc(1.7rem + 2px)),repeating-linear-gradient(#fffdf6 0 34px,#cfe1f7 34px 36px);
+    box-shadow:0 8px 0 #d3dcec,0 18px 28px rgba(20,50,100,.28)}
+  .prompt.gold .paper{border-color:#ffd84d;box-shadow:0 8px 0 #e0ac1c,0 18px 28px rgba(120,80,0,.3)}
+  .pic{flex:0 0 auto;font-size:clamp(3rem,8vw,4.6rem);line-height:1.1;filter:drop-shadow(0 5px 4px rgba(0,0,0,.2))}
+  .pic.many{font-size:clamp(1.7rem,4.5vw,2.5rem);max-width:5.4em;text-align:center;line-height:1.15}
+  .pic.hop{animation:hop .35s var(--ease)}
+  @keyframes hop{45%{transform:translateY(-14px) rotate(-6deg)}}
+  .pic.jump{animation:jump .75s ease-in-out} @keyframes jump{25%,75%{transform:translateY(-26px)}50%{transform:none}}
+  .pic.spin{animation:spin .75s ease-in-out} @keyframes spin{to{transform:rotate(360deg)}}
+  .pic.fly{animation:fly .8s ease-in} @keyframes fly{to{transform:translate(60px,-150px) scale(.6) rotate(18deg);opacity:0}}
+  .pic.shake{animation:shake .3s 2} .pic.grow{animation:grow .75s var(--spring)} @keyframes grow{60%{transform:scale(1.5)}}
+  .line{font-size:clamp(1.45rem,3.6vw,2.15rem);font-weight:700;line-height:1.5;letter-spacing:.02em}
+  .line .w{display:inline-block;white-space:pre}
+  .line .c{border-radius:7px;padding:.02em .03em;border-bottom:4px solid transparent}
+  .line .c.done{color:#1c8a43}
+  .line .c.next{background:#ffe27a;border-bottom-color:#e0a800;color:#1d1d1f}
+  .line .c.next.sp{padding:.02em .16em}
+  .line .c.miss{animation:none;background:#ffd0cc}
+  .ch{position:relative}
+  .ch.shake{animation:shake .35s}
+  .prompt{max-width:100%;--w:min(100px,17vw,calc((100vw - 2rem)/var(--n,3) - .35rem))}
+  .ch.word{width:var(--w);height:calc(var(--w)*1.28);font-size:calc(var(--w)*.7)}
+  @media (max-width:560px){.ch.word{border-width:3px;border-radius:14px}.paper{flex-direction:column;gap:.3rem;text-align:center;padding:.7rem 1rem .8rem 2.3rem}.prompt{gap:.25rem}}
+  .bar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 1.5rem)} .bar:empty{display:none}
+  .kg-has-scene .hint:not(:empty){border-radius:20px;max-width:min(620px,calc(100vw - 1.5rem))}
+  /* story book, key map and stamps inside panels */
+  .book{margin-top:.8rem;text-align:left;background:#fffdf6;color:#22304a;border-radius:14px;padding:.7rem .9rem;font-weight:600;line-height:1.5;max-height:34vh;overflow-y:auto;touch-action:pan-y;border:2px solid #f0e3c4}
+  .book div{display:flex;gap:.55rem} .book span{flex:0 0 1.6em;text-align:center}
+  .kb.mini{--u:min(26px,calc((100vw - 7.4rem)/12.5));--kh:32px;--g:3px;padding:.6rem 0;margin:.8rem -1rem 0;border:0;border-radius:14px;background:var(--bg)}
+  .kb.mini .k{font-size:.72rem;border-radius:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.1);padding:0;color:var(--text3)}
+  .kb.mini .k.some{background:#ffe27a;color:#1d1d1f} .kb.mini .k.strong{background:#34c759;color:#fff}
+  .kb.mini .k.shift,.kb.mini .k.space{visibility:hidden}
+  .key{display:flex;gap:.9rem;justify-content:center;margin-top:.6rem;font-size:.85rem;color:var(--text2)} .key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:.3rem;vertical-align:-2px;background:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.15)}
+  .key .some{background:#ffe27a} .key .strong{background:#34c759}
+  .stamps{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;margin-top:.9rem}
+  .stamps b{aspect-ratio:.86;display:flex;align-items:center;justify-content:center;font-size:1.35rem;background:#fffdf6;border:2px dashed #e5b9a0;border-radius:6px}
+  .stamps b.no{background:var(--bg);border-color:rgba(130,130,150,.35);font-size:.9rem;color:var(--text3)} .stamps b.new{animation:grow .8s var(--spring) .4s;border-color:#ff9500}
+  .kb.mini .row.bar1{display:none!important} .kb.mini .keys{padding-bottom:.1rem}
+  .lvl,.hint,.bar{flex:0 0 auto}
+  .line .c.blank{display:inline-block;min-width:.85em;background:#ffe27a} .line .c.blank:not(.next){background:none;min-width:0}
+  .pic.many{max-width:none;white-space:nowrap}
+  /* the combo sits beside the lesson name, or above the keys on a phone */
+  .combo{left:auto;right:1rem;transform:scale(.6)} .combo.on{transform:none}
+  @media (max-width:700px){.combo{top:auto;bottom:.5rem;right:0;left:0;margin:auto;width:max-content}}
+  .kg-go.alt{min-height:44px;padding:0 1.1rem;font-size:.95rem}
+  @media (max-height:660px){.sky{gap:.6rem}.kg-panel{padding-top:1rem;padding-bottom:1.1rem}.kg-emoji{font-size:2.3rem;margin-bottom:.25rem}.kg-choices{margin-top:.8rem}.kg-panel .kg-how{margin-top:.6rem;padding:.6rem .9rem}.kb.mini{--kh:28px}}
+  .kg-dark .k{background:var(--card);color:var(--text);box-shadow:inset 0 -4px 0 var(--c),0 2px 0 rgba(0,0,0,.45)}
+  .kg-dark .k.good{background:var(--green);color:#10233a}
+  .kg-dark .k.bad{background:#6b2c3a}
+  .kg-dark .k.held{background:#3d5596}
+  .kg-dark .hand .f{fill:#c9cff5;stroke:#6d76b8} .kg-dark .hand .lit{fill:var(--yellow);stroke:#fff}
+  .kg-dark .paper{color:#eef0ff;border-color:#4a5396;box-shadow:0 8px 0 #171c42,0 18px 28px rgba(0,0,0,.45);
+    background:linear-gradient(90deg,transparent 1.7rem,#8a5a80 1.7rem,#8a5a80 calc(1.7rem + 2px),transparent calc(1.7rem + 2px)),repeating-linear-gradient(#272e5e 0 34px,#374080 34px 36px)}
+  .kg-dark .prompt.gold .paper{border-color:#d9a92a;box-shadow:0 8px 0 #7a5c10,0 18px 28px rgba(0,0,0,.45)}
+  .kg-dark .line .c.done{color:#6fe39a} .kg-dark .line .c.miss{background:#a8434d}
+  .kg-dark .book{background:#1e2450;color:#eef0ff;border-color:#4a5396}
+  .kg-dark .key i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}   .kg-dark .kb.mini{background:var(--bg)} .kg-dark .kb.mini .k{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1)}
+  .kg-dark .kb.mini .k.strong{background:#2f9e59} .kg-dark .key i:not([class]){background:var(--card)} .kg-dark .stamps b:not(.no){background:#efe6d2}
   .kg-dark .kb{background:rgba(24,28,60,.95)}
   .kg-dark .k.want{background:var(--yellow);color:#1d1d1f}
 </style>
@@ -90,18 +163,30 @@
   </div>
   <div class="kb" id="kb" aria-hidden="true"></div>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
-  KG.scene('balloons');
-  const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
-  // Which finger presses each key (for touch typing hints).
+  /* ---------- the keyboard (US QWERTY) ----------
+     Each row: the keys, how far it starts from the left in key widths (alone, and with Shift showing). */
+  const ROWS = [['1234567890', 0, 0], ['qwertyuiop', 0, .5], ["asdfghjkl;'", .25, .75], ['zxcvbnm,./', .75, 0]];
+  // Which finger presses each key: first letter is the hand, second is the finger.
   const FINGER = {};
-  [['qaz', 'left pinky'], ['wsx', 'left ring finger'], ['edc', 'left middle finger'], ['rfvtgb', 'left pointer finger'],
-   ['yhnujm', 'right pointer finger'], ['ik', 'right middle finger'], ['ol', 'right ring finger'], ['p;', 'right pinky']]
+  [['1qaz', 'lp'], ['2wsx', 'lr'], ['3edc', 'lm'], ['45rfvtgb', 'li'], ['67yhnujm', 'ri'], ['8ik,', 'rm'], ['9ol.', 'rr'], ["0p;'/", 'rp']]
     .forEach(([keys, f]) => [...keys].forEach(k => FINGER[k] = f));
-  const WORDS = ['cat', 'dog', 'sun', 'hat', 'map', 'red', 'bed', 'fox', 'cup', 'pig', 'bus', 'jam', 'kid', 'zoo', 'web', 'yes', 'run', 'fish', 'frog', 'cake', 'moon', 'star', 'tree', 'jump'];
+  const FNAME = { p: 'pinky', r: 'ring finger', m: 'middle finger', i: 'pointer finger' };
+  const HOME = { lp: 'a', lr: 's', lm: 'd', li: 'f', ri: 'j', rm: 'k', rr: 'l', rp: ';' };
+  const COLOR = { p: '#ff7fab', r: '#ffa64d', m: '#4ccb78', i: '#5aa5ff', t: '#b58cff' };
+  const SHIFTED = { '?': '/', '!': '1', ':': ';', '"': "'", '<': ',', '>': '.', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0' };
+  const MARK = { '.': 'period', ',': 'comma', '?': 'question mark', '!': 'exclamation point', "'": 'apostrophe', ' ': 'space bar' };
+  const base = c => SHIFTED[c] || c.toLowerCase();
+  const needsShift = c => !!SHIFTED[c] || c !== c.toLowerCase();
+  const fingerName = k => (FINGER[k][0] === 'l' ? 'left ' : 'right ') + FNAME[FINGER[k][1]];
+  // Big letters use the Shift key on the other hand.
+  const shiftSide = c => FINGER[base(c)][0] === 'l' ? 'r' : 'l';
+  const POS = {};
+  ROWS.forEach(([keys, , x], r) => [...keys].forEach((c, i) => POS[c] = { r, x: x + i + (r === 3 ? 1.25 : 0) }));
+
   const H = 'asdfghjkl;';
   const LEVELS = [
     { name: 'F and J', keys: 'fj', tip: 'F and J have little bumps. Rest your pointer fingers on them.' },
@@ -119,174 +204,444 @@
     { name: 'V and M', keys: 'vm' + H, tip: 'Pointer fingers reach down for V and M.' },
     { name: 'C and N', keys: 'cnvm' + H, tip: 'C uses your left middle finger. N uses your right pointer.' },
     { name: 'B, X and Z', keys: 'zxcvbnm' + H, tip: 'B, X and Z finish the bottom row.' },
-    { name: 'Every letter', keys: 'abcdefghijklmnopqrstuvwxyz', tip: 'Every letter now. Take your time.' },
+    { name: 'Every letter', keys: 'abcdefghijklmnopqrstuvwxyz', per: 26, tip: 'All 26 letters, one time each. Take your time.' },
     { name: 'Little words', words: ['cat', 'dog', 'sun', 'hat', 'map', 'red', 'bed', 'fox', 'cup', 'pig', 'bus', 'jam', 'kid', 'zoo', 'web', 'yes', 'run', 'box'], per: 10, tip: 'Type each word one letter at a time.' },
     { name: 'Four letter words', words: ['fish', 'frog', 'cake', 'moon', 'star', 'tree', 'jump', 'ship', 'bear', 'milk', 'kite', 'rain', 'snow', 'duck', 'lamp', 'zoom'], per: 10, tip: 'Four letters each. You can do it!' },
     { name: 'Big words', words: ['apple', 'tiger', 'zebra', 'pizza', 'happy', 'rocket', 'jungle', 'purple', 'monkey', 'orange', 'robot', 'cloud', 'grape', 'smile'], per: 8, tip: 'Longer words now. Look at one letter at a time.' },
-    { name: 'Super words', words: ['dragon', 'planet', 'kitten', 'banana', 'rainbow', 'penguin', 'balloon', 'dolphin', 'computer', 'keyboard', 'giraffe', 'pancake'], per: 8, tip: 'The biggest words! Take your time.' }
+    { name: 'Super words', words: ['dragon', 'planet', 'kitten', 'banana', 'rainbow', 'penguin', 'balloon', 'dolphin', 'computer', 'keyboard', 'giraffe', 'pancake'], per: 8, tip: 'The biggest words! Take your time.' },
+
+    // Big letters. From here on the game cares about big and little letters.
+    { name: 'Right Shift', icon: '⬆️', cased: 1, keys: 'ASDFGQWERTZXCVB', tip: 'Shift makes a letter big.', card: ['Hold Shift with your right pinky.', 'Press the letter with your left hand.', 'Then let go of both.'] },
+    { name: 'Left Shift', icon: '⬆️', cased: 1, keys: 'JKLHUIOPYNM', tip: 'Now swap hands!', card: ['Hold Shift with your left pinky.', 'Press the letter with your right hand.'] },
+    { name: 'Big and little', icon: '🐘', cased: 1, keys: 'ABDEFGHMNQRTabdefghmnqrt', per: 14, tip: 'Some letters are big and some are little.', card: ['Big letter: hold Shift.', 'Little letter: no Shift.'] },
+    { name: 'Names', icon: '👋', cased: 1, words: ['Mia', 'Leo', 'Ava', 'Zoe', 'Max', 'Sam', 'Eva', 'Kai', 'Noah', 'Omar', 'Rosa', 'Finn', 'Yuki', 'Jack', 'Emma', 'Hugo'], per: 8, tip: 'A name starts with a big letter.', card: ['Hold Shift for the first letter only.', 'How do you spell your own name?'] },
+    { name: 'Days and months', icon: '📅', cased: 1, words: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'March', 'April', 'May', 'June', 'July', 'August'], per: 7, tip: 'Days and months start with a big letter too.', card: ['Hold Shift for the first letter only.', 'Which day is it today?'] },
+
+    // Space and marks
+    { name: 'The space bar', icon: '👍', cased: 1, pool: ['big dog', 'red hat', 'my cat', 'hot sun', 'fun game', 'ice cream', 'jump up', 'go fast', 'blue sky', 'sea star'], per: 8, tip: 'A space goes between two words.', card: ['Tap the long bar at the bottom.', 'Use a thumb. Your other fingers stay home.'] },
+    { name: 'Period', icon: '🛑', cased: 1, pool: ['I can hop.', 'We can run.', 'The sun is hot.', 'My cat naps.', 'It is a red bus.', 'He has a kite.', 'Look at me.', 'She likes milk.'], per: 6, tip: 'A period is the dot that ends a sentence.', card: ['Reach down from L with your right ring finger.', 'A sentence starts with a big letter.'] },
+    { name: 'Comma', icon: '🍎', cased: 1, pool: ['red, blue, green', 'Hi, Ben.', 'cats, dogs, frogs', 'one, two, three', 'Yes, I can.', 'milk, eggs, jam', 'No, thank you.', 'up, down, up'], per: 6, tip: 'A comma is a tiny rest between words.', card: ['Reach down from K with your right middle finger.', 'Put a space after a comma.'] },
+    { name: 'Question mark', icon: '❓', cased: 1, pool: ['Can you swim?', 'Where is my hat?', 'Is it a bug?', 'How are you?', 'Who ate the pie?', 'May I play?', 'What is that?'], per: 5, tip: 'A question ends with a question mark.', card: ['Hold Shift with your left pinky.', 'Press the ? key with your right pinky.'] },
+    { name: 'Exclamation point', icon: '❗', cased: 1, pool: ['Wow!', 'Here we go!', 'I did it!', 'Hooray!', 'Look, a dragon!', 'Surprise!', 'We won!', 'Jump up high!'], per: 6, tip: 'Use it when you are excited!', card: ['It lives on the 1 key, at the top left.', 'Hold Shift with your right pinky.', 'Press 1 with your left pinky.'] },
+    { name: 'Apostrophe', icon: '✂️', cased: 1, words: ["can't", "don't", "it's", "I'm", "we'll", "isn't", "that's", "didn't", "he's", "you're"], per: 7, tip: "It shows where letters were left out: it is, it's.", card: ['It is next to the ; key.', 'Reach over with your right pinky. No Shift.'] },
+
+    // Numbers
+    { name: '1 to 5', icon: '🖐️', cased: 1, keys: '12345', tip: 'Numbers live above the letters.', card: ['Your left hand types 1, 2, 3, 4 and 5.', 'Reach up, then come back home.'] },
+    { name: '6 to 0', icon: '🔢', cased: 1, keys: '67890', tip: 'Now the right hand.', card: ['Your right hand types 6, 7, 8, 9 and 0.', 'Your pointer finger does both 6 and 7.'] },
+    { name: 'Count and type', icon: '🐸', cased: 1, count: 1, per: 8, tip: 'How many can you see?', card: ['Count the pictures.', 'Type the number, a space, then the word.'] },
+
+    // Sentences
+    { name: 'True facts', icon: '🔎', cased: 1, per: 5, tip: 'Every one of these is true.', card: ['Look at the yellow box. Type that letter.', 'Tell someone your favorite fact.'], pool: [
+      ['Bees make honey.', '🐝', 'fly'], ['Many owls hunt at night.', '🦉', 'spin'], ['A baby frog is a tadpole.', '🐸', 'jump'], ["Penguins swim, but can't fly.", '🐧', 'shake'], ['A spider has 8 legs.', '🕷️', 'jump'], ['An octopus has 3 hearts.', '🐙', 'grow'],
+      ['A snail carries its shell.', '🐌', 'jump'], ['Giraffes are very tall.', '🦒', 'grow'], ['Most bats sleep upside down.', '🦇', 'spin'], ['A group of lions is a pride.', '🦁', 'grow'], ['Dolphins breathe air.', '🐬', 'jump'], ['Kangaroos can hop very far.', '🦘', 'jump']] },
+    { name: 'Joke time', icon: '😂', cased: 1, tip: 'Type the question to find out the answer!', card: ['First comes the question.', 'Then comes the funny part.', 'Try the jokes on your family.'], jokes: [
+      ['What do you call a sleeping bull?', 'A bulldozer!', '🐂'], ["What has hands but can't clap?", 'A clock!', '🕐'], ['Why was 6 afraid of 7?', 'Because 7, 8, 9!', '🔢'], ['What goes up but never down?', 'Your age!', '🎂'],
+      ['What has a neck but no head?', 'A bottle!', '🍼'], ['Why did the banana go home?', "It wasn't peeling well!", '🍌'], ['What tree fits in your hand?', 'A palm tree!', '🌴'], ['What gets wet as it dries?', 'A towel!', '🧖'], ['Where do fish keep money?', 'In a river bank!', '🐟']] },
+    { name: 'Tongue twisters', icon: '👅', cased: 1, per: 5, tip: 'Type them, then try to say them fast!', card: ['The same letter comes back again and again.', 'Slow fingers make fewer mistakes.'], pool: [
+      ['She sees six silly sheep.', '🐑', 'jump'], ['Fred fed Ted bread.', '🍞', 'shake'], ['Big bugs bring blue berries.', '🐞', 'fly'], ['Toy boat, toy boat, toy boat.', '⛵', 'shake'], ['Six sticky snails sat still.', '🐌', 'shake'],
+      ['Pink pigs pick plump plums.', '🐷', 'jump'], ['Zany zebras zip and zoom.', '🦓', 'fly'], ['Fuzzy foxes fix five fans.', '🦊', 'spin'], ['Cool clowns climb clouds.', '🤡', 'grow']] },
+
+    // Eyes up: the key does not glow at first
+    { name: 'Secret home row', icon: '🙈', eyes: 1, keys: H, tip: 'The keys went blank! Your fingers know the way.', card: ['Feel the bumps on F and J.', 'Look at the screen, not at your hands.', 'If you wait or miss, the key lights up.'] },
+    { name: 'Secret words', icon: '🕵️', eyes: 1, words: ['cat', 'dog', 'sun', 'red', 'jam', 'fish', 'frog', 'glad', 'home', 'look', 'like', 'play', 'help', 'said'], per: 8, tip: 'Little words with blank keys.', card: ['Go slowly. Slow and right beats fast.', 'If you wait or miss, the key lights up.'] },
+    { name: 'Secret sentences', icon: '🦸', eyes: 1, cased: 1, per: 5, tip: 'Whole sentences, eyes up!', card: ['Bring your fingers home after each word.', 'If you wait or miss, the key lights up.'], pool: [
+      ['The cat sat on the mat.', '🐱', 'jump'], ['We can run and jump.', '🏃', 'jump'], ['I like red apples.', '🍎', 'spin'], ['My dog is big and soft.', '🐶', 'grow'], ['Look up, not down.', '👀', 'jump'], ['My hands know the way.', '🙌', 'grow'], ['The frog is in the bath.', '🛁', 'shake']] },
+
+    // Silly stories: pick who and what first
+    { name: 'The big sneeze', icon: '🤧', cased: 1, scene: 'meadow', ask: [['who', 'Who has to sneeze?', ['cat 🐱', 'pig 🐷', 'dog 🐶', 'cow 🐮']], ['thing', 'What will blow away?', ['hat 🎩', 'boot 👢', 'kite 🪁', 'sock 🧦']]], story: [
+      ['The {who} had a tickly nose.', '{who}', 'shake'], ['Ah... ah... ah...', '🤧', 'grow'], ['Achoo! What a big sneeze!', '💨', 'fly'], ['It blew a {thing} up a tree.', '{thing}', 'fly'], ['It blew the clouds away.', '☁️', 'fly'], ['Now the {who} feels fine.', '{who}', 'jump']] },
+    { name: 'Moon picnic', icon: '🌙', cased: 1, scene: 'planet', ask: [['who', 'Who goes to the moon?', ['frog 🐸', 'bear 🐻', 'duck 🦆', 'fox 🦊']], ['food', 'What is for lunch?', ['pizza 🍕', 'cake 🍰', 'soup 🍲', 'corn 🌽']]], story: [
+      ['A {who} flew to the moon.', '🚀', 'fly'], ['It took some {food} to eat.', '{food}', 'grow'], ['But the {food} floated away!', '{food}', 'fly'], ['Who can catch flying {food}?', '{who}', 'jump'], ['An alien got it, and waved.', '👽', 'jump'], ['They ate it on a star.', '🌟', 'spin']] },
+    { name: 'The dancing socks', icon: '🧦', cased: 1, scene: 'playroom', ask: [['n', 'How many socks?', ['3 🧦', '5 🧦', '7 🧦', '9 🧦']], ['who', 'Who comes to dance?', ['robot 🤖', 'mouse 🐭', 'lion 🦁', 'panda 🐼']]], story: [
+      ["It was 8 o'clock at night.", '🕗', 'shake'], ['Then {n} socks hopped out of bed.', '🧦', 'jump'], ['They danced on the rug.', '💃', 'spin'], ['A {who} came to dance, too.', '{who}', 'jump'], ['Stomp, stomp, spin, jump!', '🌀', 'spin'], ["At 9 o'clock, they all slept.", '😴', 'grow']] },
+    { name: 'The wrong pet', icon: '🐶', cased: 1, scene: 'skyline', ask: [['pet', 'Which pet turns up?', ['dinosaur 🦖', 'whale 🐳', 'camel 🐫', 'dragon 🐉']], ['name', 'What is its name?', ['Bob 💙', 'Fluffy ☁️', 'Tiny 🐜', 'Spot 🔴']]], story: [
+      ['I asked for a small puppy.', '🐶', 'jump'], ['I got a big {pet} instead!', '{pet}', 'grow'], ['I named my {pet} {name}.', '{pet}', 'shake'], ['{name} ate 9 bowls of food.', '🥣', 'spin'], ['Did {name} fit in the bath?', '🛁', 'shake'], ["No, but we're best friends.", '💛', 'grow']] },
+    { name: 'Super slow', icon: '🐌', cased: 1, scene: 'forest', ask: [['who', 'Who is the hero?', ['snail 🐌', 'turtle 🐢', 'sloth 🦥', 'koala 🐨']], ['wear', 'What does the hero wear?', ['crown 👑', 'scarf 🧣', 'hat 🎩', 'bow 🎀']]], story: [
+      ['Look! Here comes the {who}!', '{who}', 'jump'], ['It wears a very big {wear}.', '{wear}', 'grow'], ["It can't run, but it tries.", '{who}', 'shake'], ['Oh no, a kitten is stuck!', '🐱', 'shake'], ['The {who} climbs all day.', '🌳', 'grow'], ['Hooray! Slow is super, too!', '🏅', 'spin']] },
+    { name: 'The tallest cake', icon: '🎂', cased: 1, scene: 'stadium', ask: [['who', 'Who bakes the cake?', ['goat 🐐', 'hippo 🦛', 'llama 🦙', 'monkey 🐵']], ['taste', 'What does it taste like?', ['banana 🍌', 'carrot 🥕', 'cherry 🍒', 'lemon 🍋']]], story: [
+      ['Today is the best party ever!', '🎉', 'jump'], ['A {who} baked a {taste} cake.', '{who}', 'jump'], ["It's 100 steps tall. Wow!", '🎂', 'grow'], ['How do we get to the top?', '🤔', 'shake'], ['We ride 20 red balloons!', '🎈', 'fly'], ['Yum! Pass me a spoon, please.', '🥄', 'spin'], ['The end. You typed a book!', '📖', 'grow']] }
   ];
-  const GROUPS = [{ name: 'Home row', from: 0, to: 6 }, { name: 'Top row', from: 6, to: 12 }, { name: 'Bottom row', from: 12, to: 15 }, { name: 'Words', from: 15, to: 20 }];
+  const GROUPS = [{ name: 'Home row', from: 0, to: 6, scene: 'balloons' }, { name: 'Top row', from: 6, to: 12, scene: 'meadow' }, { name: 'Bottom row', from: 12, to: 15, scene: 'beach' }, { name: 'Words', from: 15, to: 20, scene: 'balloons' },
+    { name: 'Big letters', from: 20, to: 25, scene: 'skyline', icon: '⬆️' }, { name: 'Space and marks', from: 25, to: 31, scene: 'lake', icon: '❓' }, { name: 'Numbers', from: 31, to: 34, scene: 'playroom', icon: '🔢' },
+    { name: 'Sentences', from: 34, to: 37, scene: 'meadow', icon: '📝' }, { name: 'Eyes up', from: 37, to: 40, scene: 'forest', icon: '🙈' }, { name: 'Silly stories', from: 40, to: 46, scene: 'balloons', icon: '📖' }];
+  const COUNTS = [['cats', '🐱'], ['dogs', '🐶'], ['frogs', '🐸'], ['bees', '🐝'], ['stars', '⭐'], ['cars', '🚗'], ['hats', '🎩'], ['ducks', '🦆'], ['apples', '🍎'], ['eggs', '🥚']];
+
+  // The daily letter: a new pal writes each day.
+  const PALS = [['Pip', 'penguin', '🐧'], ['Gus', 'goat', '🐐'], ['Lulu', 'llama', '🦙'], ['Ollie', 'otter', '🦦'], ['Bea', 'bee', '🐝'], ['Dot', 'ladybug', '🐞'], ['Rex', 'dinosaur', '🦕'], ['Momo', 'monkey', '🐵'], ['Finn', 'fox', '🦊'], ['Olive', 'owl', '🦉'], ['Hugo', 'hippo', '🦛'], ['Kiki', 'koala', '🐨']];
+  const DID = [['I jumped in a muddy puddle.', '🌧️'], ['I built a very tall tower.', '🧱'], ['I found a shiny red button.', '🔴'], ['I painted my door purple.', '🚪'], ['I rode a bike down the hill.', '🚲'], ['I made a hat out of leaves.', '🍃'], ['I learned a new song today.', '🎵'], ["I slept until 11 o'clock.", '😴'], ['I lost a sock. Did you see it?', '🧦'], ['I saw 5 shooting stars.', '🌠']];
+  const ATE = [['I baked bread, and it was good.', '🍞'], ['I shared my apple with a worm.', '🍎'], ['I like corn, beans, and rice.', '🌽'], ['I ate 4 pancakes for lunch.', '🥞'], ['My soup was too hot!', '🍲'], ['I tried a lemon. So sour!', '🍋'], ['I dropped my ice cream!', '🍦'], ['I drank 2 cups of milk.', '🥛']];
+  const ASK = [['Please write back soon.', '✉️'], ['I hope you had a good day.', '🌞'], ['What do you like to do?', '🎨'], ['What is your favorite color?', '🌈'], ['Can you count to 20?', '🔢'], ['Do you like rain or snow?', '⛄'], ['What made you smile today?', '😊'], ['Is it sunny where you live?', '🌤️'], ['Did you see a bird today?', '🐦']];
+  const STAMPS = ['🦋', '🌵', '🍓', '⛵', '🦜', '🏰', '🌻', '🚂', '🐙', '🍩', '🎸', '🌋', '🦔', '🍉', '🚁', '🐳', '🎪', '🦚', '🍄', '⛄', '🎡', '🦩', '🌈', '🪐'];
+
   const RUSH_AT = 5; // Balloon Rush opens after the home row words lesson
-  const PER_DEFAULT = 12, RUSH = 60, GOLD_EVERY = 5;
-  let PER = PER_DEFAULT;
+  const DAILY_AT = 27; // the daily letter opens after the comma lesson
+  const RUSH_POOL = 20; // Rush uses single letters and words from the first 20 lessons
+  const PER_DEFAULT = 12, RUSH = 60, GOLD_EVERY = 5, STRONG = 6;
   const RUSH_STARS = [300, 700, 1200];
-  let mode = 'level', level = 0, done = 0, item = '', pos = 0, keys = 0, right = 0, playing = false, last = '';
-  let score = 0, combo = 0, bestCombo = 0, gold = false, mistakes = 0, timeLeft = 0, timer = null;
+  let mode = 'level', level = 0, done = 0, item = '', cur = {}, queue = [], pos = 0, keys = 0, right = 0, playing = false, last = '';
+  let score = 0, combo = 0, bestCombo = 0, gold = false, timeLeft = 0, timer = null;
+  let cased = false, full = false, eyes = false, helped = false, helpTimer = null, tried = false, shiftTip = false, run = 0, missed = {}, held = '', sticky = false, picks = {}, tip = '';
   const $ = id => document.getElementById(id);
   const keyEl = {};
-  const rushOpen = () => KG.unlocked() > RUSH_AT || KG.store.get('typing:done', false);
+  const passed = i => KG.unlocked() > i;
+  const rushOpen = () => passed(RUSH_AT) || KG.store.get('typing:done', false);
+  const dailyOpen = () => passed(DAILY_AT);
 
+  KG.scene('balloons');
   KG.mount({ title: 'Easy Typing', game: 'easy-typing', onRestart: intro,
     stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'score', label: 'Score', value: 0 }, { id: 'combo', label: 'Combo', value: 0 }] });
 
-  // Build the on-screen keyboard once.
+  // How well each key is known: [score 0 to 10, misses since it was last strong]
+  const know = KG.store.get('easy-typing:keys', {});
+  const saveKnow = () => KG.store.set('easy-typing:keys', know);
+  function learn(k, ok){
+    if(k === ' ') return;
+    const v = know[k] = know[k] || [0, 0];
+    if(ok){ v[0] = Math.min(10, v[0] + 1); if(v[0] >= STRONG) v[1] = 0; } else { v[0] = Math.max(0, v[0] - 2); v[1]++; }
+  }
+  const strong = k => !!know[k] && know[k][0] >= STRONG;
+  const keyName = k => k === '/' ? 'Question mark' : MARK[k] ? MARK[k][0].toUpperCase() + MARK[k].slice(1) : k.toUpperCase();
+  const LETTERS = [...'abcdefghijklmnopqrstuvwxyz'];
+  const trickyKeys = () => Object.keys(know).filter(k => know[k][1] > 0 && !strong(k)).sort((a, b) => (know[b][1] - know[b][0]) - (know[a][1] - know[a][0]));
+
+  /* ---------- drawing the keyboard and hands ---------- */
+  function keyRows(){
+    const key = (c, label, w, cls, col) => `<div class="k${cls}" data-k="${c}" style="--w:${w};--c:${col}">${label}</div>`;
+    const cap = c => c === '/' ? '<small>?</small>/' : c === '1' ? '<small>!</small>1' : c;
+    return `<div class="keys">${ROWS.map(([ks, o, of], r) => `<div class="row${r === 0 ? ' num' : ''}" style="--o:${o};--of:${of}">${r === 3 ? key('shiftl', 'Shift', 1.25, ' x shift', COLOR.p) : ''}${
+      [...ks].map(c => key(c, cap(c), 1, (c === 'f' || c === 'j' ? ' bump' : '') + (/['.,/]/.test(c) ? ' x' : ''), COLOR[FINGER[c][1]])).join('')}${r === 3 ? key('shiftr', 'Shift', 1.25, ' x shift', COLOR.p) : ''}</div>`).join('')
+      }<div class="row bar1" style="--o:0;--of:3.25">${key(' ', 'space', 6, ' space', COLOR.t)}</div></div>`;
+  }
+  // A left hand seen from above. The right hand is the same picture flipped.
+  const hand = s => `<svg class="hand ${s}" viewBox="0 0 104 112">${[['t', 80, 58, 17, 44, 'rotate(32 88 80)'], ['p', 5, 36, 16, 44, ''], ['r', 24, 17, 17, 60, ''], ['m', 44, 7, 17, 68, ''], ['i', 64, 18, 17, 58, '']]
+    .map(([f, x, y, w, h, t]) => `<g transform="${t}"><rect class="f" data-f="${s + f}" x="${x}" y="${y}" width="${w}" height="${h}" rx="8.500"/><rect class="nail" x="${x + 4.5}" y="${y + 4}" width="${w - 9}" height="9" rx="4" fill="${COLOR[f]}"/></g>`).join('')}
+    <path class="f" d="M5 66 V84 Q5 108 34 108 H56 Q82 108 82 82 V66 Q80 60 72 64 H14 Q5 60 5 66Z"/></svg>`;
   const kb = $('kb');
-  ROWS.forEach(r => {
-    const row = document.createElement('div'); row.className = 'row';
-    [...r].forEach(c => { const k = document.createElement('div'); k.className = 'k' + (c === 'f' || c === 'j' ? ' bump' : ''); k.textContent = c; k.dataset.k = c; keyEl[c] = k; row.appendChild(k); });
-    kb.appendChild(row);
+  kb.innerHTML = keyRows() + `<div class="hands">${hand('l')}<div class="finger" id="finger"></div>${hand('r')}</div>`;
+  kb.querySelectorAll('.k').forEach(k => keyEl[k.dataset.k] = k);
+  // Taps on the on-screen keys type too, so it works on a phone or tablet. Shift stays down for one key.
+  kb.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.k'); if(!el) return;
+    e.preventDefault(); const k = el.dataset.k;
+    if(k.startsWith('shift')){ sticky = !sticky; showShift(); return; }
+    const up = sticky && full ? { '/': '?', '1': '!' }[k] || k.toUpperCase() : k;
+    sticky = false; showShift(); press(up);
   });
-  const fl = document.createElement('div'); fl.className = 'finger'; fl.id = 'finger'; kb.appendChild(fl);
-  // Taps on the on-screen keys type too, so it works on a phone or tablet.
-  kb.addEventListener('pointerdown', e => { const k = e.target.closest('.k'); if(k){ e.preventDefault(); press(k.dataset.k); } });
+  function showShift(){
+    keyEl.shiftl.classList.toggle('held', held === 'l' || sticky); keyEl.shiftr.classList.toggle('held', held === 'r' || sticky);
+  }
+  const light = fs => document.querySelectorAll('#kb .f').forEach(el => el.classList.toggle('lit', fs.includes(el.dataset.f)));
 
   const starText = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
-  function stop(){ playing = false; clearInterval(timer); timer = null; clearKeys(); $('combo').classList.remove('on'); }
-  function clearStage(){ $('prompt').innerHTML = ''; $('hint').textContent = ''; $('lvl').textContent = ''; $('bar').innerHTML = ''; }
+  const show = c => c === ' ' ? 'space bar' : MARK[c] ? MARK[c] : cased ? c : c.toUpperCase();
+  function stop(){ run++; playing = false; clearInterval(timer); timer = null; clearTimeout(helpTimer); sticky = false; showShift(); clearKeys(); light([]); $('combo').classList.remove('on'); saveKnow(); }
+  function clearStage(){ $('prompt').innerHTML = ''; $('hint').textContent = ''; $('lvl').textContent = ''; $('bar').innerHTML = ''; $('finger').textContent = ''; keyboard('', null); KG.scene('balloons'); }
+  // Show only the keys a lesson needs: letters, then Shift and marks, then numbers.
+  function keyboard(text, only){
+    full = /[A-Z .,?!'\d]/.test(text);
+    kb.className = 'kb' + (full ? ' full' : '') + (/[\d!]/.test(text) ? ' nums' : '') + (eyes ? ' blank' : '');
+    Object.entries(keyEl).forEach(([c, el]) => el.classList.toggle('dim', !!only && c.length === 1 && c !== ' ' && !only.has(c)));
+  }
 
+  /* ---------- menus ---------- */
   function intro(){
-    stop(); clearStage();
+    stop(); eyes = false; clearStage();
     const at = Math.min(KG.unlocked(), LEVELS.length - 1);
     const btns = at > 0
       ? [{ label: `Keep going: lesson ${at + 1}`, onClick: () => start(at) }, { label: 'All lessons', alt: true, onClick: chooser }]
       : [{ label: 'Start', onClick: () => start(0) }, { label: 'All lessons', alt: true, onClick: chooser }];
-    if(rushOpen()) btns.push({ label: '🎈 Balloon Rush', alt: true, onClick: startRush });
-    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: `${LEVELS.length} lessons, from F and J to big words. Right keys in a row build a combo, and combos give more points.`,
-      how: ['Press the glowing key.', 'Pop the gold balloons for bonus points.', 'Earn up to 3 stars on each lesson.', `Finish lesson ${RUSH_AT + 1} to open Balloon Rush.`],
+    btns.push(...extras());
+    KG.panel({ emoji: '⌨️', title: 'Easy Typing', text: `${LEVELS.length} lessons, from F and J to your own silly stories.`,
+      how: ['Press the glowing key.', 'The picture of the hands shows which finger to use.', !rushOpen() ? `Finish lesson ${RUSH_AT + 1} to open Balloon Rush.` : !dailyOpen() ? `Finish lesson ${DAILY_AT + 1} to get a letter every day.` : 'Type the daily letter to collect a new stamp.'],
       buttons: btns, best: at > 0 ? `${totalStars()} of ${LEVELS.length * 3} stars so far` : '' });
+  }
+  function extras(){
+    const b = [];
+    if(dailyOpen()) b.push({ label: `💌 Daily letter${stamps().day === KG.today() ? ' ✓' : ''}`, alt: true, onClick: daily });
+    if(rushOpen()) b.push({ label: '🎈 Balloon Rush', alt: true, onClick: startRush });
+    if(Object.keys(know).length) b.push({ label: '🔑 My keys', alt: true, onClick: myKeys });
+    return b;
   }
   function totalStars(){ return LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0); }
   function chooser(){
-    const btns = [{ label: 'Back', alt: true, onClick: intro }];
-    if(rushOpen()) btns.unshift({ label: `🎈 Balloon Rush${KG.getBest('typing-rush') ? ' · best ' + KG.getBest('typing-rush') : ''}`, onClick: startRush });
-    KG.levelMap({ emoji: '🎯', title: 'Lessons', levels: LEVELS, groups: GROUPS, onPick: start, buttons: btns });
+    stop(); eyes = false; clearStage();
+    KG.levelMap({ emoji: '🎯', title: 'Lessons', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [...extras(), { label: 'Back', alt: true, onClick: intro }] });
   }
-  function resetRun(){ done = 0; keys = right = 0; score = 0; combo = 0; bestCombo = 0; mistakes = 0; KG.stat('score', 0); KG.stat('combo', 0); }
-  function start(i){
-    mode = 'level'; level = i; resetRun(); playing = true; KG.stat('level', i + 1);
-    $('lvl').textContent = `Lesson ${i + 1}: ${LEVELS[i].name}`;
-    const L = LEVELS[i]; PER = L.per || PER_DEFAULT;
-    const allowed = new Set(L.words ? L.words.join('') : L.keys);
-    Object.entries(keyEl).forEach(([c, el]) => el.classList.toggle('dim', !!allowed && !allowed.has(c)));
-    KG.toast(L.tip); next();
+  function myKeys(){
+    const n = LETTERS.filter(strong).length, tk = trickyKeys().slice(0, 3);
+    KG.panel({ emoji: '🔑', title: 'My keys', wait: 300,
+      text: `${n} of 26 letters are strong.${n === 26 ? ' You know them all!' : tk.length ? ` Keys to practice next: <b>${tk.map(keyName).join(', ')}</b>` : ' Right presses make a key strong.'}`,
+      html: `<div class="kb full nums mini">${keyRows()}</div><div class="key"><span><i></i>new</span><span><i class="some"></i>learning</span><span><i class="strong"></i>strong</span></div>`,
+      buttons: [{ label: 'Practice my keys', onClick: startTricky }, { label: 'Back', alt: true, onClick: intro }] });
+    document.querySelectorAll('.mini .k').forEach(el => { const k = el.dataset.k; if(k.length === 1) el.classList.add(strong(k) ? 'strong' : know[k] ? 'some' : 'none'); });
+  }
+
+  /* ---------- starting a lesson ---------- */
+  function resetRun(){ done = 0; keys = right = 0; score = 0; combo = 0; bestCombo = 0; missed = {}; shiftTip = false; last = ''; KG.stat('score', 0); KG.stat('combo', 0); }
+  function begin(o){
+    stop(); mode = o.mode; queue = o.queue; cased = !!o.cased; eyes = !!o.eyes; tip = o.tip || ''; resetRun(); playing = true;
+    KG.scene(o.scene || 'balloons'); KG.stat('level', o.stat); $('lvl').textContent = o.label;
+    keyboard(o.text || queue.map(q => q.t).join(''), o.only);
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    next();
+  }
+  const toItem = x => Array.isArray(x) ? { t: x[0], pic: x[1], act: x[2] } : { t: x };
+  // Deal from a shuffled bag so nothing comes twice in a row and nothing is left out.
+  function deal(src, n){
+    const out = [];
+    while(out.length < n){ let bag = KG.shuffle(src); if(src.length > 1 && bag[0] === out[out.length - 1]) bag.push(bag.shift()); out.push(...bag); }
+    return out.slice(0, n);
+  }
+  function makeQueue(i){
+    const L = LEVELS[i], per = L.per || PER_DEFAULT;
+    if(L.keys){
+      // At least half of the presses are the keys this lesson is about.
+      const old = new Set(LEVELS.slice(0, i).filter(x => x.keys).flatMap(x => [...x.keys])), fresh = [...L.keys].filter(k => !old.has(k)), known = [...L.keys].filter(k => old.has(k));
+      if(!fresh.length || !known.length) return deal([...L.keys], per).map(toItem);
+      const n = Math.ceil(per * .6), f = deal(fresh, n), o = deal(known, per - n), out = [];
+      for(let k = 0; k < per; k++) out.push((k % 5) % 2 === 0 && f.length ? f.shift() : o.length ? o.shift() : f.shift());
+      return out.map(toItem);
+    }
+    if(L.words) return deal(L.words, per).map(toItem);
+    if(L.pool) return deal(L.pool, per).map(toItem);
+    if(L.jokes) return KG.shuffle(L.jokes).slice(0, 3).flatMap(([q, a, e]) => [{ t: q, pic: '🤔', act: 'shake' }, { t: a, pic: e, act: 'spin' }]);
+    if(L.count){ const ns = KG.shuffle([2, 3, 4, 5, 6, 7, 8, 9]); return KG.shuffle(COUNTS).slice(0, per).map(([w, e], k) => ({ t: `${ns[k]} ${w}`, pic: ns[k] > 5 ? `${e.repeat(5)}<br>${e.repeat(ns[k] - 5)}` : e.repeat(ns[k]), act: 'jump', count: w })); }
+    const fill = (s, k) => s.replace(/\{(\w+)\}/g, (_, id) => picks[id][k]);
+    return L.story.map(([t, e, a]) => ({ t: fill(t, 0), pic: fill(e, 1), act: a }));
+  }
+  const groupOf = i => GROUPS.find(g => i >= g.from && i < g.to);
+  function start(i){
+    stop(); level = i; const L = LEVELS[i];
+    if(L.card && !KG.getStars('L' + i)){
+      eyes = false; clearStage(); KG.scene(L.scene || groupOf(i).scene);
+      KG.panel({ emoji: L.icon, title: L.name, text: L.tip, how: L.card, wait: 500, buttons: [{ label: "Let's go", onClick: () => play(i) }] });
+    } else ask(i, 0);
+  }
+  // Stories first ask who and what they are about.
+  function ask(i, n){
+    const L = LEVELS[i], q = L.ask && L.ask[n];
+    if(!q) return play(i, true);
+    if(n === 0){ picks = {}; eyes = false; clearStage(); KG.scene(L.scene); }
+    KG.panel({ emoji: L.icon, title: L.name, text: `<b>${q[1]}</b>`, wait: 350, best: 'You pick, then you type the story.',
+      buttons: q[2].map(o => { const [w, e] = o.split(' '); return { label: `${e} ${w}`, alt: true, onClick: () => { picks[q[0]] = [w, e]; ask(i, n + 1); } }; }) });
+  }
+  function play(i, asked){
+    level = i; const L = LEVELS[i]; if(L.ask && !asked) return ask(i, 0);
+    begin({ mode: 'level', queue: makeQueue(i), cased: L.cased, eyes: L.eyes, tip: L.card ? '' : L.tip, scene: L.scene || groupOf(i).scene, stat: i + 1, label: `Lesson ${i + 1}: ${L.name}`,
+      only: L.keys || L.words ? new Set([...(L.keys || L.words.join(''))].map(base)) : null, text: L.keys });
   }
   function startRush(){
-    mode = 'rush'; resetRun(); playing = true; timeLeft = RUSH; KG.stat('level', '🎈');
-    Object.values(keyEl).forEach(el => el.classList.remove('dim'));
-    rushLabel(); KG.toast('Type as many as you can in 60 seconds!'); next();
-    clearInterval(timer);
+    begin({ mode: 'rush', queue: [], stat: '🎈', label: 'Balloon Rush', text: 'a' }); timeLeft = RUSH;
+    rushLabel(); KG.toast('Type as many as you can in 60 seconds!');
     timer = setInterval(() => { if(KG.panelOpen()) return; timeLeft--; rushLabel(); if(timeLeft <= 5 && timeLeft > 0) KG.sfx('tick'); if(timeLeft <= 0) rushDone(); }, 1000);
-    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
   function rushLabel(){ $('lvl').innerHTML = `Balloon Rush · <b class="${timeLeft <= 10 ? 'low' : ''}">${timeLeft}s</b>`; }
+  // Practice made from the keys this player misses most.
+  let aim = [];
+  function startTricky(){
+    const weak = LETTERS.filter(k => know[k] && !strong(k)).sort((a, b) => know[a][0] - know[b][0]);
+    aim = [...new Set([...trickyKeys(), ...weak, ...KG.shuffle(LETTERS.filter(k => know[k])), 'f', 'j', 'd'])].slice(0, 3);
+    const words = [...new Set(LEVELS.slice(0, Math.min(KG.unlocked(), RUSH_POOL - 1) + 1).filter(L => L.words).flatMap(L => L.words))].filter(w => aim.some(k => w.includes(k)));
+    const singles = deal(aim, 9), more = words.length ? deal(words, Math.min(5, words.length)) : deal(aim, 5);
+    begin({ mode: 'tricky', queue: [...singles, ...more].map(toItem), stat: '🔑', label: `Key practice: ${aim.map(keyName).join(', ')}`, scene: 'garden',
+      tip: `Let's make ${aim.length > 1 ? 'these keys' : 'this key'} strong. Slow is fine.` });
+  }
+
+  /* ---------- the daily letter ---------- */
+  const stamps = () => KG.store.get('easy-typing:stamps', { list: [], day: '' });
+  function stampGrid(newest){
+    const own = stamps().list;
+    return `<div class="stamps">${STAMPS.map((_, i) => `<b class="${i < own.length ? (newest && i === own.length - 1 ? 'new' : '') : 'no'}">${i < own.length ? STAMPS[own[i]] : i + 1}</b>`).join('')}</div>`;
+  }
+  function letter(){
+    const rnd = KG.seeded('easy-typing' + KG.today());
+    // Only use marks and numbers from lessons that are finished.
+    const ok = ([t]) => (passed(28) || !t.includes('?')) && (passed(29) || !t.includes('!')) && (passed(30) || !t.includes("'")) && (passed(33) || !/\d/.test(t));
+    const one = arr => { const a = arr.filter(ok); return a[Math.floor(rnd() * a.length)]; };
+    const p = PALS[Math.floor(rnd() * PALS.length)];
+    return { pal: p, lines: [['Dear friend,', '💌'], [`I am ${p[0]} the ${p[1]}.`, p[2]], one(DID), one(ATE), one(ASK), [`Love, ${p[0]}`, p[2]]] };
+  }
+  function daily(){
+    stop(); eyes = false; clearStage();
+    const { pal } = letter(), s = stamps(), got = s.day === KG.today(), all = s.list.length >= STAMPS.length;
+    KG.panel({ emoji: '💌', title: 'Daily letter', wait: 300,
+      text: got ? `You have today's stamp. ${pal[0]} the ${pal[1]} ${pal[2]} would love it if you typed the letter again!` : `${pal[0]} the ${pal[1]} ${pal[2]} needs help typing a letter.${all ? '' : ' Finish it to get a stamp.'}`,
+      html: stampGrid(), buttons: [{ label: 'Type the letter', onClick: startDaily }, { label: 'Back', alt: true, onClick: intro }], best: `${s.list.length} of ${STAMPS.length} stamps. A new letter comes every day.` });
+  }
+  function startDaily(){
+    const l = letter();
+    begin({ mode: 'daily', cased: true, stat: '💌', label: `A letter from ${l.pal[0]}`, scene: 'pond', queue: l.lines.map(([t, pic], i) => ({ t, pic, act: ['grow', 'jump', 'spin', 'grow', 'shake', 'jump'][i] })) });
+  }
+
+  /* ---------- one thing to type ---------- */
   function next(){
-    let src;
     if(mode === 'rush'){
       // Rush uses letters and words from the lessons this player has opened.
-      const open = LEVELS.slice(0, Math.min(KG.unlocked(), LEVELS.length - 1) + 1);
+      const open = LEVELS.slice(0, Math.min(KG.unlocked(), RUSH_POOL - 1) + 1);
       const letters = [...new Set(open.filter(L => L.keys).flatMap(L => [...L.keys]))], words = open.filter(L => L.words).flatMap(L => L.words);
-      src = words.length && Math.random() < .35 ? words : letters;
-    } else { const L = LEVELS[level]; src = L.words ? L.words : [...L.keys]; }
-    do { item = KG.pick(src); } while(item === last && src.length > 1);
+      const src = words.length && Math.random() < .35 ? words : letters;
+      let t; do { t = KG.pick(src); } while(t === last && src.length > 1);
+      cur = { t };
+    } else cur = queue[done];
     // Every few items a gold balloon shows up, worth bonus points.
     gold = mode === 'rush' ? Math.random() < .18 : (done + 1) % GOLD_EVERY === 0;
-    last = item; pos = 0; render(); bar();
+    item = last = cur.t; pos = 0; helped = tried = false; build(); render(); bar();
   }
+  const onPaper = () => !!cur.pic || item.includes(' ');
+  function build(){
+    const el = $('prompt'); el.className = 'prompt' + (gold ? ' gold' : ''); el.style.setProperty('--n', item.length);
+    if(!onPaper()){ el.innerHTML = [...item].map(c => `<div class="ch${item.length > 1 ? ' word' : ''}">${cased ? c : c.toUpperCase()}</div>`).join(''); return; }
+    // Words stay in one piece when a line wraps.
+    let i = 0;
+    const words = item.match(/[^ ]+ ?/g).map(w => `<span class="w">${[...w].map(c => `${cur.count && i++ === 0 ? '<span class="c blank">&nbsp;</span>' : `<span class="c${c === ' ' ? ' sp' : ''}">${c}</span>`}`).join('')}</span>`).join('');
+    el.innerHTML = `<div class="paper">${cur.pic ? `<div class="pic${cur.count ? ' many' : ''}">${cur.pic}</div>` : ''}<div class="line">${words}</div></div>`;
+  }
+  const cells = () => $('prompt').querySelectorAll('.ch,.c');
   function render(){
-    const word = item.length > 1;
-    $('prompt').className = 'prompt' + (gold ? ' gold' : '');
-    $('prompt').innerHTML = [...item].map((c, i) => `<div class="ch${word ? ' word' : ''}${i < pos ? ' done' : ''}${i === pos && word ? ' next' : ''}">${c === ';' ? ';' : c.toUpperCase()}</div>`).join('');
-    clearKeys();
-    if(pos >= item.length){ $('finger').textContent = ''; $('hint').innerHTML = KG.pick(['Nice!', 'Great job!', 'You got it!', 'Yes!']); return; }
-    const want = item[pos];
-    if(keyEl[want]) keyEl[want].classList.add('want');
-    $('finger').textContent = FINGER[want] ? `Use your ${FINGER[want]}` : '';
-    $('hint').innerHTML = (gold ? '🌟 Gold balloon! ' : '') + (word ? `Type <b>${item.toUpperCase()}</b>` : `Press <b>${want === ';' ? ';' : want.toUpperCase()}</b>`);
+    cells().forEach((el, i) => { el.classList.toggle('done', i < pos); el.classList.toggle('next', i === pos && (item.length > 1)); el.classList.remove('miss'); });
+    clearKeys(); clearTimeout(helpTimer);
+    if(pos >= item.length){ light([]); $('finger').textContent = ''; $('hint').textContent = KG.pick(['Nice!', 'Great job!', 'You got it!', 'Yes!']); return; }
+    const want = item[pos], counting = cur.count && pos === 0;
+    if((eyes || counting) && !helped){
+      // The key waits a while before it glows, so there is time to think.
+      const id = run; helpTimer = setTimeout(() => { if(id === run && playing){ helped = true; render(); } }, counting ? 9000 : 5000);
+      light([]); $('finger').textContent = '';
+      $('hint').innerHTML = counting ? `How many ${cur.count}? Press the number.` : done === 0 && pos === 0 ? 'Eyes up here! Feel the bumps on F and J.' : 'Eyes up! Your fingers know the way.';
+      return;
+    }
+    const b = base(want), up = needsShift(want);
+    if(keyEl[b]) keyEl[b].classList.add('want');
+    if(up) keyEl['shift' + shiftSide(want)].classList.add('want');
+    light(b === ' ' ? ['lt', 'rt'] : [FINGER[b], ...(up ? [shiftSide(want) + 'p'] : [])]);
+    $('finger').textContent = b === ' ' ? 'Use a thumb' : up ? `Hold Shift with your ${shiftSide(want) === 'l' ? 'left' : 'right'} pinky. Press with your ${fingerName(b)}.` : `Use your ${fingerName(b)}`;
+    const kind = MARK[want] ? `the <b>${MARK[want]}</b>` : cased && /[a-z]/i.test(want) ? `${up ? 'big' : 'little'} <b>${want}</b>` : `<b>${show(want)}</b>`;
+    $('hint').innerHTML = tip && keys === 0 ? tip : (gold && pos === 0 ? '🌟 Gold one! ' : '') + (!cased && item.length > 1 ? `Type <b>${item.toUpperCase()}</b>` : `${item.length > 1 ? 'Next:' : 'Press'} ${kind}${up ? '. Hold Shift.' : ''}`);
   }
-  function bar(){ $('bar').innerHTML = mode === 'rush' ? '' : Array.from({ length: PER }, (_, i) => `<i class="${i < done ? 'on' : ''}${(i + 1) % GOLD_EVERY === 0 ? ' g' : ''}"></i>`).join(''); }
+  function bar(){ $('bar').innerHTML = mode === 'rush' ? '' : queue.map((_, i) => `<i class="${i < done ? 'on' : ''}${(i + 1) % GOLD_EVERY === 0 ? ' g' : ''}"></i>`).join(''); }
   function clearKeys(){ Object.values(keyEl).forEach(k => k.classList.remove('want', 'good', 'bad')); }
   function flash(k, cls){ const el = keyEl[k]; if(!el) return; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 180); }
-  const mult = () => 1 + Math.floor(combo / 10);
+  function anim(el, cls){ if(!el) return; el.classList.remove('hop', cls); void el.offsetWidth; el.classList.add(cls); }
+  const mult = () => Math.min(mode === 'rush' ? 99 : 4, 1 + Math.floor(combo / 10));
 
   function showCombo(){
     const el = $('combo');
-    if(combo < 3){ el.classList.remove('on'); return; }
+    if(combo < 3 || onPaper()){ el.classList.remove('on'); return; }
     el.innerHTML = `🔥 ${combo} in a row${mult() > 1 ? ` <b>x${mult()}</b>` : ''}`;
     el.classList.add('on'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   }
-  function press(k){
+  // Tell the player which way to go from the key they hit.
+  function steer(k, want){
+    const a = POS[k], b = POS[want];
+    if(want === ' ') return 'Tap the long bar with your thumb.';
+    if(a && b && a.r === b.r && Math.abs(a.x - b.x) === 1) return `Go one key to the ${b.x > a.x ? 'right' : 'left'}.`;
+    if(a && b && FINGER[k] === FINGER[want] && a.r !== b.r) return `Same finger, reach ${b.r < a.r ? 'up' : 'down'}.`;
+    return 'Look for the yellow key.';
+  }
+  function press(k, o = {}){
     if(!playing || KG.panelOpen() || pos >= item.length) return;
+    const want = item[pos], b = base(k), wb = base(want);
+    if(k !== want && b === wb && o.caps){ $('hint').innerHTML = 'Caps Lock is on. Press the <b>Caps Lock</b> key once to turn it off.'; return; }
     keys++;
-    const want = item[pos];
     if(k === want){
-      right++; combo++; KG.track('letters', 1); bestCombo = Math.max(bestCombo, combo); flash(k, 'good'); pos++;
+      right++; combo++; KG.track('letters', 1); bestCombo = Math.max(bestCombo, combo); flash(b, 'good'); if(!tried) learn(wb, true); pos++; helped = tried = false;
       const pts = 10 * mult(); score += pts; KG.stat('score', score); KG.stat('combo', combo);
-      if(combo === 10 || combo === 20 || combo === 30){ KG.toast(`Combo x${mult()}! Points count ${mult()} times`); KG.tone(880 + combo * 10, .15, 'triangle', .15); }
+      if(combo === 10 || combo === 20 || combo === 30){ if(!onPaper()) KG.toast(`Combo x${mult()}! Points count ${mult()} times`); KG.tone(880 + combo * 10, .15, 'triangle', .15); }
       if(combo === 25) KG.badge('combo-25');
+      if(needsShift(want) && o.side && o.side !== shiftSide(want) && !shiftTip){ shiftTip = true; KG.toast('Right! Next time try the other Shift key.'); }
       showCombo();
+      const pic = $('prompt').querySelector('.pic'), id = run;
       if(pos >= item.length){
         done++; KG.sfx('good');
         if(gold){ const bonus = 50 * mult(); score += bonus; KG.stat('score', score); KG.sfx('win'); const r = $('prompt').getBoundingClientRect(), st = $('stage').getBoundingClientRect(); KG.float(r.left + r.width / 2 - st.left, r.top - st.top, `+${bonus} gold!`, '#c99700'); }
-        balloon(gold);
-        if(mode === 'level' && done >= PER){ playing = false; render(); setTimeout(levelDone, 350); return; }
-        setTimeout(() => playing && next(), 220); render();
-      } else { KG.sfx('pop'); render(); }
+        balloon(gold); render(); bar(); if(cur.count) cells()[0].textContent = item[0];
+        if(pic) anim(pic, cur.act || 'jump');
+        const wait = pic ? 780 : 220;
+        if(mode !== 'rush' && done >= queue.length){ playing = false; setTimeout(() => { if(id === run) ({ level: levelDone, tricky: trickyDone, daily: dailyDone })[mode](); }, wait + 130); return; }
+        setTimeout(() => { if(id === run && playing) next(); }, wait);
+      } else {
+        KG.sfx('pop'); if(cur.count && pos === 1) cells()[0].textContent = item[0];
+        if(pic && want === ' ') anim(pic, 'hop'); render();
+      }
     } else {
-      mistakes++; if(combo >= 5) KG.toast(`Combo of ${combo} ended. Start a new one!`);
+      if(combo >= 5 && !onPaper()) KG.toast(`Combo of ${combo} ended. Start a new one!`);
       combo = 0; KG.stat('combo', 0); showCombo();
-      flash(k, 'bad'); KG.sfx('bad');
-      const box = $('prompt').children[pos]; if(box){ box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); }
-      $('hint').innerHTML = `That was <b>${k === ';' ? ';' : k.toUpperCase()}</b>. Look for the yellow key.`;
+      if(b !== wb && !tried){ learn(wb, false); if(wb !== ' ') missed[wb] = (missed[wb] || 0) + 1; }
+      const counting = cur.count && pos === 0;
+      tried = helped = true; render();
+      flash(b, 'bad'); KG.sfx('bad');
+      const box = cells()[pos]; if(box){ if(onPaper()) box.classList.add('miss'); else anim(box, 'shake'); }
+      $('hint').innerHTML = b === wb ? (needsShift(want) ? `Right key! Hold <b>Shift</b> while you press it.` : 'Right key! This time let go of <b>Shift</b>.')
+        : counting ? `That was <b>${show(k)}</b>. Count again, one by one.` : `That was <b>${show(k)}</b>. ${steer(b, wb)}`;
     }
   }
   function balloon(isGold){
     const sky = $('sky'); const b = document.createElement('div'); b.className = 'balloon' + (isGold ? ' gold' : '');
     b.style.left = KG.rand(10, 85) + '%'; b.style.bottom = '0';
     if(!isGold) b.style.filter = `hue-rotate(${KG.randInt(0, 300)}deg)`;
-    b.innerHTML = `${isGold ? '🌟' : (KG.equipped('balloon') || {}).icon || '🎈'}<span>${item.length === 1 && !isGold ? item.toUpperCase() : ''}</span>`;
+    b.innerHTML = `${isGold ? '🌟' : (KG.equipped('balloon') || {}).icon || '🎈'}<span>${item.length === 1 && !isGold ? show(item) : ''}</span>`;
     sky.appendChild(b); setTimeout(() => b.remove(), 1700);
+  }
+
+  /* ---------- finishing ---------- */
+  // Where to find a key, starting from the home row.
+  function whereIs(k){
+    const h = HOME[FINGER[k]], p = POS[k], name = keyName(k);
+    return `<b>${name}</b>: ${fingerName(k)}${k === h ? ', on the home row' : p.r === 2 ? `, next to ${h.toUpperCase()}` : `, ${p.r === 0 ? 'high ' : ''}${p.r < 2 ? 'up' : 'down'} from ${h.toUpperCase()}`}`;
   }
   function levelDone(){
     stop();
     const pct = keys ? Math.round(right / keys * 100) : 100;
     const stars = pct >= 95 ? 3 : pct >= 80 ? 2 : 1;
-    const had = KG.getStars('L' + level);
+    const L = LEVELS[level], had = KG.getStars('L' + level), rushWasOpen = rushOpen(), dailyWasOpen = dailyOpen();
     KG.stars('L' + level, stars);
-    KG.xp(20 + level * 2 + Math.round(score / 25), `lesson ${level + 1}`);
-    const last = level === LEVELS.length - 1, rushWasOpen = rushOpen();
+    KG.xp(20 + level * 2 + Math.min(80, Math.round(score / 25)), `lesson ${level + 1}`);
+    const isLast = level === LEVELS.length - 1;
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    const line = `${pct}% right · best combo ${bestCombo} · ${score} points`;
-    const more = stars < 3 ? `Get ${stars === 1 ? '80' : '95'}% right for ${stars === 1 ? '2' : '3'} stars.` : 'Perfect!';
-    const sline = `${starText(stars)}${stars > had && had ? ' · new stars!' : ''}`;
-    if(last){
-      const first = !KG.store.get('typing:done', false);
+    const more = stars < 3 ? ` Get ${stars === 1 ? '80' : '95'}% right for ${stars === 1 ? '2' : '3'} stars.` : pct === 100 ? ' Not one miss!' : '';
+    const worst = Object.keys(missed).sort((a, b) => missed[b] - missed[a])[0];
+    const book = L.story ? `<div class="book">${queue.map(q => `<div><span>${q.pic}</span>${q.t}</div>`).join('')}</div>` : '';
+    const text = `${starText(stars)}${stars > had && had ? ' · new stars!' : ''}<br>${pct}% right · best combo ${bestCombo} · ${score} points.${more}`;
+    const how = worst && !L.story ? [`Key to practice next. ${whereIs(worst)}.`] : null;
+    letterBadge();
+    const again = { label: L.story ? 'Tell it a new way' : 'Try for more stars', alt: true, onClick: () => start(level) };
+    KG.sfx('win'); KG.confetti(isLast ? 120 : 60);
+    if(isLast){
       KG.store.set('typing:done', true);
       KG.badge('typing-done');
-      KG.sfx('win'); KG.confetti();
       // The finish screen stays until the player picks what to do next, and its buttons wait a moment so stray key presses can't skip it.
-      KG.panel({ emoji: '🏆', title: first ? 'You can type big words!' : 'Super words done!', wait: 1500,
-        text: `${sline}<br>${line}. You finished every lesson! Try for 3 stars on each one, or beat your Balloon Rush score.`,
-        buttons: [{ label: '🎈 Balloon Rush', onClick: startRush }, { label: 'All lessons', alt: true, onClick: chooser }],
+      KG.panel({ emoji: '🏆', title: had ? 'The end!' : 'You finished every lesson!', wait: 1500, text, html: book,
+        buttons: [{ label: '💌 Daily letter', onClick: daily }, again, { label: 'All lessons', alt: true, onClick: chooser }],
         best: `${totalStars()} of ${LEVELS.length * 3} stars` });
       return;
     }
+    const g = GROUPS.find(x => x.from === level + 1), opened = !rushWasOpen && rushOpen(), mail = !dailyWasOpen && dailyOpen();
+    const news = opened ? '<br>You opened Balloon Rush, a 60 second bonus game!' : mail ? '<br>You opened the daily letter. Type it to collect stamps!' : g && !had ? `<br>Next up: ${g.icon || ''} <b>${g.name}</b>` : '';
+    KG.panel({ emoji: opened ? '🎈' : mail ? '💌' : g && !had ? '🏅' : stars === 3 ? '🌟' : '🎉', title: g && !had ? `${groupOf(level).name} done!` : L.story ? 'Your story' : `Lesson ${level + 1} done!`, wait: 1000,
+      text: text + news, how, html: book,
+      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => start(level + 1) }, again]
+        .concat(opened ? [{ label: '🎈 Try Balloon Rush', alt: true, onClick: startRush }] : mail ? [{ label: '💌 See the letter', alt: true, onClick: daily }] : trickyKeys().length ? [{ label: '🔑 Practice my keys', alt: true, onClick: startTricky }] : []) });
+  }
+  function letterBadge(){ if(LETTERS.every(strong)) KG.badge('typing-keys'); }
+  function trickyDone(){
+    stop();
+    const win = aim.filter(strong); KG.xp(20, 'key practice'); letterBadge();
     KG.sfx('win'); KG.confetti(60);
-    const opened = !rushWasOpen && rushOpen();
-    KG.panel({ emoji: opened ? '🎈' : stars === 3 ? '🌟' : '🎉', title: `Lesson ${level + 1} done!`, wait: 1000,
-      text: `${sline}<br>${line}. ${more}${opened ? ' You opened Balloon Rush, a 60 second bonus game!' : ''}`,
-      buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }]
-        .concat(opened ? [{ label: '🎈 Try Balloon Rush', alt: true, onClick: startRush }] : []) });
+    KG.panel({ emoji: win.length ? '💪' : '🔑', title: win.length ? `${win.map(keyName).join(', ')} ${win.length > 1 ? 'are' : 'is'} strong!` : 'Good practice!', wait: 1000,
+      text: `${Math.round(right / keys * 100)}% right. ${LETTERS.filter(strong).length} of 26 letters are strong now.`, how: aim.filter(k => !strong(k)).map(k => whereIs(k)),
+      buttons: [{ label: 'Practice more', onClick: startTricky }, { label: 'My keys', alt: true, onClick: myKeys }, { label: 'All lessons', alt: true, onClick: chooser }] });
+  }
+  function dailyDone(){
+    stop();
+    const s = stamps(), first = s.day !== KG.today(), fresh = first && s.list.length < STAMPS.length;
+    if(first){
+      const left = STAMPS.map((_, i) => i).filter(i => !s.list.includes(i));
+      if(fresh) s.list.push(left[Math.floor(KG.seeded('stamp' + KG.today())() * left.length)]);
+      s.day = KG.today(); KG.store.set('easy-typing:stamps', s);
+      if(s.list.length >= 10) KG.badge('typing-stamps');
+    }
+    KG.xp(first ? 40 : 10, 'daily letter'); KG.sfx('win'); KG.confetti(80);
+    KG.panel({ emoji: '📬', title: fresh ? 'You got a stamp!' : 'Letter sent!', wait: 1000, text: `${Math.round(right / keys * 100)}% right. Come back tomorrow for a new letter.`, html: stampGrid(fresh),
+      buttons: [{ label: 'All lessons', onClick: chooser }, { label: 'Type it again', alt: true, onClick: startDaily }], best: `${s.list.length} of ${STAMPS.length} stamps` });
   }
   function rushDone(){
     stop();
@@ -301,16 +656,25 @@
       buttons: [{ label: 'Go again', onClick: startRush }, { label: 'All lessons', alt: true, onClick: chooser }],
       best: b.best !== null ? `Best: ${b.best} points` : '' });
   }
+
+  /* ---------- real keys ---------- */
   addEventListener('keydown', e => {
-    if(e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : '';
-    if(!k || !(/[a-z;]/.test(k))) return;
-    if(!playing || KG.panelOpen()) return;
-    e.preventDefault(); if(e.repeat) return; press(k);
+    if(e.key === 'Shift'){ held = e.location === 2 ? 'r' : 'l'; showShift(); return; }
+    if(e.ctrlKey || e.metaKey || e.altKey || !playing || KG.panelOpen()) return;
+    // Some keyboards wait for a second key after an apostrophe, and some make it curly.
+    let k = e.key === 'Dead' && e.code === 'Quote' || e.key === '’' ? "'" : e.key;
+    if(k.length !== 1) return;
+    if(!cased) k = k.toLowerCase();
+    if(!(full ? POS[base(k)] || k === ' ' : /[a-z;]/.test(k))) return;
+    e.preventDefault(); if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if(e.repeat) return; press(k, { side: held, caps: cased && e.getModifierState && e.getModifierState('CapsLock') });
   });
+  addEventListener('keyup', e => { if(e.key === 'Shift'){ held = ''; showShift(); } });
+  addEventListener('blur', () => { held = ''; showShift(); });
+  addEventListener('pagehide', saveKnow);
   // Players from before the lessons were split up keep roughly where they were.
   const old = KG.store.get('typing:save', null);
-  if(old){ KG.unlock(old.finished ? 19 : [0, 1, 6, 15, 16][old.unlocked] || 0); localStorage.removeItem('kg:typing:save'); }
+  if(old){ KG.unlock(old.finished ? 20 : [0, 1, 6, 15, 16][old.unlocked] || 0); localStorage.removeItem('kg:typing:save'); }
   intro();
 })();
 </script>

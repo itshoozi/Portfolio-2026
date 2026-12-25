@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Picture Puzzles — Free Kids Jigsaw Game | Jeremy Pringle</title>
-<meta name="description" content="Free picture puzzles for kids. Drag the pieces into place to finish farm, ocean, space and jungle pictures. 15 puzzles from 4 pieces to 36. No ads, no sign-up.">
+<meta name="description" content="Free picture puzzles for kids. Drag, turn, swap and slide the pieces, paint mirror pictures, spot what changed and make your own puzzles. 36 puzzles, no ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/picture-puzzles.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#eef1f6}
   .lvl{position:absolute;left:0;right:0;top:10px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
@@ -41,35 +41,261 @@
   .done-pic{border-radius:6px}
   .piece{filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
   .kg-dark .board{background:#2b3157;box-shadow:0 0 0 10px #6b5478,0 0 0 13px #4b3c64,0 16px 26px rgba(0,0,0,.5)}
+  .piece.turning{transition:transform .2s var(--ease)}
+  /* Look and Help buttons sit in the top corners. */
+  .tool{position:absolute;top:8px;z-index:7;min-width:44px;height:44px;padding:0 .9rem;border-radius:100px;background:#fff;color:#1d1d1f;font-weight:700;font-size:.9rem;
+    display:flex;align-items:center;justify-content:center;gap:.35rem;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),0 4px 10px rgba(0,0,0,.2)}
+  .tool i{font-style:normal;font-size:1.25rem;line-height:1}
+  .tool[hidden]{display:none}
+  .tool:active{transform:translateY(2px)}
+  .tool.nudge{animation:nudge 1s ease 3}
+  @keyframes nudge{25%{transform:rotate(-7deg) scale(1.08)}75%{transform:rotate(7deg) scale(1.08)}}
+  #toolLook{left:10px}#toolHelp{right:10px}
+  .kg-dark .tool{background:#2c3366;color:#eef0ff}
+  .lvl{padding:0 104px}
+  @media (max-width:640px){.tool{width:44px;padding:0}.tool span{display:none}.lvl{padding:0 60px}}
+  .look{position:absolute;inset:0;background-size:100% 100%;z-index:8;pointer-events:none}
+  /* Square pieces for turning, swapping and sliding. */
+  .board.tiles{overflow:visible}
+  .tile{position:absolute;left:0;top:0;background-repeat:no-repeat;cursor:pointer;touch-action:none;border-radius:5px;transition:transform .2s var(--ease),box-shadow .2s;
+    box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.35)}
+  .tile.drag{z-index:50;transition:none;cursor:grabbing;box-shadow:inset 0 0 0 2px #fff,0 14px 20px rgba(0,0,0,.45)}
+  .tile.sel{z-index:4;box-shadow:inset 0 0 0 3px #fff,0 0 0 5px #ffcc00}
+  .tile.home{cursor:default;border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  .tile b{position:absolute;left:5px;top:5px;min-width:24px;height:24px;padding:0 5px;border-radius:100px;background:rgba(255,255,255,.92);color:#1d1d1f;font-size:.85rem;line-height:24px;text-align:center}
+  .glow{outline:5px solid #ffcc00;outline-offset:-3px;z-index:6;animation:glow .6s ease 3 alternate}
+  @keyframes glow{0%{outline-color:rgba(255,204,0,.2)}100%{outline-color:#ffcc00}}
+  .pop{animation:popIn .35s var(--spring)}
+  @keyframes popIn{0%{filter:brightness(1.5)}100%{filter:none}}
+  .goal{position:absolute;background-size:100% 100%;border-radius:6px;border:6px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+  .goal span{position:absolute;left:50%;bottom:-14px;transform:translate(-50%,50%);white-space:nowrap;background:#fff;color:#1d1d1f;font-size:.8rem;font-weight:700;padding:.15rem .7rem;border-radius:100px;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+  .kg-dark .goal{border-color:#d9dcf5}
+  /* Mirror painting */
+  .kg-dark .board.paper,.board.paper{background:#fffaf0}
+  .dot{position:absolute;border:1px solid rgba(90,70,40,.16);cursor:pointer;touch-action:none}
+  .dot.given{cursor:default}
+  .dot.wet::after{content:'';position:absolute;inset:0;background:rgba(79,176,221,.16);pointer-events:none}
+  .dot.on{border-color:rgba(0,0,0,.12);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.12)}
+  .fold{position:absolute;z-index:5;pointer-events:none;background:repeating-linear-gradient(var(--dir),#0071e3 0 8px,#bfe3ff 8px 14px);border-radius:4px}
+  .paints{position:absolute;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-content:center}
+  .paint{width:58px;height:58px;border-radius:50%;border:5px solid #fff;box-shadow:0 5px 12px rgba(0,0,0,.3);transition:transform .2s var(--spring)}
+  .paint.on{transform:scale(1.18);box-shadow:0 0 0 5px #0071e3,0 6px 14px rgba(0,0,0,.3)}
+  .ring{position:absolute;border:5px solid #ffcc00;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px rgba(0,0,0,.35);animation:ring .35s var(--spring);z-index:4}
+  @keyframes ring{0%{transform:scale(1.8);opacity:0}}
+  .ring.hint{border-style:dashed;border-color:#fff}
+  /* Finish panel, picture wall and picture maker */
+  .kg-panel.win-panel{padding:1.3rem 1.4rem 1.4rem}
+  .win-panel h2{font-size:clamp(1.5rem,5vw,1.9rem)}
+  .win-panel .kg-choices{margin-top:1rem}
+  .kind-panel .big-pic{width:min(240px,60%);margin-inline:auto}
+  .kind-panel .kg-go{min-height:46px;padding:0 1.1rem;font-size:.95rem}
+  .kg-panel.home-panel{padding:1.2rem 1.3rem 1.4rem}
+  .home-panel .kg-emoji{font-size:2.8rem;margin-bottom:.4rem}
+  .home-panel .kg-how{margin-top:.7rem;padding:.6rem .9rem}
+  .home-panel .kg-choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem}
+  .home-panel .kg-go{min-height:48px;padding:0 .5rem;font-size:.95rem}
+  .home-panel .kg-go:first-child{grid-column:1/-1;font-size:1.05rem}
+  .won{display:flex;gap:.9rem;align-items:center;text-align:left;margin-top:.8rem;background:var(--bg);border-radius:16px;padding:.7rem}
+  .won img,.big-pic{display:block;border:5px solid #a5703f;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .won img{width:42%;height:auto;flex:0 0 auto}
+  .won div{font-size:.92rem;line-height:1.4;color:var(--text2)}.won div b{display:block;color:var(--text)}
+  .gift{margin-top:.6rem;font-size:.88rem;font-weight:700;color:var(--text2)}.gift em{font-style:normal;font-size:1.4rem;letter-spacing:.1em;display:block;line-height:1.5}
+  .big-pic{width:100%;height:auto;cursor:pointer;margin-top:.7rem}
+  .fact{margin-top:.8rem;font-size:1rem;color:var(--text2);line-height:1.45}
+  .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.6rem}
+  .wall button{display:block;text-align:center;font-size:.75rem;font-weight:700;color:var(--text2);line-height:1.25}
+  .wall i{display:flex;align-items:center;justify-content:center;aspect-ratio:3/2;border:5px solid #a5703f;border-radius:6px;background:#e9dcc3 center/cover;box-shadow:0 3px 7px rgba(0,0,0,.22);margin-bottom:.25rem;font-style:normal;font-size:1.5rem;color:#a08a63}
+  .wall .no{opacity:.65}.kg-dark .wall .no i{background-color:#3a4285;border-color:#4b3c64;color:#8d93c6}
+  .stk{position:absolute;touch-action:none;cursor:grab;transform:translate(-50%,-50%);z-index:3}
+  .stk.sel{outline:3px dashed #0071e3;outline-offset:-2px;border-radius:12px;background:rgba(255,255,255,.3)}
+  .mk{position:absolute;display:flex;flex-direction:column;gap:.5rem;background:var(--card);border-radius:18px;padding:.7rem;box-shadow:0 8px 20px rgba(0,0,0,.25);overflow:hidden}
+  .mk h3{font-size:.8rem;font-weight:800;color:var(--text2)}
+  .mk .row{display:flex;gap:.4rem;overflow-x:auto;touch-action:pan-x;padding:3px;flex:0 0 auto}
+  .mk .row button{flex:0 0 72px;height:50px;border-radius:9px;border:3px solid #fff;background:center/cover;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .mk .row button.on{border-color:var(--blue)}
+  .mk .bag{flex:1 1 auto;min-height:56px;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:.3rem;align-content:start}
+  .mk .bag button{height:48px;font-size:1.75rem;line-height:1;border-radius:12px;background:var(--bg)}
+  .mk .bar{display:flex;gap:.4rem;flex:0 0 auto}
+  .mk .bar button{flex:1;min-height:46px;border-radius:12px;background:var(--bg);font-weight:700;font-size:.85rem;color:var(--text)}
+  .mk .bar button:disabled{opacity:.4}
+  .mk .bar .kg-go{background:var(--blue);color:#fff;border-radius:100px;font-size:1rem;flex:1 1 100%}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('table');
   const stage = document.getElementById('stage');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
-  // Each scene is painted from scratch: sky, ground, then emoji placed by hand.
+  /* ---------- picture painter ----------
+     Every picture is painted here in code on a 900 by 600 sheet: first the place, then the friends in it.
+     g is the sheet being painted and R gives random numbers that are the same every time for the same picture. */
+  let g, R;
+  const PW = 900, PH = 600, many = (n, f) => { for(let i = 0; i < n; i++) f(i); }, rr = (a, b) => a + R() * (b - a);
+  const lg = (y0, y1, cs, x0 = 0, x1 = 0) => { const q = g.createLinearGradient(x0, y0, x1, y1); cs.forEach((c, i) => q.addColorStop(i / (cs.length - 1), c)); return q; };
+  const glowAt = (x, y, r, c, a = 1) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = a; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+  const F = (d, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.fill(new Path2D(d)); g.globalAlpha = 1; };
+  const K = (d, c, w, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); g.globalAlpha = 1; };
+  const C = (x, y, r, c, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const E = (x, y, rx, ry, c, a = 1, t = 0) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, t, 0, 7); g.fill(); g.globalAlpha = 1; };
+  const B = (x, y, w, h, c, r = 0, a = 1) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); if(r){ g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); } else g.rect(x, y, w, h); g.fill(); g.globalAlpha = 1; };
+  const at = (x, y, s, f, t = 0) => { g.save(); g.translate(x, y); g.rotate(t); g.scale(s, s); f(); g.restore(); };
+  const sky = (...cs) => B(0, 0, PW, PH, lg(0, PH * .75, cs));
+  const cloud = (x, y, s, c = '#fff', a = .95) => at(x, y, s, () => { const p = 'M-70 18 A26 26 0 0 1 -58 -24 A40 40 0 0 1 14 -40 A32 32 0 0 1 66 -14 A20 20 0 0 1 72 18 Z'; g.save(); g.translate(0, 7); F(p, '#9fbdd8', a * .5); g.restore(); F(p, c, a); C(-14, -22, 15, '#fff', a * .5); });
+  const sun = (x, y, r) => { glowAt(x, y, r * 3, '#fff2a8', .8); g.save(); g.translate(x, y); many(12, i => { g.rotate(Math.PI / 6); F(`M${r * 1.2} ${-r * .13} L${r * 1.65} 0 L${r * 1.2} ${r * .13}Z`, '#ffc933'); }); g.restore(); C(x, y, r, '#ffd84d'); C(x - r * .25, y - r * .25, r * .45, '#fff', .3); };
+  const moon = (x, y, r) => { glowAt(x, y, r * 2.8, '#cfd8ff', .5); C(x, y, r, '#f6f1dc'); C(x - r * .3, y - r * .2, r * .2, '#dcd4b8'); C(x + r * .28, y + r * .28, r * .26, '#dcd4b8'); C(x + r * .2, y - r * .42, r * .12, '#dcd4b8'); };
+  const stars = (n, h) => many(n, i => { const x = rr(0, PW), y = rr(0, h), s = rr(.8, 2.4); if(i % 9 === 0) F(`M${x} ${y - 8} L${x + 2} ${y - 2} L${x + 8} ${y} L${x + 2} ${y + 2} L${x} ${y + 8} L${x - 2} ${y + 2} L${x - 8} ${y} L${x - 2} ${y - 2}Z`, '#fff6c9'); else C(x, y, s, '#fff', rr(.4, .95)); });
+  // A rolling line across the sheet, used for hills, sand, snow and waves.
+  const roll = (y, amp, n, k = 0) => { let d = `M0 ${PH} L0 ${y + Math.sin(k) * amp}`; for(let x = 15; x <= PW; x += 15) d += ` L${x} ${(y + Math.sin(x / PW * Math.PI * n + k) * amp).toFixed(1)}`; return d + ` L${PW} ${PH}Z`; };
+  const hill = (y, amp, n, k, a, b) => { F(roll(y, amp, n, k), lg(y - amp, Math.min(PH, y + 230), [a, b])); K(roll(y + 3, amp, n, k), '#fff', 3, .2); };
+  const tufts = (n, y0, y1, c) => many(n, () => { const y = rr(y0, y1), x = rr(0, PW), s = .6 + (y - y0) / (y1 - y0 + 1) * .9; K(`M${x - 6 * s} ${y} l${-3 * s} ${-9 * s} M${x} ${y} l0 ${-13 * s} M${x + 6 * s} ${y} l${3 * s} ${-9 * s}`, c, 2.4, .75); });
+  const specks = (n, y0, y1, c, a = .5, r = 2.6) => many(n, () => C(rr(0, PW), rr(y0, y1), rr(.8, r), c, a));
+  const peak = (x, y, w, h, a, b, snow = '#fff') => { F(`M${x - w / 2} ${y} L${x} ${y - h} L${x + w / 2} ${y}Z`, a); F(`M${x} ${y - h} L${x + w / 2} ${y} L${x + w * .08} ${y} L${x + w * .03} ${y - h * .45}Z`, b); if(snow) F(`M${x} ${y - h} L${x + w * .15} ${y - h * .7} L${x + w * .07} ${y - h * .74} L${x + w * .02} ${y - h * .62} L${x - w * .05} ${y - h * .73} L${x - w * .15} ${y - h * .7}Z`, snow); };
+  const tree = (x, y, s, a = '#5cb85c', b = '#3f9650', hi = '#8fd87f') => at(x, y, s, () => { E(0, 2, 44, 8, '#000', .15); F('M-9 0 L-6 -60 L6 -60 L10 0Z', '#8d5f3b'); K('M0 -40 L20 -66 M0 -34 L-18 -60', '#8d5f3b', 6); C(-26, -76, 31, b); C(27, -76, 30, b); C(0, -100, 39, a); C(-22, -84, 25, a); C(24, -86, 23, a); C(-12, -114, 13, hi, .7); C(14, -96, 8, hi, .6); C(-32, -84, 8, hi, .5); });
+  const pine = (x, y, s, a = '#3f8f63', b = '#2f7550', snow) => at(x, y, s, () => { E(0, 2, 38, 7, '#000', .15); B(-6, -20, 12, 22, '#7b5233'); [[-14, 54, -76], [-50, 44, -110], [-84, 34, -142]].forEach(([yb, w, yt]) => { F(`M0 ${yt} L${w} ${yb} L${-w} ${yb}Z`, a); F(`M0 ${yt} L${w} ${yb} L6 ${yb}Z`, b); if(snow) F(`M0 ${yt} L${w * .55} ${yt + (yb - yt) * .55} Q${w * .2} ${yt + (yb - yt) * .42} 0 ${yt + (yb - yt) * .6} Q${-w * .25} ${yt + (yb - yt) * .42} ${-w * .55} ${yt + (yb - yt) * .55}Z`, '#fff'); }); });
+  const palm = (x, y, s, f = 1) => at(x, y, s, () => { g.scale(f, 1); E(6, 2, 46, 8, '#000', .15); F('M-12 0 Q-4 -110 34 -200 L48 -194 Q18 -110 14 0Z', '#b98652'); many(9, i => K(`M${-9 + i * 3.2 + (i > 5 ? (i - 5) * 3 : 0)} ${-18 - i * 20} l17 4`, '#8a5c33', 3, .6)); [[-95, -30], [-70, 32], [-24, -72], [98, -34], [82, 30], [42, -70]].forEach(([a, b], i) => { F(`M41 -198 Q${41 + a * .5} ${-198 + b - 24} ${41 + a} ${-198 + b + 18} Q${41 + a * .45} ${-198 + b * .7 + 8} 41 -198Z`, i % 2 ? '#3f9a50' : '#58b85c'); }); C(34, -190, 8, '#7a4b27'); C(48, -186, 8, '#8d5a30'); });
+  const flower = (x, y, s, c, mid = '#ffd84d') => at(x, y, s, () => { K('M0 0 Q3 -14 0 -28', '#3b8f48', 4); F('M0 -8 Q14 -18 18 -10 Q10 -2 0 -8Z', '#4fae5a'); many(6, i => C(Math.cos(i * 1.047) * 8, -34 + Math.sin(i * 1.047) * 8, 6.4, c)); C(0, -34, 5.4, mid); });
+  const FC = ['#ff6fa0', '#ffffff', '#b58cff', '#ff9f43', '#ff5e57', '#ffe15c'];
+  const flowers = (n, y0, y1, s0 = .6, s1 = 1.2) => many(n, i => flower(rr(10, PW - 10), rr(y0, y1), rr(s0, s1), FC[i % FC.length]));
+  const water = (y, a, b, n = 40) => { B(0, y, PW, PH - y, lg(y, PH, [a, b])); many(n, () => { const yy = rr(y + 6, PH), w = rr(16, 60) * (.5 + (yy - y) / (PH - y)); K(`M${rr(-20, PW)} ${yy} q${w / 4} -5 ${w / 2} 0 t${w / 2} 0`, '#fff', 3, .32); }); };
+  const fence = (y, c = '#fffaf0') => { B(0, y + 14, PW, 9, '#e3d9c4'); B(0, y + 38, PW, 9, '#e3d9c4'); many(23, i => { F(`M${i * 40 + 6} ${y + 62} V${y + 8} l12 -14 l12 14 V${y + 62}Z`, c); B(i * 40 + 25, y + 8, 5, 54, '#d9ccb2'); }); };
+  const windows = (x, y, w, h, c, cols, rows, gap = .5) => many(cols * rows, i => { const cw = w / cols, rh = h / rows; B(x + (i % cols) * cw + cw * (1 - gap) / 2, y + Math.floor(i / cols) * rh + rh * .2, cw * gap, rh * .55, R() < .72 ? c : '#48618f', 2); });
+  const coral = (x, y, s, c) => at(x, y, s, () => { K('M0 0 V-70 M0 -28 Q-34 -36 -36 -76 M0 -40 Q34 -48 38 -92 M-20 -40 Q-52 -48 -56 -66 M24 -54 Q52 -56 60 -78', c, 15); K('M-3 -4 V-66', '#fff', 4, .3); });
+  const weed = (x, y, h, c) => K(`M${x} ${y} q-18 ${-h / 4} 0 ${-h / 2} t0 ${-h / 2} M${x + 16} ${y} q16 ${-h / 5} 0 ${-h / 2.8} t0 ${-h / 2.8}`, c, 10);
+  const bubbles = (n) => many(n, () => { const x = rr(20, 880), y = rr(20, 540), r = rr(4, 14); C(x, y, r, '#fff', .18); K(`M${x - r * .5} ${y - r * .3} q${r * .2} ${-r * .4} ${r * .6} ${-r * .4}`, '#fff', 2, .8); });
+  const rays = (n, c = '#fff', a = .09) => many(n, i => F(`M${i * 160 - 40} 0 h70 l130 600 h-150Z`, c, a));
+  const bow = (x, y, r, w = 13) => ['#ff5e57', '#ff9f43', '#ffe15c', '#51cf82', '#4c9cff', '#5e5ce6', '#a86bff'].forEach((c, i) => K(`M${x - r + i * w} ${y} A${r - i * w} ${r - i * w} 0 0 1 ${x + r - i * w} ${y}`, c, w + 1, .8));
+  const bricks = (x, y, w, h, c, bw = 34, bh = 17) => many(Math.ceil(w * h / 1500), () => B(x + rr(0, Math.max(0, w - bw)), y + Math.floor(rr(0, h / bh)) * bh + 2, bw * .7, bh * .55, c, 3, .3));
+  const shelf = y => { B(20, y, 860, 20, lg(y, y + 20, ['#c98d55', '#9c6535']), 5); B(30, y + 20, 840, 9, '#000', 0, .13); };
+  const balloon = (x, y, s, a, b) => at(x, y, s, () => { K('M-30 74 L-15 112 M30 74 L15 112', '#7b5a3a', 3); F('M0 -110 C78 -110 100 -46 84 0 C72 36 38 52 28 78 L-28 78 C-38 52 -72 36 -84 0 C-100 -46 -78 -110 0 -110Z', a); F('M0 -110 C44 -100 58 -40 48 4 C42 38 20 54 14 78 L-14 78 C-20 54 -42 38 -48 4 C-58 -40 -44 -100 0 -110Z', b); F('M0 -110 C16 -100 22 -40 18 4 C16 38 8 54 6 78 L-6 78 C-8 54 -16 38 -18 4 C-22 -40 -16 -100 0 -110Z', a); E(-44, -58, 13, 26, '#fff', .35, .35); B(-17, 110, 34, 26, '#b07a45', 5); K('M-15 118 H15 M-15 127 H15', '#7e5229', 3); });
+
+  // d paints the place, items are the friends in it: [emoji, x, y, size]. Finishing a picture gives its fact and its stickers.
   const SCENES = {
-    farm:   { sky: ['#9fd8ff', '#e3f6ff'], ground: '#8fd17a', h: .38, items: [['☀️', .85, .14, .16], ['☁️', .25, .14, .14], ['☁️', .55, .22, .1], ['🏠', .2, .5, .26], ['🌳', .45, .48, .2], ['🐄', .62, .72, .2], ['🐖', .3, .82, .14], ['🐔', .85, .78, .12], ['🌻', .08, .85, .1], ['🌻', .95, .62, .09], ['🚜', .82, .55, .16]] },
-    ocean:  { sky: ['#ffd6a5', '#ffeeda'], ground: '#3fa7e0', h: .55, items: [['🌅', .5, .3, .2], ['⛵', .22, .42, .18], ['🐬', .7, .58, .18], ['🐳', .3, .75, .26], ['🐠', .82, .85, .12], ['🐟', .58, .88, .1], ['🦀', .1, .9, .1], ['🕊️', .82, .15, .1], ['☁️', .12, .12, .12]] },
-    space:  { sky: ['#1b1546', '#3b2a7a'], ground: null, items: [['🪐', .25, .3, .28], ['🌕', .82, .2, .2], ['🚀', .6, .55, .24], ['⭐', .1, .1, .06], ['⭐', .45, .12, .05], ['✨', .9, .55, .08], ['🛸', .2, .72, .18], ['☄️', .85, .82, .14], ['🌍', .45, .85, .14], ['⭐', .7, .3, .05], ['👩‍🚀', .4, .45, .12]] },
-    jungle: { sky: ['#a8e6a1', '#e6f8d8'], ground: '#5aa84a', h: .3, items: [['🌴', .12, .45, .3], ['🌴', .88, .4, .28], ['🦜', .3, .2, .14], ['🐒', .55, .28, .16], ['🐘', .5, .7, .28], ['🐍', .2, .85, .12], ['🦋', .75, .18, .1], ['🍌', .8, .72, .1], ['🐸', .9, .88, .1], ['🌺', .35, .6, .08]] },
-    city:   { sky: ['#ffb3c7', '#ffe3ea'], ground: '#9aa3ad', h: .25, items: [['🏙️', .5, .48, .5], ['🌇', .15, .5, .22], ['🚌', .3, .84, .18], ['🚕', .7, .86, .14], ['🚲', .9, .82, .1], ['🎈', .85, .2, .12], ['🕊️', .3, .15, .09], ['🌙', .7, .12, .1]] },
-    snow:   { sky: ['#c9dcff', '#f4f8ff'], ground: '#ffffff', h: .4, items: [['🏔️', .3, .4, .34], ['🏔️', .72, .42, .28], ['⛄', .2, .72, .2], ['🌲', .55, .66, .16], ['🌲', .66, .74, .14], ['🐧', .85, .82, .14], ['❄️', .1, .15, .08], ['❄️', .5, .1, .07], ['❄️', .9, .2, .08], ['🛷', .45, .9, .12], ['🦌', .9, .6, .14]] },
-    desert: { sky: ['#ffd97a', '#fff3cf'], ground: '#f1c27d', h: .36, items: [['☀️', .15, .16, .16], ['🌵', .2, .62, .22], ['🌵', .8, .58, .18], ['🐫', .52, .64, .24], ['🦎', .35, .88, .1], ['🏜️', .82, .3, .2], ['🦂', .7, .88, .08], ['🪨', .95, .85, .1]] },
-    garden: { sky: ['#cdeffd', '#f7fdff'], ground: '#7dcf6e', h: .45, items: [['🌈', .5, .22, .3], ['🌷', .1, .72, .12], ['🌹', .25, .8, .12], ['🌼', .42, .7, .1], ['🌻', .6, .8, .14], ['🐝', .7, .45, .08], ['🦋', .3, .45, .1], ['🐌', .82, .9, .1], ['🐞', .5, .92, .07], ['🌸', .9, .66, .12], ['🐇', .78, .7, .12]] },
-    pond:   { sky: ['#bde8ff', '#ecf9ff'], ground: '#4fb3d9', h: .45, items: [['🌳', .1, .4, .24], ['🦆', .4, .66, .14], ['🦢', .7, .7, .16], ['🐸', .25, .86, .1], ['🪷', .55, .88, .1], ['🐢', .85, .9, .1], ['🌾', .95, .5, .14], ['🐦', .6, .2, .09], ['☁️', .35, .14, .14]] },
-    night:  { sky: ['#14213d', '#2e4372'], ground: '#1f4a2c', h: .3, items: [['🌙', .82, .16, .18], ['⭐', .2, .1, .05], ['⭐', .5, .2, .05], ['✨', .35, .3, .07], ['🦉', .2, .45, .16], ['🌲', .12, .7, .24], ['🌲', .88, .66, .22], ['🏕️', .52, .7, .24], ['🔥', .55, .9, .1], ['🦔', .78, .9, .1]] },
-    beach:  { sky: ['#8fd8ff', '#e7f8ff'], ground: '#f6dca0', h: .32, items: [['☀️', .85, .14, .16], ['🌊', .3, .55, .3], ['🌊', .72, .58, .26], ['🏖️', .2, .82, .18], ['🐚', .5, .88, .09], ['🦀', .65, .86, .1], ['🏄', .48, .5, .14], ['🦩', .9, .8, .14], ['⛱️', .35, .76, .14]] },
-    mountain:{ sky: ['#a7c5eb', '#e8f0fb'], ground: '#6fae5c', h: .3, items: [['⛰️', .25, .45, .36], ['🗻', .7, .42, .34], ['🦅', .5, .14, .12], ['🐐', .2, .78, .14], ['🌲', .85, .72, .16], ['🌲', .6, .78, .12], ['🚂', .42, .9, .14], ['☁️', .85, .14, .12]] },
-    reef:   { sky: ['#1e88c9', '#6fd0f5'], ground: '#f2d49b', h: .16, items: [['🐙', .25, .4, .22], ['🐡', .7, .3, .16], ['🦈', .55, .55, .22], ['🪸', .12, .82, .16], ['🪸', .88, .82, .16], ['🐠', .4, .72, .1], ['🦑', .85, .5, .12], ['🐚', .5, .92, .08], ['🫧', .15, .15, .08], ['🫧', .9, .12, .07], ['🐢', .6, .82, .14]] },
-    party:  { sky: ['#ffe4f1', '#fff7d6'], ground: '#ffd0e2', h: .3, items: [['🎂', .5, .62, .26], ['🎈', .15, .25, .16], ['🎈', .85, .25, .16], ['🎁', .22, .82, .14], ['🎁', .8, .84, .12], ['🎉', .5, .2, .16], ['🧁', .65, .85, .1], ['🍭', .35, .88, .1], ['🎊', .1, .6, .12], ['🎵', .9, .6, .1]] },
-    volcano:{ sky: ['#ffb38a', '#ffe0c7'], ground: '#4fa3c9', h: .3, items: [['🌋', .5, .45, .4], ['🏝️', .15, .72, .2], ['🦕', .82, .62, .22], ['🦖', .3, .55, .16], ['🌴', .9, .82, .14], ['⛵', .6, .86, .1], ['☁️', .2, .14, .12], ['🦤', .7, .84, .1], ['🐦', .82, .16, .08]] }
+    farm: { fact: 'A cow has one stomach with four parts. It helps the cow live on grass.', sh: .5,
+      d(){ sky('#8fd3ff', '#eefaff'); sun(770, 88, 44); cloud(250, 95, 1); cloud(520, 130, .7); hill(330, 26, 2, .4, '#b5e39a', '#8ccf78'); many(7, i => K(`M${470 + i * 62} 600 Q${520 + i * 40} 430 ${560 + i * 22} 330`, '#6cae55', 9, .4)); tree(420, 338, .8); tree(500, 330, .6); hill(400, 14, 3, 2, '#8fd17a', '#63b255');
+        F('M70 400 V250 L150 180 L230 250 V400Z', '#d9483b'); F('M52 262 L150 172 L248 262 L236 276 L150 198 L64 276Z', '#8c2f26'); B(112, 300, 76, 100, '#a8322a'); K('M112 300 H188 V400 H112Z M112 300 L188 400 M188 300 L112 400', '#fff', 6); B(134, 226, 32, 34, '#fff', 4); B(139, 231, 22, 24, '#5a2a24', 3); B(236, 300, 50, 100, '#c9d3df', 6); E(261, 300, 25, 18, '#9fb0c2'); many(4, i => K(`M238 ${326 + i * 20} H284`, '#a7b5c5', 3)); tufts(60, 420, 595, '#4b9a44'); flowers(12, 560, 598, .5, .8); },
+      items: [['🐄', .62, .74, .2], ['🐖', .3, .83, .14], ['🐔', .87, .85, .11], ['🌻', .07, .86, .12], ['🐑', .45, .67, .11], ['🌻', .95, .66, .1], ['🚜', .82, .56, .16]] },
+    ocean: { fact: 'Dolphins are not fish. They are mammals, so they come up to breathe air.',
+      d(){ sky('#ff9e7a', '#ffd6a5', '#fff0d2'); glowAt(450, 250, 260, '#fff2a8', .9); C(450, 250, 74, '#ffcf4d'); cloud(130, 90, .9, '#fff3e6'); cloud(740, 130, .7, '#fff3e6'); water(262, '#58c1ea', '#16588f', 34); many(9, i => K(`M${450 - 60 + i * 5} ${276 + i * 13} h${120 - i * 10}`, '#ffe08a', 5, .6)); F(roll(560, 8, 3, 1), '#ecd19a'); specks(80, 566, 598, '#b98d4c'); weed(60, 575, 120, '#2f9a6a'); weed(800, 580, 90, '#39a877'); coral(690, 585, .7, '#ff7f9f'); bubbles(14); },
+      items: [['⛵', .2, .38, .2], ['🐬', .72, .5, .18], ['🐳', .34, .72, .25], ['🐠', .84, .78, .12], ['🐟', .6, .84, .1], ['🦀', .16, .92, .1], ['🕊️', .82, .13, .1]] },
+    space: { fact: 'The rings of Saturn are made of pieces of ice and rock.',
+      d(){ B(0, 0, PW, PH, lg(0, PH, ['#120d3a', '#2b1d66', '#4a2a7d'])); glowAt(640, 420, 330, '#c45ad6', .4); glowAt(200, 480, 280, '#3f8cff', .35); glowAt(420, 90, 240, '#ff7fb0', .25); stars(130, PH); at(225, 180, 1, () => { K('M-150 34 A152 34 0 0 1 150 -34', '#e8c98f', 13, .9); C(0, 0, 84, '#f0b56a'); g.save(); g.clip(new Path2D('M-84 0 A84 84 0 1 0 84 0 A84 84 0 1 0 -84 0Z')); [-50, -22, 14, 44].forEach((y, i) => B(-90, y, 180, 13, i % 2 ? '#d9924e' : '#ffd79a', 0, .8)); E(30, 0, 90, 100, '#000', .12); g.restore(); K('M-150 34 A152 34 0 0 0 150 -34', '#ffe3b0', 13); K('M-150 34 A152 34 0 0 0 150 -34', '#c9974f', 3); }); moon(745, 115, 58); },
+      items: [['🚀', .6, .55, .24], ['🛸', .2, .72, .18], ['☄️', .86, .8, .14], ['🌍', .46, .86, .14], ['👩‍🚀', .42, .47, .13]] },
+    jungle: { fact: 'An elephant uses its trunk to smell, to drink and to pick things up.', sh: .6,
+      d(){ sky('#c9f2b8', '#eefbd9'); many(9, i => B(40 + i * 104 + rr(-20, 20), 0, rr(16, 34), 420, '#8fc48a', 0, .55)); hill(360, 18, 3, 1, '#8ed07a', '#5aa84a'); palm(110, 430, 1.25); palm(800, 420, 1.15, -1); palm(560, 370, .7); F('M330 600 Q420 500 390 430 Q370 390 430 372 H500 Q450 400 480 440 Q540 510 480 600Z', '#69c6e6'); K('M400 560 q30 -8 60 0 M412 480 q20 -6 40 0', '#fff', 4, .6); hill(545, 10, 4, 0, '#4f9f45', '#3b8438'); tufts(70, 420, 598, '#33742f'); K('M0 0 Q120 90 250 10 T520 20 T900 0', '#3f8a3f', 9); many(16, i => E(30 + i * 56, 26 + Math.sin(i) * 16, 18, 8, i % 2 ? '#58b85c' : '#3f9a50', 1, i)); many(5, i => F(`M${i * 220 - 20} 600 q-30 -90 30 -130 q40 60 10 130Z`, '#2f7a3c')); },
+      items: [['🦜', .3, .22, .14], ['🐒', .58, .3, .15], ['🐘', .66, .72, .27], ['🐍', .2, .84, .12], ['🦋', .76, .16, .1], ['🐸', .92, .88, .1], ['🌺', .4, .9, .09]] },
+    city: { fact: 'The first buses had no engine. They were pulled by horses.', sh: .7,
+      d(){ sky('#8fc4ff', '#ffe1ea', '#fff3e0'); sun(130, 90, 34); cloud(420, 90, .8); cloud(690, 60, .6); many(12, i => { const h = 150 + (i * 73) % 130; B(i * 78 - 10, 420 - h, 72, h, i % 2 ? '#b9c9e8' : '#a9bce0', 3); }); [[20, 120, 270, '#f08a6c'], [150, 100, 200, '#7fb3e6'], [262, 130, 320, '#6f7fc4'], [402, 110, 230, '#f3b65f'], [522, 126, 290, '#59b3a6'], [658, 104, 210, '#e08bb0'], [770, 116, 300, '#8d86d6']].forEach(([x, w, h, c]) => { B(x, 440 - h, w, h, c, 5); B(x + w - 14, 440 - h, 14, h, '#000', 0, .1); B(x - 4, 440 - h, w + 8, 10, '#fff', 3, .5); windows(x + 6, 450 - h, w - 12, h - 40, '#fff2ae', 3, Math.floor(h / 44)); B(x + w / 2 - 13, 406, 26, 34, '#5b3f3a', 4); }); K('M327 120 V70', '#59649e', 5); C(327, 68, 6, '#ff5e57');
+        B(0, 440, PW, 34, '#d6d2cc'); K('M0 474 H900', '#b5aea4', 6); B(0, 477, PW, 123, '#70788a'); many(9, i => B(i * 110 + 10, 534, 62, 8, '#fff6cf', 3)); [70, 380, 640].forEach(x => tree(x, 456, .62)); specks(120, 480, 598, '#4e5566', .4); },
+      items: [['🚌', .3, .82, .2], ['🚕', .68, .9, .15], ['🚲', .9, .76, .11], ['🎈', .86, .2, .12], ['🕊️', .28, .14, .09], ['🚦', .53, .72, .1]] },
+    snow: { fact: 'Most snowflakes have six sides or six arms. That is how ice crystals grow.', sh: .55,
+      d(){ sky('#9cc3f2', '#e9f2ff'); peak(260, 360, 420, 250, '#8fa9d0', '#748fbb'); peak(620, 370, 440, 210, '#9bb4d8', '#7f99c4'); peak(850, 370, 300, 160, '#a9bfe0', '#8da6ce'); hill(360, 20, 2, 1, '#f4f9ff', '#d7e6f8'); many(8, i => pine(420 + i * 62, 386 + (i % 3) * 10, .5 + (i % 3) * .1, '#5b9a86', '#46806f', true)); hill(440, 16, 3, 2.4, '#ffffff', '#cfe0f5'); pine(560, 470, .95, '#4d9079', '#3a7463', true); pine(650, 500, 1.1, '#4d9079', '#3a7463', true); K('M470 600 Q520 540 640 520 T900 470', '#b9cde8', 7, .7); K('M490 600 Q540 552 650 532 T900 484', '#b9cde8', 7, .7); at(90, 440, 1, () => { B(-50, -70, 100, 74, '#b87a4a'); many(4, i => K(`M-50 ${-55 + i * 18} H50`, '#8a5730', 3)); F('M-66 -66 L0 -120 L66 -66Z', '#fff'); F('M-66 -66 L66 -66 L60 -58 L-60 -58Z', '#c7d9f0'); B(-14, -40, 28, 44, '#6d3f22', 3); C(30, -34, 10, '#ffe07a'); }); many(46, () => C(rr(0, 900), rr(0, 590), rr(2, 5), '#fff', .9)); },
+      items: [['⛄', .3, .74, .2], ['🐇', .84, .84, .12], ['🛷', .52, .88, .12], ['🦌', .9, .58, .15]] },
+    desert: { fact: 'A camel keeps fat in its hump, not water. It uses the fat when there is no food.', sh: .6,
+      d(){ sky('#7ccbf2', '#ffe9b8'); sun(130, 100, 42); cloud(620, 80, .6); F('M560 330 L590 200 H700 L716 246 H776 L800 330Z', '#d98a55'); F('M700 200 L716 246 H776 L800 330 H690Z', '#bd7143'); K('M582 240 H706 M572 280 H786', '#f0ac74', 6, .7); F('M250 340 L268 270 H340 L364 340Z', '#dd9560'); hill(340, 20, 2, 2, '#f7d28e', '#e8b468'); hill(410, 26, 3, .6, '#f4c57b', '#dda055'); F('M0 520 Q240 410 470 520 T900 500 V600 H0Z', '#eab467'); F('M0 520 Q240 410 470 520 Q300 480 0 600Z', '#f6cf8d'); many(12, i => K(`M${rr(0, 800)} ${rr(440, 590)} q30 -9 60 0 t60 0`, '#c98d45', 3, .4)); specks(90, 420, 598, '#a86f30', .4); at(840, 540, 1, () => { F('M-46 10 Q-40 -40 0 -36 Q44 -30 46 10Z', '#a9754c'); F('M0 -36 Q44 -30 46 10 H8Z', '#8d5e3a'); }); },
+      items: [['🌵', .18, .6, .22], ['🌵', .76, .56, .16], ['🐫', .52, .66, .25], ['🦎', .33, .88, .11], ['🦂', .7, .89, .09]] },
+    garden: { fact: 'Bees carry pollen from flower to flower. That helps the plants make seeds.', sh: .6,
+      d(){ sky('#9fdcff', '#f3fcff'); bow(450, 330, 250); cloud(170, 320, .9); cloud(735, 320, .9); sun(800, 80, 34); hill(330, 16, 3, 0, '#a9dd8f', '#7dcf6e'); tree(70, 390, 1); tree(840, 385, .9); fence(330); hill(410, 8, 3, 1, '#86d070', '#57ab4c'); F('M300 600 Q420 500 430 420 H480 Q500 500 640 600Z', '#e8cfa0'); specks(50, 430, 595, '#b58e54', .35); tufts(60, 430, 595, '#3f9340'); flowers(26, 450, 597, .8, 1.5); },
+      items: [['🌷', .1, .76, .13], ['🌹', .26, .84, .13], ['🌻', .62, .8, .15], ['🐝', .72, .44, .09], ['🦋', .3, .42, .11], ['🐌', .82, .92, .1], ['🐞', .5, .9, .08], ['🐇', .8, .72, .13]] },
+    pond: { fact: 'A baby frog is called a tadpole. It has a tail and lives under water.',
+      d(){ sky('#9adcff', '#effaff'); cloud(300, 90, .9); cloud(700, 70, .6); hill(230, 20, 3, 0, '#b5e39a', '#8ccf78'); many(9, i => tree(20 + i * 108, 278 + (i % 2) * 12, .62 + (i % 3) * .12)); F('M0 320 Q300 280 560 300 T900 300 V600 H0Z', '#74c062'); F('M0 350 Q300 312 560 332 T900 326 V600 H0Z', lg(320, 600, ['#8fdcf2', '#2f86b8'])); many(34, () => { const y = rr(360, 590), w = rr(20, 60); K(`M${rr(0, 860)} ${y} q${w / 4} -5 ${w / 2} 0 t${w / 2} 0`, '#fff', 3, .4); }); [[150, 480, 1], [240, 540, 1.2], [500, 560, 1.1], [620, 500, .8], [770, 560, 1.2], [400, 400, .6]].forEach(([x, y, s]) => at(x, y, s, () => { E(0, 6, 50, 17, '#000', .15); F('M0 0 L48 -9 A50 18 0 1 1 30 -15Z', '#4faa58'); K('M0 0 L-40 -4 M0 0 L-20 11 M0 0 L14 13', '#3a8b46', 2); })); many(9, i => { const x = 820 + i * 11 - (i % 2) * 20, h = 130 + (i * 37) % 80; K(`M${x} 600 q-5 ${-h / 2} 3 ${-h}`, '#4b9a44', 5); B(x - 2, 600 - h - 30, 11, 36, '#8a5a30', 5); }); many(6, i => K(`M${8 + i * 12} 600 q-6 -60 ${i * 2 - 4} -${100 + i * 13 % 50}`, '#4b9a44', 5)); },
+      items: [['🦆', .4, .66, .15], ['🦢', .72, .67, .17], ['🐸', .26, .83, .11], ['🪷', .55, .88, .1], ['🐢', .86, .87, .11], ['🐦', .6, .2, .09]] },
+    night: { fact: 'Owls fly almost without a sound, because their feathers are so soft.', sh: .7,
+      d(){ B(0, 0, PW, PH, lg(0, 480, ['#0f1a3a', '#28407a', '#5a5f9e'])); stars(90, 330); moon(740, 95, 50); peak(240, 400, 460, 190, '#2d4574', '#24395f', '#8fa2cf'); peak(640, 400, 520, 150, '#314a7c', '#283e69', '#8fa2cf'); many(16, i => pine(i * 62, 420 + (i % 3) * 6, .55 + (i % 4) * .1, '#24564f', '#1b4540')); hill(420, 12, 3, 1, '#2f6a46', '#1d472f'); pine(70, 480, 1.5, '#2d6a5c', '#205146'); pine(830, 470, 1.35, '#2d6a5c', '#205146'); glowAt(480, 520, 230, '#ffb547', .55); at(330, 500, 1.15, () => { F('M-110 0 L0 -130 L110 0Z', '#f08a4c'); F('M0 -130 L110 0 H40Z', '#cf6a35'); F('M-34 0 L0 -96 L30 0Z', '#5a2c1c'); F('M-34 0 L0 -96 L-6 0Z', '#ffcf7a'); K('M0 -130 L0 -144 M-110 0 L-134 14 M110 0 L132 12', '#e9d5b0', 4); }); K('M0 300 Q120 286 262 296 M120 291 q26 -22 40 -24', '#6b4a35', 13); E(250, 290, 20, 9, '#2d6a5c'); E(168, 262, 16, 8, '#2d6a5c'); tufts(50, 440, 597, '#3f8757'); K('M446 566 L520 548 M448 548 L522 568', '#7b4a2a', 13); },
+      items: [['🦉', .18, .36, .15], ['🔥', .54, .85, .13], ['🦔', .78, .9, .12], ['🦊', .68, .72, .12]] },
+    beach: { fact: 'Flamingos are pink because of the food they eat.', sh: .62,
+      d(){ sky('#6cc6ff', '#e9f8ff'); sun(770, 85, 44); cloud(200, 90, 1); cloud(500, 60, .6); water(250, '#3fb6e6', '#9be5ea', 40); F('M620 250 q50 -44 110 -16 q50 -26 90 16Z', '#6dbb6a'); [330, 372].forEach((y, i) => F(roll(y, 7, 9, i), '#fff', .5 + i * .2)); F(roll(384, 7, 9, 1), '#fbe3b0'); F(roll(384, 7, 9, 1), lg(384, 600, ['#fbe7bd', '#eec27f'])); specks(150, 400, 598, '#c0904c', .5); palm(80, 470, 1.35); at(300, 510, 1, () => { E(10, 6, 90, 12, '#000', .12); K('M0 0 L16 -150', '#fff', 7); F('M-86 -118 Q-66 -196 24 -190 Q104 -170 112 -96 Q12 -140 -86 -118Z', '#ff5e57'); F('M-40 -130 Q-20 -190 24 -190 Q34 -160 30 -128 Q-6 -136 -40 -130Z M66 -118 Q64 -172 24 -190 Q104 -170 112 -96Z', '#fff'); F('M40 6 L150 -8 L176 14 L62 30Z', '#4c9cff'); K('M66 4 L88 26 M100 0 L122 21 M132 -5 L152 16', '#fff', 6); }); },
+      items: [['🐚', .56, .9, .1], ['🦀', .72, .87, .12], ['🏄', .5, .52, .15], ['🦩', .89, .74, .18], ['🐬', .66, .5, .09]] },
+    mountain: { fact: 'Mount Everest is the highest mountain. Its top is about 8,849 meters above the sea.', sh: .7,
+      d(){ sky('#8fbdf0', '#eaf3fd'); cloud(760, 80, .9); cloud(420, 60, .6); peak(90, 400, 380, 220, '#a9bfe0', '#8da6ce'); peak(520, 400, 420, 250, '#a3b9dc', '#859fc9'); peak(260, 420, 480, 330, '#7f95bd', '#637aa5'); peak(730, 420, 470, 300, '#8a9fc6', '#6d84b0'); hill(400, 14, 2, 1, '#9ad087', '#6fae5c'); many(15, i => pine(20 + i * 64, 440 + (i * 31) % 22, .46 + (i % 4) * .1)); hill(470, 8, 3, 0, '#83c46c', '#559a49'); K('M0 566 H900', '#8a6a48', 26, .5); many(31, i => B(i * 30, 552, 12, 32, '#7b5233', 2)); K('M0 558 H900 M0 576 H900', '#cdd3dd', 5); tufts(40, 484, 545, '#437f3a'); flowers(12, 486, 544, .4, .7); },
+      items: [['🦅', .5, .14, .13], ['🐐', .16, .76, .14], ['🚂', .3, .9, .15], ['🚃', .46, .9, .14], ['🚃', .61, .9, .14], ['🐻', .82, .74, .15]] },
+    reef: { fact: 'An octopus has eight arms and three hearts.',
+      d(){ B(0, 0, PW, PH, lg(0, PH, ['#8fe4ff', '#2f9fd6', '#155a9a'])); rays(6); F('M0 600 V430 Q90 360 180 440 T360 500 T520 540 V600Z', '#2a7fb5', .8); F('M900 600 V400 Q800 340 720 430 T560 520 V600Z', '#2a7fb5', .8); F(roll(530, 12, 3, 0), lg(520, 600, ['#f7dfa8', '#d9ae69'])); specks(90, 545, 598, '#a97c3f'); coral(110, 560, 1.4, '#ff7f9f'); coral(230, 580, .9, '#ffb347'); coral(790, 560, 1.4, '#b58cff'); coral(680, 580, .8, '#ff6b6b'); weed(40, 590, 200, '#2f9a6a'); weed(420, 585, 120, '#39a877'); weed(860, 590, 220, '#2f9a6a'); weed(560, 590, 90, '#39a877'); bubbles(22); },
+      items: [['🐙', .27, .42, .22], ['🐡', .72, .27, .15], ['🦈', .55, .56, .2], ['🐠', .4, .74, .1], ['🦑', .86, .5, .13], ['🐚', .52, .93, .08], ['🐢', .47, .18, .14], ['🐠', .12, .2, .1]] },
+    party: { fact: 'Many people put one candle on the cake for each birthday.',
+      d(){ B(0, 0, PW, PH, '#fff0c9'); many(15, i => B(i * 60, 0, 30, 430, '#ffe2ab')); const dip = x => 34 + Math.abs(Math.sin(x / 450 * Math.PI)) * 56; K('M0 34 ' + Array.from({ length: 45 }, (_, i) => `L${i * 20 + 20} ${dip(i * 20 + 20).toFixed(1)}`).join(' '), '#b88a5a', 4); many(15, i => { const x = 30 + i * 60, y = dip(x); F(`M${x - 20} ${y} H${x + 20} L${x} ${y + 40}Z`, FC[i % 6 === 1 ? 5 : i % 6]); }); B(330, 130, 240, 180, '#fff', 10); B(344, 144, 212, 152, lg(144, 296, ['#8fd3ff', '#e9f8ff']), 6); cloud(420, 210, .5); K('M450 144 V296 M344 220 H556', '#fff', 7); B(0, 420, PW, 180, lg(420, 600, ['#ff8fb4', '#e2628f'])); F('M0 420 H900 V450 ' + Array.from({ length: 15 }, (_, i) => `Q${885 - i * 60 - 0} 486 ${840 - i * 60} 450`).join(' ') + 'Z', '#fff'); many(40, i => C(rr(0, 900), rr(490, 595), 6, '#fff', .5)); many(60, i => B(rr(0, 900), rr(100, 410), 9, 6, FC[i % 6], 1, .8)); },
+      items: [['🎂', .5, .62, .27], ['🎈', .13, .4, .19], ['🎈', .87, .4, .19], ['🎁', .2, .8, .16], ['🎁', .82, .82, .14], ['🧁', .66, .8, .11], ['🍭', .34, .84, .11], ['🥳', .28, .5, .12]] },
+    volcano: { fact: 'Some dinosaurs had feathers. The birds we see today come from dinosaurs.', sh: .7,
+      d(){ sky('#ff9b73', '#ffd9b8', '#fff0da'); cloud(150, 90, .8, '#ffe9dc'); C(450, 60, 44, '#8b7a86', .8); C(400, 34, 36, '#9d8c98', .8); C(506, 30, 40, '#9d8c98', .8); C(456, 104, 28, '#7a6a76', .8); F('M170 430 L390 140 H510 L740 430Z', '#8a5a4c'); F('M510 140 L740 430 H520 L470 250Z', '#6e443a'); F('M390 140 Q450 170 510 140 L500 126 Q450 150 400 126Z', '#ffcf4d'); F('M410 148 Q404 230 380 290 Q400 300 410 260 Q420 330 438 340 Q444 250 452 200 Q470 280 492 300 Q488 210 480 148Z', '#ff6a2c'); F('M424 150 Q426 220 416 256 Q430 220 436 154Z', '#ffd84d'); many(9, i => C(400 + rr(-70, 170), rr(40, 130), rr(4, 8), '#ff7b2e')); water(420, '#5fc0d6', '#2f7ea6', 24); F('M0 600 V440 Q120 400 260 440 Q420 470 470 520 Q520 580 700 600Z', '#7cbf62'); F('M900 600 V430 Q760 420 680 480 Q620 540 660 600Z', '#6fb257'); tufts(60, 470, 597, '#3f8a3c'); palm(60, 480, .95); palm(860, 480, .95, -1); specks(40, 480, 596, '#fff', .3); },
+      items: [['🦕', .74, .7, .23], ['🦖', .25, .7, .2], ['🐊', .53, .87, .13], ['🥚', .1, .9, .09], ['🐢', .88, .92, .1]] },
+    balloons: { fact: 'A hot air balloon floats up because warm air is lighter than cool air.',
+      d(){ sky('#58b4f5', '#ffe9cf'); cloud(560, 330, .8); cloud(90, 330, .7); cloud(740, 90, .6); cloud(330, 60, .6); cloud(845, 380, .6); hill(430, 26, 3, 0, '#b5e39a', '#86c873'); hill(480, 20, 4, 1, '#8fd17a', '#5cab52'); many(9, i => tree(30 + i * 105, 520 + (i % 3) * 14, .42 + (i % 2) * .12)); F('M0 600 Q200 520 420 560 T900 540 V600Z', '#f2d06b'); many(34, i => K(`M${i * 27} 600 l6 -${24 + (i * 7) % 16}`, '#c9a03c', 3, .6)); balloon(160, 170, 1.15, '#ff5e57', '#ffe15c'); balloon(455, 230, 1.3, '#4c6fff', '#ffffff'); balloon(745, 215, 1.2, '#38b87c', '#ffd0e2'); balloon(610, 75, .42, '#ff9f43', '#fff3b0'); balloon(300, 385, .4, '#b58cff', '#fff'); },
+      items: [['🐄', .17, .88, .1], ['🐦', .34, .16, .08], ['🐑', .83, .87, .1], ['🐇', .5, .92, .08]] },
+    windmill: { fact: 'Old windmills used the wind to grind grain into flour and to pump water.',
+      d(){ sky('#7cc8ff', '#f2fbff'); sun(140, 90, 40); cloud(330, 110, .8); cloud(800, 130, .8); cloud(610, 60, .5); hill(350, 8, 2, 1, '#a9dd8f', '#7fc96b'); many(6, i => tree(40 + i * 60, 352, .42)); at(600, 400, 1, () => { E(0, 4, 130, 14, '#000', .15); F('M-70 0 L-44 -200 H44 L70 0Z', '#f5ead6'); F('M10 -200 H44 L70 0 H22Z', '#dccbab'); F('M-54 -196 Q0 -280 54 -196Z', '#b2523f'); B(-82, -66, 164, 12, '#a5703f', 4); K('M-76 -66 V-90 M-38 -66 V-90 M0 -66 V-90 M38 -66 V-90 M76 -66 V-90 M-80 -90 H80', '#a5703f', 5); B(-18, -48, 36, 48, '#5f8fb0', 6); B(-13, -150, 26, 30, '#6fa8cc', 4); g.save(); g.translate(0, -212); g.rotate(.42); many(4, () => { g.rotate(Math.PI / 2); K('M0 0 V-176', '#7b4f2c', 9); B(4, -172, 40, 128, '#fffaf0'); K('M4 -172 H44 V-44 H4Z M24 -172 V-44 M4 -146 H44 M4 -120 H44 M4 -95 H44 M4 -70 H44', '#a5703f', 4); }); C(0, 0, 13, '#7b4f2c'); C(0, 0, 5, '#ffd84d'); g.restore(); });
+        B(0, 398, PW, 22, '#69c0e6'); K('M20 408 h50 M200 412 h60 M420 407 h40 M700 411 h70', '#fff', 3, .6); ['#ff5e57', '#ffd84d', '#ff8fc0', '#ffffff', '#a86bff'].forEach((c, r) => { const y = 432 + r * 34; B(0, y - 12, PW, 36, r % 2 ? '#5aa84a' : '#66b455'); many(24, i => { const x = i * 40 + (r % 2) * 20 - 8, s = .8 + r * .1; at(x, y + 18, s, () => { K('M0 0 V-16', '#357a35', 4); F('M-9 -26 L-9 -14 Q0 -4 9 -14 L9 -26 L4 -20 L0 -28 L-4 -20Z', c); }); }); }); },
+      items: [['🐄', .2, .585, .1], ['🦆', .38, .665, .07], ['🚲', .84, .6, .11]] },
+    autumn: { fact: 'In autumn the green color in many leaves fades. Then we see yellow and orange.', sh: .6,
+      d(){ sky('#ffe2b0', '#fff6e0'); glowAt(300, 200, 330, '#fff3b0', .8); many(11, i => B(i * 86 + rr(-14, 14), 0, rr(12, 24), 430, '#d9b48a', 0, .6)); hill(390, 14, 3, 1, '#e8b55a', '#cf8f3d'); [[110, 440, 2.1, '#f08a3c', '#cf6428', '#ffc45c'], [770, 430, 2.2, '#e0533c', '#b83c2c', '#ff9468'], [420, 400, 1.3, '#f5b93d', '#d99626', '#ffe08a'], [590, 396, 1.1, '#ef7f3a', '#c95d26', '#ffb867']].forEach(a => tree(...a)); hill(470, 12, 2, 2, '#dd9b48', '#a9632c'); F('M390 600 Q430 520 400 476 H470 Q480 530 580 600Z', '#f3d6a2'); many(120, i => { const x = rr(0, 900), y = i < 26 ? rr(120, 440) : rr(480, 596); E(x, y, 9, 5, ['#ff8a3c', '#ffce4d', '#d9482f', '#b5651d'][i % 4], .95, rr(0, 3)); }); at(680, 560, 1, () => { E(0, 2, 40, 7, '#000', .15); B(-9, -30, 18, 30, '#fff1dc', 6); F('M-34 -26 Q-30 -66 0 -66 Q30 -66 34 -26Z', '#d9483b'); C(-12, -44, 5, '#fff'); C(10, -50, 6, '#fff'); C(18, -35, 4, '#fff'); }); },
+      items: [['🦊', .3, .82, .2], ['🐿️', .84, .77, .15], ['🦔', .57, .88, .12], ['🌰', .13, .9, .08], ['🐦', .5, .22, .09]] },
+    castle: { fact: 'Many castles had a ditch full of water around them. It is called a moat.',
+      d(){ sky('#86cbff', '#fdf1ff'); cloud(120, 110, .8); cloud(790, 90, .9); sun(690, 70, 28); peak(120, 380, 380, 170, '#b9c9e8', '#a3b5da'); peak(800, 380, 420, 190, '#b9c9e8', '#a3b5da'); hill(360, 14, 2, 2, '#a9dd8f', '#7fc96b'); const st = '#d9d3e2', sd = '#bfb7cf', dk = '#a79dbb';
+        const tw = (x, y, w, h, c) => { B(x, y, w, h, st); B(x + w * .68, y, w * .32, h, sd); bricks(x, y, w, h, dk, 26, 15); F(`M${x - 12} ${y + 4} L${x + w / 2} ${y - w * 1.15} L${x + w + 12} ${y + 4}Z`, c); F(`M${x + w / 2} ${y - w * 1.15} L${x + w + 12} ${y + 4} H${x + w * .62}Z`, '#000', .14); K(`M${x + w / 2} ${y - w * 1.15} v-34`, '#7b5a3a', 4); F(`M${x + w / 2} ${y - w * 1.15 - 34} l34 10 l-34 11Z`, '#ffd84d'); F(`M${x + w / 2 - 9} ${y + 54} V${y + 30} a9 9 0 0 1 18 0 V${y + 54}Z`, '#4d4468'); };
+        tw(330, 180, 70, 220, '#e0533c'); tw(500, 180, 70, 220, '#e0533c'); tw(408, 130, 84, 270, '#7a5cff'); B(260, 280, 380, 140, st); bricks(260, 280, 380, 140, dk); many(10, i => B(260 + i * 39.5, 262, 24, 20, st)); tw(216, 230, 76, 200, '#4c6fff'); tw(608, 230, 76, 200, '#4c6fff'); F('M400 430 V350 a50 50 0 0 1 100 0 V430Z', '#5d5478'); F('M410 430 V352 a40 40 0 0 1 80 0 V430Z', '#6d4526'); K('M430 318 V430 M450 312 V430 M470 318 V430 M412 360 H488 M412 394 H488', '#3f2814', 4);
+        F('M0 440 Q450 390 900 440 V520 Q450 480 0 520Z', '#4fb0dd'); many(12, () => K(`M${rr(0, 860)} ${rr(446, 494)} q12 -5 24 0 t24 0`, '#fff', 3, .5)); hill(530, 8, 2, 0, '#86d070', '#57ab4c'); F('M404 424 H496 L540 560 H360Z', '#a5703f'); many(8, i => K(`M${402 - i * 5.5} ${436 + i * 16} H${498 + i * 5.5}`, '#7b4f2c', 3)); tufts(40, 545, 597, '#3f9340'); flowers(18, 560, 598, .6, 1); tree(60, 560, 1.1); tree(850, 565, 1.15); },
+      items: [['🐉', .84, .4, .17], ['🏇', .3, .87, .16], ['🦢', .17, .79, .1], ['👑', .68, .9, .1]] },
+    lighthouse: { fact: 'A lighthouse shines a bright light, so ships can stay away from the rocks.',
+      d(){ B(0, 0, PW, PH, lg(0, 400, ['#3a4a94', '#c9709a', '#ffc48a'])); stars(26, 160); cloud(760, 250, .8, '#ffd3c4', .8); cloud(110, 210, .7, '#ffd3c4', .7); F('M520 118 L900 20 V190Z', '#fff3a8', .5); F('M480 118 L0 40 V210Z', '#fff3a8', .35); water(380, '#8a7fc4', '#23407f', 46); F('M330 480 Q360 400 440 390 H570 Q650 410 690 500 L730 600 H270Z', '#6d6a82'); F('M560 390 Q650 410 690 500 L730 600 H600 Q600 470 560 390Z', '#545069'); many(14, () => E(rr(330, 680), rr(450, 590), rr(10, 28), rr(5, 12), '#8d8aa3', .6)); F('M448 396 L466 160 H534 L552 396Z', '#fffaf0'); many(3, i => F(`M${451 + i * 5.3} ${356 - i * 68} H${549 - i * 5.3} L${546.700 - i * 5.3} ${322 - i * 68} H${453.300 + i * 5.3}Z`, '#e0483c')); F('M514 160 H534 L552 396 H520Z', '#000', .13); B(452, 146, 96, 14, '#5b5674', 4); B(468, 96, 64, 50, '#fff1a0', 5); glowAt(500, 120, 90, '#fff6c0', .9); K('M484 96 V146 M500 96 V146 M516 96 V146', '#5b5674', 4); F('M458 98 Q500 50 542 98Z', '#e0483c'); C(500, 66, 7, '#5b5674'); B(486, 350, 28, 46, '#5b3f5c', 8); B(490, 210, 18, 24, '#6b86b8', 4); B(490, 282, 18, 24, '#6b86b8', 4); at(620, 440, .8, () => { B(-44, -50, 88, 56, '#fffaf0'); F('M-56 -48 L0 -92 L56 -48Z', '#c9574a'); B(-30, -34, 22, 22, '#ffe07a', 3); B(6, -36, 22, 42, '#6d4526', 3); }); [560, 582].forEach((y, i) => F(roll(y, 8, 9, i * 2), '#fff', .3)); },
+      items: [['⛵', .14, .66, .18], ['🐋', .88, .84, .16], ['🐦', .3, .3, .08], ['🦀', .47, .86, .1], ['🚢', .86, .62, .12]] },
+    waterfall: { fact: 'You can see a rainbow when the sun is behind you and there are water drops in front of you.',
+      d(){ sky('#8fd3ff', '#eefaff'); sun(110, 80, 34); cloud(300, 70, .7); F('M0 600 V210 Q90 170 200 200 L340 190 L370 480 H560 L590 170 Q720 150 900 190 V600Z', '#8d7f76'); F('M0 210 Q90 170 200 200 L340 190 L344 232 Q170 230 0 262Z M590 170 Q720 150 900 190 V240 Q720 210 586 214Z', '#74bd62'); many(46, () => { const l = R() < .5; K(`M${l ? rr(10, 300) : rr(620, 880)} ${rr(280, 460)} q${rr(8, 26)} ${rr(-8, 8)} ${rr(20, 44)} 3`, '#6b5f58', 5, .5); }); F('M336 190 Q460 170 592 170 L572 500 H362Z', lg(170, 500, ['#bfeeff', '#69c3ec'])); many(24, i => K(`M${350 + i * 9.8} ${190 + (i * 37) % 70} V${440 + (i * 23) % 60}`, i % 3 ? '#fff' : '#4aa9d9', 5, .7)); bow(460, 520, 250, 11); many(5, i => pine(40 + i * 56, 214 - (i % 2) * 8, .55)); many(5, i => pine(660 + i * 56, 184 + (i % 2) * 6, .6)); F('M0 600 V500 Q200 470 460 480 T900 490 V600Z', lg(480, 600, ['#7fd4ef', '#2f8fc4'])); many(26, () => C(rr(340, 600), rr(468, 510), rr(9, 24), '#fff', .7)); many(18, () => K(`M${rr(0, 860)} ${rr(520, 592)} q14 -6 28 0 t28 0`, '#fff', 3, .5)); F('M0 600 V520 Q90 500 150 560 L170 600Z M900 600 V510 Q790 500 740 560 L720 600Z', '#5cab52'); tufts(24, 560, 598, '#3b8438'); flowers(9, 540, 596, .7, 1.1); },
+      items: [['🐻', .87, .8, .18], ['🐟', .56, .82, .1], ['🦋', .24, .42, .1], ['🐸', .1, .87, .11], ['🦅', .78, .13, .12]] },
+    savanna: { fact: 'Giraffes are the tallest animals on Earth. They can eat leaves high up in the trees.', sh: .55,
+      d(){ B(0, 0, PW, PH, lg(0, 420, ['#ff7a4d', '#ffb257', '#ffe19a'])); glowAt(560, 300, 300, '#fff2a8', .9); C(560, 290, 88, '#fff0a0'); K('M120 90 q14 -12 26 0 q14 -12 26 0 M210 130 q12 -10 22 0 q12 -10 22 0 M260 80 q10 -8 18 0 q10 -8 18 0', '#8a3f2c', 4); peak(180, 380, 520, 130, '#d9825a', '#c26f4a', ''); hill(370, 8, 2, 1, '#e6a04a', '#c9812f'); hill(430, 14, 3, 0, '#dba23e', '#a86a26'); const ac = (x, y, s) => at(x, y, s, () => { E(0, 2, 60, 9, '#000', .15); F('M-9 0 Q-2 -70 -44 -120 L-34 -124 Q-4 -92 2 -72 Q10 -100 48 -124 L56 -118 Q12 -76 12 0Z', '#6b4327'); E(-46, -132, 66, 20, '#4b7a35'); E(44, -134, 72, 22, '#5c8f3f'); E(0, -150, 70, 20, '#6fa34a'); E(10, -156, 34, 7, '#a9c96a', .6); }); ac(140, 440, 1.35); ac(800, 420, 1); ac(400, 390, .5); E(610, 540, 150, 22, '#6cc0d9'); K('M520 536 h50 M600 545 h70 M640 532 h40', '#fff', 3, .7); tufts(110, 440, 598, '#8a5a1e'); },
+      items: [['🦒', .32, .56, .26], ['🐘', .62, .66, .2], ['🦓', .88, .76, .16], ['🦁', .14, .84, .16], ['🐆', .44, .86, .13]] },
+    bridge: { fact: 'An arch is a very strong shape. Some arch bridges built by the Romans still stand.',
+      d(){ sky('#8fd3ff', '#fdf5e4'); sun(100, 80, 34); cloud(380, 80, .9); cloud(700, 60, .6); peak(180, 400, 460, 240, '#a9bfe0', '#8da6ce'); peak(660, 400, 560, 220, '#b5c8e6', '#9ab0d6'); hill(390, 26, 2, 1.5, '#a9dd8f', '#7fc96b'); many(12, i => pine(20 + i * 80, 420 + (i % 3) * 8, .5)); F('M250 600 Q360 500 460 470 T700 420 H770 Q700 480 640 520 T640 600Z', '#69c0e6'); many(9, i => K(`M${380 + i * 26} ${570 - i * 12} q12 -5 24 0`, '#fff', 3, .6)); F('M0 260 H900 V318 H0Z', '#cda27a'); many(6, i => { const x = i * 156 - 18; B(x, 318, 34, 220 - Math.abs(i - 3) * 12, '#c2956b'); B(x + 24, 318, 10, 220 - Math.abs(i - 3) * 12, '#a67a52'); F(`M${x + 34} 318 V380 A61 61 0 0 1 ${x + 156} 380 V318Z`, '#c2956b'); K(`M${x + 34} 382 A61 61 0 0 1 ${x + 156} 382`, '#a67a52', 6); }); many(70, () => B(rr(0, 880), 266 + Math.floor(rr(0, 3)) * 17, 26, 11, '#a67a52', 3, .35)); B(0, 250, PW, 13, '#a67a52', 3); K('M0 246 H900', '#6b5f58', 4); hill(560, 10, 2, 0, '#86d070', '#57ab4c'); F('M330 600 Q400 556 470 556 H640 L650 600Z', '#69c0e6'); tufts(36, 566, 597, '#3f9340'); flowers(10, 570, 598, .6, 1); },
+      items: [['🚂', .22, .345, .16], ['🚃', .39, .35, .15], ['🚃', .55, .35, .15], ['🚃', .71, .35, .15], ['🦌', .13, .88, .15], ['🛶', .57, .95, .11], ['🐻', .87, .87, .15]] },
+    solar: { fact: 'Eight planets travel around our sun. Jupiter is the biggest one.',
+      d(){ B(0, 0, PW, PH, lg(0, PH, ['#0d1036', '#1d1a55', '#35246b'], 0, 900)); glowAt(700, 130, 260, '#6b5cff', .35); glowAt(560, 540, 260, '#d65aa8', .25); stars(140, PH); many(7, i => K(`M${190 + i * 98} -20 Q${300 + i * 98} 300 ${190 + i * 98} 620`, '#fff', 2, .2)); glowAt(0, 300, 330, '#ffd24d', .95); C(-40, 300, 190, '#ffb52e'); C(-60, 300, 160, '#ffd84d'); const pl = (x, y, r, c, f) => { C(x, y, r, c); g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); f && f(); E(x + r * .5, y, r * .8, r * 1.2, '#000', .22); g.restore(); C(x - r * .35, y - r * .4, r * .22, '#fff', .3); };
+        pl(212, 160, 15, '#b9a48f'); pl(270, 420, 25, '#f0c98a', () => B(240, 412, 60, 9, '#fff', 0, .4)); pl(330, 210, 28, '#3f8cff', () => { E(322, 202, 13, 10, '#4fb858'); E(340, 224, 11, 7, '#4fb858'); B(300, 184, 60, 6, '#fff', 0, .7); }); C(368, 186, 6, '#ddd8c8'); pl(400, 480, 20, '#e0623c', () => E(400, 462, 12, 5, '#fff', .8)); pl(500, 200, 82, '#e8b98a', () => { [-62, -36, -8, 22, 50].forEach((y, i) => B(410, 200 + y, 180, 15, i % 2 ? '#fff0d8' : '#c98a58', 0, .75)); E(530, 232, 20, 11, '#c9472f'); }); K('M548 470 A118 24 -14 0 1 770 412', '#e8d3a0', 11, .9); pl(660, 440, 62, '#f0cf8f', () => [-34, -6, 24].forEach(y => B(590, 440 + y, 140, 11, '#d9a860', 0, .7))); K('M548 470 A118 24 -14 0 0 770 412', '#fff0cc', 11); pl(745, 160, 38, '#8fe0e6'); pl(838, 330, 36, '#3f62e0', () => E(828, 322, 13, 6, '#22399c')); },
+      items: [['🚀', .5, .62, .13], ['🛰️', .42, .88, .1], ['☄️', .9, .84, .13]] },
+    aurora: { fact: 'Northern lights glow when tiny bits from the sun hit the air high above Earth.',
+      d(){ B(0, 0, PW, PH, lg(0, 420, ['#0a1236', '#173a66', '#2d6a86'])); stars(100, 330); [['#5effb0', 60, 0], ['#58e0ff', 120, 1.6], ['#c07bff', 24, 3]].forEach(([c, y0, k]) => { for(let x = -10; x < PW; x += 9){ const y = y0 + Math.sin(x / 130 + k) * 42 + Math.sin(x / 47 + k) * 12, h = 150 + Math.sin(x / 60 + k) * 40; const q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.75, c); q.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = .34; g.fillStyle = q; g.fillRect(x, y, 10, h); } }); g.globalAlpha = 1; peak(160, 420, 420, 170, '#33527f', '#28426a', '#cfe4ff'); peak(480, 420, 380, 120, '#395a8a', '#2d4873', '#cfe4ff'); peak(780, 420, 440, 190, '#33527f', '#28426a', '#cfe4ff'); hill(410, 12, 2, 1, '#cfe6fa', '#8fb4dc'); many(7, i => pine([40, 100, 520, 580, 640, 800, 860][i], 440 + (i % 3) * 10, .7 + (i % 2) * .2, '#2f6a66', '#22524f', true)); hill(480, 14, 3, 2, '#e9f5ff', '#9fc1e6'); at(300, 520, 1.2, () => { E(10, 4, 130, 12, '#4a6f9e', .4); F('M-90 0 A90 84 0 0 1 90 0Z', '#f4faff'); F('M20 -82 A90 84 0 0 1 90 0 H40 Q50 -50 20 -82Z', '#c3daf2'); K('M-84 -28 H84 M-66 -56 H66 M-40 -56 V-28 M0 -82 V-56 M36 -56 V-28 M-62 -28 V0 M70 -28 V0 M-14 -56 V-28', '#a9c6e6', 4); F('M-30 0 V-22 A28 30 0 0 1 26 -22 V0Z', '#c3daf2'); F('M-20 0 V-20 A18 20 0 0 1 16 -20 V0Z', '#ffcf7a'); }); specks(60, 500, 596, '#fff', .9, 3.4); },
+      items: [['🐻‍❄️', .62, .82, .2], ['🦌', .88, .82, .16], ['🦊', .12, .9, .13]] },
+    toys: { fact: 'Teddy bears got their name from a president: Theodore Roosevelt, called Teddy.',
+      d(){ B(0, 0, PW, PH, '#bfe3f2'); many(10, i => B(i * 100, 0, 50, PH, '#aedaec')); many(26, () => { const x = rr(0, 900), y = rr(0, 600); F(`M${x} ${y - 9} L${x + 3} ${y - 3} L${x + 9} ${y} L${x + 3} ${y + 3} L${x} ${y + 9} L${x - 3} ${y + 3} L${x - 9} ${y} L${x - 3} ${y - 3}Z`, '#fff', .6); }); B(0, 0, 20, PH, '#9c6535'); B(880, 0, 20, PH, '#9c6535'); shelf(186); shelf(376); shelf(564); },
+      items: [['🧸', .13, .19, .15], ['🚂', .32, .2, .14], ['🎲', .5, .22, .12], ['🤖', .68, .19, .15], ['🪀', .87, .22, .12], ['🚗', .13, .53, .13], ['🪁', .32, .5, .14], ['🦆', .5, .52, .13], ['🎺', .68, .53, .13], ['🧩', .87, .53, .13], ['⚽', .13, .84, .13], ['🥁', .32, .84, .13], ['🦖', .5, .83, .14], ['🚀', .68, .83, .14], ['🪆', .87, .83, .14]] },
+    market: { fact: 'A tomato is a fruit, because it has seeds inside.',
+      d(f = {}){ sky('#9adcff', '#f2fbff'); B(0, 100, PW, 450, '#f3d9b0'); many(9, i => K(`M0 ${130 + i * 40} H900`, '#e0bf8c', 4)); B(20, 60, 22, 540, '#9c6535'); B(858, 60, 22, 540, '#9c6535'); many(9, i => { const c = i % 2 ? '#fff' : (f.stripe && i === 4 ? '#4c9cff' : '#ff5e57'); F(`M${i * 100 + 10} 20 H${i * 100 + 90} L${i * 100 + 100} 112 A50 30 0 0 1 ${i * 100} 112Z`, c); }); B(0, 10, PW, 16, '#9c6535', 4); [[60, 210], [265, 210], [470, 210], [675, 210], [60, 400], [265, 400], [470, 400], [675, 400]].forEach(([x, y]) => { B(x, y + 40, 176, 74, '#c98d55', 6); B(x, y + 40, 176, 10, '#e0ab74', 4); K(`M${x + 6} ${y + 74} H${x + 170} M${x + 6} ${y + 96} H${x + 170}`, '#9c6535', 4); B(x + 62, y + 66, 52, 26, '#fffaf0', 5); }); B(0, 540, PW, 60, '#a9b2bd'); many(18, i => E(i * 54 + 10, 572 + (i % 2) * 14, 24, 9, '#8f99a6')); },
+      items: ['🍎', '🍌', '🍇', '🍊', '🍅', '🥕', '🍓', '🍐'].flatMap((e, k) => [0, 1, 2].map(j => [e, (102 + (k % 4) * 205 + j * 47) / 900, ((k < 4 ? 232 : 422) - (j % 2) * 12) / 600, .072])).concat([['🐈', .93, .9, .12], ['🧺', .06, .9, .11]]) },
+    rocket: { fact: 'To stay in space around Earth, a rocket must go about 8 kilometers every second.',
+      d(f = {}){ B(0, 0, PW, PH, lg(0, 460, ['#152052', '#5a4a9c', '#ffab7a'])); stars(70, 260); moon(130, 100, 44); hill(440, 8, 2, 1, '#5d6b8a', '#434f6e'); at(700, 470, 1, () => { K('M-40 0 V-330 M40 0 V-330 M-40 -330 H40', '#c9574a', 9); many(6, i => K(`M-40 ${-i * 55} L40 ${-(i + 1) * 55} M40 ${-i * 55} L-40 ${-(i + 1) * 55}`, '#c9574a', 5)); K('M-40 -250 H-150', '#c9574a', 12); C(0, -340, 8, '#ffd84d'); }); at(470, 440, 1, () => { glowAt(0, 60, 210, '#ffd24d', .9); F('M-34 0 Q-50 60 0 130 Q50 60 34 0Z', '#ff8a2c'); F('M-18 0 Q-26 40 0 84 Q26 40 18 0Z', '#ffe98a'); F('M-52 -70 L-104 6 H-46Z M52 -70 L104 6 H46Z', f.fin || '#ff5e57'); F('M-56 0 V-210 Q-50 -300 0 -350 Q50 -300 56 -210 V0Z', '#f4f6ff'); F('M20 0 V-326 Q52 -290 56 -210 V0Z', '#cfd6ea'); F('M-40 -270 Q-24 -324 0 -350 Q24 -324 40 -270Z', '#ff5e57'); C(0, -200, 28, '#5b6b94'); C(0, -200, 20, f.window || '#8fe0ff'); C(-6, -206, 6, '#fff', .8); if(!f.low){ C(0, -128, 18, '#5b6b94'); C(0, -128, 12, '#8fe0ff'); } B(-56, -66, 112, 16, '#4c6fff'); B(-26, -4, 52, 14, '#5b6b94', 4); }); many(26, i => C(470 + (i - 13) * 24, 556 - rr(0, 34), rr(24, 50), i % 3 ? '#fff' : '#ffe3cf', .85)); B(0, 575, PW, 25, '#4d5670'); many(16, i => F(`M${i * 60} 575 h26 l-14 25 h-26Z`, '#ffd84d')); at(130, 520, 1, () => { B(-80, -70, 170, 80, '#e9edf7', 6); F('M-80 -70 A85 40 0 0 1 90 -70Z', '#b9c3dc'); windows(-70, -58, 150, 50, '#ffe98a', 4, 1); K('M60 -104 V-150', '#b9c3dc', 5); F('M34 -166 Q60 -130 88 -166 Q60 -156 34 -166Z', '#fff'); }); },
+      items: [['🛰️', .3, .18, .13], ['🚒', .87, .88, .15], ['👩‍🚀', .28, .86, .14], ['🐕', .06, .9, .1]] },
+    treehouse: { fact: 'Many trees grow a new ring in the trunk every year. You can count the rings on a stump.',
+      d(){ sky('#9adcff', '#f6fde8'); cloud(120, 90, .8); cloud(800, 90, .7); hill(400, 18, 2, 1, '#b5e39a', '#86c873'); many(7, i => tree(30 + i * 140, 420 + (i % 2) * 14, .6)); F('M370 560 Q420 400 400 220 H520 Q500 400 560 560Z', '#8d5f3b'); F('M480 220 H520 Q500 400 560 560 H500 Q470 400 480 220Z', '#724a2b'); K('M420 480 q10 -40 4 -80 M455 520 q8 -50 0 -110', '#6b4527', 5, .6); [[300, 170, 90], [620, 170, 95], [460, 90, 110], [380, 110, 90], [560, 100, 90]].forEach(([x, y, r], i) => C(x, y, r, i % 2 ? '#4aa653' : '#3f9650')); many(50, () => C(rr(230, 690), rr(20, 220), rr(8, 18), '#7ccb74', .5)); B(290, 330, 340, 20, '#a5703f', 4); K('M330 350 L400 420 M590 350 L520 420', '#7b4f2c', 12); B(330, 200, 250, 132, '#d99a5c'); many(6, i => K(`M330 ${218 + i * 20} H580`, '#a5703f', 3, .7)); F('M306 208 L455 120 L604 208Z', '#c9483b'); many(4, i => K(`M${340 + i * 22} ${200 - i * 16} H${570 - i * 22}`, '#9c3429', 4, .6)); B(360, 244, 60, 52, '#fff', 5); B(366, 250, 48, 40, '#8fd8ff', 3); K('M390 250 V290 M366 270 H414', '#fff', 5); B(480, 234, 60, 96, '#6d4526', 5); C(528, 284, 5, '#ffd84d'); K('M640 344 V300 M600 344 V300 M596 302 H640', '#a5703f', 7); K('M500 350 L470 570 M540 350 L520 570', '#c98d55', 8); many(8, i => K(`M${500 - i * 3.5} ${372 + i * 25} H${538 - i * 2.4}`, '#c98d55', 7)); K('M250 200 L230 440 M290 210 L282 440', '#c9a36a', 4); E(256, 446, 36, 14, '#3f3f4c'); E(256, 442, 18, 6, '#7a7a88'); hill(560, 8, 2, 0, '#86d070', '#57ab4c'); at(760, 560, 1, () => { E(0, 0, 58, 20, '#7b4f2c'); B(-58, -40, 116, 40, '#8d5f3b'); E(0, -40, 58, 20, '#e8c48f'); [42, 28, 14].forEach(r => { g.strokeStyle = '#b5834c'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -40, r, r * .34, 0, 0, 7); g.stroke(); }); }); tufts(40, 566, 597, '#3f9340'); flowers(14, 566, 598, .6, 1); },
+      items: [['🐿️', .72, .52, .12], ['🦉', .74, .22, .12], ['🐕', .14, .84, .17], ['🐈', .59, .5, .1], ['🧺', .33, .92, .11], ['🐦', .27, .14, .08]] },
+    submarine: { fact: 'Deep in the ocean it is always dark. Some fish there make their own light.',
+      d(){ B(0, 0, PW, PH, lg(0, PH, ['#2f8fc4', '#174a86', '#0b1a45'])); rays(6, '#fff', .05); F('M560 330 L900 210 V500Z', '#fff3a8', .35); F('M0 600 V440 Q80 400 170 470 T330 540 T560 560 V600Z', '#123468'); F('M900 600 V470 Q800 430 720 510 T560 580 V600Z', '#123468'); at(390, 300, 1.15, () => { F('M-160 -30 L-206 -62 V62 L-160 30Z', '#d99626'); F('M-170 0 Q-170 -80 -60 -82 H60 Q170 -76 176 0 Q170 76 60 82 H-60 Q-170 80 -170 0Z', '#ffc93c'); F('M-168 18 Q176 34 174 16 Q166 76 60 82 H-60 Q-160 80 -168 18Z', '#d99626'); B(-46, -128, 96, 52, '#ffc93c', 12); B(20, -128, 30, 48, '#d99626', 10); K('M0 -128 V-168 H34', '#d99626', 12); C(38, -168, 9, '#8fe0ff'); [-90, -10, 70].forEach(x => { C(x, -8, 32, '#a8681c'); C(x, -8, 24, '#a5ecff'); C(x - 8, -16, 7, '#fff', .8); }); C(158, -6, 16, '#fff6c0'); K('M-150 -40 V40', '#a8681c', 4, .6); many(9, i => C(-130 + i * 32, 56, 4, '#a8681c')); }); F(roll(556, 10, 3, 1), lg(546, 600, ['#7a7fa8', '#474d7a'])); specks(60, 566, 598, '#c9cfea', .5); coral(140, 580, 1, '#d65a8a'); coral(760, 580, 1.1, '#7a6be0'); weed(60, 596, 170, '#1f7a68'); weed(860, 596, 190, '#1f7a68'); weed(640, 596, 100, '#2a8f78'); at(600, 500, .9, () => { F('M-70 40 L-60 -20 H60 L70 40Z', '#8d5f3b'); F('M-62 -20 Q0 -66 62 -20Z', '#a5703f'); K('M-66 10 H66', '#ffd84d', 8); B(-10, -2, 20, 22, '#ffd84d', 4); C(-34, -26, 9, '#ffe98a'); C(30, -28, 8, '#ffe98a'); }); many(16, () => { const x = rr(30, 870), y = rr(60, 520); glowAt(x, y, 18, '#8fffe0', .7); C(x, y, 3, '#d8fff4'); }); bubbles(16); },
+      items: [['🐙', .15, .75, .16], ['🐡', .85, .36, .13], ['🦑', .82, .7, .15], ['🐟', .1, .2, .1], ['🦀', .4, .9, .1], ['🐠', .72, .12, .1]] },
+    pirates: { fact: 'A sailing ship has no motor. The wind pushes its big sails.',
+      d(){ sky('#6cc6ff', '#fff2d8'); sun(800, 80, 38); cloud(130, 110, .9); cloud(560, 60, .6); water(400, '#46b6dc', '#1c6ba6', 24); F('M650 402 Q740 330 900 350 V402Z', '#f6dca0'); F('M700 372 Q800 320 900 346 V360Z', '#7cc873'); palm(790, 366, .75); palm(860, 370, .6, -1); at(370, 430, 1, () => { K('M-90 0 V-330 M60 0 V-380 M180 -10 V-280', '#7b4f2c', 12); const sail = (x, y, w, h, c) => { F(`M${x - w} ${y} H${x + w} Q${x + w * 1.25} ${y + h * .6} ${x + w * .95} ${y + h} H${x - w * .95} Q${x - w * .7} ${y + h * .5} ${x - w} ${y}Z`, c); F(`M${x + w * .3} ${y} H${x + w} Q${x + w * 1.25} ${y + h * .6} ${x + w * .95} ${y + h} H${x + w * .4} Q${x + w * .6} ${y + h * .5} ${x + w * .3} ${y}Z`, '#000', .08); K(`M${x - w - 6} ${y} H${x + w + 6}`, '#7b4f2c', 7); }; sail(-90, -310, 46, 80, '#fffaf0'); sail(-90, -220, 62, 110, '#fffaf0'); sail(60, -360, 52, 90, '#fffaf0'); sail(60, -260, 74, 140, '#ff6b5e'); [-216, -180].forEach(y => K(`M-14 ${y} Q64 ${y + 8} 138 ${y + 4}`, '#fff', 13, .85)); sail(180, -260, 40, 100, '#fffaf0'); F('M60 -380 L126 -396 L60 -414Z', '#4c6fff'); F('M-90 -330 L-36 -344 L-90 -360Z', '#ffd84d'); K('M-90 -326 L-220 -50 M180 -276 L270 -70', '#7b5a3a', 3); K('M-190 -44 L-290 -96', '#7b4f2c', 10); F('M-226 -60 H-150 V-30 H150 V-70 H286 Q270 40 200 66 H-140 Q-206 40 -226 -60Z', '#a5673a'); F('M-216 -20 H278 Q262 40 200 66 H-140 Q-200 44 -216 -20Z', '#8a5230'); K('M-218 -16 H278 M-206 14 H262', '#ffd84d', 6); many(6, i => { C(-140 + i * 62, 0, 13, '#ffd84d'); C(-140 + i * 62, 0, 9, '#3f2814'); }); B(176, -56, 24, 22, '#ffe98a', 3); B(222, -56, 24, 22, '#ffe98a', 3); }); [482, 520, 556].forEach((y, i) => { F(roll(y, 9, 9, i * 1.7), lg(y, 600, ['#58c1ea', '#1f74ad']), .92); K(roll(y, 9, 9, i * 1.7), '#fff', 4, .45); }); },
+      items: [['🦜', .72, .3, .11], ['🐬', .8, .84, .17], ['🐳', .15, .89, .16], ['🐢', .5, .93, .11], ['🦀', .92, .6, .1], ['🐦', .09, .42, .09]] },
+    funfair: { fact: 'The first Ferris wheel opened in Chicago in 1893. It was about 80 meters tall.',
+      d(){ B(0, 0, PW, PH, lg(0, 460, ['#1a1550', '#4b2f8c', '#d0609a'])); stars(60, 240); [[150, 90, '#ffd84d'], [330, 60, '#8fffe0'], [820, 80, '#ff8fc0'], [700, 210, '#8fd3ff']].forEach(([x, y, c]) => { glowAt(x, y, 90, c, .35); many(14, i => { const a = i * Math.PI / 7; K(`M${x + Math.cos(a) * 14} ${y + Math.sin(a) * 14} L${x + Math.cos(a) * 46} ${y + Math.sin(a) * 46}`, c, 4); C(x + Math.cos(a + .22) * 56, y + Math.sin(a + .22) * 56, 4, '#fff'); }); }); hill(450, 6, 2, 1, '#4a3f86', '#332a66'); at(560, 260, 1, () => { K('M0 0 L-90 230 M0 0 L90 230 M-60 150 H60', '#e9edf7', 12); const arc = (r, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }; arc(180, '#ffd84d', 9); arc(150, '#ff8fc0', 5); many(10, i => { const a = i * Math.PI / 5; K(`M0 0 L${Math.cos(a) * 180} ${Math.sin(a) * 180}`, '#fff', 4, .8); }); many(10, i => { const a = i * Math.PI / 5 + .31, x = Math.cos(a) * 180, y = Math.sin(a) * 180; F(`M${x - 22} ${y + 12} H${x + 22} L${x + 15} ${y + 36} H${x - 15}Z`, FC[i % 6]); F(`M${x - 24} ${y + 2} Q${x} ${y - 20} ${x + 24} ${y + 2}Z`, FC[(i + 3) % 6]); K(`M${x - 19} ${y + 2} V${y + 13} M${x + 19} ${y + 2} V${y + 13}`, '#fff', 3); }); C(0, 0, 22, '#ff5e57'); C(0, 0, 11, '#ffd84d'); many(30, i => C(Math.cos(i * .2094) * 180, Math.sin(i * .2094) * 180, 4, '#fff')); });
+        const tent = (x, y, w, h, a, b) => { many(6, i => F(`M${x - w / 2 + i * w / 6} ${y} V${y - h * .5} H${x - w / 2 + (i + 1) * w / 6} V${y}Z`, i % 2 ? b : a)); many(6, i => F(`M${x} ${y - h} L${x - w * .58 + i * w * 1.16 / 6} ${y - h * .5} H${x - w * .58 + (i + 1) * w * 1.16 / 6}Z`, i % 2 ? b : a)); many(6, i => C(x - w * .58 + (i + .5) * w * 1.16 / 6, y - h * .5, w * .097, i % 2 ? b : a)); K(`M${x} ${y - h} v-24`, '#e9edf7', 4); F(`M${x} ${y - h - 24} l30 9 l-30 10Z`, '#ffd84d'); F(`M${x - w * .12} ${y} L${x} ${y - h * .42} L${x + w * .12} ${y}Z`, '#3a2a66'); };
+        tent(170, 520, 270, 260, '#ff5e57', '#fffaf0'); tent(800, 530, 190, 200, '#4c6fff', '#ffe98a'); B(0, 516, PW, 84, lg(516, 600, ['#8a6bb8', '#5b4690'])); many(60, () => E(rr(0, 900), rr(526, 596), rr(8, 18), 4, '#fff', .1)); K('M0 330 Q150 400 330 340 M620 480 Q740 420 900 360', '#ffe9b0', 3); many(9, i => C(20 + i * 38, 342 + Math.sin(i / 8 * Math.PI) * 24, 6, FC[i % 6])); },
+      items: [['🍭', .3, .87, .13], ['🍿', .44, .9, .12], ['🎠', .62, .87, .15], ['🎈', .06, .42, .13], ['🍦', .76, .9, .11], ['🧸', .92, .92, .11]] }
   };
+
+  // Mirror pictures are little dot pictures. Only one part is written down; the rest is always its exact mirror.
+  const PIXELS = {
+    butterfly: { fact: 'The left wings of a butterfly match its right wings. This matching is called symmetry.', fold: 'side', colors: { P: '#a86bff', O: '#ff9f43', K: '#4a3a5c' }, stickers: ['🐛', '🌈'], pre: 'K', rows: ['P..K', 'PP.K', 'POPK', '.PPK', 'POPK', 'PP..'] },
+    owl: { fact: 'An owl cannot roll its eyes. It turns its whole head to look around.', fold: 'side', colors: { B: '#9a6b43', W: '#ffe45c', K: '#3a2f4a', O: '#ff9f43', G: '#51a85a' }, stickers: ['🌜', '🍂'], pre: 'B', rows: ['B....', 'BB..B', 'BWWWB', 'BWKWB', 'BWWWO', 'BBBBB', 'BBOBO', '.BBBB', '.GOGG'] },
+    boat: { fact: 'Still water works like a mirror. It sends the light back to your eyes.', fold: 'water', colors: { W: '#8fb8ff', R: '#ff5e57', B: '#9a6b43', Y: '#ffc93c' }, stickers: ['⚓', '🌊'], pre: 'B', rows: ['...Y....', '...RW...', '..RRWW..', '.RRRWWW.', 'BBBBBBBB', '.BBBBBB.'] },
+    kaleidoscope: { fact: 'A kaleidoscope has mirrors inside. They turn little bits of color into big patterns.', fold: 'both', colors: { P: '#ff6fa0', T: '#30b0c7', O: '#ff9f43', Y: '#ffc93c' }, stickers: ['💎', '🔮'], pre: 'P', rows: ['Y..P', '.T.P', '..OT', 'PPTY'] }
+  };
+  function grid(key){
+    const X = PIXELS[key], hw = X.rows[0].length, hh = X.rows.length, W = X.fold === 'water' ? hw : hw * 2, H = X.fold === 'side' ? hh : hh * 2;
+    // twin gives the painted spot that a spot must match.
+    const twin = (x, y) => [x < hw ? x : W - 1 - x, y < hh ? y : H - 1 - y], cells = [];
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const [a, b] = twin(x, y), ch = X.rows[b][a]; cells.push({ x, y, c: ch === '.' ? '' : ch, twin: b * W + a, given: a === x && b === y }); }
+    return { W, H, cells, X };
+  }
+
   const LEVELS = [
     { name: 'Farm', scene: 'farm', c: 2, r: 2, tip: 'Drag each piece to the spot where it fits.' },
     { name: 'Ocean', scene: 'ocean', c: 3, r: 2 },
@@ -83,64 +309,217 @@
     { name: 'Desert', scene: 'desert', c: 5, r: 4 },
     { name: 'Night camp', scene: 'night', c: 5, r: 4, ghost: .12, tip: 'The picture behind is very faint now. Look closely!' },
     { name: 'City', scene: 'city', c: 6, r: 4, ghost: .12 },
-    { name: 'Mountains', scene: 'mountain', c: 6, r: 5, ghost: 0, tip: 'No picture to help you this time. Look at the colors and shapes!' },
+    { name: 'Mountains', scene: 'mountain', c: 6, r: 5, ghost: 0, tip: 'No picture behind this time. Tap Look to see it.' },
     { name: 'Coral reef', scene: 'reef', c: 6, r: 5, ghost: 0 },
-    { name: 'Dino island', scene: 'volcano', c: 6, r: 6, ghost: 0 }
+    { name: 'Dino island', scene: 'volcano', c: 6, r: 6, ghost: 0 },
+    // New kinds of puzzles. Always add levels at the end: stars are saved by number.
+    { name: 'Balloon day', scene: 'balloons', kind: 'turn', c: 3, r: 2 },
+    { name: 'Windmill', scene: 'windmill', kind: 'turn', c: 4, r: 3 },
+    { name: 'Autumn woods', scene: 'autumn', kind: 'jig', turn: true, c: 3, r: 2 },
+    { name: 'Castle', scene: 'castle', kind: 'jig', turn: true, c: 4, r: 3 },
+    { name: 'Lighthouse', scene: 'lighthouse', kind: 'swap', c: 5, r: 1 },
+    { name: 'Rainbow falls', scene: 'waterfall', kind: 'swap', c: 3, r: 3 },
+    { name: 'Savanna', scene: 'savanna', kind: 'swap', c: 4, r: 4 },
+    { name: 'Train bridge', scene: 'bridge', kind: 'slide', c: 3, r: 2, mix: 6 },
+    { name: 'Planets', scene: 'solar', kind: 'slide', c: 3, r: 3, mix: 10 },
+    { name: 'Northern lights', scene: 'aurora', kind: 'slide', c: 3, r: 3, mix: 24 },
+    { name: 'Butterfly', px: 'butterfly', kind: 'mirror' },
+    { name: 'Owl', px: 'owl', kind: 'mirror' },
+    { name: 'Boat on a lake', px: 'boat', kind: 'mirror', tip: 'The water is a mirror now. Paint the boat upside down.' },
+    { name: 'Kaleidoscope', px: 'kaleidoscope', kind: 'mirror', tip: 'Two mirrors! Each corner matches the first one.' },
+    { name: 'Toy shelf', scene: 'toys', kind: 'spot', diffs: [{ i: 7, to: '🐧' }, { i: 2 }, { i: 10, to: '🏀' }] },
+    { name: 'Fruit market', scene: 'market', kind: 'spot', diffs: [{ i: 7, to: '🍋' }, { i: 14, to: '🥦' }, { i: 25 }, { flags: { stripe: 1 }, x: 450, y: 75, s: 70 }] },
+    { name: 'Rocket launch', scene: 'rocket', kind: 'spot', diffs: [{ i: 0 }, { i: 1, to: '🚑' }, { i: 3, to: '🐈' }, { flags: { fin: '#38c878' }, x: 470, y: 416, s: 95 }, { flags: { low: 1 }, x: 470, y: 312, s: 36 }] },
+    { name: 'Tree house', scene: 'treehouse', kind: 'swap', turn: true, c: 4, r: 3 },
+    { name: 'Submarine', scene: 'submarine', kind: 'jig', turn: true, c: 5, r: 4, ghost: .12 },
+    { name: 'Pirate ship', scene: 'pirates', kind: 'slide', c: 4, r: 3, mix: 28 },
+    { name: 'Funfair', scene: 'funfair', kind: 'jig', c: 8, r: 6, ghost: 0, tip: 'The big one: 48 pieces! Tap Look to see the picture.' }
   ];
-  const GROUPS = [{ name: 'Easy', from: 0, to: 5 }, { name: 'Bigger', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }];
-  let level = 0, pieces = [], placed = 0, misses = 0, playing = false, board = null, pic = '', BW = 0, BH = 0, BX = 0, BY = 0, drag = null;
+  const GROUPS = [{ name: 'Easy', from: 0, to: 5 }, { name: 'Bigger', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }, { name: 'Turn it', from: 15, to: 19 }, { name: 'Swap it', from: 19, to: 22 },
+    { name: 'Slide it', from: 22, to: 25 }, { name: 'Mirror painting', from: 25, to: 29 }, { name: 'Spot what changed', from: 29, to: 32 }, { name: 'Grand finale', from: 32, to: 36 }];
+  const tap = KG.isTouch ? 'Tap' : 'Click';
+  // Shown once, the first time a kid meets a new kind of puzzle.
+  const MEET = {
+    turn: { emoji: '🔄', title: 'Turn the pieces', how: [`${tap} a piece to turn it.`, 'Every piece is in the right place, but some are the wrong way up.', 'Look at the small picture for help.'] },
+    jigturn: { emoji: '🧩', title: 'Turn and drag', how: [`${tap} a piece to turn it the right way up.`, 'Then drag it to its spot.'] },
+    swap: { emoji: '🔀', title: 'Swap the pieces', how: ['The pieces are mixed up.', 'Drag one piece onto another. They swap places.', 'A piece in the right place clicks in.'] },
+    swapturn: { emoji: '🌀', title: 'Swap and turn', how: ['Drag a piece onto another to swap them.', `${tap} a piece to turn it.`, 'It clicks in when the place and the turn are both right.'] },
+    slide: { emoji: '👆', title: 'Slide the pieces', how: [`${tap} a piece next to the empty space. It slides in.`, 'Put the numbers in order: 1, 2, 3.', 'The arrow keys work too.', 'Stuck? Help makes a good move for you.'] },
+    mirror: { emoji: '🪞', title: 'Mirror painting', how: ['The blue line is a mirror.', `Pick a color, then ${tap.toLowerCase()} the spots on the empty side.`, 'Both sides must match, like in a mirror.'] },
+    spot: { emoji: '🔎', title: 'Spot what changed', how: ['The two pictures look the same, but some things are different.', `${tap} each thing that changed, in any picture.`] }
+  };
+  let level = 0, cur = LEVELS[0], mode = 'level', pieces = [], tiles = [], placed = 0, total = 0, misses = 0, helps = 0, playing = false, board = null, art = null, pic = '', BW = 0, BH = 0, BX = 0, BY = 0, drag = null, doneT = 0, idleT = 0, state = {};
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const make = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 
   KG.mount({ title: 'Picture Puzzles', game: 'picture-puzzles', stats: [{ id: 'level', label: 'Puzzle', value: 1 }, { id: 'left', label: 'Left', value: 0 }], onRestart: intro });
+  const look = make('tool', '<i>👀</i><span>Look</span>', 'button'), help = make('tool', '<i>💡</i><span>Help</span>', 'button');
+  look.id = 'toolLook'; help.id = 'toolHelp'; look.setAttribute('aria-label', 'Look at the picture'); help.setAttribute('aria-label', 'Help me'); look.hidden = help.hidden = true; stage.append(look, help);
 
-  function paint(S){
-    const W = 900, H = 600, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, S.sky[0]); gr.addColorStop(1, S.sky[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    if(S.ground){
-      g.fillStyle = S.ground; g.beginPath(); g.moveTo(0, H * (1 - S.h));
-      g.bezierCurveTo(W * .3, H * (1 - S.h) - 40, W * .7, H * (1 - S.h) + 40, W, H * (1 - S.h) - 10); g.lineTo(W, H); g.lineTo(0, H); g.fill();
-      g.globalAlpha = .15; g.fillStyle = '#fff';
-      for(let i = 0; i < 40; i++){ g.beginPath(); g.arc(Math.random() * W, H * (1 - S.h * .8) + Math.random() * H * S.h * .8, 3 + Math.random() * 6, 0, 7); g.fill(); }
-      g.globalAlpha = 1;
-    } else {
-      g.fillStyle = '#fff';
-      for(let i = 0; i < 90; i++){ g.globalAlpha = Math.random() * .8; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, Math.random() * 2.2, 0, 7); g.fill(); }
-      g.globalAlpha = 1;
-    }
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-    S.items.forEach(([e, x, y, s]) => { g.font = `${s * H * 1.6}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(e, x * W, y * H); });
-    return c.toDataURL('image/png');
+  /* ---------- making the pictures ---------- */
+  const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const sizeOf = s => s * PH * 1.6;
+  function stamp(c, e, x, y, px){ c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.font = `${px}px ${EMOJI}`; c.fillText(e, x, y); }
+  const source = L => L.px ? { key: L.px, px: L.px, items: [], fact: PIXELS[L.px].fact } : L.own ? { key: L.own.bg, d: SCENES[L.own.bg].d, items: L.own.items, sh: SCENES[L.own.bg].sh } : Object.assign({ key: L.scene }, SCENES[L.scene]);
+  // P is a source, w the width in dots. o.items: false leaves the friends out, o.flags changes little things in the place.
+  function render(P, w, o = {}){
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * PH / PW);
+    g = cv.getContext('2d'); g.scale(w / PW, w / PW); R = KG.seeded('picture ' + P.key);
+    if(P.px) paintDots(P.px);
+    else { P.d(o.flags); specks(260, 0, PH, '#fff', .1, 2); specks(260, 0, PH, '#000', .05, 2); }
+    if(o.items !== false) (o.list || P.items).forEach(it => friend(g, P, it));
+    return cv;
+  }
+  function friend(c, P, [e, x, y, s], up = 0){
+    const px = sizeOf(s);
+    if(P.sh && y > P.sh){ c.globalAlpha = .16; c.fillStyle = '#000'; c.beginPath(); c.ellipse(x * PW, y * PH + px * .5, px * .42, px * .09, 0, 0, 7); c.fill(); c.globalAlpha = 1; }
+    stamp(c, e, x * PW, y * PH - up, px);
+  }
+  function paintDots(key){
+    const { W, H, cells, X } = grid(key), s = Math.min(720 / W, 520 / H), x0 = (PW - W * s) / 2, y0 = (PH - H * s) / 2;
+    B(0, 0, PW, PH, lg(0, PH, ['#d8f0ff', '#ffe9f3'])); many(60, () => C(rr(0, PW), rr(0, PH), rr(4, 16), '#fff', .5));
+    B(x0 - 16, y0 - 16, W * s + 32, H * s + 32, '#fffaf0', 14);
+    if(X.fold === 'water') B(x0 - 16, PH / 2, W * s + 32, H * s / 2 + 16, '#bfe6f7', 0, .7);
+    cells.forEach(k => { if(k.c){ B(x0 + k.x * s + 1.5, y0 + k.y * s + 1.5, s - 3, s - 3, X.colors[k.c], s * .16); B(x0 + k.x * s + 4, y0 + k.y * s + 4, s - 8, s * .16, '#fff', s * .07, .35); } });
+  }
+  const thumbs = {};
+  function thumb(L){ const k = L.own ? 'own' + L.own.id + JSON.stringify(L.own.items) : L.px || L.scene; return thumbs[k] = thumbs[k] || render(source(L), 330).toDataURL('image/jpeg', .88); }
+  // Everything in the picture hops once, one after the other.
+  function hop(cv, P){
+    if(calm || !P.items.length) return;
+    const bg = render(P, cv.width, { items: false }), c = cv.getContext('2d'), t0 = performance.now(), len = 700 + P.items.length * 70;
+    (function step(){
+      if(!cv.isConnected) return;
+      const t = performance.now() - t0; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.scale(cv.width / PW, cv.width / PW);
+      P.items.forEach((it, i) => { const k = (t - i * 70) / 600; friend(c, P, it, k > 0 && k < 1 ? Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k * .6) * sizeOf(it[3]) * .3 : 0); });
+      if(t < len) requestAnimationFrame(step);
+    })();
+  }
+  // Small color samples of each square: how much it changes when turned, and which squares look alike.
+  function sample(cv, c, r){
+    const S = 8, t = document.createElement('canvas'); t.width = c * S; t.height = r * S; const k = t.getContext('2d', { willReadFrequently: true }); k.imageSmoothingQuality = 'high'; k.drawImage(cv, 0, 0, t.width, t.height);
+    const px = Array.from({ length: c * r }, (_, i) => k.getImageData((i % c) * S, (i / c | 0) * S, S, S).data);
+    const diff = (a, b, turn) => { let s = 0; for(let y = 0; y < S; y++) for(let x = 0; x < S; x++){ const [u, v] = turn === 1 ? [y, S - 1 - x] : turn === 2 ? [S - 1 - x, S - 1 - y] : turn === 3 ? [S - 1 - y, x] : [x, y]; for(let q = 0; q < 3; q++) s += Math.abs(a[(y * S + x) * 4 + q] - b[(v * S + u) * 4 + q]); } return s / (S * S * 3); };
+    return { plain: i => Math.min(diff(px[i], px[i], 1), diff(px[i], px[i], 2), diff(px[i], px[i], 3)) < 6, alike: (i, j) => i === j || diff(px[i], px[j], 0) < 5 };
   }
 
+  /* ---------- playing any puzzle ---------- */
+  const kindOf = L => (L.kind || 'jig') + (L.turn ? 'turn' : '');
+  const TIP = { jig: L => `${L.c * L.r} pieces`, turn: () => `${tap} a piece to turn it.`, jigturn: () => `${tap} to turn, drag to place.`, swap: () => 'Drag a piece onto another to swap them.', swapturn: () => `${tap} to turn, drag to swap.`, slide: () => `${tap} a piece next to the empty space.`, mirror: () => 'Make both sides match.', spot: L => `Find ${L.diffs.length} things that changed.` };
+  function start(i){ level = i; play(LEVELS[i], 'level'); }
+  function play(L, m){
+    clear(); cur = L; mode = m; misses = helps = placed = 0; state = {};
+    const P = source(L); art = render(P, 1200);
+    // Pieces that turn must be square, so the sides of the picture are trimmed to fit.
+    if(L.c && L.turn !== undefined && L.kind === 'swap' || L.kind === 'turn'){ const w = Math.round(art.height * L.c / L.r), cut = document.createElement('canvas'); cut.width = Math.min(w, 1200); cut.height = art.height; cut.getContext('2d').drawImage(art, (cut.width - 1200) / 2, 0); art = cut; }
+    pic = art.toDataURL('image/jpeg', .92);
+    KINDS[L.kind || 'jig'].build(L);
+    playing = true; help.hidden = false; look.hidden = !(L.ghost < .2);
+    nameEl.textContent = m === 'level' ? `Puzzle ${level + 1}: ${L.name}` : m === 'daily' ? `Today: ${L.name}` : L.name;
+    tipEl.textContent = L.tip || TIP[kindOf(L)](L);
+    KG.stat('level', m === 'level' ? level + 1 : m === 'daily' ? '📅' : '🎨'); left();
+    layout(); idle();
+    const k = kindOf(L), met = KG.store.get('picture-puzzles:met', {});
+    if(MEET[k] && !met[k]){ met[k] = 1; KG.store.set('picture-puzzles:met', met); KG.panel(Object.assign({ buttons: [{ label: 'Got it', onClick: idle }] }, MEET[k])); }
+    else if(L.tip) KG.toast(L.tip);
+  }
+  const left = () => KG.stat('left', total - placed);
   function layout(){
-    const L = LEVELS[level], W = stage.clientWidth, H = stage.clientHeight, top = 58, wide = W > H * 1.1;
-    const ratio = 1.5;
-    if(wide){ BW = Math.min((W - 40) * .62, (H - top - 20) * ratio); }
-    else { BW = Math.min(W - 30, (H - top - 20) * .55 * ratio); }
-    BH = BW / ratio; BX = wide ? 20 : (W - BW) / 2; BY = top + (wide ? Math.max(0, (H - top - 20 - BH) / 2) : 0);
-    board.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px`;
-    const cw = BW / L.c, ch = BH / L.r;
-    T = Math.min(cw, ch) * .2; M = Math.ceil(T) + 3;
-    pieces.forEach(p => { p.path = shape(p, cw, ch); });
-    board.querySelector('.lines').innerHTML = pieces.map(p => `<path transform="translate(${p.col * cw - M} ${p.row * ch - M})" d="${p.path}"/>`).join('');
-    board.querySelectorAll('.cell').forEach(el => { const i = +el.dataset.i; el.style.cssText = `left:${(i % L.c) * cw}px;top:${(i / L.c | 0) * ch}px;width:${cw}px;height:${ch}px`; });
-    // Where loose pieces may sit: beside the board when wide, below it when tall.
-    const tray = wide ? { x: BX + BW + 16, y: top, w: W - BX - BW - 26, h: H - top - 10 } : { x: 10, y: BY + BH + 14, w: W - 20, h: H - BY - BH - 22 };
-    // Lay loose pieces out in rows with a little wobble, not in one heap.
-    const loose = pieces.filter(p => !p.home && (p.fx === undefined || p.reflow)), per = Math.max(1, Math.min(loose.length, Math.round(Math.sqrt(loose.length * (tray.w / cw) / Math.max(.1, tray.h / ch))))), lines = Math.ceil(loose.length / per);
-    loose.forEach((p, i) => { p.fx = Math.max(0, Math.min(1, (per > 1 ? (i % per) / (per - 1) : .5) + KG.rand(-.04, .04))); p.fy = Math.max(0, Math.min(1, (lines > 1 ? Math.floor(i / per) / (lines - 1) : .5) + KG.rand(-.03, .03))); p.reflow = false; });
-    pieces.forEach(p => {
-      p.el.style.width = (cw + 2 * M) + 'px'; p.el.style.height = (ch + 2 * M) + 'px';
-      p.pi.style.backgroundSize = `${BW}px ${BH}px`; p.pi.style.backgroundPosition = `${M - p.col * cw}px ${M - p.row * ch}px`;
-      p.pi.style.clipPath = `path('${p.path}')`; p.pi.style.webkitClipPath = `path('${p.path}')`;
-      p.svg.innerHTML = `<path d="${p.path}"/>`;
-      p.w = cw; p.h = ch; p.hx = BX + p.col * cw; p.hy = BY + p.row * ch;
-      if(p.home) move(p, p.hx, p.hy);
-      else if(p.fx === undefined || p.reflow){ p.fx = KG.rand(0, 1); p.fy = KG.rand(0, 1); p.reflow = false; }
-      if(!p.home) move(p, tray.x + p.fx * Math.max(0, tray.w - cw), tray.y + p.fy * Math.max(0, tray.h - ch));
-    });
+    const el = stage.querySelector('.lvl'), top = Math.max(62, el.offsetTop + el.offsetHeight + 20);
+    KINDS[cur.kind || 'jig'].layout(cur, stage.clientWidth, stage.clientHeight, top);
   }
-  function move(p, x, y){ p.x = x; p.y = y; p.el.style.transform = `translate(${x - M}px,${y - M}px)`; }
+  // The Help button wiggles when nothing has happened for a while.
+  function idle(){ clearTimeout(idleT); help.classList.remove('nudge'); if(playing) idleT = setTimeout(() => help.classList.add('nudge'), 25000); }
+  stage.addEventListener('pointerdown', idle, true);
+  // Pick a good size for a board with room for a small finished picture next to it or under it.
+  function fit(ratio, W, H, top, side = .26){
+    const wide = W > H * 1.05, gap = 24;
+    if(wide){ BW = Math.min((W - 90) * (1 - side), (H - top - 26) * ratio); BH = BW / ratio; const sw = Math.min((W - 90) * side + 20, 260); BX = Math.max(22, (W - BW - sw - 44) / 2); BY = top + Math.max(0, (H - top - 22 - BH) / 2); state.side = { x: BX + BW + 44, y: BY, w: Math.min(sw, W - BX - BW - 62), h: BH, wide }; }
+    else { BW = Math.min(W - 36, (H - top - 50) * .64 * ratio); BH = BW / ratio; BX = (W - BW) / 2; BY = top + 2; state.side = { x: 18, y: BY + BH + gap, w: W - 36, h: H - BY - BH - gap - 12, wide }; }
+    board.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px`;
+  }
+  function goalCard(ratio){
+    const s = state.side, w = Math.min(s.w, (s.h - 30) * ratio, 300), h = w / ratio;
+    state.goal.style.cssText = `left:${s.wide ? s.x : (stage.clientWidth - w) / 2}px;top:${s.wide ? s.y + (s.h - h) / 2 : s.y}px;width:${w}px;height:${h}px;background-image:url(${pic})`;
+  }
+  const addBoard = (cls, html = '') => { board = make('board ' + cls, html); stage.appendChild(board); };
+  const addGoal = () => { state.goal = make('goal', '<span>Make this</span>'); stage.appendChild(state.goal); };
+  const glow = el => { el.classList.remove('glow'); void el.offsetWidth; el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1900); };
+  const wiggle = (el, tf) => { if(!calm) el.animate([-6, 6, -4, 0].map(d => ({ transform: `${tf} translateX(${d}px)` })), { duration: 260 }); };
+  const chime = () => KG.tone(392 * Math.pow(2, placed / Math.max(1, total)), .16, 'triangle', .16);
+  const wrong = () => { misses++; KG.sfx('bad'); if(misses % 4 === 0) KINDS[cur.kind || 'jig'].help(cur, true); };
+  help.onclick = () => { if(!playing || KG.panelOpen() || drag || state.busy) return; helps++; KG.sfx('good'); KINDS[cur.kind || 'jig'].help(cur); };
+  look.onclick = () => { if(!playing || board.querySelector('.look')) return; const d = make('look'); d.style.backgroundImage = `url(${pic})`; board.appendChild(d); board.style.zIndex = 6; KG.sfx('pop'); setTimeout(() => { d.remove(); if(board) board.style.zIndex = ''; }, 2500); };
+
+  // One finger or mouse at a time: whoever starts a drag says what moving and letting go do.
+  function hold(e, el, moveTo, letGo){
+    e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, moveTo, letGo };
+  }
+  addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if(!drag.moved && Math.hypot(dx, dy) < 7) return;
+    drag.moved = true; drag.moveTo(dx, dy, e);
+  });
+  const drop = e => { if(!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; d.letGo(d.moved, e); };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+
+  const KINDS = {};
+  /* ---------- jigsaw ---------- */
+  KINDS.jig = {
+    build(L){
+      total = L.c * L.r;
+      addBoard('', `<div class="ghost" style="background-image:url(${pic});opacity:${L.ghost ?? .28}"></div>` + Array.from({ length: total }, (_, k) => `<div class="cell" data-i="${k}"></div>`).join('') + '<svg class="lines" aria-hidden="true"></svg>');
+      const flip = () => Math.random() < .5 ? 1 : -1;
+      edgeR = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
+      edgeB = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
+      pieces = KG.shuffle(Array.from({ length: total }, (_, k) => ({ col: k % L.c, row: k / L.c | 0, rot: 0 })));
+      if(L.turn) pieces.forEach((p, i) => { p.rot = i % 5 === 4 ? 0 : KG.pick([90, 180, 270]); });
+      pieces.forEach(p => {
+        const el = make('piece', `<div class="pi" role="img" aria-label="Puzzle piece" style="background-image:url(${pic})"></div><svg aria-hidden="true"></svg>`);
+        p.el = el; p.pi = el.firstChild; p.svg = el.lastChild; stage.appendChild(el);
+        p.pi.addEventListener('pointerdown', e => grab(e, p));
+      });
+    },
+    layout(L, W, H, top){
+      const wide = W > H * 1.1, ratio = 1.5;
+      if(wide){ BW = Math.min((W - 40) * .62, (H - top - 20) * ratio); }
+      else { BW = Math.min(W - 30, (H - top - 20) * .55 * ratio); }
+      BH = BW / ratio; BX = wide ? 20 : (W - BW) / 2; BY = top + (wide ? Math.max(0, (H - top - 20 - BH) / 2) : 0);
+      board.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px`;
+      const cw = BW / L.c, ch = BH / L.r;
+      T = Math.min(cw, ch) * .2; M = Math.ceil(T) + 3;
+      pieces.forEach(p => { p.path = shape(p, cw, ch); });
+      board.querySelector('.lines').innerHTML = pieces.map(p => `<path transform="translate(${p.col * cw - M} ${p.row * ch - M})" d="${p.path}"/>`).join('');
+      board.querySelectorAll('.cell').forEach(el => { const i = +el.dataset.i; el.style.cssText = `left:${(i % L.c) * cw}px;top:${(i / L.c | 0) * ch}px;width:${cw}px;height:${ch}px`; });
+      // Where loose pieces may sit: beside the board when wide, below it when tall.
+      const tray = wide ? { x: BX + BW + 22, y: top, w: W - BX - BW - 44, h: H - top - 16 } : { x: 10, y: BY + BH + 20, w: W - 20, h: H - BY - BH - 28 };
+      // Lay loose pieces out in rows with a little wobble, not in one heap.
+      const loose = pieces.filter(p => !p.home && (p.fx === undefined || p.reflow)), per = Math.max(1, Math.min(loose.length, Math.round(Math.sqrt(loose.length * (tray.w / cw) / Math.max(.1, tray.h / ch))))), lines = Math.ceil(loose.length / per);
+      loose.forEach((p, i) => { p.fx = Math.max(0, Math.min(1, (per > 1 ? (i % per) / (per - 1) : .5) + KG.rand(-.04, .04))); p.fy = Math.max(0, Math.min(1, (lines > 1 ? Math.floor(i / per) / (lines - 1) : .5) + KG.rand(-.03, .03))); p.reflow = false; });
+      pieces.forEach(p => {
+        p.el.style.width = (cw + 2 * M) + 'px'; p.el.style.height = (ch + 2 * M) + 'px';
+        p.pi.style.backgroundSize = `${BW}px ${BH}px`; p.pi.style.backgroundPosition = `${M - p.col * cw}px ${M - p.row * ch}px`;
+        p.pi.style.clipPath = `path('${p.path}')`; p.pi.style.webkitClipPath = `path('${p.path}')`;
+        p.svg.innerHTML = `<path d="${p.path}"/>`;
+        p.w = cw; p.h = ch; p.hx = BX + p.col * cw; p.hy = BY + p.row * ch;
+        if(p.home) move(p, p.hx, p.hy);
+        else move(p, tray.x + p.fx * Math.max(0, tray.w - cw), tray.y + p.fy * Math.max(0, tray.h - ch));
+      });
+    },
+    help(L, soft){
+      const loose = pieces.filter(p => !p.home); if(!loose.length) return;
+      const p = KG.pick(loose), cell = board.querySelector(`.cell[data-i="${p.row * L.c + p.col}"]`);
+      if(p.rot % 360) turnPiece(p, 360 - p.rot % 360);
+      p.el.style.zIndex = 49; setTimeout(() => { p.el.style.zIndex = ''; }, 1900);
+      glow(cell); glow(p.el);
+      KG.toast('The glowing piece goes in the glowing spot ✨');
+    }
+  };
+  const tf = p => `translate(${p.x - M}px,${p.y - M}px) rotate(${p.rot}deg)`;
+  function move(p, x, y){ p.x = x; p.y = y; p.el.style.transform = tf(p); }
+  function turnPiece(p, by){ p.rot += by; p.el.classList.add('turning'); p.el.style.transform = tf(p); setTimeout(() => p.el.classList.remove('turning'), 230); }
 
   // Jigsaw edges. Each inside edge gets a tab that pokes out of one piece and into its neighbor.
   let T = 10, M = 13, edgeR = [], edgeB = [];
@@ -151,97 +530,371 @@
     return ` L${P(-.55, 0)} C${P(-.3, .05)} ${P(-.28, .3)} ${P(-.4, .45)} C${P(-.55, .65)} ${P(-.45, 1)} ${P(0, 1)} C${P(.45, 1)} ${P(.55, .65)} ${P(.4, .45)} C${P(.28, .3)} ${P(.3, .05)} ${P(.55, 0)} L${bx.toFixed(1)} ${by.toFixed(1)}`;
   }
   function shape(p, w, h){
-    const L = LEVELS[level], c = p.col, r = p.row, x0 = M, y0 = M, x1 = M + w, y1 = M + h;
+    const L = cur, c = p.col, r = p.row, x0 = M, y0 = M, x1 = M + w, y1 = M + h;
     const top = r > 0 ? -edgeB[r - 1][c] : 0, right = c < L.c - 1 ? edgeR[r][c] : 0;
     const bottom = r < L.r - 1 ? edgeB[r][c] : 0, left = c > 0 ? -edgeR[r][c - 1] : 0;
     return `M${x0} ${y0}` + edge(x0, y0, x1, y0, 0, -1, top) + edge(x1, y0, x1, y1, 1, 0, right) + edge(x1, y1, x0, y1, 0, 1, bottom) + edge(x0, y1, x0, y0, -1, 0, left) + ' Z';
   }
-
-  function start(i){
-    level = i; misses = 0; placed = 0; playing = true;
-    stage.querySelectorAll('.board,.piece,.done-pic').forEach(e => e.remove());
-    const L = LEVELS[i];
-    pic = paint(SCENES[L.scene]);
-    board = document.createElement('div'); board.className = 'board';
-    board.innerHTML = `<div class="ghost" style="background-image:url(${pic});opacity:${L.ghost ?? .28}"></div>` + Array.from({ length: L.c * L.r }, (_, k) => `<div class="cell" data-i="${k}"></div>`).join('') + '<svg class="lines" aria-hidden="true"></svg>';
-    const flip = () => Math.random() < .5 ? 1 : -1;
-    edgeR = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
-    edgeB = Array.from({ length: L.r }, () => Array.from({ length: L.c }, flip));
-    stage.appendChild(board);
-    pieces = KG.shuffle(Array.from({ length: L.c * L.r }, (_, k) => ({ col: k % L.c, row: k / L.c | 0 })));
-    pieces.forEach(p => {
-      const el = document.createElement('div'); el.className = 'piece';
-      el.innerHTML = `<div class="pi" role="img" aria-label="Puzzle piece" style="background-image:url(${pic})"></div><svg aria-hidden="true"></svg>`;
-      p.el = el; p.pi = el.firstChild; p.svg = el.lastChild; stage.appendChild(el);
-      p.pi.addEventListener('pointerdown', e => grab(e, p));
-    });
-    layout();
-    KG.stat('level', i + 1); KG.stat('left', pieces.length);
-    nameEl.textContent = `Puzzle ${i + 1}: ${L.name}`; tipEl.textContent = L.tip || `${pieces.length} pieces`;
-    if(L.tip) KG.toast(L.tip);
-  }
+  const near = p => Math.hypot(p.x - p.hx, p.y - p.hy) < Math.min(p.w, p.h) * .42;
   function grab(e, p){
     if(!playing || p.home || drag) return;
-    e.preventDefault(); p.pi.setPointerCapture(e.pointerId);
-    const r = stage.getBoundingClientRect();
-    drag = { p, dx: e.clientX - r.left - p.x, dy: e.clientY - r.top - p.y, id: e.pointerId };
-    p.el.classList.add('drag'); KG.tone(500, .05, 'triangle', .08);
+    const x0 = p.x, y0 = p.y; p.el.classList.add('drag'); KG.tone(500, .05, 'triangle', .08);
+    hold(e, p.pi, (dx, dy) => move(p, Math.max(-20, Math.min(stage.clientWidth - 20, x0 + dx)), Math.max(30, Math.min(stage.clientHeight - 20, y0 + dy))), moved => {
+      p.el.classList.remove('drag');
+      if(!moved){ if(cur.turn){ turnPiece(p, 90); KG.sfx('pop'); if(near(p) && !(p.rot % 360)) land(p); } return; }
+      if(near(p)){ if(p.rot % 360){ KG.sfx('good'); KG.toast('Right spot! Now turn it.'); } else land(p); return; }
+      // Dropped on the board in the wrong spot: count it and give a little nudge.
+      const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+      if(cx > BX && cx < BX + BW && cy > BY && cy < BY + BH){ wiggle(p.el, tf(p)); wrong(); }
+    });
   }
-  addEventListener('pointermove', e => {
-    if(!drag || e.pointerId !== drag.id) return;
-    const r = stage.getBoundingClientRect();
-    move(drag.p, Math.max(-20, Math.min(stage.clientWidth - 20, e.clientX - r.left - drag.dx)), Math.max(30, Math.min(stage.clientHeight - 20, e.clientY - r.top - drag.dy)));
-  });
-  const drop = e => {
-    if(!drag || e.pointerId !== drag.id) return;
-    const p = drag.p; drag = null; p.el.classList.remove('drag');
-    const near = Math.hypot(p.x - p.hx, p.y - p.hy) < Math.min(p.w, p.h) * .42;
-    if(near){
-      p.home = true; move(p, p.hx, p.hy); p.el.classList.add('home', 'snap'); placed++;
-      KG.sfx('drop'); KG.float(p.hx + p.w / 2, p.hy, '✓', '#34c759'); KG.track('pieces', 1);
-      KG.stat('left', pieces.length - placed);
-      if(placed === pieces.length) finish();
-      return;
-    }
-    // Dropped on the board in the wrong spot: count it and give a little nudge.
-    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-    if(cx > BX && cx < BX + BW && cy > BY && cy < BY + BH){
-      misses++; KG.sfx('bad'); p.el.animate([{ transform: `translate(${p.x}px,${p.y}px) rotate(0)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(-6deg)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(6deg)` }, { transform: `translate(${p.x}px,${p.y}px) rotate(0)` }], { duration: 300 });
-      if(misses % 4 === 0) hint();
+  function land(p){
+    p.home = true; p.rot = 0; move(p, p.hx, p.hy); p.el.classList.add('home', 'snap'); placed++;
+    chime(); KG.float(p.hx + p.w / 2, p.hy, '✓', '#34c759'); KG.track('pieces', 1); left();
+    if(placed === total) finish();
+  }
+
+  /* ---------- square pieces: turn and swap ---------- */
+  const cellAt = (L, i) => [(i % L.c) * BW / L.c, (i / L.c | 0) * BH / L.r];
+  const spin = t => `rotate(${t.rot}deg)`;
+  function putTile(t, dx = 0, dy = 0){ const [x, y] = cellAt(cur, t.pos); t.el.style.transform = `translate(${x + dx}px,${y + dy}px) ${spin(t)}`; }
+  function sizeTiles(L){ tiles.forEach(t => { const [x, y] = cellAt(L, t.img); t.el.style.width = BW / L.c + 'px'; t.el.style.height = BH / L.r + 'px'; t.el.style.backgroundSize = `${BW}px ${BH}px`; t.el.style.backgroundPosition = `${-x}px ${-y}px`; putTile(t); }); }
+  function newTiles(L, onDown, n = L.c * L.r){
+    tiles = Array.from({ length: n }, (_, i) => ({ id: i, img: i, pos: i, rot: 0, home: false }));
+    tiles.forEach(t => { t.el = make('tile'); t.el.style.backgroundImage = `url(${pic})`; board.appendChild(t.el); t.el.addEventListener('pointerdown', e => { if(playing && !drag && !state.busy) onDown(e, t); }); });
+  }
+  const upright = t => t.plain || !(t.rot % 360);
+  KINDS.turn = {
+    build(L){
+      addBoard('tiles'); addGoal(); const s = sample(art, L.c, L.r);
+      newTiles(L, (e, t) => { e.preventDefault(); t.rot += 90; state.taps++; putTile(t); KG.sfx('pop'); this.check(L, t); });
+      tiles.forEach((t, i) => { t.plain = s.plain(t.img); if(!t.plain && (i % 6 !== 5)) t.rot = KG.pick([90, 180, 270]); });
+      if(tiles.every(upright)) tiles[0].rot = 90;
+      state.taps = 0; state.need = tiles.reduce((n, t) => n + (360 - t.rot % 360) % 360 / 90, 0); total = tiles.length; placed = tiles.filter(upright).length;
+    },
+    layout(L, W, H, top){ fit(L.c / L.r, W, H, top); sizeTiles(L); goalCard(L.c / L.r); },
+    check(L, t){
+      const was = placed; placed = tiles.filter(upright).length; left();
+      if(placed > was){ chime(); t.el.classList.remove('pop'); void t.el.offsetWidth; t.el.classList.add('pop'); }
+      if(placed === total){ misses = Math.max(0, Math.round((state.taps - state.need) / 4)); tiles.forEach(k => k.el.classList.add('home')); KG.track('pieces', total); finish(); }
+    },
+    help(L){ const t = KG.pick(tiles.filter(k => !upright(k))); if(!t) return; state.need -= (360 - t.rot % 360) / 90; t.rot += 360 - t.rot % 360; putTile(t); glow(t.el); KG.toast('This one is the right way up now ✨'); this.check(L, t); }
+  };
+  KINDS.swap = {
+    build(L){
+      addBoard('tiles'); addGoal(); const s = sample(art, L.c, L.r); state.alike = s.alike;
+      newTiles(L, (e, t) => this.pick(e, t, L));
+      let n = 0; do { const o = KG.shuffle(tiles.map((_, i) => i)); tiles.forEach((t, i) => { t.pos = o[i]; }); } while(++n < 300 && tiles.some(t => s.alike(t.img, t.pos)));
+      if(L.turn) tiles.forEach((t, i) => { t.plain = s.plain(t.img); if(!t.plain && i % 3) t.rot = KG.pick([90, 180, 270]); });
+      total = tiles.length; tiles.forEach(t => this.settle(t, true));
+    },
+    layout(L, W, H, top){ fit(art.width / art.height, W, H, top); sizeTiles(L); goalCard(art.width / art.height); },
+    right: t => t.id === t.pos || state.alike(t.img, t.pos),
+    // Two squares that look the same may trade places, so a plain bit of sky is never "wrong".
+    settle(t, quiet){
+      if(t.home || !this.right(t) || !upright(t)) return false;
+      if(t.id !== t.pos){ const o = tiles.find(k => k.id === t.pos); o.id = t.id; t.id = t.pos; }
+      t.home = true; t.rot = 0; t.el.classList.add('home'); placed++;
+      if(!quiet){ putTile(t); chime(); t.el.classList.add('pop'); left(); const [x, y] = cellAt(cur, t.pos); KG.float(BX + x + BW / cur.c / 2, BY + y + 10, '✓', '#34c759'); if(placed === total){ KG.track('pieces', total); setTimeout(() => { if(playing) finish(); }, 220); } }
+      return true;
+    },
+    trade(a, b){ const p = a.pos; a.pos = b.pos; b.pos = p; putTile(a); putTile(b); },
+    pick(e, t, L){
+      if(t.home) return;
+      const unsel = () => { if(state.sel) state.sel.el.classList.remove('sel'); state.sel = null; };
+      t.el.classList.add('drag');
+      hold(e, t.el, (dx, dy) => putTile(t, dx, dy), (moved, ev) => {
+        t.el.classList.remove('drag');
+        if(!moved){
+          if(L.turn){ t.rot += 90; putTile(t); KG.sfx('pop'); this.settle(t); return; }
+          const s = state.sel; unsel();
+          if(!s || s === t){ if(!s){ state.sel = t; t.el.classList.add('sel'); KG.sfx('tick'); } return; }
+          this.trade(s, t); return this.after(s, t);
+        }
+        unsel(); const r = board.getBoundingClientRect(), cx = Math.floor((ev.clientX - r.left) / r.width * L.c), cy = Math.floor((ev.clientY - r.top) / r.height * L.r);
+        const o = cx >= 0 && cy >= 0 && cx < L.c && cy < L.r ? tiles.find(k => k.pos === cy * L.c + cx) : null;
+        if(!o || o === t || o.home){ putTile(t); if(o && o.home) KG.toast('That piece is already right.'); return; }
+        this.trade(t, o); this.after(t, o);
+      });
+    },
+    after(a, b){
+      const okA = this.right(a), okB = this.right(b); this.settle(a); this.settle(b);
+      if(!okA && !okB) wrong();
+      else if((okA && !a.home) || (okB && !b.home)){ KG.sfx('good'); KG.toast('Right spot! Now turn it.'); }
+      else if(placed < total) KG.sfx('drop');
+    },
+    help(L, soft){
+      const loose = tiles.filter(t => !t.home); if(!loose.length) return;
+      const t = KG.pick(loose), o = tiles.find(k => k.pos === t.id);
+      if(state.sel){ state.sel.el.classList.remove('sel'); state.sel = null; }
+      if(o !== t) this.trade(t, o); t.rot += (360 - t.rot % 360) % 360; putTile(t); glow(t.el); this.settle(t); this.settle(o);
+      KG.toast('This piece is home now ✨');
     }
   };
-  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  function hint(){
-    const left = pieces.filter(p => !p.home); if(!left.length) return;
-    const p = KG.pick(left), cell = board.querySelector(`.cell[data-i="${p.row * LEVELS[level].c + p.col}"]`);
-    cell.animate([{ background: 'rgba(255,204,0,0)' }, { background: 'rgba(255,204,0,.6)' }, { background: 'rgba(255,204,0,0)' }], { duration: 900, iterations: 2 });
-    p.el.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.4)' }, { filter: 'brightness(1)' }], { duration: 900, iterations: 2 });
-    KG.toast('That glowing piece goes in the glowing spot ✨');
+
+  /* ---------- sliding ----------
+     Mixed up by making real moves backward from the finished picture, so it can always be solved. */
+  const nextTo = (L, p) => [p % L.c ? p - 1 : -1, p % L.c < L.c - 1 ? p + 1 : -1, p - L.c, p + L.c].filter(q => q >= 0 && q < L.c * L.r);
+  // Finds a list of moves that solves the puzzle: which place slides into the gap, one after the other.
+  function solve(L, st){
+    const n = L.c * L.r, gap = n - 1, far = a => { let h = 0; for(let i = 0; i < n; i++) if(a[i] !== gap) h += Math.abs(i % L.c - a[i] % L.c) + Math.abs((i / L.c | 0) - (a[i] / L.c | 0)); return h; };
+    const key = a => String.fromCharCode(...a), seen = new Map([[key(st), null]]), open = [], add = (a, d) => { const f = d + far(a) * 3; (open[f] = open[f] || []).push([a, d]); };
+    add(st, 0);
+    for(let f = 0; f < open.length; f++) while(open[f] && open[f].length){
+      const [a, d] = open[f].pop(), z = a.indexOf(gap);
+      if(!far(a)){ const out = []; let k = key(a), s; while((s = seen.get(k))){ out.unshift(s[1]); k = s[0]; } return out; }
+      let low = f;
+      nextTo(L, z).forEach(q => { const b = a.slice(); b[z] = b[q]; b[q] = gap; const k = key(b); if(seen.has(k)) return; seen.set(k, [key(a), q]); add(b, d + 1); low = Math.min(low, d + 1 + far(b) * 3); });
+      if(low < f){ f = low - 1; break; }
+    }
+    return [];
   }
+  KINDS.slide = {
+    build(L){
+      const n = L.c * L.r; addBoard('tiles'); addGoal(); total = n - 1;
+      newTiles(L, (e, t) => { e.preventDefault(); this.push(L, t); }, n - 1);
+      tiles.forEach((t, i) => { t.el.innerHTML = `<b>${i + 1}</b>`; });
+      state.gap = n - 1; let last = -1;
+      for(let k = 0; k < L.mix || tiles.filter(t => t.pos !== t.id).length < Math.min(3, L.mix); k++){ const q = KG.pick(nextTo(L, state.gap).filter(x => x !== last)); last = state.gap; this.step(q); }
+      this.count();
+    },
+    layout(L, W, H, top){ fit(1.5, W, H, top); sizeTiles(L); goalCard(1.5); },
+    step(q){ const t = tiles.find(k => k.pos === q); t.pos = state.gap; state.gap = q; return t; },
+    count(){ placed = tiles.filter(t => t.pos === t.id).length; left(); },
+    push(L, t){
+      const z = state.gap, same = t.pos % L.c === z % L.c ? L.c : (t.pos / L.c | 0) === (z / L.c | 0) ? 1 : 0;
+      if(!same){ const [x, y] = cellAt(L, t.pos); wiggle(t.el, `translate(${x}px,${y}px)`); KG.sfx('tick'); KG.toast('Pick a piece next to the empty space.'); return; }
+      const d = t.pos > z ? same : -same, end = t.pos; for(let q = z + d; state.gap !== end; q += d) putTile(this.step(q));
+      this.moved(L);
+    },
+    moved(L){
+      const was = placed; this.count(); if(placed > was) chime(); else KG.tone(300, .07, 'triangle', .12);
+      if(placed === total && !state.busy){ playing = false; KG.track('pieces', total); setTimeout(() => { if(cur === L && board) finish(); }, 260); }
+    },
+    help(L){
+      const st = Array(total + 1).fill(total); tiles.forEach(t => { st[t.pos] = t.id; });
+      // Keep to the same plan while the kid follows it, so Help never goes around in circles.
+      const k = st.join(), plan = state.plan && state.plan.at === k ? state.plan.moves : solve(L, st); let n = Math.min(3, plan.length);
+      state.busy = true; const me = state;
+      const go = () => { if(state !== me || !playing) return; const q = plan.shift(), t = this.step(q); putTile(t); t.el.classList.remove('pop'); void t.el.offsetWidth; t.el.classList.add('pop'); n--; if(!n) state.busy = false; this.moved(L);
+        if(n) setTimeout(go, 320); else { const s = Array(total + 1).fill(total); tiles.forEach(x => { s[x.pos] = x.id; }); state.plan = { at: s.join(), moves: plan }; } };
+      if(n) go(); else state.busy = false;
+    }
+  };
+  addEventListener('keydown', e => {
+    const d = { ArrowLeft: 1, ArrowRight: -1, ArrowUp: cur.c, ArrowDown: -cur.c }[e.key];
+    if(!d || cur.kind !== 'slide' || !playing || state.busy || KG.panelOpen()) return;
+    e.preventDefault(); const q = state.gap + d; if(nextTo(cur, state.gap).includes(q)){ putTile(KINDS.slide.step(q)); KINDS.slide.moved(cur); idle(); }
+  });
+
+  /* ---------- mirror painting ---------- */
+  KINDS.mirror = {
+    build(L){
+      const G = state.G = grid(L.px); addBoard('paper'); total = 0;
+      G.cells.forEach((k, i) => {
+        k.el = make('dot' + (k.given ? ' given' : '') + (G.X.fold === 'water' && k.y >= G.H / 2 ? ' wet' : '')); board.appendChild(k.el);
+        k.done = k.given || !k.c || G.X.pre.includes(k.c); if(!k.done) total++;
+        if(k.c && k.done) this.color(k);
+        k.el.addEventListener('pointerdown', e => { e.preventDefault(); if(playing && !k.given) this.dab(k); });
+      });
+      const need = Object.keys(G.X.colors).filter(c => G.cells.some(k => !k.done && k.c === c)); state.color = need[0];
+      state.paints = make('paints'); need.forEach(c => { const b = make('paint', '', 'button'); b.style.background = G.X.colors[c]; b.dataset.c = c; b.setAttribute('aria-label', 'Paint color'); b.onclick = () => this.use(c); state.paints.appendChild(b); }); stage.appendChild(state.paints); this.use(state.color, true);
+      if(G.X.fold !== 'water') board.appendChild(state.v = make('fold')); if(G.X.fold !== 'side') board.appendChild(state.h = make('fold'));
+    },
+    use(c, quiet){ state.color = c; state.paints.querySelectorAll('.paint').forEach(b => b.classList.toggle('on', b.dataset.c === c)); if(!quiet) KG.sfx('tick'); },
+    color(k){ k.el.style.background = state.G.X.colors[k.c]; k.el.classList.add('on'); },
+    layout(L, W, H, top){
+      const G = state.G; fit(G.W / G.H, W, H, top, .2); const s = BW / G.W, S = state.side;
+      G.cells.forEach(k => { k.el.style.left = k.x * s + 'px'; k.el.style.top = k.y * s + 'px'; k.el.style.width = k.el.style.height = s + 'px'; });
+      state.paints.style.cssText = S.wide ? `left:${BX + BW + 34}px;top:${BY}px;width:84px;height:${BH}px` : `left:${S.x}px;top:${S.y}px;width:${S.w}px`;
+      if(state.v) state.v.style.cssText = `--dir:180deg;left:${BW / 2 - 3}px;top:0;width:6px;height:${BH}px`;
+      if(state.h) state.h.style.cssText = `--dir:90deg;top:${BH / 2 - 3}px;left:0;height:6px;width:${BW}px`;
+    },
+    dab(k){
+      if(k.done && k.c) return;
+      const twin = state.G.cells[k.twin];
+      if(k.c === state.color && !k.done){ k.done = true; this.color(k); placed++; chime(); k.el.classList.add('pop'); left(); if(placed === total) finish(); return; }
+      wiggle(k.el, ''); glow(twin.el); KG.toast(k.c ? 'Look at the glowing spot. Which color is it?' : 'This spot stays empty, like the glowing one.'); wrong();
+    },
+    help(L, soft){ if(soft) return; const k = KG.pick(state.G.cells.filter(x => !x.done)); if(!k) return; this.use(k.c, true); glow(k.el); glow(state.G.cells[k.twin].el); KG.toast('These two spots match ✨'); setTimeout(() => { if(playing && !k.done && state.G.cells.includes(k)) this.dab(k); }, 700); }
+  };
+
+  /* ---------- spot what changed ---------- */
+  KINDS.spot = {
+    build(L){
+      const P = source(L), flags = {}; total = L.diffs.length;
+      const list = P.items.map((it, i) => { const d = L.diffs.find(x => x.i === i); return !d ? it : d.to ? [d.to, it[1], it[2], it[3]] : null; }).filter(Boolean);
+      L.diffs.forEach(d => Object.assign(flags, d.flags));
+      state.two = render(P, 1200, { list, flags }).toDataURL('image/jpeg', .92);
+      state.spots = L.diffs.map(d => d.flags ? { x: d.x, y: d.y, r: d.s } : { x: P.items[d.i][1] * PW, y: P.items[d.i][2] * PH, r: Math.max(48, sizeOf(P.items[d.i][3]) * .62) });
+      addBoard('', ''); board.style.backgroundImage = `url(${pic})`; state.b1 = board; state.b2 = make('board'); stage.appendChild(state.b2);
+      [state.b1, state.b2].forEach(b => { b.dataset.pic = b === state.b1 ? pic : state.two; b.style.cursor = 'pointer'; b.addEventListener('pointerdown', e => { e.preventDefault(); if(playing) this.tap(e, b); }); });
+    },
+    layout(L, W, H, top){
+      const wide = W > H * 1.05, gap = 34; BW = wide ? Math.min((W - gap - 36) / 2, (H - top - 30) * 1.5) : Math.min(W - 34, (H - top - gap - 24) / 2 * 1.5); BH = BW / 1.5;
+      BX = wide ? (W - BW * 2 - gap) / 2 : (W - BW) / 2; BY = wide ? top + Math.max(0, (H - top - 24 - BH) / 2) : top + 2;
+      [state.b1, state.b2].forEach((b, i) => { b.style.cssText = `cursor:pointer;background:url(${b.dataset.pic}) 0 0/100% 100%;left:${BX + (wide ? i * (BW + gap) : 0)}px;top:${BY + (wide ? 0 : i * (BH + gap))}px;width:${BW}px;height:${BH}px`; });
+      stage.querySelectorAll('.ring').forEach(r => r.remove()); state.spots.forEach(s => { if(s.found) this.ring(s); });
+    },
+    ring(s, cls = ''){ [state.b1, state.b2].forEach(b => { const k = BW / PW, r = make('ring ' + cls); r.style.cssText = `left:${(s.x - s.r) * k}px;top:${(s.y - s.r) * k}px;width:${s.r * 2 * k}px;height:${s.r * 2 * k}px`; b.appendChild(r); if(cls) setTimeout(() => r.remove(), 2200); }); },
+    tap(e, b){
+      const r = b.getBoundingClientRect(), k = PW / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, slack = Math.max(8, 14 * k);
+      const s = state.spots.filter(q => !q.found && Math.hypot(q.x - x, q.y - y) < q.r + slack).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0];
+      if(s){ s.found = true; placed++; this.ring(s); chime(); left(); if(placed === total){ KG.track('pieces', total); finish(); } return; }
+      if(state.spots.some(q => q.found && Math.hypot(q.x - x, q.y - y) < q.r)) return;
+      const q = stage.getBoundingClientRect(); KG.float(e.clientX - q.left, e.clientY - q.top, 'Same', '#ff9500'); wrong();
+    },
+    help(){ const s = KG.pick(state.spots.filter(q => !q.found)); if(s){ this.ring({ x: s.x, y: s.y, r: s.r * 1.25 }, 'hint'); KG.toast('Look inside the circle ✨'); } }
+  };
+
+  /* ---------- the end of a puzzle ---------- */
+  const stickersOf = L => L.px ? PIXELS[L.px].stickers : [...new Set(SCENES[L.scene].items.map(it => it[0]))];
   function finish(){
-    playing = false;
-    const d = document.createElement('div'); d.className = 'done-pic'; d.style.cssText = `left:${BX}px;top:${BY}px;width:${BW}px;height:${BH}px;background-image:url(${pic})`;
-    stage.appendChild(d);
+    playing = false; clearTimeout(idleT); help.hidden = look.hidden = true;
+    const L = cur, P = source(L), B0 = [BX, BY, BW, BH];
+    if(!L.px){
+      const d = make('done-pic', '', 'canvas'); d.width = art.width; d.height = art.height; d.getContext('2d').drawImage(art, 0, 0);
+      d.style.cssText = `left:${B0[0]}px;top:${B0[1]}px;width:${B0[2]}px;height:${B0[3]}px`; stage.appendChild(d);
+      if(art.width === 1200) hop(d, P);
+    }
     KG.sfx('win'); KG.confetti(70);
-    const n = pieces.length, stars = misses <= Math.max(1, n / 6) ? 3 : misses <= n / 2 ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(10 + n, `puzzle ${level + 1}`); KG.track('puzzles', 1);
-    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    const last = level === LEVELS.length - 1;
-    if(last){ KG.badge('puzzle-done'); KG.xp(40, 'every puzzle'); }
-    KG.panel({ emoji: last ? '🏆' : '🧩', wait: 1600, title: last ? 'Puzzle master!' : `${LEVELS[level].name} done!`,
-      text: `${'⭐'.repeat(stars)}<br>${misses ? `${misses} wrong ${misses === 1 ? 'try' : 'tries'}.` : 'No wrong tries!'}${stars < 3 ? ' Fewer wrong tries earn more stars.' : ''}`,
-      buttons: last ? [{ label: 'All puzzles', onClick: chooser }] : [{ label: 'Next puzzle', onClick: () => start(level + 1) }, { label: 'All puzzles', alt: true, onClick: chooser }] });
+    const n = total, oops = misses + helps, stars = oops <= Math.max(1, n / 6) ? 3 : oops <= n / 2 ? 2 : 1;
+    let title, text, gift = '', btns;
+    const first = mode === 'level' && !KG.getStars('L' + level), last = mode === 'level' && level === LEVELS.length - 1;
+    if(mode === 'level'){
+      const own = new Set(bag());
+      KG.stars('L' + level, stars); KG.xp(10 + n, `puzzle ${level + 1}`); KG.track('puzzles', 1);
+      KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+      if(last){ KG.badge('puzzle-done'); KG.xp(40, 'every puzzle'); }
+      if(collected().every(Boolean)) KG.badge('puzzle-wall');
+      const fresh = first ? stickersOf(L).filter(s => !own.has(s)) : [];
+      if(fresh.length) gift = `<div class="gift">New stickers for your pictures<em>${fresh.join('')}</em></div>`;
+      const world = GROUPS.find(w => w.from === level + 1);
+      title = last ? 'Puzzle master!' : `${L.name} done!`;
+      text = `${'⭐'.repeat(stars)}<br>${misses ? `${misses} wrong ${misses === 1 ? 'try' : 'tries'}` : 'No wrong tries'}${helps ? `, ${helps} ${helps === 1 ? 'hint' : 'hints'}` : ''}.${stars < 3 ? ' Fewer of those earn more stars.' : ''}${first && world ? `<br><b>New puzzles open: ${world.name}!</b>` : ''}`;
+      btns = last ? [{ label: 'Make a picture', onClick: () => maker() }, { label: 'All puzzles', alt: true, onClick: chooser }] : [{ label: 'Next puzzle', onClick: () => start(level + 1) }, { label: 'All puzzles', alt: true, onClick: chooser }];
+    } else if(mode === 'daily'){
+      const d = KG.store.get('picture-puzzles:daily', { day: '', n: 0 }), fresh = d.day !== KG.today();
+      if(fresh){ d.day = KG.today(); d.n++; KG.store.set('picture-puzzles:daily', d); KG.xp(25, 'puzzle of the day'); if(d.n >= 7) KG.badge('puzzle-daily'); }
+      title = 'Today is done!'; text = `You finished ${d.n} daily ${d.n === 1 ? 'puzzle' : 'puzzles'} so far. A new one comes tomorrow.`;
+      btns = [{ label: 'More puzzles', onClick: chooser }, { label: 'Home', alt: true, onClick: intro }];
+    } else {
+      KG.xp(5, 'my picture'); title = 'You made this!'; text = 'Your own picture, back in one piece. It hangs on your picture wall.';
+      btns = [{ label: 'My picture wall', onClick: wall }, { label: 'Make another', alt: true, onClick: () => maker() }];
+    }
+    const html = P.fact && !L.own ? `<div class="won"><img alt="" width="330" height="220" src="${thumb(L)}"><div><b>Did you know?</b>${P.fact}</div></div>${gift}` : `<img class="big-pic" alt="" width="330" height="220" src="${thumb(L)}">`;
+    // Leave a moment to enjoy the whole picture before the panel covers it.
+    doneT = setTimeout(() => KG.panel({ cls: 'win-panel', wait: 500, title, text, html, buttons: btns }), calm ? 700 : 1700);
   }
-  function clear(){ playing = false; stage.querySelectorAll('.board,.piece,.done-pic').forEach(e => e.remove()); board = null; pieces = []; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function clear(){
+    playing = false; drag = null; clearTimeout(doneT); clearTimeout(idleT); help.hidden = look.hidden = true; help.classList.remove('nudge');
+    stage.querySelectorAll('.board,.piece,.done-pic,.goal,.paints,.mk,.stk').forEach(e => e.remove()); board = null; pieces = []; tiles = []; state = {}; mk = null; nameEl.textContent = ''; tipEl.textContent = '';
+  }
+
+  /* ---------- puzzle of the day: the same for everyone, small enough for all ages ---------- */
+  function daily(day = KG.today()){
+    const r = KG.seeded('picture-puzzles ' + day), pick = a => a[Math.floor(r() * a.length)];
+    const scene = pick(Object.keys(SCENES)), nice = LEVELS.find(l => l.scene === scene).name;
+    const L = Object.assign({ name: nice, scene }, pick([{ kind: 'jig', c: 4, r: 3 }, { kind: 'jig', c: 5, r: 4 }, { kind: 'turn', c: 4, r: 3 }, { kind: 'jig', turn: true, c: 3, r: 2 }, { kind: 'swap', c: 3, r: 3 }, { kind: 'swap', c: 6, r: 1 }, { kind: 'slide', c: 3, r: 2, mix: 8 }, { kind: 'slide', c: 3, r: 3, mix: 10 }, { kind: 'spot' }, { kind: 'spot' }]));
+    if(L.kind === 'spot') L.diffs = changes(SCENES[scene].items, r);
+    return L;
+  }
+  // Pick a few friends that stand free, and take them away or trade them for someone else.
+  function changes(items, r){
+    const TO = ['🦄', '🐼', '🎈', '🍉', '⚽', '🐧'], free = items.map((_, i) => i).filter(i => items[i][3] >= .09 && items.every((o, j) => j === i || Math.hypot((o[1] - items[i][1]) * 1.5, o[2] - items[i][2]) > (o[3] + items[i][3]) * .62));
+    const out = []; while(free.length && out.length < 3){ const i = free.splice(Math.floor(r() * free.length), 1)[0]; out.push(out.length % 2 ? { i } : { i, to: TO.splice(Math.floor(r() * TO.length), 1)[0] }); }
+    return out;
+  }
+
+  /* ---------- picture wall ---------- */
+  const collected = () => LEVELS.map((_, i) => KG.getStars('L' + i) > 0);
+  const mine = () => KG.store.get('picture-puzzles:mine', []);
+  const ownSpec = (o, more) => Object.assign({ name: 'My picture', own: o }, more);
+  function wall(){
+    clear(); const got = collected(), my = mine();
+    KG.panel({ title: 'My picture wall', cls: 'kg-map-panel win-panel', wait: 300, text: `${got.filter(Boolean).length} of ${LEVELS.length} pictures. Finish a puzzle to hang it here.`,
+      html: `<div class="kg-map-wrap">${my.length ? `<div class="kg-map-h">Made by me</div><div class="wall">${my.map((o, i) => `<button data-m="${i}"><i></i>My picture ${my.length - i}</button>`).join('')}</div>` : ''}<div class="kg-map-h">From puzzles</div><div class="wall">${LEVELS.map((L, i) => `<button data-i="${i}"${got[i] ? '' : ' class="no"'}><i>${got[i] ? '' : '?'}</i>${got[i] ? L.name : `Puzzle ${i + 1}`}</button>`).join('')}</div></div>`,
+      buttons: [{ label: 'Make a picture', onClick: () => maker() }, { label: 'Back', alt: true, onClick: intro }] });
+    const all = [...stage.querySelectorAll('.wall button:not(.no)')], spec = b => b.dataset.m ? ownSpec(my[+b.dataset.m]) : LEVELS[+b.dataset.i];
+    all.forEach(b => { b.onclick = () => view(spec(b), b.dataset.i ? +b.dataset.i : -1); });
+    stage.querySelectorAll('.wall .no').forEach(b => { b.onclick = () => { KG.sfx('tick'); KG.toast('Finish this puzzle to see it.'); }; });
+    // Paint the small pictures a few at a time, so the wall opens at once.
+    (function more(){ const some = all.splice(0, 3); some.forEach(b => { b.firstChild.style.backgroundImage = `url(${thumb(spec(b))})`; }); if(all.length && all[0].isConnected) setTimeout(more, 16); })();
+  }
+  function view(L, i){
+    const P = source(L);
+    KG.panel({ title: L.name, cls: 'win-panel', wait: 200, html: `<canvas class="big-pic" width="900" height="600" aria-label="${L.name}"></canvas>${P.fact ? `<div class="fact">${P.fact}</div>` : ''}`,
+      buttons: L.own ? [{ label: 'Play it', onClick: () => pickKind(L.own) }, { label: 'Change it', alt: true, onClick: () => maker(L.own) }, { label: 'Back', alt: true, onClick: wall }] : [{ label: 'Play again', onClick: () => start(i) }, { label: 'Back', alt: true, onClick: wall }] });
+    const cv = stage.querySelector('canvas.big-pic'); cv.getContext('2d').drawImage(render(P, 900), 0, 0); let last = 0;
+    cv.onclick = () => { if(performance.now() - last < 1700) return; last = performance.now(); KG.sfx('pop'); hop(cv, P); };
+  }
+
+  /* ---------- picture maker: put stickers on a place, then play it as a puzzle ---------- */
+  let mk = null;
+  const bag = () => [...new Set(['⭐', '❤️', '🐶', '🐱', '🌳', '🏠', '🦄', '🙂', ...LEVELS.flatMap((L, i) => KG.getStars('L' + i) ? stickersOf(L) : [])])];
+  const places = () => [...new Set(['farm', 'ocean', 'space', ...LEVELS.flatMap((L, i) => L.scene && KG.getStars('L' + i) ? [L.scene] : [])])];
+  function maker(o){
+    clear(); mk = { bg: o ? o.bg : 'farm', items: o ? o.items.map(it => it.slice()) : [], id: o ? o.id : Date.now(), sel: -1 };
+    nameEl.textContent = 'Make a picture'; tipEl.textContent = 'Tap a sticker, then drag it into place.'; KG.stat('level', '🎨');
+    board = make('board'); stage.appendChild(board);
+    const box = mk.box = make('mk', `<h3>Place</h3><div class="row"></div><h3>Stickers${collected().every(Boolean) ? '' : ' (finish puzzles to get more)'}</h3><div class="bag"></div><div class="bar"><button data-a="big">Bigger</button><button data-a="small">Smaller</button><button data-a="off">Take off</button></div><div class="bar"><button class="kg-go" data-a="go">Make my puzzle</button></div>`);
+    stage.appendChild(box);
+    places().forEach(k => { const b = make('', '', 'button'); b.dataset.k = k; b.setAttribute('aria-label', LEVELS.find(l => l.scene === k).name); b.onclick = () => { mk.bg = k; KG.sfx('pop'); setPlace(); }; box.querySelector('.row').appendChild(b); });
+    const small = [...box.querySelectorAll('.row button')]; (function more(){ const b = small.shift(); if(!b || !b.isConnected) return; b.style.backgroundImage = `url(${placeThumb(b.dataset.k)})`; setTimeout(more, 10); })();
+    bag().forEach(e => { const b = make('', e, 'button'); b.onclick = () => addSticker(e); box.querySelector('.bag').appendChild(b); });
+    box.querySelectorAll('.bar button').forEach(b => { b.onclick = () => act(b.dataset.a); });
+    setPlace(); layMaker();
+  }
+  const placeThumb = k => thumbs['bg ' + k] = thumbs['bg ' + k] || render(Object.assign({ key: k }, SCENES[k]), 200, { items: false }).toDataURL('image/jpeg', .85);
+  function setPlace(){ const cv = render(Object.assign({ key: mk.bg }, SCENES[mk.bg]), 1000, { items: false }); board.style.backgroundImage = `url(${cv.toDataURL('image/jpeg', .9)})`; board.style.backgroundSize = '100% 100%'; mk.box.querySelectorAll('.row button').forEach(b => b.classList.toggle('on', b.dataset.k === mk.bg)); }
+  function layMaker(){
+    const W = stage.clientWidth, H = stage.clientHeight, top = 78, wide = W > H * 1.05, ratio = 1.5;
+    BW = wide ? Math.min((W - 60) * .62, (H - top - 24) * ratio) : Math.min(W - 34, (H - top) * .42 * ratio); BH = BW / ratio; BX = wide ? 20 : (W - BW) / 2; BY = wide ? top + (H - top - 24 - BH) / 2 : top;
+    ['left', 'top', 'width', 'height'].forEach((k, i) => { board.style[k] = [BX, BY, BW, BH][i] + 'px'; });
+    mk.box.style.cssText = wide ? `left:${BX + BW + 26}px;top:${top - 12}px;width:${W - BX - BW - 38}px;height:${H - top}px` : `left:8px;top:${BY + BH + 22}px;width:${W - 16}px;height:${H - BY - BH - 30}px`;
+    drawStickers();
+  }
+  function drawStickers(){
+    board.querySelectorAll('.stk').forEach(e => e.remove());
+    mk.items.forEach((it, i) => {
+      const px = sizeOf(it[3]) * BW / PW, side = Math.ceil(px * 1.4), cv = make('stk' + (i === mk.sel ? ' sel' : ''), '', 'canvas'); cv.width = cv.height = side * 2; const c = cv.getContext('2d'); c.scale(2, 2); stamp(c, it[0], side / 2, side / 2, px);
+      const put = () => { cv.style.left = it[1] * BW + 'px'; cv.style.top = it[2] * BH + 'px'; }; cv.style.width = cv.style.height = side + 'px'; put(); board.appendChild(cv);
+      cv.addEventListener('pointerdown', e => { if(drag || KG.panelOpen()) return; const x0 = it[1], y0 = it[2]; mk.sel = i; board.querySelectorAll('.stk').forEach(s => s.classList.toggle('sel', s === cv)); bar(); KG.tone(500, .05, 'triangle', .08);
+        hold(e, cv, (dx, dy) => { it[1] = Math.max(0, Math.min(1, x0 + dx / BW)); it[2] = Math.max(0, Math.min(1, y0 + dy / BH)); put(); }, () => {}); });
+    });
+    bar();
+  }
+  const bar = () => mk.box.querySelectorAll('.bar button:not(.kg-go)').forEach(b => { b.disabled = mk.sel < 0; });
+  function addSticker(e){
+    if(mk.items.length >= 20){ KG.toast('Your picture is full. Take one off first.'); return; }
+    mk.items.push([e, .5 + KG.rand(-.25, .25), .55 + KG.rand(-.2, .2), .16]); mk.sel = mk.items.length - 1; KG.sfx('pop'); drawStickers();
+  }
+  function act(a){
+    const it = mk.items[mk.sel];
+    if(a === 'go'){
+      if(!mk.items.length){ KG.toast('Add a sticker first.'); return; }
+      const o = { id: mk.id, bg: mk.bg, items: mk.items.map(k => [k[0], +k[1].toFixed(3), +k[2].toFixed(3), +k[3].toFixed(3)]) };
+      KG.store.set('picture-puzzles:mine', [o, ...mine().filter(m => m.id !== o.id)].slice(0, 6)); KG.sfx('good'); pickKind(o); return;
+    }
+    if(!it) return;
+    if(a === 'big') it[3] = Math.min(.42, it[3] * 1.2); else if(a === 'small') it[3] = Math.max(.07, it[3] / 1.2); else { mk.items.splice(mk.sel, 1); mk.sel = -1; }
+    KG.sfx('tick'); drawStickers();
+  }
+  function pickKind(o){
+    const go = (label, more, alt = true) => ({ label, alt, onClick: () => play(ownSpec(o, more), 'mine') });
+    KG.panel({ title: 'Pick a puzzle kind', cls: 'win-panel kind-panel', wait: 300, html: `<img class="big-pic" alt="" width="330" height="220" src="${thumb(ownSpec(o))}">`,
+      buttons: [go('6 pieces', { kind: 'jig', c: 3, r: 2 }, false), go('12 pieces', { kind: 'jig', c: 4, r: 3 }), go('24 pieces', { kind: 'jig', c: 6, r: 4 }), go('Turn', { kind: 'turn', c: 4, r: 3 }), go('Swap', { kind: 'swap', c: 3, r: 3 }), go('Slide', { kind: 'slide', c: 3, r: 3, mix: 14 }), { label: 'Back', alt: true, onClick: () => maker(o) }] });
+  }
+
   function chooser(){ clear(); KG.levelMap({ emoji: '🧩', title: 'Puzzles', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
     clear(); KG.stat('level', 1); KG.stat('left', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '🧩', title: 'Picture Puzzles', text: `Put the pictures back together! ${LEVELS.length} puzzles, from 4 pieces up to 36.`,
-      how: [KG.isTouch ? 'Press a piece and slide it to its spot.' : 'Click and hold a piece, then drag it to its spot.', 'It clicks in when it fits.', 'Fewer wrong tries earn more stars.'],
-      buttons: [{ label: at ? `Keep going: puzzle ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All puzzles', alt: true, onClick: chooser }] });
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), done = KG.store.get('picture-puzzles:daily', {}).day === KG.today();
+    KG.panel({ emoji: '🧩', title: 'Picture Puzzles', cls: 'home-panel', text: `Put the pictures back together! ${LEVELS.length} puzzles to drag, turn, swap, slide and paint.`,
+      how: at ? null : [KG.isTouch ? 'Press a piece and slide it to its spot.' : 'Click and hold a piece, then drag it to its spot.', 'It clicks in when it fits.', 'Finished pictures give you new stickers.'],
+      buttons: [{ label: at ? `Keep going: puzzle ${at + 1}` : 'Start', onClick: () => start(at) }, { label: '🧩 All puzzles', alt: true, onClick: chooser }, { label: `📅 Today${done ? ' ✓' : "'s puzzle"}`, alt: true, onClick: () => play(daily(), 'daily') }, { label: '🖼️ My wall', alt: true, onClick: wall }, { label: '🎨 Make a picture', alt: true, onClick: () => maker() }] });
   }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing){ pieces.forEach(p => p.reflow = true); layout(); } }, 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(mk){ layMaker(); return; } if(board && playing && !drag){ pieces.forEach(p => { p.reflow = true; }); layout(); } }, 150); });
   intro();
 })();
 </script>

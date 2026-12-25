@@ -4,16 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Letter Road — Free Keyboard Driving Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="Drive down a twisty road and type the letter on an open lane to dodge rocks, cones and boxes. 15 levels from the home row to every letter, with word walls to jump. A free keyboard game for kids.">
+<meta name="description" content="Drive down a twisty road and type the letter on an open lane to dodge rocks, cones and boxes. 35 levels in 7 places: letters, number keys, first sounds, spelling and sums, with a new drive every day. A free keyboard game for kids.">
 <link rel="canonical" href="https://jeremypringle.com/games/letter-road.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#9fd4ff}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-  .lvl-name{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-weight:700;color:#fff;font-size:.85rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .lvl-name{position:absolute;left:50%;top:5px;transform:translateX(-50%);font-weight:700;color:#1d1d1f;background:rgba(255,255,255,.9);border-radius:100px;padding:.1rem .7rem;font-size:.82rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap}
+  .lvl-name:empty{display:none}
+  html.kg-dark .lvl-name{background:rgba(32,38,84,.92);color:#eef0ff}
   #pad{position:absolute;left:0;right:0;bottom:0;display:none;gap:8px;justify-content:center;z-index:6;
     padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid rgba(0,0,0,.06)}
   html.kg-dark #pad{background:rgba(24,28,60,.85);border-top-color:rgba(255,255,255,.08)}
@@ -24,11 +26,29 @@
     box-shadow:0 3px 0 #d2d2d7,0 6px 14px rgba(0,0,0,.08);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
   #pad button:active,#pad button.hit{transform:translateY(2px);box-shadow:0 1px 0 #d2d2d7}
   #pad button.no{background:#ffe3e0}
+  #pad button.honk{flex:0 1 260px;background:#ffd34d;font-size:1.2rem}
+  html.kg-dark #pad button.honk{background:#ffd34d;color:#1d1d1f}
+  @media (max-width:440px){#pad{gap:5px;padding-left:6px;padding-right:6px}#pad button{min-width:38px}}
+  /* The little keyboard on the start card shows where today's keys are. */
+  .kb{margin:1rem auto 0;display:flex;flex-direction:column;gap:4px;width:max-content;max-width:100%}
+  .kb div{display:flex;gap:4px;justify-content:center}
+  .kb i{position:relative;font-style:normal;width:25px;height:25px;border-radius:7px;background:var(--bg);color:var(--text3);font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+  .kb i.on{background:#ffd66b;color:#1d1d1f;box-shadow:0 2px 0 #d9a62c}
+  .kb i.bump::after{content:'';position:absolute;bottom:3px;width:8px;height:2px;border-radius:2px;background:currentColor}
+  .kb i.sp{width:150px}
+  .alb{overflow-y:auto;max-height:48vh;margin-top:.8rem;padding:.2rem;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .alb h3{font-size:.8rem;font-weight:800;color:var(--text3);text-align:left;margin:.7rem 0 .35rem}
+  .alb h3:first-child{margin-top:0}
+  .alb div{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:.4rem}
+  .alb span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;height:62px;border-radius:14px;background:var(--bg);font-size:.72rem;font-weight:700;color:var(--text2)}
+  .alb span b{font-size:1.6rem;line-height:1.1;font-weight:400}
+  .alb span.no{color:var(--text3);opacity:.6}
+  .alb span.no b{font-size:1.2rem;font-weight:800;line-height:1.6rem}
 </style>
 </head>
 <body class="kg-own-dark">
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div><div id="pad" aria-label="Letter keys"></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -37,23 +57,52 @@
   if(KG.isTouch) document.body.classList.add('touch');
   const CAR = (KG.equipped('car') || {}).value || '#0a7cff';
   const EMOJI = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const R = KG.rand, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 
-  /* ---------- three places to drive ---------- */
+  /* ---------- seven places to drive ----------
+     herd: who stands on the road until you honk. speck: little things on the ground. */
   const THEMES = [
     { name: 'Meadow', sky: ['#7cc4ff', '#dff2ff'], grass: ['#86d06f', '#79c463'], road: ['#808892', '#79818b'], rumble: ['#ff6b5e', '#ffffff'],
-      far: '#b4dcae', hill: '#69b85f', side: ['🌳', '🌲', '🌼', '🌳', '🌻', '🌲'], obs: ['🪨', '🚧', '📦', '🪵'], sun: '#fff6c4',
-      dk: { sky: ['#1d2457', '#4a4a9a'], grass: ['#2f5a4a', '#2a5243'], road: ['#4a4f6b', '#444962'], far: '#3b4a86', hill: '#2c5a52', sun: '#f4f0ff', night: true } },
+      far: '#b4dcae', hill: '#69b85f', side: ['🌳', '🌲', '🌼', '🌳', '🌻', '🌲'], obs: ['🪨', '🚧', '📦', '🪵'], sun: '#fff6c4', herd: '🐑', speck: ['#5fae4e', '#ffe58a', '#5fae4e'],
+      dk: { sky: ['#1d2457', '#4a4a9a'], grass: ['#2f5a4a', '#2a5243'], road: ['#4a4f6b', '#444962'], far: '#3b4a86', hill: '#2c5a52', sun: '#f4f0ff', speck: ['#3f7360', '#8a86c9', '#3f7360'], night: true } },
     { name: 'Desert', sky: ['#ffb27a', '#ffe9cc'], grass: ['#f2d395', '#ebc985'], road: ['#8d8378', '#867c72'], rumble: ['#ff9f43', '#ffffff'],
-      far: '#f1c38f', hill: '#dd9f62', side: ['🌵', '🪨', '🌵', '🏜️', '🌵', '🪨'], obs: ['🌵', '🪨', '🛢️', '🚧'], sun: '#fff3cf',
-      dk: { sky: ['#2a1f4f', '#8a4f7a'], grass: ['#6b5470', '#634d68'], road: ['#4d4660', '#474059'], far: '#6a4a78', hill: '#553c63', sun: '#ffe1c4', night: true } },
+      far: '#f1c38f', hill: '#dd9f62', side: ['🌵', '🪨', '🌵', '🏜️', '🌵', '🪨'], obs: ['🌵', '🪨', '🛢️', '🚧'], sun: '#fff3cf', herd: '🐪', speck: ['#d9b46c', '#c99a58'],
+      dk: { sky: ['#2a1f4f', '#8a4f7a'], grass: ['#6b5470', '#634d68'], road: ['#4d4660', '#474059'], far: '#6a4a78', hill: '#553c63', sun: '#ffe1c4', speck: ['#7d6484', '#54405c'], night: true } },
     { name: 'Night city', sky: ['#171b44', '#4b3f92'], grass: ['#2c3253', '#272c4a'], road: ['#41465b', '#3b4055'], rumble: ['#ffd166', '#6e6cf0'],
-      far: '#353a74', hill: '#272c5c', side: ['🏢', '💡', '🏬', '🏙️', '💡', '🏢'], obs: ['🚧', '🛢️', '📦', '🚨'], sun: '#f2efff', night: true }
+      far: '#353a74', hill: '#272c5c', side: ['🏢', '💡', '🏬', '🏙️', '💡', '🏢'], obs: ['🚧', '🛢️', '📦', '🚨'], sun: '#f2efff', herd: '🐈', speck: ['#3b4270', '#4a4f86'], night: true },
+    { name: 'Snowy hills', sky: ['#8fc3ee', '#eaf5ff'], grass: ['#f4f9ff', '#e6f0fa'], road: ['#8793a5', '#7f8b9d'], rumble: ['#4aa3e0', '#ffffff'],
+      far: '#a9c3df', hill: '#d5e6f5', back: 'peaks', snow: true, side: ['🌲', '⛄', '🌲', '🌲', '🏔️', '🌲'], obs: ['🧊', '🪨', '🛷', '🚧'], sun: '#fffbe0', herd: '🐧', speck: ['#c4d8ea', '#d4e3f1'],
+      dk: { sky: ['#141c4a', '#4b5aa6'], grass: ['#5c6da6', '#54649b'], road: ['#3f4768', '#394160'], far: '#36437f', hill: '#4a5a98', sun: '#f4f0ff', speck: ['#7d8dc4', '#6c7cb4'], night: true } },
+    { name: 'Sunny beach', sky: ['#4fc0f5', '#d9f6ff'], grass: ['#fbe3ab', '#f6dba0'], road: ['#9b9186', '#93897e'], rumble: ['#22b8b0', '#ffffff'],
+      far: '#2fa6d8', hill: '#8ed28a', back: 'sea', side: ['🌴', '⛱️', '🌴', '🐚', '🌴', '🌺'], obs: ['🥥', '🪨', '📦', '🧺'], sun: '#fff2a8', herd: '🐢', speck: ['#e8c582', '#ffffff', '#f3a9a0'],
+      dk: { sky: ['#231f5c', '#c0668a'], grass: ['#7c678a', '#735f82'], road: ['#4c4666', '#46405f'], far: '#3a4a94', hill: '#4a4a80', sun: '#ffd9b0', speck: ['#93809f', '#a58fae'], night: true } },
+    { name: 'Candy town', sky: ['#ff9ecb', '#fff0dc'], grass: ['#bdf0d5', '#aee7c9'], road: ['#9a6b52', '#92644c'], rumble: ['#ff4f79', '#ffffff'],
+      far: '#ffc4de', hill: '#f79ac0', side: ['🍭', '🧁', '🍭', '🍬', '🎂', '🍦'], obs: ['🍩', '🍫', '🍪', '🧇'], sun: '#fff7d0', herd: '🐤', speck: ['#ff6f9f', '#ffd24a', '#6fb7ff', '#b685f5'],
+      dk: { sky: ['#33205e', '#a04f8c'], grass: ['#3f6070', '#395868'], road: ['#5a4050', '#533a4a'], far: '#6a3f86', hill: '#84467f', sun: '#ffe9f4', night: true } },
+    { name: 'Space road', sky: ['#0b0a2c', '#3a1f6e'], grass: ['#251a52', '#20164a'], road: ['#4b4780', '#454177'], rumble: ['#ff5e6c', '#ffab40', '#ffe04a', '#4fd67c', '#4fa8ff', '#b57bff'],
+      far: '#4a2c86', hill: '#33206a', back: 'space', side: ['🪐', '⭐', '🌍', '🌟', '🛰️', '⭐'], obs: ['☄️', '🪨', '🛸', '📦'], sun: '#ffe9a8', herd: '👽', speck: ['#ffffff', '#8f7ff0', '#ffe28a'], night: true }
   ];
   const HOME = 'asdfghjkl', TOP = 'qwertyuiop', ALL = 'abcdefghijklmnopqrstuvwxyz';
   const WORDS1 = 'sad dad ask jet pet red top sit hop fig tea sea owl frog dog kite road fast hat tire gas oil sheep fish dust desert hot sky'.split(' ');
   const WORDS2 = 'zoom van bus map zip box cab vroom jump beep honk turn car stop zebra moon city taxi neon quick'.split(' ');
+  const SNOW = 'ice cold snow sled hat ski warm coat frost'.split(' ');
+  const SEA = 'sea sand wave fish crab ship shell sun boat swim'.split(' ');
+  const SWEET = 'cake pie bun gum mint sweet jelly yum fudge'.split(' ');
+  const SPACE = 'star moon mars orbit comet earth sun alien'.split(' ');
+  // Letter teams: two letters that work together, with a word that has them.
+  const TEAMS = { sh: '🚢 ship', ch: '🪑 chair', th: '👍 thumb', wh: '🐋 whale', qu: '👸 queen', ee: '🐝 bee', oo: '🌙 moon', ai: '🌧️ rain', ng: '💍 ring', ck: '🦆 duck' };
+  // Every word with a picture. Spell one on the road and it goes in the album.
+  const BOOK = [
+    { name: 'Animals', w: { cat: '🐱', dog: '🐶', pig: '🐷', cow: '🐮', hen: '🐔', fox: '🦊', bee: '🐝', bat: '🦇', ant: '🐜', owl: '🦉', rat: '🐀', frog: '🐸', duck: '🦆', fish: '🐟', bear: '🐻', lion: '🦁', crab: '🦀', wolf: '🐺', deer: '🦌', whale: '🐋', shark: '🦈', snake: '🐍', horse: '🐴', mouse: '🐭', tiger: '🐯', zebra: '🦓', koala: '🐨', panda: '🐼', sheep: '🐑', camel: '🐫', snail: '🐌', turtle: '🐢', rabbit: '🐰', monkey: '🐵' } },
+    { name: 'Food', w: { egg: '🥚', pie: '🥧', cake: '🎂', corn: '🌽', pear: '🍐', kiwi: '🥝', milk: '🥛', taco: '🌮', apple: '🍎', lemon: '🍋', bread: '🍞', pizza: '🍕', candy: '🍬', banana: '🍌', cookie: '🍪', carrot: '🥕' } },
+    { name: 'Things', w: { bus: '🚌', van: '🚐', hat: '🎩', sun: '☀️', key: '🔑', box: '📦', map: '🗺️', bed: '🛏️', bag: '👜', pen: '🖊️', web: '🕸️', gem: '💎', star: '⭐', moon: '🌙', book: '📖', bell: '🔔', kite: '🪁', ship: '🚢', tree: '🌳', rose: '🌹', drum: '🥁', door: '🚪', sock: '🧦', ring: '💍', gift: '🎁', bone: '🦴', tent: '⛺', bike: '🚲', train: '🚂', truck: '🚚', robot: '🤖', alien: '👽', clock: '⏰', crown: '👑', piano: '🎹', chair: '🪑', cloud: '☁️', spoon: '🥄', rocket: '🚀', planet: '🪐', guitar: '🎸', castle: '🏰', pencil: '✏️' } }
+  ];
+  const PIC = Object.assign({}, ...BOOK.map(b => b.w)), PICS = Object.keys(PIC);
+  const byLen = (a, b) => PICS.filter(w => w.length >= a && w.length <= b);
   // keys: letters on the lanes. v: speed at the start and end. gap: seconds between rows. two: how often two lanes are blocked.
+  // slide, bounce, roll: how often something moves. honk: herds on the road. fog: how far you can see. small: small letters.
+  // ask: a question level (see makeQuest). n: how many questions. block: how often a rock joins the letters.
   const LEVELS = [
     { name: 'F and J',      keys: 'fj',          rows: 16, v: [8, 11], gap: 2,  two: 0,   th: 0, tip: 'F and J have little bumps. Rest your pointer fingers there!' },
     { name: 'D and K',      keys: 'dfjk',        rows: 18, v: [9, 12], gap: 1.85,  two: .15, th: 0 },
@@ -61,18 +110,43 @@
     { name: 'Right hand',   keys: 'hjkl',        rows: 22, v: [11, 15], gap: 1.7,  two: .3,  th: 0 },
     { name: 'Home row',     keys: HOME,          rows: 24, v: [12, 16], gap: 1.6,  two: .4,  th: 0 },
     { name: 'E and I',      keys: 'eidkfj',      rows: 24, v: [13, 17], gap: 1.55, two: .4,  th: 1, tip: 'Reach up from D for E, and up from K for I.' },
-    { name: 'R T Y U',      keys: 'rtyufj',      rows: 26, v: [13, 18], gap: 1.5,  two: .45, th: 1 },
-    { name: 'Q W O P',      keys: 'qwopsl',      rows: 26, v: [14, 18], gap: 1.45, two: .5,  th: 1 },
-    { name: 'Top row',      keys: TOP,           rows: 28, v: [14, 19], gap: 1.4,  two: .5,  th: 1 },
-    { name: 'Word walls',   keys: HOME + TOP,    rows: 28, v: [14, 19], gap: 1.4,  two: .5,  th: 1, walls: 3, words: WORDS1, tip: 'A wall! Type the whole word to jump over it.' },
-    { name: 'C V B N M',    keys: 'cvbnm',       rows: 28, v: [15, 20], gap: 1.35, two: .55, th: 2 },
-    { name: 'Z and X',      keys: 'zxcvbnm',     rows: 30, v: [15, 21], gap: 1.3,  two: .55, th: 2, slide: .25, tip: 'Watch out: some barrels roll into another lane!' },
-    { name: 'Every letter', keys: ALL,           rows: 30, v: [16, 22], gap: 1.25, two: .6,  th: 2, slide: .3 },
-    { name: 'Wall rush',    keys: ALL,           rows: 32, v: [16, 22], gap: 1.2,  two: .6,  th: 2, slide: .3, walls: 5, words: WORDS2 },
-    { name: 'Night race',   keys: ALL,           rows: 36, v: [18, 25], gap: 1.1,  two: .7,  th: 2, slide: .35, walls: 4, words: WORDS2 }
+    { name: 'R T Y U',      keys: 'rtyufj',      rows: 26, v: [13, 18], gap: 1.6,  two: .45, th: 1 },
+    { name: 'Q W O P',      keys: 'qwopsl',      rows: 26, v: [14, 18], gap: 1.6,  two: .5,  th: 1 },
+    { name: 'Top row',      keys: TOP,           rows: 28, v: [14, 19], gap: 1.6,  two: .5,  th: 1 },
+    { name: 'Word walls',   keys: HOME + TOP,    rows: 28, v: [14, 19], gap: 1.6,  two: .5,  th: 1, walls: 3, words: WORDS1, tip: 'A wall! Type the whole word to jump over it.' },
+    { name: 'C V B N M',    keys: 'cvbnm',       rows: 28, v: [15, 20], gap: 1.6,  two: .55, th: 2 },
+    { name: 'Z and X',      keys: 'zxcvbnm',     rows: 30, v: [15, 21], gap: 1.6,  two: .5,  th: 2, slide: .25, tip: 'Watch out: some barrels roll into another lane!' },
+    { name: 'Every letter', keys: ALL,           rows: 30, v: [16, 22], gap: 1.55, two: .55, th: 2, slide: .3 },
+    { name: 'Wall rush',    keys: ALL,           rows: 32, v: [16, 22], gap: 1.5,  two: .6,  th: 2, slide: .3, walls: 5, words: WORDS2 },
+    { name: 'Night race',   keys: ALL,           rows: 36, v: [18, 25], gap: 1.4,  two: .65, th: 2, slide: .35, walls: 4, words: WORDS2 },
+
+    { name: 'Small letters', keys: HOME,         rows: 22, v: [11, 14], gap: 1.75, two: .3,  th: 3, small: true, icon: '🔡', tip: 'The signs have small letters now. The key marked G types g.' },
+    { name: 'Honk, honk!',  keys: HOME,          rows: 26, v: [11, 15], gap: 1.65, two: .35, th: 3, honk: 5, icon: '🐧', tip: 'Penguins love to stand on the road. Press the long space bar to honk, and they will hop away.', tipTouch: 'Penguins love to stand on the road. Tap the honk button, and they will hop away.' },
+    { name: 'First letters', keys: ALL,          v: [11, 14], gap: 2,    th: 3, ask: 'first', n: 15, block: .5, icon: '🐶', tip: 'Look at the picture. What letter does the word start with? Drive over that letter.' },
+    { name: 'Snow cloud',   keys: HOME + TOP,    rows: 26, v: [11, 14], gap: 1.7,  two: .4,  th: 3, fog: 46, icon: '🌨️', tip: 'You can only see the signs up close. Keep your fingers ready!' },
+    { name: 'Snow day',     keys: ALL,           rows: 30, v: [13, 18], gap: 1.6,  two: .5,  th: 3, honk: 3, walls: 3, words: SNOW, slide: .25, icon: '⛄', tip: 'Honks, word walls and rolling snow things, all on one road.' },
+
+    { name: 'Spell it',     keys: ALL,           v: [11, 14], gap: 1.95, th: 4, ask: 'copy', len: [3, 3], n: 6, block: .5, icon: '🐱', tip: 'Collect the letters in order to spell the word. A whole word wins back a lost heart.' },
+    { name: 'Build a bridge', keys: HOME + TOP,  rows: 26, v: [12, 16], gap: 1.6,  two: .4,  th: 4, walls: 5, river: true, words: SEA, icon: '🌉', tip: 'A river! Each letter you type adds a plank to the bridge.' },
+    { name: 'Missing letter', keys: ALL,         v: [11, 14], gap: 2,    th: 4, ask: 'missing', n: 15, block: .4, small: true, icon: '🧩', tip: 'One letter is missing from the middle of the word. Say the word slowly, then find it.' },
+    { name: 'Beach balls',  keys: ALL,           rows: 28, v: [13, 17], gap: 1.6,  two: .3,  th: 4, bounce: .5, small: true, icon: '🏐', tip: 'Balls bounce between two lanes. Take the lane they never visit.' },
+    { name: 'Beach party',  keys: ALL,           v: [13, 16], gap: 1.75, th: 4, ask: 'copy', len: [4, 4], n: 6, block: .65, honk: 3, icon: '🐢', tip: 'Longer words, and some slow turtles. Remember to honk!' },
+
+    { name: 'Vowel lane',   keys: ALL,           v: [12, 15], gap: 1.8,  th: 5, ask: 'vowels', n: 18, block: .4, small: true, icon: '🍭', tip: 'A, E, I, O and U are vowels. One vowel is on the road each time. Drive over it!' },
+    { name: 'Letter teams', keys: 'shctwqueoaingk', rows: 22, v: [11, 14], gap: 2.4, two: .4, th: 5, teams: true, small: true, icon: '🤝', tip: 'Some letters work as a team, like S and H in ship. Type both letters, one after the other.' },
+    { name: 'Look, then spell', keys: ALL,       v: [11, 14], gap: 1.95, th: 5, ask: 'cover', len: [3, 4], n: 7, block: .5, small: true, icon: '👀', tip: 'Look at the word and remember it. After the first letter it hides!' },
+    { name: 'Donut roll',   keys: ALL,           rows: 30, v: [14, 18], gap: 1.55, two: .5,  th: 5, roll: .7, slide: .2, small: true, icon: '🍩', tip: 'Sweets come rolling at you. Pick an open lane early.' },
+    { name: 'Sweet words',  keys: ALL,           v: [13, 16], gap: 1.7,  th: 5, ask: 'copy', len: [5, 5], n: 6, block: .65, roll: .5, honk: 2, small: true, icon: '🎂', tip: 'Five letter words! Go one letter at a time.' },
+
+    { name: 'Number keys',  keys: '1234567890',  v: [11, 14], gap: 1.85, th: 6, ask: 'digits', block: .5, icon: '🔢', tip: 'Numbers live above the letters. Count up to 9, then all the way down to 0 for blast off!' },
+    { name: 'How many?',    keys: '123456789',   v: [11, 13], gap: 2.4,  th: 6, ask: 'count', n: 12, block: .5, icon: '🌟', tip: 'Count the things at the top, then drive over that number.' },
+    { name: 'A to Z',       keys: ALL,           v: [12, 16], gap: 1.75, th: 6, ask: 'abc', block: .5, icon: '🔤', tip: 'Drive the whole alphabet in order. What letter comes next?' },
+    { name: 'Space sums',   keys: '1234567890',  v: [11, 13], gap: 2.7,  th: 6, ask: 'sums', n: 12, block: .5, roll: .3, icon: '➕', tip: 'Work out the sum and drive over the answer. First add, then take away.' },
+    { name: 'Rainbow road', keys: ALL,           v: [13, 17], gap: 1.75, th: 6, ask: 'cover', len: [4, 6], n: 7, block: .7, roll: .5, honk: 2, walls: 2, words: SPACE, small: true, icon: '🌈', tip: 'The last road! Look, remember and spell. Watch for walls and friendly aliens.' }
   ];
-  const GROUPS = [{ name: 'Meadow', from: 0, to: 5 }, { name: 'Desert', from: 5, to: 10 }, { name: 'Night city', from: 10, to: 15 }];
-  const ENDLESS_AT = 5;
+  const GROUPS = [{ name: 'Meadow', from: 0, to: 5 }, { name: 'Desert', from: 5, to: 10 }, { name: 'Night city', from: 10, to: 15 },
+    { name: 'Snowy hills', from: 15, to: 20 }, { name: 'Sunny beach', from: 20, to: 25 }, { name: 'Candy town', from: 25, to: 30 }, { name: 'Space road', from: 30, to: 35 }];
+  const ENDLESS_AT = 5, DAILY_AT = 10, ALBUM = 'letter-road:album', DAILY = 'letter-road:daily';
   const LANES = [-.64, 0, .64], ZC = 9, FAR = 150;
   // Dark mode drives the meadow and desert at dusk.
   let thI = 0;
@@ -84,6 +158,8 @@
   let pos = 0, speed = 0, objs = [], spawned = 0, passed = 0, nextZ = 0, wallAt = [], expect = 1;
   let carL = 0, targetL = 0, lane = 1, hearts = 3, score = 0, streak = 0, crashes = 0, mistakes = 0, slowT = 0, shake = 0, flash = 0, jump = 0;
   let countT = 0, bgX = 0, endT = 0, hintT = 0, padFor = null, lastT = 0, misses = [];
+  let slow = false, daily = false, Q = null, qi = 0, herdAt = [], queued = -1, rider = '', spelled = [], pace = 1, hintText = '', lastWord = '', waitT = 0, tripAt = 0, tripTo = null;
+  const show = c => L.small && !endless ? c : c.toUpperCase();
 
   KG.mount({ title: 'Letter Road', game: 'letter-road', onRestart: intro,
     onPause: () => { if(mode === 'play' || mode === 'count') mode = 'pause:' + mode; },
@@ -103,7 +179,7 @@
   }
   const yAt = dz => hz + (y0 - hz) * ZC / dz;
   const rwAt = dz => rw0 * ZC / dz;
-  function curve(z){ const a = endless ? .9 : .35 + level * .05; return a * (Math.sin(z * .011) * .8 + Math.sin(z * .027 + 1.3) * .45); }
+  function curve(z){ const a = endless ? .9 : .35 + Math.min(level, 14) * .05; return a * (Math.sin(z * .011) * .8 + Math.sin(z * .027 + 1.3) * .45); }
   let curNow = 0;
   const camL = () => carL * .55;
   const xOff = dz => curNow * (dz - ZC) * (dz - ZC) * W * .000032;
@@ -118,7 +194,33 @@
     }
     g.fillStyle = th.sun; g.beginPath(); g.arc(W * .74 - bgX * .05 % W, hz * .34, Math.min(W, H) * .06, 0, 7); g.fill();
     for(let i = 0; i < 6; i++){ const s = Math.min(W, H) * (.03 + (i % 3) * .012), x = ((i * 311 + performance.now() / 160 * (1 + i % 3) - bgX * .12) % (W + 300) + W + 300) % (W + 300) - 150, y = hz * (.16 + (i * 37 % 50) / 100); g.fillStyle = th.night ? 'rgba(200,205,255,.14)' : 'rgba(255,255,255,.8)'; [[0, 0, 1], [1.2, -.55, 1.35], [2.6, -.1, 1.1], [3.6, .15, .7]].forEach(([a, b, k]) => { g.beginPath(); g.arc(x + a * s, y + b * s, s * k, 0, 7); g.fill(); }); g.fillRect(x, y, s * 3.6, s * .95); }
-    hills(th.far, .35, .32, 0); hills(th.hill, .7, .2, 2);
+    if(th.back === 'peaks'){ peaks(); hills(th.hill, .7, .2, 2); }
+    else if(th.back === 'sea'){ sea(); }
+    else if(th.back === 'space'){ planets(); hills(th.hill, .7, .12, 2); }
+    else { hills(th.far, .35, .32, 0); hills(th.hill, .7, .2, 2); }
+  }
+  // Mountains with snow on top.
+  function peaks(){
+    const w = Math.max(150, W * .24), n = Math.ceil(W / w) + 3, sh = ((bgX * .35) % w + w) % w, c0 = Math.floor(bgX * .35 / w);
+    for(let i = -1; i < n; i++){
+      const id = i + c0, x = i * w - sh, h = hz * (.42 + .16 * Math.sin(id * 2.4)), top = hz - h;
+      g.fillStyle = th.far; g.beginPath(); g.moveTo(x - w * .28, hz + 1); g.lineTo(x + w * .5, top); g.lineTo(x + w * 1.28, hz + 1); g.fill();
+      g.fillStyle = th.night ? '#aab8ec' : '#ffffff'; g.beginPath(); g.moveTo(x + w * .5, top);
+      [[.72, .28], [.62, .22], [.55, .31], [.46, .22], [.38, .32], [.28, .28]].forEach(([a, b]) => g.lineTo(x + w * a, top + h * b)); g.closePath(); g.fill();
+    }
+  }
+  // The sea with little waves, an island and sail boats.
+  function sea(){
+    const top = hz * .72, at = (k, par) => ((k * W * .61 - bgX * par) % (W + 200) + W + 200) % (W + 200) - 100;
+    g.fillStyle = th.hill; g.beginPath(); g.ellipse(at(1, .2), top + 2, W * .13, hz * .1, 0, Math.PI, 0); g.fill();
+    const sg = g.createLinearGradient(0, top, 0, hz); sg.addColorStop(0, th.far); sg.addColorStop(1, th.night ? '#7a86c8' : '#8fe0ee'); g.fillStyle = sg; g.fillRect(0, top, W, hz - top + 2);
+    g.fillStyle = 'rgba(255,255,255,.4)'; for(let i = 0; i < 22; i++){ const y = top + (hz - top) * ((i * 37 % 100) / 100); g.fillRect(((i * 173 - bgX * .3 + (CALM ? 0 : Math.sin(performance.now() / 900 + i) * 8)) % (W + 60) + W + 60) % (W + 60) - 30, y, 10 + (y - top) * .5, 2); }
+    emoji('⛵', at(2, .25), top + (hz - top) * .35, hz * .13); emoji('⛵', at(3.4, .3), top + (hz - top) * .6, hz * .17);
+  }
+  function planets(){
+    const p = (k, y, r, a, b, ring) => { const x = ((k * W - bgX * .1) % (W + 300) + W + 300) % (W + 300) - 150; const pg = g.createRadialGradient(x - r * .4, y - r * .4, r * .1, x, y, r); pg.addColorStop(0, a); pg.addColorStop(1, b); g.fillStyle = pg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      if(ring){ g.strokeStyle = 'rgba(255,226,160,.75)'; g.lineWidth = r * .16; g.beginPath(); g.ellipse(x, y, r * 1.7, r * .42, -.3, -.25, Math.PI + .25); g.stroke(); } };
+    const u = Math.min(W, H); p(.16, hz * .5, u * .085, '#ffb7a0', '#c0528e', true); p(.5, hz * .22, u * .03, '#a8f0ff', '#3f7fd0'); p(1.02, hz * .66, u * .05, '#b8ffcf', '#2f9d86');
   }
   function hills(color, par, hgt, seed){
     g.fillStyle = color; g.beginPath(); g.moveTo(0, hz + 1);
@@ -129,12 +231,12 @@
     g.lineTo(W, hz + 1); g.closePath(); g.fill();
   }
   function drawRoad(){
-    const bottom = H;
+    const bottom = H, nr = th.rumble.length;
     for(let y = Math.floor(hz) + 1; y < bottom; y += 2){
       const dz = ZC * (y0 - hz) / (y - hz); if(dz > FAR) continue;
       const wz = pos + dz, rw = rwAt(dz), cx = cxAt(dz), band = Math.floor(wz / 5) & 1;
       g.fillStyle = th.grass[band]; g.fillRect(0, y, W, 2);
-      g.fillStyle = th.rumble[band]; g.fillRect(cx - rw * 1.1, y, rw * 2.2, 2);
+      g.fillStyle = th.rumble[Math.floor(wz / 5) % nr]; g.fillRect(cx - rw * 1.1, y, rw * 2.2, 2);
       g.fillStyle = th.road[band]; g.fillRect(cx - rw, y, rw * 2, 2);
       if(Math.floor(wz / 6) % 2 === 0){ g.fillStyle = 'rgba(255,255,255,.8)'; const d = rw * .025; g.fillRect(cx - rw * .32 - d, y, d * 2, 2); g.fillRect(cx + rw * .32 - d, y, d * 2, 2); }
     }
@@ -142,10 +244,17 @@
     const fg = g.createLinearGradient(0, hz - 2, 0, hz + (y0 - hz) * .18);
     fg.addColorStop(0, th.sky[1]); fg.addColorStop(1, th.sky[1] + '00');
     g.fillStyle = fg; g.fillRect(0, hz - 2, W, (y0 - hz) * .18 + 2);
+    // Tufts, pebbles, sprinkles: something on the ground by the road.
+    for(let k = Math.ceil((pos + ZC * .8) / 1.7); k * 1.7 < pos + 62; k++){
+      const dz = k * 1.7 - pos, rw = rwAt(dz), x = cxAt(dz), y = yAt(dz), h = (k * 7919) % 97 / 97, s = rw * .022;
+      g.fillStyle = th.speck[k % th.speck.length]; g.globalAlpha = clamp((62 - dz) / 20, 0, 1);
+      g.beginPath(); g.ellipse(x + (k % 2 ? 1 : -1) * rw * (1.22 + h * 2.4), y, s * 1.5, s * .7, 0, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
   }
   function emoji(ch, x, y, size, alpha = 1){
     if(size < 3) return;
-    g.globalAlpha = alpha; g.font = `${size}px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(ch, x, y); g.globalAlpha = 1;
+    g.globalAlpha = alpha; g.fillStyle = '#000'; g.font = `${size}px ${EMOJI}`; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(ch, x, y); g.globalAlpha = 1;
   }
   function rrect(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const fade = dz => clamp((FAR - dz) / 45, 0, 1);
@@ -157,10 +266,14 @@
       const dz = k * 7 - pos; if(dz < ZC * .8) continue;
       list.push({ dz, side: k });
     }
-    objs.forEach(o => { const dz = o.z - pos; if(dz > ZC * .93 && dz < FAR) list.push({ dz, o }); });
+    objs.forEach(o => { const dz = o.z - pos; if(dz > ZC * .93 && dz < FAR) list.push({ dz, o });
+      else if(o.river && dz <= ZC * .93 && dz > ZC * .6 - RIVER) list.push({ dz, o });
+      // Rolling things start far back and reach the row just when you do.
+      if(o.roll && dz > ZC * .93) o.lanes.forEach((ln, i) => { const rz = dz + (dz - ZC) * .9; if(ln.blocked && rz < FAR) list.push({ dz: rz + .01, ball: ln, i }); }); });
     list.sort((a, b) => b.dz - a.dz);
-    const next = nextObj();
+    const next = nextObj(); let fog = !endless && L.fog;
     for(const it of list){
+      if(fog && it.dz < fog){ drawFog(fog); fog = 0; }
       const dz = it.dz, rw = rwAt(dz), cx = cxAt(dz), y = yAt(dz), a = fade(dz);
       if(it.side !== undefined){
         const k = it.side, ch = th.side[k % th.side.length];
@@ -169,11 +282,20 @@
         emoji(th.side[(k + 3) % th.side.length], cx + rw * (off + .05), y, rw * (th.night ? .75 : .6), a);
         continue;
       }
+      if(it.ball){ spinner(it.ball.obs, cx + LANES[it.i] * rw, y, rw * .52, a, pos * .5 + it.i); continue; }
       const o = it.o;
+      if(o.river){ drawRiver(o, dz, a, o === next); continue; }
       if(o.wall){ drawWall(o, dz, rw, cx, y, a, o === next); continue; }
+      if(o.herd){ drawHerd(o, dz, rw, cx, y, a); continue; }
+      if(o.bounce){
+        const p = CALM ? .5 : (Math.sin(performance.now() / 330 + o.z) + 1) / 2, s = rw * .46, x = cx + lerp(LANES[o.bounce[0]], LANES[o.bounce[1]], p) * rw, up = Math.sin(p * Math.PI) * rw * .3;
+        g.globalAlpha = a * .25; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, s * .4, s * .09, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+        emoji('🏐', x, y - up, s, a);
+      }
       o.lanes.forEach((ln, i) => {
         let off = LANES[i];
         if(ln.blocked){
+          if(o.roll || o.bounce) return;
           if(o.slide && o.slide.from === i){ off = lerp(LANES[o.slide.from], LANES[o.slide.to], o.slide.t); }
           const x = cx + off * rw, s = rw * .52;
           g.globalAlpha = a * .25; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, s * .45, s * .1, 0, 0, 7); g.fill(); g.globalAlpha = 1;
@@ -185,6 +307,58 @@
         drawPlate(ln, cx + off * rw, y, rw, a, o === next);
       });
     }
+    if(fog) drawFog(fog);
+  }
+  function spinner(ch, x, y, s, a, turn){
+    g.globalAlpha = a * .25; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y, s * .42, s * .1, 0, 0, 7); g.fill();
+    g.globalAlpha = a; g.save(); g.translate(x, y - s * .5); g.rotate(CALM ? 0 : turn % 6.283); g.font = `${s}px ${EMOJI}`; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 0, s * .06); g.restore(); g.globalAlpha = 1;
+  }
+  // A soft white cloud over the far end of the road.
+  function drawFog(d){
+    const top = hz * .8, bot = yAt(d * .8), c = th.night ? '150,164,214' : '238,246,255';
+    const fg = g.createLinearGradient(0, top, 0, bot); fg.addColorStop(0, `rgba(${c},0)`); fg.addColorStop(.25, `rgba(${c},.98)`); fg.addColorStop(.65, `rgba(${c},.98)`); fg.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = fg; g.fillRect(0, top, W, bot - top);
+    g.fillStyle = `rgba(${c},.55)`;
+    for(let i = 0; i < 9; i++){ const r = H * (.035 + (i % 3) * .012), x = ((i * 157 + (CALM ? 0 : performance.now() / 45 * (1 + i % 2))) % (W + 160)) - 80; g.beginPath(); g.ellipse(x, lerp(top, bot, .62), r * 2.6, r, 0, 0, 7); g.fill(); }
+  }
+  // Animals on the road. They hop off when you honk.
+  function drawHerd(o, dz, rw, cx, y, a){
+    const s = rw * .4;
+    for(let i = 0; i < 5; i++){
+      const side = i < 2 || (i === 2 && o.id % 2) ? -1 : 1, t = o.t, home = -.76 + i * .38;
+      const hop = CALM ? 0 : t > 0 && t < 1 ? Math.abs(Math.sin(t * 9 + i)) * s * .4 : Math.abs(Math.sin(performance.now() / 420 + i * 1.7)) * s * .06;
+      const x = cx + lerp(home, side * (1.3 + (i % 2) * .3), t) * rw, yy = y + (i % 2) * s * .1;
+      g.globalAlpha = a * .22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, yy, s * .36, s * .08, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+      emoji(o.who, x, yy - hop, s, a);
+    }
+    if(o.honked) return;
+    const w = rw * 1.05, h = rw * .25, top = y - s * 1.25 - h;
+    g.globalAlpha = a; g.fillStyle = 'rgba(0,0,0,.18)'; rrect(cx - w / 2, top + h * .12, w, h, h * .28); g.fill();
+    g.fillStyle = '#ffd66b'; rrect(cx - w / 2, top, w, h, h * .28); g.fill();
+    if(h > 6){ g.fillStyle = '#1d1d1f'; g.font = `800 ${h * .56}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(KG.isTouch ? 'HONK' : 'SPACE BAR', cx, top + h * .54); }
+    g.globalAlpha = 1;
+  }
+  const RIVER = 7;
+  function drawRiver(o, dz, a, hot){
+    const n0 = Math.max(dz, ZC * .6), f = dz + RIVER, yn = Math.min(H, yAt(n0)), yf = yAt(f), n = o.word.length;
+    g.globalAlpha = a; g.fillStyle = th.night ? '#3f5cb0' : '#35b4e6'; g.fillRect(0, yf, W, yn - yf);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, yf, W, Math.max(1, (yn - yf) * .06)); g.fillRect(0, yn - Math.max(1, (yn - yf) * .05), W, Math.max(1, (yn - yf) * .05));
+    if(yn - yf > 8) for(let i = 0; i < 9; i++){ g.fillRect(((i * 211 + (CALM ? 0 : performance.now() / 30)) % (W + 60)) - 30, lerp(yf, yn, .15 + (i * 31 % 70) / 100), 26, 2); }
+    // One plank for each letter typed.
+    for(let i = 0; i < o.got; i++){
+      const a0 = dz + RIVER * i / n, a1 = dz + RIVER * (i + 1) / n; if(a1 <= n0) continue;
+      const p = Math.max(a0, n0), q = a1 - RIVER / n * .1, r0 = rwAt(p) * .98, r1 = rwAt(q) * .98, y1 = yAt(q), y2 = yAt(p);
+      g.fillStyle = i % 2 ? '#c98d4f' : '#d89c5c'; g.beginPath(); g.moveTo(cxAt(p) - r0, y2); g.lineTo(cxAt(q) - r1, y1); g.lineTo(cxAt(q) + r1, y1); g.lineTo(cxAt(p) + r0, y2); g.fill();
+      g.fillStyle = 'rgba(80,40,10,.35)'; g.fillRect(cxAt(p) - r0, y2 - Math.max(1, (y2 - y1) * .1), r0 * 2, Math.max(1, (y2 - y1) * .1));
+    }
+    if(dz > ZC * .93 && !o.cleared){
+      const rw = rwAt(dz), cx = cxAt(dz), h = rw * .3, w = rw * 1.5, top = yf - h * 1.35;
+      g.fillStyle = '#8a5a30'; g.fillRect(cx - w * .42, top + h * .8, rw * .05, h * .7); g.fillRect(cx + w * .42 - rw * .05, top + h * .8, rw * .05, h * .7);
+      g.fillStyle = '#a66f3f'; rrect(cx - w / 2 - h * .07, top - h * .07, w + h * .14, h * 1.14, h * .2); g.fill();
+      g.fillStyle = '#fff1d2'; rrect(cx - w / 2, top, w, h, h * .15); g.fill();
+      drawWord(o, cx, top + h * .5, Math.min(h * .7, w / (o.word.length * .75 + 1)), hot);
+    }
+    g.globalAlpha = 1;
   }
   function drawPlate(ln, x, y, rw, a, hot){
     const w = rw * .4, h = rw * .27, top = y - h * 1.05;
@@ -192,8 +366,10 @@
     g.fillStyle = 'rgba(0,0,0,.18)'; rrect(x - w / 2, top + h * .12, w, h, h * .28); g.fill();
     g.fillStyle = hot ? '#ffd66b' : '#ffffff'; rrect(x - w / 2, top, w, h, h * .28); g.fill();
     if(h > 6){
-      g.fillStyle = '#1d1d1f'; g.font = `800 ${h * .72}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(ln.letter.toUpperCase(), x, top + h * .54);
+      const t = show(ln.letter), low = t !== t.toUpperCase();
+      g.fillStyle = '#1d1d1f'; g.font = `800 ${h * (low ? .8 : .72)}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(t, x, top + h * (low ? .47 : .54));
+      if(ln.got){ const tw = g.measureText(t).width, d = g.measureText(t.slice(0, ln.got)).width; g.fillStyle = '#1f9d48'; g.textAlign = 'left'; g.fillText(t.slice(0, ln.got), x - tw / 2, top + h * (low ? .47 : .54)); g.fillRect(x - tw / 2, top + h * .88, d, Math.max(1.5, h * .06)); }
     }
     if(ln.coin) emoji('⭐', x, top - h * .05, h * .7, a);
     g.globalAlpha = 1;
@@ -206,18 +382,22 @@
     g.save(); g.beginPath(); g.rect(left, top, w, h * .28); g.clip();
     g.fillStyle = '#1d1d1f'; for(let x = left - h; x < left + w; x += h * .5){ g.beginPath(); g.moveTo(x, top + h * .28); g.lineTo(x + h * .25, top); g.lineTo(x + h * .5, top); g.lineTo(x + h * .25, top + h * .28); g.fill(); }
     g.restore();
-    const word = o.word.toUpperCase(), fs = Math.min(h * .52, w / (word.length * .75 + 1));
-    if(fs > 5){
-      g.font = `800 ${fs}px Geist,system-ui,sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-      const tw = g.measureText(word).width; let x = cx - tw / 2;
-      [...word].forEach((ch, i) => {
-        g.fillStyle = i < o.got ? '#1f9d48' : (hot && i === o.got ? '#0071e3' : '#1d1d1f');
-        g.fillText(ch, x, top + h * .64); x += g.measureText(ch).width;
-      });
-      if(hot && !o.cleared){ const before = g.measureText(word.slice(0, o.got)).width, cw = g.measureText(word[o.got] || ' ').width; g.fillStyle = '#0071e3'; g.fillRect(cx - tw / 2 + before, top + h * .9, cw, Math.max(2, h * .05)); }
-    }
+    const fs = Math.min(h * .52, w / (o.word.length * .75 + 1));
+    drawWord(o, cx, top + h * .64, fs, hot);
     if(o.cleared && fs > 5){ emoji('⤴️', cx, top - h * .05, h * .6, a); }
     g.globalAlpha = 1;
+  }
+  // The word on a wall or a bridge sign: green letters are typed, the blue one is next.
+  function drawWord(o, cx, y, fs, hot){
+    if(fs <= 5) return;
+    const word = show(o.word);
+    g.font = `800 ${fs}px Geist,system-ui,sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    const tw = g.measureText(word).width; let x = cx - tw / 2;
+    [...word].forEach((ch, i) => {
+      g.fillStyle = i < o.got ? '#1f9d48' : (hot && i === o.got ? '#0071e3' : '#1d1d1f');
+      g.fillText(ch, x, y); x += g.measureText(ch).width;
+    });
+    if(hot && !o.cleared){ const before = g.measureText(word.slice(0, o.got)).width, cw = g.measureText(word[o.got] || ' ').width; g.fillStyle = '#0071e3'; g.fillRect(cx - tw / 2 + before, y + fs * .52, cw, Math.max(2, fs * .1)); }
   }
   function drawCar(){
     const cw = rw0 * .46, ch = cw * .62;
@@ -233,6 +413,7 @@
     rrect(cw * .3, -ch * .32, cw * .2, ch * .34, ch * .08); g.fill();
     g.fillStyle = CAR; rrect(-cw * .5, -ch * .78, cw, ch * .58, ch * .16); g.fill();
     g.fillStyle = 'rgba(0,0,0,.14)'; rrect(-cw * .5, -ch * .36, cw, ch * .16, ch * .08); g.fill();
+    if(rider) emoji(rider, 0, -ch * 1.02, ch * .62, g.globalAlpha); // whoever you spelled last rides on the roof
     g.fillStyle = CAR; g.beginPath(); g.moveTo(-cw * .36, -ch * .76); g.lineTo(-cw * .26, -ch * 1.12); g.lineTo(cw * .26, -ch * 1.12); g.lineTo(cw * .36, -ch * .76); g.closePath(); g.fill();
     const wg = g.createLinearGradient(0, -ch * 1.08, 0, -ch * .8); wg.addColorStop(0, th.night ? '#9aa8e8' : '#d8efff'); wg.addColorStop(1, th.night ? '#5d6aa8' : '#8ec7f0');
     g.fillStyle = wg; g.beginPath(); g.moveTo(-cw * .3, -ch * .8); g.lineTo(-cw * .23, -ch * 1.06); g.lineTo(cw * .23, -ch * 1.06); g.lineTo(cw * .3, -ch * .8); g.closePath(); g.fill();
@@ -245,13 +426,14 @@
     g.restore();
   }
   function drawHud(){
-    const total = endless ? 0 : L.rows;
+    const total = endless ? 0 : Q ? Q.flat.length : L.rows, done = Q ? qi : passed;
     if(total){
       const w = Math.min(260, W * .5), x = W / 2 - w / 2, y = 32;
-      g.fillStyle = 'rgba(255,255,255,.45)'; rrect(x, y, w, 7, 3.5); g.fill();
-      g.fillStyle = '#ffffff'; rrect(x, y, Math.max(7, w * passed / total), 7, 3.5); g.fill();
+      g.fillStyle = 'rgba(20,35,80,.35)'; rrect(x - 1.5, y - 1.5, w + 3, 10, 5); g.fill();
+      g.fillStyle = '#ffffff'; rrect(x, y, Math.max(7, w * done / total), 7, 3.5); g.fill();
       emoji('🏁', x + w + 12, y + 12, 16);
     }
+    if(Q && mode !== 'idle' && Q.flat[Math.min(qi, total - 1)]) drawCard();
     if(mode === 'count'){
       const n = Math.ceil(countT / .8);
       g.font = `800 ${Math.min(W, H) * .2}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -259,25 +441,118 @@
       g.fillStyle = '#ffffff'; g.fillText(n > 0 ? n : 'GO!', W / 2, hz + (y0 - hz) * .35);
     }
     if(hintT > 0 && mode === 'play'){
-      const t = KG.isTouch ? 'Tap the letter of an open lane' : 'Press the letter of an open lane';
+      const t = hintText;
       g.font = `700 ${Math.max(14, Math.min(20, W * .035))}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const tw = g.measureText(t).width + 28, y = hz * .72;
+      const tw = g.measureText(t).width + 28, y = Q ? hz + 24 : hz * .72;
       g.globalAlpha = Math.min(1, hintT); g.fillStyle = 'rgba(29,29,31,.78)'; rrect(W / 2 - tw / 2, y - 18, tw, 36, 18); g.fill();
       g.fillStyle = '#fff'; g.fillText(t, W / 2, y + 1); g.globalAlpha = 1;
     }
   }
+  // The card at the top: a picture, the letters so far and what to find next.
+  function drawCard(){
+    const f = Q.flat[Math.min(qi, Q.flat.length - 1)], it = f.item, dark = KG.dark();
+    const s = clamp(Math.min(W * .092, hz * .2), 22, 44), gap = s * .14, pad = s * .3, cap = Math.max(11, s * .3);
+    const cols = it.count ? Math.min(5, it.count) : 0, tall = it.count ? s * .4 : 0, pw = it.count ? cols * s * .7 + gap : it.pic ? s * 1.25 : 0;
+    const w = pw + it.cells.length * (s + gap) - gap + pad * 2, h = s + tall + pad * 1.5 + cap, x = W / 2 - w / 2, y = 48;
+    g.fillStyle = 'rgba(0,0,0,.16)'; rrect(x, y + 4, w, h, s * .35); g.fill();
+    g.fillStyle = dark ? '#2c3366' : '#ffffff'; rrect(x, y, w, h, s * .35); g.fill();
+    const mid = y + pad * .7 + (s + tall) / 2;
+    if(it.count) for(let i = 0; i < it.count; i++) emoji(it.pic, x + pad + (i % 5 + .5) * s * .7, mid + (it.count > 5 ? (i < 5 ? 0 : s * .68) : s * .33), s * .6);
+    else if(it.pic) emoji(it.pic, x + pad + s * .5, mid + s * .52, s * .92);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    it.cells.forEach((c, i) => {
+      const cx = x + pad + pw + i * (s + gap) + s / 2, at = c.k === undefined ? -1 : c.k - qi; // -: got it, 0: now, +: later
+      const seen = c.k === undefined || at < 0 || it.help && at === 0 || it.show === 'yes' || it.show === 'first' && qi === it.from;
+      if(c.k !== undefined){ g.fillStyle = at < 0 ? (dark ? '#1f7a45' : '#d5f5df') : at === 0 ? (dark ? '#3f6fc4' : '#dcecff') : (dark ? '#3d457f' : '#f0f0f4'); rrect(cx - s / 2, mid - s / 2, s, s, s * .24); g.fill(); }
+      if(at === 0){ g.strokeStyle = dark ? '#a9ccff' : '#0071e3'; g.lineWidth = Math.max(2, s * .07); rrect(cx - s / 2, mid - s / 2, s, s, s * .24); g.stroke(); }
+      const t = seen ? show(c.c) : '?', low = t !== t.toUpperCase();
+      g.font = `800 ${s * (low ? .74 : .66)}px Geist,system-ui,sans-serif`;
+      g.fillStyle = c.k !== undefined && at < 0 ? (dark ? '#d8ffe6' : '#1a7f3c') : at === 0 ? (dark ? '#ffffff' : '#0060c4') : c.k === undefined || seen ? (dark ? '#eef0ff' : '#1d1d1f') : (dark ? '#a4abe0' : '#8a8a92');
+      g.fillText(t, cx, mid + s * (low ? -.02 : .04));
+    });
+    g.font = `700 ${cap}px Geist,system-ui,sans-serif`; g.fillStyle = dark ? '#c4c8ee' : '#515154';
+    g.fillText(Q.cap, W / 2, y + h - pad * .3 - cap / 2);
+  }
+  function drawSnow(){
+    const t = performance.now() / 1000; g.fillStyle = 'rgba(255,255,255,.85)';
+    for(let i = 0; i < 46; i++){ const r = 1.4 + i % 3, x = ((i * 97.3 + Math.sin(t + i) * 14 - bgX * .3) % W + W) % W, y = (i * 61.7 + t * (38 + i % 5 * 14)) % H; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  }
   function draw(){
     g.save();
-    if(shake > 0) g.translate(R(-1, 1) * shake * 18, R(-1, 1) * shake * 10);
-    drawSky(); drawRoad(); drawThings(); drawCar(); drawHud();
+    if(shake > 0 && !CALM) g.translate(R(-1, 1) * shake * 18, R(-1, 1) * shake * 10);
+    drawSky(); drawRoad(); drawThings(); drawCar(); if(th.snow && !CALM) drawSnow(); drawHud();
     g.restore();
+  }
+
+  /* ---------- questions: words, sounds, sums and the alphabet ----------
+     Q.flat is every answer in order. qi is how many are done. A card cell with a k is an answer to find.
+     A wrong letter never costs a heart: the same question just comes again. */
+  const CAPS = { first: 'What does it start with?', copy: 'Spell the word', cover: 'Spell it from memory', missing: 'What is missing?', vowels: 'Find a vowel', digits: 'Which number is next?', count: 'How many?', abc: 'What comes next?', sums: 'What is the answer?' };
+  const album = () => { const a = KG.store.get(ALBUM, []); return Array.isArray(a) ? a.filter(w => PIC[w]) : []; };
+  function mix(arr, rnd){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  // Words that are not in the album yet come first, so every drive can find new ones.
+  function pickWords(list, n, rnd){
+    if(rnd !== Math.random) return mix(list, rnd).slice(0, n);
+    const have = album(), a = mix(list, rnd); return KG.shuffle(a.filter(w => !have.includes(w)).concat(a.filter(w => have.includes(w))).slice(0, n));
+  }
+  function makeQuest(q, rnd = Math.random){
+    const items = [], int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), given = t => [...t].map(c => ({ c })), find = c => ({ c, find: true });
+    const chain = t => [...t].forEach((c, i) => items.push({ cells: given(t.slice(Math.max(0, i - 3), i)).concat(find(c)), show: i ? 'no' : 'yes' }));
+    if(q.ask === 'first') pickWords(byLen(3, 3).filter(w => /^[^aeiou]/.test(w)), q.n, rnd).forEach(w => items.push({ word: w, pic: PIC[w], cells: [find(w[0]), ...given(w.slice(1))], show: 'no' }));
+    if(q.ask === 'missing') pickWords(byLen(3, 3).filter(w => /^[^aeiou][aeiou][^aeiouwy]$/.test(w)), q.n, rnd).forEach(w => items.push({ word: w, pic: PIC[w], cells: [{ c: w[0] }, find(w[1]), { c: w[2] }], show: 'no' }));
+    if(q.ask === 'copy' || q.ask === 'cover') pickWords(byLen(...q.len), q.n, rnd).sort((a, b) => a.length - b.length).forEach(w => items.push({ word: w, whole: true, pic: PIC[w], cells: [...w].map(find), show: q.ask === 'copy' ? 'yes' : 'first' }));
+    if(q.ask === 'abc') chain(ALL);
+    if(q.ask === 'digits'){ chain('123456789'); chain('9876543210'); }
+    if(q.ask === 'vowels'){ let last = ''; for(let i = 0; i < q.n; i++){ last = mix([...'aeiou'].filter(c => c !== last), rnd)[0]; items.push({ cells: given('aeiou'), ans: last, show: 'no' }); } }
+    if(q.ask === 'count'){
+      const ns = mix([1, 2, 3, 4, 5], rnd).concat(mix([6, 7, 8, 9], rnd), mix([4, 5, 6, 7, 8, 9], rnd)); if(ns[9] === ns[8]) ns.push(ns.splice(9, 1)[0]);
+      ns.slice(0, q.n).forEach(n => items.push({ count: n, pic: ['⭐', '🌙', '🚀', '👽', '🪐'][int(0, 4)], cells: [{ c: '=' }, find(String(n))], show: 'no' }));
+    }
+    if(q.ask === 'sums'){
+      const seen = {}; let last = 0;
+      for(let i = 0; items.length < q.n && i < 500; i++){
+        const add = items.length < q.n * .6, top = items.length < q.n * .3 ? 5 : 9, a = add ? int(1, top - 1) : int(2, 9), b = add ? int(1, top - a) : int(1, a - 1), c = add ? a + b : a - b, id = `${a}${add}${b}`;
+        if(seen[id] || c === last) continue; seen[id] = 1; last = c;
+        items.push({ cells: [{ c: String(a) }, { c: add ? '+' : '−' }, { c: String(b) }, { c: '=' }, find(String(c))], show: 'no' });
+      }
+    }
+    const flat = [];
+    items.forEach(it => { it.from = flat.length; if(it.ans) flat.push({ item: it, c: it.ans }); it.cells.forEach(c => { if(c.find){ c.k = flat.length; flat.push({ item: it, c: c.c }); } }); it.to = flat.length; });
+    return { ask: q.ask, cap: CAPS[q.ask], items, flat };
+  }
+  // Letters that make a fair wrong answer.
+  function decoys(k){
+    const t = Q.flat[k].c, near = [Q.flat[k - 1], Q.flat[k + 1]].map(f => f ? f.c : '');
+    let pool = [...ALL];
+    if(Q.ask === 'missing') return KG.shuffle([...'aeiou'].filter(c => c !== t)).slice(0, 2);
+    if(Q.ask === 'vowels') pool = [...'bcdfghjklmnpqrstvwxz'];
+    if(Q.ask === 'abc') pool = pool.filter(c => Math.abs(c.charCodeAt(0) - t.charCodeAt(0)) < 7);
+    if(/\d/.test(t)) pool = [...(Q.ask === 'digits' ? '0123456789' : '123456789')].filter(c => Math.abs(c - t) < 5);
+    return KG.shuffle(pool.filter(c => c !== t && !near.includes(c))).slice(0, 2);
+  }
+  // Put the coming answers on the coming rows. Runs again after a miss, so the same question comes back.
+  function labelRows(){
+    objs.filter(o => o.quest && !o.done).forEach((o, n) => {
+      const k = qi + n; if(o.k === k || !Q.flat[k]) return;
+      o.k = k; const d = decoys(k); o.lanes.forEach((ln, i) => { ln.letter = i === o.tl ? Q.flat[k].c : d.pop(); });
+    });
+  }
+  function questRow(z){
+    const tl = KG.pick([0, 1, 2].filter(i => i !== expect)), row = { z, quest: true, tl, k: -1, roll: Math.random() < (L.roll || 0) };
+    row.lanes = [0, 1, 2].map(i => ({ blocked: false, letter: '', obs: KG.pick(th.obs), coin: false }));
+    if(Math.random() < L.block) row.lanes[expect].blocked = true;
+    expect = tl; return row;
   }
 
   /* ---------- building the road ---------- */
   function keysNow(){ return endless ? endlessKeys() : L.keys; }
   function makeRow(z){
     const keys = keysNow(), prog = passed / Math.max(1, rowsTotal());
-    const letters = KG.shuffle([...new Set(keys.length >= 3 ? keys : keys + keys)]).slice(0, 3);
+    // Big key sets never use the same letter on two rows in a row, so a key press can only mean one lane.
+    const last = objs.length && objs[objs.length - 1].lanes ? objs[objs.length - 1].lanes.map(l => l.letter) : [];
+    let pool = L.teams && !endless ? Object.keys(TEAMS) : [...new Set(keys)];
+    if(pool.length >= 6) pool = pool.filter(c => !last.includes(c));
+    const letters = KG.shuffle(pool).filter((c, i, a) => a.findIndex(x => x[0] === c[0]) === i).slice(0, 3);
     while(letters.length < 3) letters.push(KG.pick(keys));
     const two = endless ? Math.min(.75, .3 + spawned * .006) : L.two;
     const blockedN = Math.random() < two ? 2 : 1;
@@ -291,8 +566,14 @@
     const free = [0, 1, 2].filter(i => !lanes[i].blocked);
     if(Math.random() < .3) lanes[KG.pick(free)].coin = true;
     const row = { z, lanes };
+    if(!endless && Math.random() < (L.roll || 0)) row.roll = true;
+    if(!endless && Math.random() < (L.bounce || 0)){
+      // The ball owns two lanes next to each other. The third one is always safe.
+      const pair = expect === 0 ? [0, 1] : expect === 2 ? [1, 2] : KG.pick([[0, 1], [1, 2]]), open = pair[0] ? 0 : 2;
+      lanes.forEach((l, i) => { l.blocked = i !== open; l.coin = i === open && l.coin; }); row.bounce = pair; row.roll = false; expect = open; return row;
+    }
     const sl = endless ? (spawned > 40 ? .3 : 0) : (L.slide || 0);
-    if(blockedN === 1 && Math.random() < sl){
+    if(blockedN === 1 && !row.roll && Math.random() < sl){
       const from = [...blocked][0], opts = [from - 1, from + 1].filter(i => i >= 0 && i < 3);
       row.slide = { from, to: KG.pick(opts), t: 0, done: false };
     }
@@ -302,26 +583,39 @@
   }
   function makeWall(z){
     const words = endless ? WORDS1.concat(WORDS2) : L.words;
-    const word = KG.pick(words.filter(w => w.length <= (endless ? 5 : level < 12 ? 4 : 5)).length ? words.filter(w => w.length <= (endless ? 5 : level < 12 ? 4 : 5)) : words);
-    return { z, wall: true, word, got: 0, cleared: false };
+    const max = endless ? 5 : L.th > 2 ? 6 : level < 12 ? 4 : 5, fit = words.filter(w => w.length <= max && w !== lastWord);
+    const word = lastWord = KG.pick(fit.length ? fit : words);
+    // The row before the wall keeps clear of the word's letters, so typing early never steers the car.
+    const prev = objs[objs.length - 1];
+    if(prev && prev.lanes && !prev.quest && !L.teams){ const used = new Set([...word, ...prev.lanes.map(l => l.letter)]), spare = KG.shuffle([...new Set(keysNow())].filter(c => !used.has(c))); prev.lanes.forEach(l => { if(word.includes(l.letter) && spare.length) l.letter = spare.pop(); }); }
+    return { z, wall: true, river: !endless && !!L.river, word, got: 0, cleared: false };
   }
+  let herdId = 0;
+  const makeHerd = z => ({ z, herd: true, id: ++herdId, who: th.herd, honked: false, t: 0 });
   const rowsTotal = () => endless ? Infinity : L.rows;
   function speedNow(){
     if(endless) return Math.min(30, 12 + passed * .14);
-    return lerp(L.v[0], L.v[1], passed / L.rows);
+    return lerp(L.v[0], L.v[1], Q ? qi / Q.flat.length : passed / L.rows);
   }
   function gapNow(){
     if(endless) return Math.max(.85, 1.6 - passed * .008);
-    return L.gap - .3 * passed / L.rows;
+    return L.gap - .3 * (Q ? qi / Q.flat.length : passed / L.rows);
   }
   function spawn(){
-    while(nextZ < pos + FAR && spawned < rowsTotal()){
+    // A question road goes on until every answer is found.
+    const more = () => Q ? objs.filter(o => o.quest && !o.done).length < Q.flat.length - qi : spawned < rowsTotal();
+    if(nextZ < pos + ZC) nextZ = pos + ZC + speedNow() * 2.2;
+    while(nextZ < pos + FAR && more()){
+      if(endless) placeFor(spawned);
       const isWall = endless ? (spawned > 8 && spawned % 12 === 0) : wallAt.includes(spawned);
+      const isHerd = endless ? (KG.unlocked() > 16 && spawned % 12 === 6) : herdAt.includes(spawned);
       const v = speedNow();
-      if(isWall){ nextZ += v * .6; objs.push(makeWall(nextZ)); nextZ += v * (gapNow() + .9); }
-      else { objs.push(makeRow(nextZ)); nextZ += v * gapNow(); }
+      if(isWall){ nextZ += v * .6; objs.push(makeWall(nextZ)); nextZ += v * (gapNow() + .9); if(L.river) nextZ += RIVER; }
+      else if(isHerd){ objs.push(makeHerd(nextZ)); nextZ += v * (gapNow() + .3); }
+      else { objs.push(Q ? questRow(nextZ) : makeRow(nextZ)); nextZ += v * gapNow(); }
       spawned++;
     }
+    if(Q) labelRows();
   }
   const nextObj = () => objs.find(o => !o.done);
   function upcoming(){ return objs.filter(o => !o.done).slice(0, 2); }
@@ -331,22 +625,37 @@
     if(mode !== 'play') return false;
     key = key.toLowerCase();
     const [a, b] = upcoming(); if(!a) return false;
-    if(a.wall && !a.cleared){
-      if(a.word[a.got] === key){
-        a.got++; KG.sfx('pop'); KG.track('letters', 1);
-        if(a.got === a.word.length){ a.cleared = true; KG.sfx('good'); floatAtCar('Jump ready!', 'var(--blue)'); }
-        return true;
-      }
-      wrong(key); return false;
-    }
+    if(key === ' '){ honk([a, b]); return true; }
+    // Done with this row already? Then you can start on the wall behind it.
+    const ready = a.lanes && b && b.wall && !b.cleared && !isBlocked(a, lane) && b.word[b.got] === key && !a.lanes.some((ln, k) => ln.letter[0] === key && !isBlocked(a, k)) ? b : null;
+    const w = ready || (a.wall && !a.cleared ? a : null);
+    if(w) return typeWall(w, key);
     for(const o of [a, b]){
-      if(!o || o.wall) continue;
-      const i = o.lanes.findIndex((ln, k) => ln.letter === key && !isBlocked(o, k));
-      if(i >= 0){
-        lane = i; targetL = LANES[i]; KG.sfx('tick'); hintT = 0; return true;
-      }
+      if(!o || !o.lanes) continue;
+      const free = o.lanes.filter((ln, k) => !isBlocked(o, k)), hit = free.find(ln => ln.letter[ln.got || 0] === key) || free.find(ln => ln.letter[0] === key);
+      if(!hit) continue;
+      const at = hit.letter[hit.got || 0] === key ? (hit.got || 0) : 0;
+      free.forEach(ln => { ln.got = 0; }); hintT = 0;
+      if(at + 1 < hit.letter.length){ hit.got = at + 1; KG.sfx('pop'); return true; }
+      if(hit.letter.length > 1) KG.track('letters', 2);
+      const i = o.lanes.indexOf(hit);
+      // An early press for the row behind waits until this row is safely passed.
+      if(o === b && a.lanes && (isBlocked(a, i) || (a.quest && i !== a.tl && lane === a.tl))){ queued = i; KG.sfx('tick'); return true; }
+      steer(i); KG.sfx('tick'); return true;
     }
     wrong(key); return false;
+  }
+  function steer(i){ lane = i; targetL = LANES[i]; queued = -1; }
+  function honk(near){
+    KG.tone(392, .2, 'square', .06); KG.tone(494, .2, 'square', .05);
+    const h = near.find(o => o && o.herd && !o.honked && o.z - pos < 90); if(!h) return;
+    h.honked = true; score += 15; floatAtCar('Honk! +15', 'var(--orange)'); hintT = 0; waitT = 0; KG.stat('score', score);
+  }
+  function typeWall(a, key){
+    if(a.word[a.got] !== key){ wrong(key); return false; }
+    a.got++; KG.sfx('pop'); KG.track('letters', 1);
+    if(a.got === a.word.length){ a.cleared = true; KG.sfx('good'); floatAtCar(a.river ? 'Bridge ready!' : 'Jump ready!', 'var(--blue)'); }
+    return true;
   }
   function isBlocked(o, i){
     if(!o.slide) return o.lanes[i].blocked;
@@ -361,26 +670,59 @@
     const r = cv.getBoundingClientRect();
     KG.float(r.left + W / 2 + (carL - camL()) * rw0, r.top + y0 - rw0 * .5, text, color);
   }
-  function crash(){
-    hearts--; crashes++; streak = 0; slowT = 1.2; shake = .45; flash = 1.1;
-    KG.sfx('bad'); floatAtCar('Crash!', 'var(--red)');
+  function crash(o){
+    // Remember the keys that would have helped, to show them if the hearts run out.
+    if(o.wall) misses.push(o.word[o.got]);
+    else o.lanes.forEach((ln, i) => { if(!isBlocked(o, i) && (!o.quest || i === o.tl)) misses.push(...ln.letter); });
+    hearts--; crashes++; streak = 0; if(!endless) pace = Math.max(.6, pace * .8); slowT = 1.2; shake = .45; flash = 1.1;
+    KG.sfx('bad'); floatAtCar(o.river ? 'Splash!' : 'Crash!', 'var(--red)');
     KG.stat('hp', hearts > 0 ? `❤️ ${hearts}` : '💔');
     if(hearts <= 0){ mode = 'over'; setTimeout(crashedOut, 700); }
   }
+  // Got the right letter on a question road.
+  function collect(){
+    const f = Q.flat[qi], it = f.item, n = qi - it.from; qi++;
+    streak++; score += 10; KG.track('dodges', 1); KG.track('letters', 1);
+    [0, .08].forEach((d, i) => KG.tone([523, 587, 659, 698, 784, 880][Math.min(5, n)] * (1 + i * .5), .13, 'triangle', .14, d));
+    if(qi < it.to){ floatAtCar(show(f.c), 'var(--green)'); return; }
+    if(!it.word){ floatAtCar(Q.ask === 'sums' ? it.cells.map(c => c.c).join(' ') : `${show(f.c)} ✓`, 'var(--green)'); return; }
+    // A finished word: the picture rides on the roof and goes in the album.
+    score += 20; rider = it.pic; spelled.push(it.word); KG.sfx('good');
+    const back = it.whole && hearts < 3; if(back){ hearts++; KG.stat('hp', `❤️ ${hearts}`); }
+    floatAtCar(`${show(it.word)}!${back ? ' ❤️' : ''}`, 'var(--green)');
+    const a = album(); if(a.includes(it.word)) return;
+    a.push(it.word); KG.store.set(ALBUM, a); KG.toast(`${it.pic} New in your album: ${show(it.word)}`);
+    if(a.length % 10 === 0) KG.xp(30, `${a.length} in the album`);
+    if(a.length === PICS.length) KG.badge('road-album');
+  }
+  function miss(){
+    const f = Q.flat[qi]; f.item.help = true; streak = 0; KG.tone(330, .16, 'triangle', .1, 0, 262);
+    floatAtCar(Q.ask === 'vowels' ? 'Not a vowel. Try again!' : `Find the ${show(f.c)}`, 'var(--blue)');
+  }
   function pass(o){
     o.done = true; passed++;
-    if(o.wall){
-      if(o.cleared){ jump = .7; score += 30; KG.sfx('drop'); floatAtCar('+30', 'var(--green)'); KG.track('dodges', 1); }
-      else { crash(); }
+    if(streak > 7) pace = Math.min(1, pace + .05); // back to full speed bit by bit after a crash
+    if(o.herd){ streak++; KG.track('dodges', 1); }
+    else if(o.quest){
+      const k = clamp(Math.round((carL - LANES[0]) / (LANES[1] - LANES[0])), 0, 2);
+      if(o.lanes[k].blocked) crash(o); else if(k === o.tl) collect(); else miss();
+      if(queued >= 0 && k !== o.tl) queued = -1;
+      labelRows();
+    }
+    else if(o.wall){
+      if(o.cleared){ jump = o.river ? 0 : .7; score += 30; KG.sfx('drop'); floatAtCar('+30', 'var(--green)'); KG.track('dodges', 1); }
+      else { crash(o); }
     } else {
       const i = Math.round((carL - LANES[0]) / (LANES[1] - LANES[0])), k = clamp(i, 0, 2);
-      if(isBlocked(o, k)) crash();
+      if(isBlocked(o, k)) crash(o);
       else {
         streak++; score += 10; KG.track('dodges', 1);
+        if(L.teams && !endless){ const t = TEAMS[o.lanes[k].letter]; floatAtCar(t, 'var(--green)'); }
         if(o.lanes[k].coin){ score += 15; KG.sfx('good'); floatAtCar('⭐ +15', 'var(--orange)'); }
         if(streak > 0 && streak % 10 === 0){ score += 50; KG.toast(`🔥 ${streak} in a row! +50`); }
       }
     }
+    if(queued >= 0 && mode === 'play') steer(queued);
     KG.stat('score', score);
     if(endless) KG.stat('lv', passed);
   }
@@ -395,9 +737,16 @@
     }
     if(mode !== 'play' && mode !== 'over' && mode !== 'end') return;
     const live = mode === 'play';
-    let v = speedNow();
+    let v = speedNow() * (slow ? .7 : 1) * pace;
     const n = nextObj();
-    if(n && n.wall && !n.cleared && n.z - pos < 55) v *= .62;
+    // Still in a blocked lane? The car brakes a bit, more on the early roads. It never helps on the endless road.
+    if(live && !endless && n && n.lanes && (isBlocked(n, lane) || (n.quest && lane !== n.tl)) && n.z - pos - ZC < speedNow() * .9) v *= level < 5 ? .45 : level < 10 ? .5 : level < 15 ? .6 : .55;
+    // Walls and rivers wait for you a little: the car slows down while there are letters left to type.
+    if(n && n.wall && !n.cleared && n.z - pos < 55) v = clamp((n.z - pos - ZC) / ((n.word.length - n.got) * .75), v * .3, v * .62);
+    if(n && n.herd && !n.honked && live){
+      v = Math.min(v, Math.max(0, (n.z - pos - ZC - 9) * 1.6));
+      if(v < 1){ waitT += dt; if(waitT > .5){ hintText = KG.isTouch ? 'Tap the honk button!' : 'Press the long space bar to honk!'; hintT = 1; } }
+    }
     if(slowT > 0){ slowT -= dt; v *= .45; }
     if(!live) v *= mode === 'end' ? .5 : .2;
     pos += v * dt;
@@ -407,12 +756,14 @@
     shake = Math.max(0, shake - dt); flash = Math.max(0, flash - dt); jump = Math.max(0, jump - dt); hintT = Math.max(0, hintT - dt * .25);
     if(!live) return;
     spawn();
+    if(tripTo && pos > tripTo.at - 30){ th = themeFor(tripTo.i); stage.style.background = th.sky[1]; KG.toast(`Welcome to: ${th.name}`); KG.sfx('good'); tripTo = null; }
     objs.forEach(o => {
+      if(o.honked) o.t = Math.min(1, o.t + dt * 1.6);
       if(o.slide && !o.slide.done && o.z - pos < 38){ o.slide.t = Math.min(1, o.slide.t + dt * 2.2); if(o.slide.t >= 1) o.slide.done = true; }
       if(!o.done && o.z - pos <= ZC + .25) pass(o);
     });
-    objs = objs.filter(o => o.z - pos > -2);
-    if(!endless && passed >= L.rows && mode === 'play'){ mode = 'end'; endT = 1.1; }
+    objs = objs.filter(o => o.z - pos > (o.river ? -RIVER : -2));
+    if(!endless && (Q ? qi >= Q.flat.length : passed >= L.rows) && mode === 'play'){ mode = 'end'; endT = 1.1; }
     syncPad();
   }
   function frame(t){
@@ -427,15 +778,16 @@
   function syncPad(){
     if(!KG.isTouch) return;
     const o = mode === 'play' ? nextObj() : null;
-    const id = o ? (o.wall ? 'w' + o.z + ':' + o.got : 'r' + o.z) : 'none';
+    const id = o ? (o.wall ? 'w' + o.z + ':' + o.got : o.herd ? 'h' + o.id : 'r' + o.z + ':' + o.k) : 'none';
     if(id === padFor) return; padFor = id;
     if(!o){ pad.innerHTML = ''; return; }
+    if(o.herd){ pad.innerHTML = '<button type="button" class="honk" data-k=" ">📣 Honk!</button>'; return; }
     const keys = keysNow();
     let set;
     if(o.wall){ set = new Set([...o.word]); }
-    else set = new Set(o.lanes.map(l => l.letter));
+    else set = new Set(o.lanes.filter(l => !L.teams || endless || !l.blocked).flatMap(l => [...l.letter]));
     const want = o.wall ? Math.max(6, Math.min(8, set.size + 3)) : 6;
-    const pool = KG.shuffle([...(keys.length > 4 ? keys : ALL)]);
+    const pool = KG.shuffle([...(/\d/.test(keys) ? '0123456789' : keys.length > 4 ? keys : ALL)]);
     for(const c of pool){ if(set.size >= want) break; set.add(c); }
     const letters = o.wall ? [...set].sort() : KG.shuffle([...set]);
     pad.innerHTML = letters.map(c => `<button type="button" data-k="${c}">${c.toUpperCase()}</button>`).join('');
@@ -448,68 +800,108 @@
   addEventListener('keydown', e => {
     if(e.metaKey || e.ctrlKey || e.altKey) return;
     if(KG.panelOpen && KG.panelOpen()) return;
-    if(/^[a-z]$/i.test(e.key)){ e.preventDefault(); press(e.key); }
+    if(e.key === ' ' && (mode === 'play' || mode === 'count')){ e.preventDefault(); if(!e.repeat) press(' '); return; }
+    if(/^[a-z0-9]$/i.test(e.key)){ e.preventDefault(); press(e.key); }
   });
 
   /* ---------- levels ---------- */
   function reset(){
     pos = 0; objs = []; spawned = 0; passed = 0; nextZ = ZC + 40; expect = 1; carL = 0; targetL = 0; lane = 1;
     hearts = 3; score = 0; streak = 0; crashes = 0; mistakes = 0; slowT = 0; shake = 0; flash = 0; jump = 0; padFor = null; curNow = 0;
+    Q = null; qi = 0; wallAt = []; herdAt = []; queued = -1; rider = ''; pace = 1; spelled = []; misses = []; hintT = 0; lastWord = ''; waitT = 0; tripAt = 0; tripTo = null;
     KG.stat('hp', '❤️ 3'); KG.stat('score', 0);
   }
-  function startLevel(i){
-    endless = false; level = i; L = LEVELS[i]; th = themeFor(L.th); reset();
-    wallAt = [];
-    for(let k = 1; k <= (L.walls || 0); k++) wallAt.push(Math.round(L.rows * k / ((L.walls || 0) + 1)));
-    nameEl.textContent = `${i + 1}. ${L.name}`; KG.stat('lv', i + 1);
-    stage.style.background = th.sky[1];
-    spawn(); onResize(); hintT = i === 0 ? 3 : 0;
-    mode = 'count'; countT = 2.4;
-    const keys = [...new Set(L.keys)].map(c => c.toUpperCase());
-    KG.toast(L.tip || (keys.length <= 10 ? `Keys: ${keys.join(' ')}` : 'Every letter on the keyboard!'));
+  // Spread n walls or herds over the road.
+  function spread(){
+    const rows = Q ? Q.flat.length : L.rows;
+    for(let k = 1; k <= (L.walls || 0); k++) wallAt.push(Math.round(rows * k / ((L.walls || 0) + 1)));
+    for(let k = 1; k <= (L.honk || 0); k++){ let at = Math.round(rows * (k - .5) / L.honk); while(wallAt.includes(at) || wallAt.includes(at - 1)) at++; herdAt.push(at); }
   }
+  // A small keyboard with some keys lit up.
+  function kbd(keys, bar){
+    const on = new Set(keys), rows = [TOP, HOME, 'zxcvbnm']; if(/\d/.test([...on].join(''))) rows.unshift('1234567890');
+    return `<div class="kb" aria-hidden="true">${rows.map(r => `<div>${[...r].map(c => `<i class="${on.has(c) ? 'on' : ''}${c === 'f' || c === 'j' ? ' bump' : ''}">${c.toUpperCase()}</i>`).join('')}</div>`).join('')}${bar ? '<div><i class="sp on">space bar</i></div>' : ''}</div>`;
+  }
+  function setLevel(i, slowly){
+    endless = false; daily = false; slow = !!slowly; level = i; L = LEVELS[i]; th = themeFor(L.th); reset();
+    if(L.ask) Q = makeQuest(L);
+    spread(); nameEl.textContent = `${i + 1}. ${L.name}`; KG.stat('lv', i + 1);
+    stage.style.background = th.sky[1];
+    spawn(); onResize();
+  }
+  // The first time on a road, a card says what is new and where the keys are.
+  function startLevel(i){
+    if(KG.getStars('L' + i)){ go(i); return; }
+    setLevel(i); mode = 'idle'; syncPad();
+    const few = new Set(L.keys).size <= 10 || /\d/.test(L.keys), keys = [...new Set(L.keys)].map(c => c.toUpperCase());
+    const plain = few ? `Today's keys: ${keys.join(' ')}` : 'Every letter on the keyboard!';
+    KG.panel({ emoji: L.icon || THEMES[L.th].side[0], wait: 500, title: L.name, text: (KG.isTouch && L.tipTouch) || L.tip || plain,
+      html: KG.isTouch ? '' : few ? kbd(L.keys, L.honk) : L.honk ? kbd('', true) : '',
+      buttons: [{ label: 'Drive!', onClick: () => go(i) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function go(i, slowly){
+    setLevel(i, slowly); rollOut();
+    const keys = [...new Set(L.keys)].map(c => c.toUpperCase());
+    if(i === 0){ hintText = KG.isTouch ? 'Tap the letter of an open lane' : 'Press the letter of an open lane'; hintT = 3; }
+    KG.toast(slow ? 'Slow drive: take your time' : Q ? Q.cap : keys.length <= 10 ? `Keys: ${keys.join(' ')}` : 'Every letter on the keyboard!');
+  }
+  function rollOut(){ mode = 'count'; countT = 2.4; }
   function levelDone(){
-    const stars = hearts >= 3 ? 3 : hearts === 2 ? 2 : 1;
+    if(daily){ dailyDone(); return; }
+    const stars = Math.min(slow ? 2 : 3, Math.max(1, hearts));
     score += hearts * 25; KG.stat('score', score);
-    KG.stars('L' + level, stars); KG.xp(15 + level * 4, `level ${level + 1}`);
+    KG.stars('L' + level, stars); KG.xp(15 + Math.min(level, 20) * 4, `level ${level + 1}`);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     const b = KG.best('lr-score' + level, score);
     KG.sfx('win'); if(stars === 3) KG.confetti(80);
     if(level === LEVELS.length - 1){
       KG.confetti(); KG.badge('road-done'); KG.xp(40, 'every level');
-      KG.panel({ emoji: '🏆', wait: 1500, title: `You drove all ${LEVELS.length} roads!`, text: `Score ${score}. You know every letter on the keyboard. Play again for 3 stars, or try the endless road.`,
+      KG.panel({ emoji: '🏆', wait: 1500, title: `You drove all ${LEVELS.length} roads!`, text: `Score ${score}. You can type, spell, count and add on the road. Fill your album, or come back tomorrow for a new daily drive.`,
         best: b.isNew ? '🏅 New best score!' : `Best score: ${b.best}`,
-        buttons: [{ label: 'Endless road', onClick: startEndless }, { label: 'All levels', alt: true, onClick: chooser }] });
+        buttons: [{ label: 'Endless road', onClick: startEndless }, { label: 'My album', alt: true, onClick: showAlbum }, { label: 'All levels', alt: true, onClick: chooser }] });
       return;
     }
-    const note = crashes === 0 ? 'No crashes at all!' : `You crashed ${crashes} time${crashes > 1 ? 's' : ''}. Keep all 3 hearts for 3 stars.`;
-    const opened = level + 1 === ENDLESS_AT ? '<br><b>The endless road is open!</b> It is on the start screen.' : '';
+    const lost = 3 - Math.max(1, hearts), note = slow ? 'Drive at full speed for 3 stars.' : crashes === 0 ? 'No crashes at all!' : lost ? `You crashed ${crashes} time${crashes > 1 ? 's' : ''}. Keep all 3 hearts for 3 stars.` : 'You won your hearts back!';
+    const place = GROUPS.find(p => p.from === level + 1);
+    const opened = (level + 1 === ENDLESS_AT ? '<br><b>The endless road is open!</b> It is on the start screen.' : '') + (level + 1 === DAILY_AT ? '<br><b>The daily drive is open!</b> It is on the start screen.' : '') + (place ? `<br><b>New place: ${place.name}!</b>` : '');
+    const words = spelled.length ? `<br>You spelled ${spelled.map(w => PIC[w]).join(' ')}` : '';
     const nx = LEVELS[level + 1];
     KG.panel({ emoji: '🏁', wait: 1000, title: `Level ${level + 1} done!`,
-      text: `${'⭐'.repeat(stars)}<br>Score ${score}. ${note}${opened}`,
+      text: `${'⭐'.repeat(stars)}<br>Score ${score}. ${note}${words}${opened}`,
       best: b.isNew ? '🏅 New best score for this level!' : `Best score here: ${b.best}`,
-      buttons: [{ label: `Next: ${nx.name}`, onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+      buttons: [{ label: `Next: ${nx.name}`, onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function crashedOut(){
+    if(mode !== 'over') return;
     KG.sfx('lose'); syncPad();
     if(endless){ endlessOver(); return; }
-    KG.panel({ emoji: '💥', wait: 900, title: 'Out of hearts!', text: `You made it ${passed} of ${L.rows} rows. Look for the open lanes early, then press their letter. You've got this!`,
-      buttons: [{ label: 'Try again', onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const keys = [...new Set(misses.join(''))].slice(0, 6), far = Q ? `You found ${qi} of ${Q.flat.length} letters.`.replace('letters', L.ask === 'digits' || L.ask === 'count' || L.ask === 'sums' ? 'numbers' : 'letters') : `You made it ${passed} of ${L.rows} rows.`;
+    const again = slowly => daily ? startDaily(slowly) : go(level, slowly);
+    KG.panel({ emoji: '🔧', wait: 900, title: 'Pit stop!', text: `${far} The car is fixed and ready. ${KG.isTouch || !keys.length ? 'Look far down the road and pick your lane early.' : 'These keys would have helped:'}`,
+      html: KG.isTouch || !keys.length ? '' : kbd(keys), best: daily ? '' : 'A slow drive gives you more time. It can win 2 stars.',
+      buttons: [{ label: 'Try again', onClick: () => again(slow) }, slow ? { label: 'Full speed', alt: true, onClick: () => again(false) } : { label: '🐌 Slow drive', alt: true, onClick: () => again(true) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
 
   /* ---------- the endless road: as far as you can go ---------- */
   function endlessKeys(){
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
+    const at = Math.min(KG.unlocked(), 14); // letters only, from the first 15 roads
     return [...new Set(LEVELS.slice(0, at + 1).map(l => l.keys).join(''))].join('');
   }
   function startEndless(){
-    endless = true; level = 0; th = themeFor(Math.min(2, Math.floor(Math.min(KG.unlocked(), 14) / 5))); reset(); wallAt = [];
+    endless = true; daily = false; slow = false; level = 0; L = LEVELS[0]; reset(); th = themeFor(0);
     nameEl.textContent = 'Endless road'; KG.stat('lv', 0);
     stage.style.background = th.sky[1];
     spawn(); onResize(); mode = 'count'; countT = 2.4;
-    KG.toast('It gets faster and faster. How far can you go?');
+    KG.toast('A new place every 25 rows. How far can you go?');
+  }
+  // The endless road is a trip through every place you have opened.
+  function placeFor(n){
+    if(n % 25 || !n || tripAt === n) return; tripAt = n;
+    const open = GROUPS.filter(p => p.from <= KG.unlocked()).length, i = (n / 25) % open; if(open < 2) return;
+    tripTo = { at: nextZ, i };
   }
   function endlessOver(){
+    tripTo = null;
     const b = KG.best('lr-endless', score);
     KG.xp(Math.min(60, Math.round(passed * 1.5)), 'endless road');
     if(b.isNew) KG.confetti();
@@ -518,23 +910,48 @@
       buttons: [{ label: 'Drive again', onClick: startEndless }, { label: 'Back', alt: true, onClick: intro }] });
   }
 
+  /* ---------- the daily drive: the same words for everyone, new every day ---------- */
+  const DAILY_LEVEL = { name: 'Daily drive', keys: ALL, v: [11, 15], gap: 1.95, th: 0, ask: 'copy', len: [3, 6], n: 5, block: .5, honk: 1 };
+  function startDaily(slowly){
+    const rnd = KG.seeded('letter-road ' + KG.today()), places = GROUPS.filter(p => p.from <= KG.unlocked()).length;
+    endless = false; daily = true; slow = slowly === true; level = 9; L = DAILY_LEVEL; th = themeFor(Math.floor(rnd() * places)); reset();
+    Q = makeQuest(L, rnd); spread(); nameEl.textContent = 'Daily drive'; KG.stat('lv', '📅');
+    stage.style.background = th.sky[1]; spawn(); onResize(); rollOut(); KG.toast(`Today's words: ${Q.items.map(it => it.pic).join(' ')}`);
+  }
+  const dailyLog = () => Object.assign({ n: 0, last: '' }, KG.store.get(DAILY, {}));
+  function dailyDone(){
+    const d = dailyLog(), first = d.last !== KG.today();
+    if(first){ d.n++; d.last = KG.today(); KG.store.set(DAILY, d); KG.xp(50, 'daily drive'); }
+    KG.sfx('win'); KG.confetti(90);
+    KG.panel({ emoji: '📅', wait: 1000, title: 'Daily drive done!', text: `You spelled ${Q.items.map(it => it.pic).join(' ')}<br>${d.n === 1 ? 'That is your first daily drive.' : `That is ${d.n} daily drives so far.`} New words come tomorrow.`,
+      buttons: [{ label: 'My album', onClick: showAlbum }, { label: 'Drive it again', alt: true, onClick: startDaily }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  function showAlbum(){
+    mode = 'idle'; syncPad(); const have = album(), left = 10 - have.length % 10;
+    KG.panel({ emoji: '📒', title: 'Road album', cls: 'kg-map-panel', wait: 300, text: have.length >= PICS.length ? 'You found every word. Wow!' : `${have.length} of ${PICS.length} words. ${have.length + left > PICS.length ? 'Nearly full!' : `${left} more for a bonus.`}`,
+      html: `<div class="alb">${BOOK.map(b => `<h3>${b.name}</h3><div>${Object.keys(b.w).map(w => have.includes(w) ? `<span><b>${b.w[w]}</b>${w}</span>` : `<span class="no"><b>?</b>${w.length} letters</span>`).join('')}</div>`).join('')}</div>`,
+      buttons: [{ label: 'Back', onClick: intro }], best: 'Spell words on the road to find them.' });
+  }
+
   function chooser(){
     mode = 'idle'; syncPad();
     KG.levelMap({ emoji: '🗺️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
   }
   function intro(){
-    mode = 'idle'; endless = false; level = 0; L = LEVELS[0]; th = themeFor(0); reset(); nameEl.textContent = '';
-    stage.style.background = th.sky[1]; wallAt = []; spawn(); syncPad();
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1), open = KG.unlocked() >= ENDLESS_AT;
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), open = KG.unlocked() >= ENDLESS_AT, day = KG.unlocked() >= DAILY_AT;
+    mode = 'idle'; endless = false; daily = false; slow = false; level = 0; L = LEVELS[0]; reset(); th = themeFor(LEVELS[at].th); nameEl.textContent = ''; KG.stat('lv', at + 1);
+    stage.style.background = th.sky[1]; spawn(); syncPad();
     const btns = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }];
+    if(day) btns.push({ label: dailyLog().last === KG.today() ? 'Daily drive ✓' : 'Daily drive', alt: true, onClick: startDaily });
     if(open) btns.push({ label: 'Endless road', alt: true, onClick: startEndless });
+    if(day || album().length) btns.push({ label: 'My album', alt: true, onClick: showAlbum });
     const eb = KG.getBest('lr-endless');
-    KG.panel({ emoji: '🛣️', title: 'Letter Road', text: `Drive down a twisty road and dodge everything in your way. ${LEVELS.length} levels, from F and J all the way to every letter.`,
+    KG.panel({ emoji: '🛣️', title: 'Letter Road', text: `Dodge everything on a twisty road. ${LEVELS.length} levels in ${GROUPS.length} places, from F and J to spelling and sums.`,
       how: [KG.isTouch ? 'Tap the letter of an open lane to drive there.' : 'Press the letter on an open lane to drive there.',
-        'Rocks, cones and boxes block the other lanes. Hit one and you lose a heart.',
-        'Type the word on a yellow wall to jump right over it.',
+        'Hit a rock, cone or box and you lose a heart.',
         'Keep all 3 hearts for 3 stars.'],
-      best: open ? (eb ? `Endless road best: ${eb}` : 'The endless road is open!') : `Finish ${ENDLESS_AT} levels to open the endless road.`,
+      best: open ? (eb ? `Endless road best: ${eb}` : 'The endless road is open!') +
+        (day ? '' : ` Finish ${DAILY_AT} levels for the daily drive.`) : `Finish ${ENDLESS_AT} levels to open the endless road.`,
       buttons: btns });
   }
 

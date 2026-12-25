@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Train Tracks — Free Kids Puzzle Game | Jeremy Pringle</title>
-<meta name="description" content="A free train track puzzle for kids. Turn the track pieces so the train can reach the station. 15 levels that get bigger as you go. No ads, no sign-up.">
+<meta name="description" content="A free train track puzzle for kids. Turn and lay track so the train can reach the station. 40 levels with bridges, tunnels and switches, plus a railway to build yourself. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/train-tracks.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:linear-gradient(#e9f6ff,#f2fbee 70%);display:flex;align-items:center;justify-content:center}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
@@ -24,16 +24,20 @@
   .tile.lock::after{content:'🔩';position:absolute;right:3px;top:1px;font-size:calc(var(--t)*.2px);opacity:.75}
   .tile.on{background:#fff6cf}
   .tile.deco span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
-  .end{position:absolute;width:calc(var(--t)*1px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.62px);pointer-events:none}
-  .train{position:absolute;left:0;top:0;font-size:calc(var(--t)*.56px);width:calc(var(--t)*.7px);height:calc(var(--t)*.7px);margin:calc(var(--t)*-.35px) 0 0 calc(var(--t)*-.35px);
-    display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
-  .train span{display:block;transform:scaleX(-1)}
-  .smoke{position:absolute;font-size:calc(var(--t)*.25px);pointer-events:none;animation:smoke 1s ease-out forwards;z-index:3}
-  @keyframes smoke{to{transform:translate(-14px,-30px) scale(1.8);opacity:0}}
+  .end{position:absolute;width:calc(var(--t)*.8px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.62px);pointer-events:none}
+  /* The train is drawn from above, so it turns properly on every bend. */
+  .car{position:absolute;left:0;top:0;width:calc(var(--t)*.76px);height:calc(var(--t)*.46px);margin:calc(var(--t)*-.23px) 0 0 calc(var(--t)*-.38px);z-index:4;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.28))}
+  .car.wagon{width:calc(var(--t)*.5px);margin-left:calc(var(--t)*-.25px)}
+  .car svg{display:block;width:100%;height:100%}
+  .car span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.3px);line-height:1}
+  .puff{position:absolute;width:calc(var(--t)*.2px);height:calc(var(--t)*.2px);margin:calc(var(--t)*-.1px);border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none;animation:smoke 1s ease-out forwards;z-index:7}
+  @keyframes smoke{to{transform:translate(-14px,-30px) scale(2.2);opacity:0}}
   .rider{position:absolute;left:3px;top:1px;font-style:normal;font-size:calc(var(--t)*.34px);line-height:1;z-index:2;transition:transform .35s var(--spring),opacity .35s;pointer-events:none}
   .rider.gone{transform:translateY(-18px) scale(.4);opacity:0}
   .tile.hint{animation:hint .8s ease-in-out 3}
-  @keyframes hint{50%{background:#ffe08a}}
+  @keyframes hint{50%{background-color:#ffd23f;box-shadow:0 0 0 4px #ffb300}}
+  .over{position:absolute;width:calc(var(--t)*1px);height:calc(var(--t)*1px);z-index:5;pointer-events:none}
+  .over svg{display:block;width:100%;height:100%;overflow:visible}
   /* Dark mode: the board turns into a moonlit field. */
   .kg-dark .board{background:#2f5a46;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.08)}
   .kg-dark .tile{background:#3c6e55;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
@@ -47,31 +51,89 @@
   .kg-dark .tile{background-color:#4c8568;background-image:radial-gradient(circle at 18% 24%,#3f7359 0 5%,transparent 6%),radial-gradient(circle at 82% 78%,#3f7359 0 6%,transparent 7%)}
   .kg-dark .tile svg{filter:brightness(1.35)}
   .kg-dark .tile.on{background-color:#8f8140}
+  .tile.water{background-color:#6cc3ec;background-image:radial-gradient(ellipse at 30% 30%,rgba(255,255,255,.55) 0 8%,transparent 9%),radial-gradient(ellipse at 70% 66%,rgba(255,255,255,.4) 0 9%,transparent 10%);box-shadow:inset 0 5px 0 rgba(20,90,140,.22)}
+  .kg-dark .tile.water{background-color:#2d6b9c}
+  .tile.yard{background-color:#c9ced8;background-image:radial-gradient(circle at 20% 30%,#b2b8c5 0 4%,transparent 5%),radial-gradient(circle at 76% 70%,#b2b8c5 0 5%,transparent 6%),radial-gradient(circle at 70% 20%,#dfe3ea 0 4%,transparent 5%)}
+  .kg-dark .tile.yard{background-color:#5b6282;background-image:none}
+  .kg-dark .tile path[stroke="#5d6470"]{stroke:#d3d9ee}
+  .tile.yard.turn{box-shadow:inset 0 0 0 3px #ff9500,inset 0 -5px 0 rgba(40,40,60,.2)}
+  .tile.yard.turn:hover{background-color:#dfe4ee}
+  .tile.yard.on{background-color:#ffe88f}
+  .kg-dark .tile.yard.on{background-color:#8f8140}
+  .snow .tile:not(.water):not(.on){background-color:#e6f2fb;background-image:radial-gradient(circle at 18% 24%,#fff 0 7%,transparent 8%),radial-gradient(circle at 82% 78%,#fff 0 8%,transparent 9%),radial-gradient(circle at 72% 18%,#cfe4f4 0 4%,transparent 5%)}
+  .snow .tile.turn:not(.on):hover{background-color:#fff}
+  .kg-dark .snow .tile:not(.water):not(.on){background-color:#7389ad;background-image:radial-gradient(circle at 18% 24%,#8398ba 0 7%,transparent 8%),radial-gradient(circle at 82% 78%,#8398ba 0 8%,transparent 9%)}
+  .sandy .tile:not(.water):not(.on){background-color:#f4dfa6;background-image:radial-gradient(circle at 18% 24%,#e6cb84 0 4%,transparent 5%),radial-gradient(circle at 82% 78%,#e6cb84 0 5%,transparent 6%),radial-gradient(circle at 70% 20%,#fff0c8 0 5%,transparent 6%)}
+  .kg-dark .sandy .tile:not(.water):not(.on){background-color:#857650;background-image:radial-gradient(circle at 18% 24%,#776843 0 4%,transparent 5%),radial-gradient(circle at 82% 78%,#776843 0 5%,transparent 6%)}
+  /* Places to visit, on the boards where you lay the track yourself. */
+  .stop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--t)*.52px);line-height:1;z-index:2;pointer-events:none;transition:transform .25s var(--spring);transform-origin:0 0}
+  .stop b{position:absolute;right:4%;bottom:4%;min-width:calc(var(--t)*.4px);height:calc(var(--t)*.4px);padding:0 2px;border-radius:100px;background:#fff;color:#1d1d1f;font-size:calc(var(--t)*.27px);font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  .stop b.want{outline:2px dashed #ff9500;outline-offset:-1px}
+  .stop.sm{transform:scale(.62)}
+  .stop.ok b{background:#34c759;color:#fff;outline:none}
+  .tile.head::after{content:'';position:absolute;inset:8%;border-radius:12px;border:4px solid #ff9500;animation:head 1.1s ease-in-out infinite;z-index:3;pointer-events:none}
+  @keyframes head{50%{transform:scale(.82);opacity:.45}}
+  .drag{cursor:pointer;touch-action:none}
+  .tools{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center;padding:0 .5rem;pointer-events:none}
+  .tools>*{pointer-events:auto}
+  .tools button,.tools .left{min-height:44px;padding:0 1rem;border-radius:100px;background:#fff;color:#1d1d1f;font-weight:700;font-size:.92rem;box-shadow:0 3px 0 rgba(0,0,0,.14),0 6px 14px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+  .tools button:active{transform:translateY(2px)}
+  .tools .left{pointer-events:none;background:#fff3c4;color:#5a3d00}
+  .tools .left.out{background:#ffd9c9;color:#8a2b00}
+  .tools .go{background:#28a745;color:#fff}
+  .tools .go.stopgo{background:#d9480f}
+  .kg-dark .tools button{background:#2c3366;color:#eef0ff}
+  .kg-dark .tools .go{background:#1f8f43;color:#fff}
+  .kg-dark .tools .go.stopgo{background:#c2410c}
+  .tools .br{flex-basis:100%;height:0}
+  .palette{display:flex;gap:.3rem;overflow-x:auto;max-width:100%;padding:.35rem;border-radius:20px;background:rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.16);touch-action:pan-x;scrollbar-width:thin}
+  .kg-dark .palette{background:rgba(32,38,84,.95)}
+  .palette button,.kg-dark .palette button{flex:0 0 auto;width:44px;min-height:44px;padding:0;justify-content:center;font-size:1.35rem;border-radius:14px;background:none;box-shadow:none}
+  .palette button.wide{width:auto;padding:0 .7rem;font-size:.9rem}
+  .palette button.sel,.kg-dark .palette button.sel{background:#0071e3;color:#fff}
+  .shed{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}
+  .shed button{border-radius:16px;background:var(--bg);padding:.6rem .3rem;font-size:.8rem;font-weight:700;color:var(--text);line-height:1.25}
+  .shed button.sel{box-shadow:inset 0 0 0 3px var(--blue)}
+  .shed button svg{display:block;width:76px;height:44px;margin:0 auto .3rem}
+  .shed button.no{color:var(--text3)}
+  .shed button.no svg{filter:grayscale(1);opacity:.35}
+  .learn{width:150px;margin:.9rem auto 0;border-radius:18px;background:#a5d987;padding:0;overflow:hidden}
+  .learn svg{display:block;width:100%}
+  .lvl.side{right:auto;width:22%;padding:0 0 0 10px}
+  .kg-has-scene .lvl.side span:not(:empty){border-radius:16px}
+  .tools.side{left:auto;right:8px;bottom:0;top:0;width:21.5%;padding:0;align-content:center}
+  .tools.side .palette{flex-wrap:wrap;justify-content:center;gap:.15rem}
+  .tools.side .palette button{width:38px;min-height:38px;font-size:1.15rem}
+  .tools.side>button{min-height:38px;padding:0 .7rem;font-size:.82rem}
+  @media(max-width:560px){.lvl span:not(:empty){border-radius:16px!important}}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
-  KG.scene('railway');
   const stage = document.getElementById('stage');
   const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
   // Directions: 0 up, 1 right, 2 down, 3 left. A piece lists the sides it joins before turning.
-  const BASE = { straight: [0, 2], curve: [0, 1] };
+  const BASE = { straight: [0, 2], curve: [0, 1], dead: [0], tunnel: [0] };
   const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
   // Each level adds one new idea: bends, zig zags, bolts, riders to pick up,
   // tracks that double back, and then all of them together on big boards.
   // turns = fewest corners the track must have, shift = rows between station and flag,
   // back = the track must go left somewhere, stops = riders the train must pick up.
+  // bridges, tunnels, switches = how many of those the track must use.
+  // map = a drawn board where the kid lays the track: t tree, r rock, w water, # bridge,
+  // ^ > v < tunnel mouths (they open that way), letters are places from the places list.
+  // min = fewest pieces that work (checked with a solver), max pieces = the pieces in the box.
   const LEVELS = [
     { name: 'First track', c: 3, r: 2, tip: 'Tap a track piece to turn it. Join the train to the station!' },
     { name: 'First bend', max: 2, c: 3, r: 3, turns: 2, shift: 1, tip: 'The flag is on another row. Curved pieces turn the corner!' },
     { name: 'Zig zag', max: 4, c: 4, r: 3, turns: 4, tip: 'This track turns 4 times. Find every curve!' },
     { name: 'Bolted down', max: 4, c: 4, r: 3, turns: 2, lock: 2, tip: 'Pieces with a bolt 🔩 can\'t turn. Use them as clues!' },
     { name: 'Pick up a friend', max: 4, c: 4, r: 4, turns: 2, stops: 1, tip: 'Drive the train past 🧒 to pick them up on the way.' },
-    { name: 'Up the hill', max: 6, c: 5, r: 4, turns: 4, shift: 3, tip: 'Climb from the bottom to the top of the board.' },
+    { name: 'Up the hill', max: 6, c: 5, r: 4, turns: 4, shift: 3, tip: 'The station and the flag are far apart. Go up or down to reach it.' },
     { name: 'Double back', max: 6, c: 5, r: 4, turns: 4, back: true, tip: 'This track has to go back left before it can go on.' },
     { name: 'Busy farm', max: 6, c: 5, r: 4, turns: 4, lock: 2, stops: 1, extra: .3 },
     { name: 'Snake line', c: 6, r: 4, turns: 6, tip: '6 corners! Follow the yellow track from the station.' },
@@ -80,17 +142,90 @@
     { name: 'Lots of bolts', c: 7, r: 5, turns: 6, lock: 5, shift: 2 },
     { name: 'Express line', c: 7, r: 6, turns: 8, back: true, stops: 1 },
     { name: 'City subway', c: 8, r: 6, turns: 8, back: true, stops: 2, extra: .35 },
-    { name: 'Grand railway', c: 8, r: 6, turns: 10, back: true, lock: 4, stops: 2 }
+    { name: 'Grand railway', c: 8, r: 6, turns: 10, back: true, lock: 4, stops: 2 },
+    // Bridge valley: the track crosses over itself.
+    { name: 'First bridge', learn: 'bridge', c: 4, r: 4, bridges: 1, most: 11, extra: .8, tip: 'Go over the bridge, loop round, then go under it.' },
+    { name: 'Loop the loop', c: 5, r: 4, bridges: 1, stops: 1, most: 13, extra: .7, tip: 'The bridge never turns. Work out from the bridge.' },
+    { name: 'Over and under', c: 5, r: 5, bridges: 1, turns: 6, lock: 1, extra: .5, tip: 'The train uses the bridge two times.' },
+    { name: 'Two bridges', c: 6, r: 5, bridges: 2, stops: 1, extra: .5, tip: 'Two bridges, two loops!' },
+    { name: 'Bridge valley', c: 6, r: 6, bridges: 2, stops: 2, lock: 2, turns: 8, extra: .35 },
+    // Snowy tunnels: in one hole, out of the other.
+    { name: 'Into the tunnel', learn: 'tunnel', c: 4, r: 4, tunnels: 1, most: 11, extra: .8, tip: 'Go in one tunnel and pop out of the other.' },
+    { name: 'Snow friends', c: 5, r: 4, tunnels: 1, stops: 1, extra: .7, tip: 'A friend is waiting in the snow. Pick them up!' },
+    { name: 'Under the mountain', c: 5, r: 5, tunnels: 1, bridges: 1, extra: .6, tip: 'One tunnel and one bridge. Start at the station.' },
+    { name: 'Two tunnels', c: 6, r: 5, tunnels: 2, stops: 1, extra: .5, tip: 'Tunnels with the same shape join up: 🟠 to 🟠, 🟣 to 🟣.' },
+    { name: 'Snow express', c: 6, r: 6, tunnels: 2, bridges: 1, stops: 2, extra: .35 },
+    // Switch yard: read the lines, then set the switches.
+    { name: 'First switch', learn: 'switch', c: 5, r: 4, switches: 1, tip: 'Tap the orange switch to pick which way the train goes.' },
+    { name: 'Which way?', c: 5, r: 5, switches: 2, tip: 'Some lines stop at a red bar. Follow the line back from 🏁.' },
+    { name: 'Pick the right line', c: 6, r: 5, switches: 3, stops: 1, tip: 'More than one line can reach 🏁. Which one has the friend?' },
+    { name: 'Busy yard', c: 6, r: 6, switches: 4, stops: 2, tip: 'Look at the whole yard before you tap.' },
+    { name: 'Main station', c: 6, r: 6, switches: 5, stops: 2, bridges: 1, tip: 'The biggest yard! Start at 🏁 and work backwards.' },
+    // Lay the line: an empty field and a box of pieces.
+    { name: 'Lay the track', learn: 'lay', S: 1, E: 1, min: 6, box: 8, map: ['....', '.rt.', '....'], tip: 'Slide from the station to the flag to lay your own track.' },
+    { name: 'Around the lake', S: 1, E: 1, min: 7, box: 9, map: ['.....', '.www.', '..ww.', 't....'], tip: 'Track can\'t go on water. Which way round is shorter?' },
+    { name: 'Milk run', learn: 'cargo', S: 2, E: 2, min: 11, box: 13, map: ['...A.', 't.B.r', '.....', 't..w.'], places: { A: { e: '🐄', give: '🥛' }, B: { e: '🏪', want: 'A' } }, tip: 'Get the 🥛 from the cow first. Then take it to the shop.' },
+    { name: 'Count your pieces', S: 1, E: 0, min: 12, box: 12, map: ['.....', '..rwB', '.....', '..rt.', 't..A.'], places: { A: { e: '🧒', give: '🧒' }, B: { e: '👵', give: '👵' } }, tip: 'You have just 12 pieces. Pick up both friends with no long way round.' },
+    { name: 'One, two, three', S: 4, E: 2, min: 11, box: 13, map: ['.....', '.t..r', '...2.', '1....', '.t..3'], places: { 1: { e: '🏫', n: 1 }, 2: { e: '🏥', n: 2, need: 1 }, 3: { e: '🏖️', n: 3, need: 2 } }, tip: 'Stop at 1, then 2, then 3.' },
+    // Grand tour: laying track with everything learned so far.
+    { name: 'Over the river', S: 0, E: 4, min: 9, box: 13, map: ['.tw..t', '..w...', 'A.#...', '..w.r.', '.rw.t.'], places: { A: { e: '👧', give: '👧' } }, tip: 'The bridge is ready, so it uses none of your pieces.' },
+    { name: 'Under the bridge', S: 2, E: 0, min: 14, box: 18, map: ['......', '.w.w.r', '..#B..', '.wAw..', 't.....'], places: { A: { e: '🐶', give: '🐶' }, B: { e: '🧑', give: '🧑' } }, tip: 'You can use a bridge two times: once over and once under.' },
+    { name: 'Honey for bear', S: 4, E: 0, min: 12, box: 16, map: ['..r..', '.<rB.', '..r..', '.Ar>.', '..r..'], places: { A: { e: '🐝', give: '🍯' }, B: { e: '🐻', want: 'A' } }, tip: 'Rocks block the way. Only the tunnel goes through.' },
+    { name: 'Two deliveries', S: 2, E: 2, min: 14, box: 18, map: ['.C..t.', '..ww..', '..wwt.', '.AD...', 'r...B.'], places: { A: { e: '🐑', give: '🧶' }, B: { e: '👵', want: 'A' }, C: { e: '🐔', give: '🥚' }, D: { e: '🏪', want: 'C' } }, tip: '🧶 goes to grandma and 🥚 goes to the shop.' },
+    { name: 'The grand tour', S: 1, E: 1, min: 19, box: 23, map: ['......', '.w.w..', '..#..B', '.w^wrt', 'D..t.v', '..A..C'], places: { A: { e: '🏭', give: '🎁' }, B: { e: '👧', want: 'A' }, C: { e: '🐄', give: '🥛' }, D: { e: '🐱', want: 'C' } }, tip: 'A bridge, a tunnel and two deliveries. Plan the whole trip first!' }
   ];
-  const GROUPS = [{ name: 'Little trains', from: 0, to: 5 }, { name: 'Big trains', from: 5, to: 10 }, { name: 'Engineer', from: 10, to: 15 }];
+  // Every group is a place with its own scenery, and one true train fact for finishing it.
+  const GROUPS = [
+    { name: 'Little trains', from: 0, to: 5, scene: 'railway', fact: 'The bars under the rails are called ties or sleepers. They hold the two rails the same distance apart.' },
+    { name: 'Big trains', from: 5, to: 10, scene: 'railway', fact: 'A steam train boils water. The steam pushes rods that turn the wheels.' },
+    { name: 'Engineer', from: 10, to: 15, scene: 'railway', fact: 'The person who drives a train is called an engineer or a train driver.' },
+    { name: 'Bridge valley', from: 15, to: 20, scene: 'lake', deco: ['🌳', '🌷', '🦆', '🐸', '🌻', '🪨'], fact: 'Some real railways loop over themselves to climb a hill. It is called a spiral.' },
+    { name: 'Snowy tunnels', from: 20, to: 25, scene: 'railway', theme: 'snow', deco: ['🌲', '⛄', '🌲', '🪨', '🐧', '🛷'], fact: 'The Gotthard tunnel in Switzerland is 57 km long. Trains go right under the mountains!' },
+    { name: 'Switch yard', from: 25, to: 30, scene: 'skyline', deco: ['🏢', '🌳', '🏠', '🏫', '🏬', '🌳'], fact: 'Switches are also called points. They let a train move from one track to another.' },
+    { name: 'Lay the line', from: 30, to: 35, scene: 'meadow', fact: 'Long trains can\'t turn sharp corners, so real tracks bend very gently.' },
+    { name: 'Grand tour', from: 35, to: 40, scene: 'beach', theme: 'sandy', fact: 'Trains carry people, mail, food and lots more, all on the same rails.' }
+  ];
   const RIDERS = ['🧒', '👧', '👦', '🧑', '👵', '🐶'];
   const DECO = ['🌳', '🌲', '🌷', '🪨', '🐄', '🐑', '🌻', '🏡'];
-  let level = 0, cols = 3, rows = 2, grid = [], startR = 0, endR = 0, taps = 0, minTaps = 0, playing = false, T = 70, board = null, train = null, misses = 0;
+  // Shown once, the first time a new kind of piece turns up.
+  const LEARN = {
+    bridge: { title: 'New: the bridge', text: 'Two tracks can share this spot. One goes over and one goes under. A bridge always goes straight and never turns.', pic: () => rail(1, 3) + DECK },
+    tunnel: { title: 'New: the tunnel', text: 'The train goes in one tunnel and comes out of the other one. Tunnels come in pairs with the same shape.', pic: () => HALF + hill(0, 0) },
+    switch: { title: 'New: the switch', text: 'A switch lets the train pick between two lines. Tap it to change the line. The bright line is the one the train will take.', pic: () => switchPic({ c: 3, o: [1, 0], k: 0 }) },
+    lay: { title: 'New: lay your own track', text: 'Now the field is empty and you have a box of track. Slide from the station to the flag. Made a mistake? Slide back, or tap Undo.', pic: () => rail(3, 1) },
+    cargo: { title: 'New: deliveries', text: 'Some places have something to send. Other places are waiting for it. Pick it up first, then drop it off.', pic: () => '<text x="26" y="62" font-size="34" text-anchor="middle">🐄</text><text x="54" y="58" font-size="20" text-anchor="middle">🥛</text><text x="80" y="62" font-size="30" text-anchor="middle">🏪</text>' }
+  };
+  // Engines to collect with stars from this game.
+  const ENGINES = [
+    { name: 'Red engine', need: 0, a: '#e5484d', b: '#9e1c22', t: '#ffd54a' },
+    { name: 'Blue engine', need: 8, a: '#2f7fe0', b: '#174a92', t: '#ffffff' },
+    { name: 'Green engine', need: 20, a: '#2fa35a', b: '#176236', t: '#ffd54a' },
+    { name: 'Candy engine', need: 36, a: '#ff7fb4', b: '#c23c7c', t: '#fff3a8' },
+    { name: 'Night engine', need: 54, a: '#5b4bc4', b: '#2c2272', t: '#9fe7ff' },
+    { name: 'Gold engine', need: 75, a: '#f5b921', b: '#a87400', t: '#ffffff' }
+  ];
+  let level = 0, cur = LEVELS[0], daily = false, cols = 3, rows = 2, grid = [], startR = 0, endR = 0, taps = 0, minTaps = 0, playing = false, T = 70, board = null, tools = null, train = null, misses = 0;
+  let lay = null, yard = null, hinted = false, runId = 0, goal = null, missToast = 0;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   KG.mount({ title: 'Train Tracks', game: 'train-tracks', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'taps', label: 'Taps', value: 0 }], onRestart: intro });
 
+  // Random picks go through R, so the track of the day can swap in the same numbers for everyone.
+  let R = Math.random;
+  const rInt = (a, b) => a + Math.floor(R() * (b - a + 1)), rPick = a => a[Math.floor(R() * a.length)];
+  const mix = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const at = (x, y) => grid[y] && grid[y][x] || null;
   const sides = cell => BASE[cell.type].map(d => (d + cell.rot) % 4);
   const has = (cell, d) => cell && cell.type && sides(cell).includes(d);
+  // Which side the train leaves by. -1 means it can't get in, 9 means it goes into a tunnel.
+  function exit(c, from){
+    if(!c || !c.type) return -1;
+    if(c.type === 'bridge') return (from + 2) % 4;
+    if(c.type === 'tunnel') return from === c.rot ? 9 : -1;
+    if(c.type === 'switch') return from === c.c ? c.o[c.k] : c.o.includes(from) ? c.c : -1;
+    if(c.type === 'straight' || c.type === 'curve') return has(c, from) ? sides(c).find(d => d !== from) : -1;
+    return -1;
+  }
 
   /* ---------- making a puzzle ---------- */
   // A random path from the left edge to the right edge that never crosses itself.
@@ -108,19 +243,19 @@
     };
     let best = null, bestScore = 1e9;
     for(let tries = 0; tries < 300 && bestScore > 0; tries++){
-      const sr = want.shift ? (Math.random() < .5 ? 0 : rows - 1) : KG.randInt(0, rows - 1);
+      const sr = want.shift ? (R() < .5 ? 0 : rows - 1) : rInt(0, rows - 1);
       const seen = new Set([`0,${sr}`]), path = [{ x: 0, y: sr }];
       const wiggle = want.turns > 0;
       let steps = 0;
       const walk = () => {
         if(++steps > 3000) return false;
         const p = path[path.length - 1];
-        if(p.x === cols - 1 && path.length >= cols && (Math.random() < .35 || path.length > cols + want.turns * 2)) return true;
-        let dirs = KG.shuffle([0, 1, 2, 3]);
+        if(p.x === cols - 1 && path.length >= cols && (R() < .35 || path.length > cols + want.turns * 2)) return true;
+        let dirs = mix([0, 1, 2, 3]);
         if(!wiggle) dirs = [1, 0, 2];
         for(const d of dirs){
           if(d === 3 && !want.back) continue;
-          if(d === 3 && Math.random() < .5) continue;
+          if(d === 3 && R() < .5) continue;
           const nx = p.x + DX[d], ny = p.y + DY[d], k = `${nx},${ny}`;
           if(nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(k)) continue;
           seen.add(k); path.push({ x: nx, y: ny });
@@ -135,81 +270,310 @@
     }
     return best || Array.from({ length: cols }, (_, x) => ({ x, y: 0 }));
   }
+  // A random track that can also cross itself on bridges and jump through tunnels.
+  // Tries many random walks and keeps the one that fits the level's rules best.
+  function makeRoute(L){
+    let best = null, bestScore = 1e9;
+    for(let n = 0; n < 9000 && bestScore > 0; n++){
+      const rt = walkRoute(L); if(!rt) continue;
+      let turns = 0; rt.forEach(e => { if(e.from >= 0 && e.out >= 0 && (e.from + 2) % 4 !== e.out) turns++; });
+      const s = Math.max(0, (L.turns || 2) - turns) + Math.max(0, rt.length - (L.most || 99)) + Math.max(0, (L.stops || 0) * 2 + 4 + (L.switches || 0) - rt.length) * 2;
+      if(s < bestScore){ bestScore = s; best = rt; }
+    }
+    return best;
+  }
+  function walkRoute(L){
+    const seen = {}, rt = [], key = (x, y) => x + ',' + y;
+    const open = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && !seen[key(x, y)];
+    let x = 0, y = rInt(0, rows - 1), from = 3, bridges = 0, tunnels = 0;
+    const canCross = (x, y, from) => { const p = seen[key(x, y)]; return !!p && bridges < (L.bridges || 0) && p.n === 1 && p.e.from >= 0 && p.e.out === (p.e.from + 2) % 4 && p.e.from % 2 !== from % 2; };
+    for(let steps = 0; steps < cols * rows * 2; steps++){
+      const k = key(x, y);
+      if(seen[k]){
+        if(!canCross(x, y, from)) return null;
+        bridges++; seen[k].n = 2; seen[k].e.bridge = true;
+        rt.push({ x, y, from, out: (from + 2) % 4, bridge: true });
+      } else if(tunnels < (L.tunnels || 0) && rt.length && x < cols - 1 && R() < .25){
+        const spots = [];
+        for(let by = 0; by < rows; by++) for(let bx = 0; bx < cols; bx++) if(open(bx, by) && Math.abs(bx - x) + Math.abs(by - y) > 1) for(let d = 0; d < 4; d++) if(open(bx + DX[d], by + DY[d]) && !(bx + DX[d] === x && by + DY[d] === y)) spots.push([bx, by, d]);
+        if(!spots.length) return null;
+        const b = rPick(spots);
+        rt.push({ x, y, from, out: -1, tun: tunnels }, { x: b[0], y: b[1], from: -1, out: b[2], tun: tunnels });
+        seen[k] = { n: 9 }; seen[key(b[0], b[1])] = { n: 9 }; tunnels++; x = b[0]; y = b[1];
+      } else {
+        const e = { x, y, from, out: 1 }; seen[k] = { n: 1, e }; rt.push(e);
+        if(x === cols - 1 && bridges === (L.bridges || 0) && tunnels === (L.tunnels || 0) && (R() < .6 || rt.length > cols * rows * .6)){ endR = y; startR = rt[0].y; return rt.map(e => Object.assign({ endR: y }, e)); }
+        const ds = mix([0, 1, 2, 3]).filter(d => d !== from && (open(x + DX[d], y + DY[d]) || canCross(x + DX[d], y + DY[d], (d + 2) % 4)));
+        if(!ds.length) return null;
+        e.out = ds.find(d => !open(x + DX[d], y + DY[d])) ?? ds[0];
+      }
+      const out = rt[rt.length - 1].out;
+      x += DX[out]; y += DY[out]; from = (out + 2) % 4;
+      if(x < 0 || y < 0 || x >= cols || y >= rows) return null;
+    }
+    return null;
+  }
+  // Finds the piece and the turn that join two sides.
+  function piece(a, b){
+    const type = (a + 2) % 4 === b ? 'straight' : 'curve';
+    let rot = 0; while(!(sides({ type, rot }).includes(a) && sides({ type, rot }).includes(b))) rot++;
+    return { type, rot };
+  }
+  function putRoute(rt){
+    grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
+    startR = rt[0].y; endR = rt[rt.length - 1].y;
+    rt.forEach((e, i) => {
+      if(e.bridge) grid[e.y][e.x] = grid[e.y][e.x] || { type: 'bridge', rot: rInt(0, 1), lock: true };
+      else if(e.tun !== undefined){
+        const c = grid[e.y][e.x] = { type: 'tunnel', rot: e.from >= 0 ? e.from : e.out, pair: e.tun, lock: true, x: e.x, y: e.y };
+        if(e.from < 0){ const a = rt[i - 1]; c.other = grid[a.y][a.x]; c.other.other = c; }
+      } else { const p = piece(e.from, e.out); grid[e.y][e.x] = { type: p.type, goal: p.rot, rot: p.rot, path: true }; }
+    });
+  }
+  const person = () => { const e = rPick(RIDERS); return { e, give: e }; };
   function build(L){
     cols = L.c; rows = L.r;
-    const path = makePath(L);
-    grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => null));
-    startR = path[0].y; endR = path[path.length - 1].y;
-    path.forEach((p, i) => {
-      const inD = i === 0 ? 3 : dirTo(path[i], path[i - 1]);
-      const outD = i === path.length - 1 ? 1 : dirTo(path[i], path[i + 1]);
-      const type = (inD + 2) % 4 === outD ? 'straight' : 'curve';
-      let rot = 0;
-      while(!(BASE[type].map(d => (d + rot) % 4).includes(inD) && BASE[type].map(d => (d + rot) % 4).includes(outD))) rot++;
-      grid[p.y][p.x] = { type, goal: rot, rot, path: true };
-    });
+    // On a tall phone the wide boards are turned on their side, so the pieces stay big enough to tap.
+    if(!daily && cols >= 6 && cols > rows && stage.clientWidth < 560 && stage.clientHeight > stage.clientWidth){ cols = L.r; rows = L.c; }
+    if(L.switches){ buildYard(L); return; }
+    let path;
+    if(L.bridges || L.tunnels){
+      const rt = makeRoute(L); putRoute(rt); path = rt.filter(e => !e.bridge && e.tun === undefined);
+    } else {
+      path = makePath(L);
+      putRoute(path.map((p, i) => ({ x: p.x, y: p.y, from: i ? dirTo(p, path[i - 1]) : 3, out: i < path.length - 1 ? dirTo(p, path[i + 1]) : 1 })));
+    }
+    const deco = place().deco || DECO;
     // Fill the rest with spare track and a few trees or animals.
     for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
       if(grid[y][x]) continue;
-      grid[y][x] = Math.random() < (L.extra ?? .45) ? { deco: KG.pick(DECO) } : { type: Math.random() < .5 ? 'straight' : 'curve', rot: KG.randInt(0, 3) };
+      grid[y][x] = R() < (L.extra ?? .45) ? { deco: rPick(deco) } : { type: R() < .5 ? 'straight' : 'curve', rot: rInt(0, 3) };
     }
     // Bolt some path pieces in place, then mix up every other piece.
-    const onPath = KG.shuffle(path.slice(1, -1));
-    onPath.slice(0, L.lock || 0).forEach(p => grid[p.y][p.x].lock = true);
+    const onPath = mix(path.slice(1, -1));
+    onPath.slice(0, L.lock || 0).forEach(p => at(p.x, p.y).lock = true);
     // Riders wait on track pieces the train has to pass.
-    KG.shuffle(path.slice(1, -1)).slice(0, L.stops || 0).forEach(p => grid[p.y][p.x].stop = KG.pick(RIDERS));
+    mix(path.slice(1, -1)).slice(0, L.stops || 0).forEach(p => at(p.x, p.y).stop = person());
     minTaps = 0;
     path.forEach(p => {
-      const c = grid[p.y][p.x];
+      const c = at(p.x, p.y);
       if(c.lock) return;
-      do { c.rot = KG.randInt(0, 3); } while(fits(c));
+      do { c.rot = rInt(0, 3); } while(fits(c));
       const need = (c.goal - c.rot + 4) % 4;
       minTaps += c.type === 'straight' ? Math.min(need, (c.goal + 2 - c.rot + 4) % 4) : need;
     });
   }
   const fits = c => c.type === 'straight' ? c.rot % 2 === c.goal % 2 : c.rot === c.goal;
   function dirTo(a, b){ return b.x > a.x ? 1 : b.x < a.x ? 3 : b.y > a.y ? 2 : 0; }
+  const place = () => daily ? { scene: 'railway' } : GROUPS.find(g => level >= g.from && level < g.to) || GROUPS[0];
+
+  // A yard of fixed lines. Every switch has one good line and one that ends or skips a friend.
+  function buildYard(L){
+    for(let tries = 0; tries < 400; tries++){
+      const rt = makeRoute(L); putRoute(rt);
+      if(addSwitches(rt, L)) break;
+    }
+    const deco = place().deco || DECO;
+    for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++) if(!grid[y][x]) grid[y][x] = { deco: rPick(deco) };
+    const sw = grid.flat().filter(c => c.type === 'switch' && !c.merge);
+    // Set the switches so at least one is wrong, then count the fewest taps by trying every setting.
+    const goalK = sw.map(c => c.k);
+    for(let n = 0; n < 60; n++){
+      sw.forEach((c, i) => c.k = R() < .7 ? 1 - goalK[i] : goalK[i]);
+      minTaps = yardMin(sw); if(minTaps >= Math.min(sw.length, Math.ceil(sw.length * .6))) break;
+    }
+    if(!minTaps){ sw.forEach((c, i) => c.k = 1 - goalK[i]); minTaps = yardMin(sw); }
+  }
+  function yardMin(sw){
+    const was = sw.map(c => c.k); let best = 99;
+    for(let m = 0; m < 1 << sw.length; m++){
+      let n = 0; sw.forEach((c, i) => { const f = m >> i & 1; c.k = f ? 1 - was[i] : was[i]; n += f; });
+      if(n < best && trace()) best = n;
+    }
+    sw.forEach((c, i) => c.k = was[i]); return best;
+  }
+  function addSwitches(rt, L){
+    const lines = []; // cells a switch can go on, with the spot on the main line they come from
+    const mainAt = {}, plain = e => !e.bridge && e.tun === undefined;
+    rt.forEach((e, i) => { if(plain(e)){ mainAt[e.x + ',' + e.y] = i; lines.push({ e, i }); } });
+    let left = L.stops || 0, made = 0; const stopsAt = [];
+    for(let t = 0; t < 300 && made < L.switches; t++){
+      const src = rPick(lines), { e, i } = src, c = at(e.x, e.y);
+      if(e.out < 0 || (c.type !== 'straight' && c.type !== 'curve') || c.stop) continue;
+      const b = rPick([0, 1, 2, 3].filter(d => d !== e.from && d !== e.out));
+      let x = e.x + DX[b], y = e.y + DY[b], from = (b + 2) % 4;
+      if(x < 0 || y < 0 || x >= cols || y >= rows || at(x, y)) continue;
+      const list = [], len = rInt(2, 6); let join = null;
+      for(;;){
+        const ds = mix([0, 1, 2, 3]).filter(d => d !== from), here = (qx, qy) => list.some(q => q.x === qx && q.y === qy) || (qx === x && qy === y);
+        // Joining the main line again only makes a puzzle when it skips a friend.
+        const m = ds.find(d => { const qx = x + DX[d], qy = y + DY[d], j = mainAt[qx + ',' + qy], q = at(qx, qy), r = rt[j]; if(j === undefined || j < i + 2 || !q || (q.type !== 'straight' && q.type !== 'curve') || q.stop || r.from === (d + 2) % 4 || r.out === (d + 2) % 4) return false;
+          return stopsAt.some(s => s > i && s < j) || (left > 0 && rt.slice(i + 1, j).some(z => plain(z) && ['straight', 'curve'].includes(at(z.x, z.y).type))); });
+        if(m !== undefined && (left > 0 || R() < .5)){ list.push({ x, y, from, out: m }); join = mainAt[(x + DX[m]) + ',' + (y + DY[m])]; break; }
+        const free = ds.filter(d => { const qx = x + DX[d], qy = y + DY[d]; return qx >= 0 && qy >= 0 && qx < cols && qy < rows && !at(qx, qy) && !here(qx, qy); });
+        if(!free.length || list.length + 1 >= len){ list.push({ x, y, from, out: -1 }); break; }
+        list.push({ x, y, from, out: free[0] }); x += DX[free[0]]; y += DY[free[0]]; from = (free[0] + 2) % 4;
+      }
+      if(join === null && left > 0 && L.switches - made <= left) continue; // save the last switches for lines that skip a friend
+      if(join !== null){
+        const j = rt[join], back = (list[list.length - 1].out + 2) % 4;
+        if(left > 0 && !stopsAt.some(s => s > i && s < join)){
+          const spots = []; for(let z = i + 1; z < join; z++) if(plain(rt[z]) && ['straight', 'curve'].includes(at(rt[z].x, rt[z].y).type)) spots.push(z);
+          const z = rPick(spots); at(rt[z].x, rt[z].y).stop = person(); stopsAt.push(z); left--;
+        }
+        grid[j.y][j.x] = { type: 'switch', merge: true, c: j.out, o: [j.from, back], k: 0, stop: at(j.x, j.y).stop };
+      }
+      const o = R() < .5 ? [e.out, b] : [b, e.out];
+      grid[e.y][e.x] = { type: 'switch', c: e.from, o, k: o.indexOf(e.out), path: src.main !== false };
+      grid[e.y][e.x].goal = grid[e.y][e.x].k;
+      list.forEach(q => { const p = q.out < 0 ? { type: 'dead', rot: q.from } : piece(q.from, q.out); grid[q.y][q.x] = { type: p.type, rot: p.rot }; lines.push({ e: q, i, main: false }); });
+      made++;
+    }
+    return made === L.switches && left === 0;
+  }
 
   /* ---------- drawing ---------- */
-  function svg(type){
+  const TIE = 'stroke="#a0703c" stroke-width="34" stroke-dasharray="7 9" fill="none"', RAIL = 'fill="none" stroke="#5d6470" stroke-width="5"';
+  const HALF = `<path d="M50 0V50" ${TIE}/><path d="M38 0V52M62 0V52" ${RAIL}/>`;
+  const DEAD = `<path d="M50 0V52" ${TIE}/><path d="M38 0V54M62 0V54" ${RAIL}/><rect x="24" y="52" width="52" height="13" rx="4" fill="#e5484d"/><path d="M34 52l-6 13M50 52l-6 13M66 52l-6 13" stroke="#fff" stroke-width="5"/>`;
+  function pieceArt(type){
     const ties = type === 'straight'
-      ? '<path d="M50 0V100" stroke="#a0703c" stroke-width="34" stroke-dasharray="7 9"/>'
-      : '<path d="M50 0A50 50 0 0 0 100 50" fill="none" stroke="#a0703c" stroke-width="34" stroke-dasharray="7 9"/>';
+      ? `<path d="M50 0V100" ${TIE}/>`
+      : `<path d="M50 0A50 50 0 0 0 100 50" ${TIE}/>`;
     const rails = type === 'straight'
-      ? '<path d="M38 0V100M62 0V100" stroke="#5d6470" stroke-width="5"/>'
-      : '<path d="M38 0A62 62 0 0 0 100 62M62 0A38 38 0 0 0 100 38" fill="none" stroke="#5d6470" stroke-width="5"/>';
-    return `<svg viewBox="0 0 100 100" aria-hidden="true">${ties}${rails}</svg>`;
+      ? `<path d="M38 0V100M62 0V100" ${RAIL}/>`
+      : `<path d="M38 0A62 62 0 0 0 100 62M62 0A38 38 0 0 0 100 38" ${RAIL}/>`;
+    return ties + rails;
+  }
+  const wrap = inner => `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+  const svg = type => wrap(pieceArt(type));
+  const spin = (d, art) => `<g transform="rotate(${d * 90} 50 50)">${art}</g>`;
+  function rail(a, b){ const p = piece(a, b); return spin(p.rot, pieceArt(p.type)); }
+  // The deck of a bridge, running up and down. It sits above a train that goes under it.
+  const DECK = `<rect x="16" y="-3" width="68" height="106" rx="3" fill="rgba(0,0,0,.22)"/><rect x="20" y="-3" width="60" height="106" fill="#c98f55"/><path d="M20 12H80M20 28H80M20 44H80M20 60H80M20 76H80M20 92H80" stroke="#a9713a" stroke-width="3"/><path d="M38 -3V103M62 -3V103" ${RAIL}/><rect x="16" y="-3" width="8" height="106" rx="3" fill="#8a5a2e"/><rect x="76" y="-3" width="8" height="106" rx="3" fill="#8a5a2e"/><path d="M20 -2V102M80 -2V102" stroke="rgba(255,255,255,.3)" stroke-width="2"/>`;
+  // A tunnel mouth that opens at the top. Each pair has its own color and shape.
+  const PAIRS = [['#ff9500', '<circle cx="50" cy="76" r="9" fill="#ff9500" stroke="#fff" stroke-width="3"/>'], ['#af52de', '<path d="M50 65l11 19H39z" fill="#af52de" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>']];
+  function hill(pair, rot){
+    const [col, mark] = PAIRS[pair] || PAIRS[0];
+    return `<path d="M5 97V50Q8 24 34 22H66Q92 24 95 50V97Q50 103 5 97Z" fill="#8c96a8"/><path d="M12 92V54Q15 32 38 30H62Q85 32 88 54V92Z" fill="#a5aebe"/><path d="M12 66q10-14 18-4t14-4 16 4 12-4 16 6V54Q85 32 62 30H38Q15 32 12 54Z" fill="#fff" opacity=".85"/><path d="M25 20V42Q25 62 50 62T75 42V20Z" fill="${col}"/><path d="M31 18V42Q31 56 50 56T69 42V18Z" fill="#232838"/><g transform="rotate(${-rot * 90} 50 76)">${mark}</g>`;
+  }
+  function switchPic(c){
+    const off = c.o[1 - c.k], on = c.o[c.k];
+    if(c.merge) return rail(c.c, c.o[1]) + rail(c.c, c.o[0]);
+    const tip = [[50, 12, 0], [88, 50, 90], [50, 88, 180], [12, 50, 270]][on];
+    return `<g opacity=".42">${rail(c.c, off)}</g>${rail(c.c, on)}<g transform="translate(${tip[0]} ${tip[1]}) rotate(${tip[2]})"><path d="M0 -13L14 9H-14Z" fill="#ff9500" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>`;
+  }
+  function engineArt(e){
+    return `<svg viewBox="0 0 76 46" aria-hidden="true"><rect x="1" y="6" width="70" height="34" rx="9" fill="#3b3f4a"/><rect x="69" y="14" width="6" height="18" rx="3" fill="#c9ced8"/><rect x="24" y="10" width="46" height="26" rx="13" fill="${e.a}"/><path d="M30 15H60" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round"/><path d="M36 10V36M48 10V36" stroke="${e.t}" stroke-width="3"/><circle cx="59" cy="23" r="7" fill="#2b2f3a"/><circle cx="59" cy="23" r="3.6" fill="#707789"/><circle cx="42" cy="23" r="4.5" fill="${e.t}"/><rect x="3" y="3" width="25" height="40" rx="7" fill="${e.b}"/><rect x="7" y="7" width="17" height="32" rx="5" fill="${e.a}"/><path d="M11 12V34" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round"/></svg>`;
+  }
+  const WAGONS = ['#f2a33a', '#4aa3df', '#6fbf73', '#c78be0'];
+  const wagonArt = i => `<svg viewBox="0 0 50 46" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="20" width="50" height="6" fill="#3b3f4a"/><rect x="3" y="4" width="44" height="38" rx="8" fill="${WAGONS[i % 4]}"/><rect x="8" y="9" width="34" height="28" rx="5" fill="#fff3d6"/></svg>`;
+
+  // The space left for the board. On a phone held sideways the words go left and the buttons right.
+  function room(){
+    const lvl = document.querySelector('.lvl'), w = stage.clientWidth, side = stage.clientHeight < 430 && w > 600;
+    lvl.classList.toggle('side', side); tools.classList.toggle('side', side);
+    return side ? { top: 6, bottom: 12, aw: w * .56 } : { top: lvl.offsetHeight + 22, bottom: tools.offsetHeight + 18, aw: w - 12 };
   }
   function draw(){
     if(board) board.remove();
-    const top = 70, aw = stage.clientWidth - 30, ah = stage.clientHeight - top - 30;
-    T = Math.floor(Math.min(110, (aw - 20) / (cols + 2) - 4, (ah - 20) / rows - 4));
-    board = document.createElement('div'); board.className = 'board';
-    board.style.cssText = `--t:${T};grid-template-columns:repeat(${cols},${T}px);margin:${top - 30}px ${T + 8}px 0`;
+    if(tools) tools.remove(); tools = null;
+    puzzleTools();
+    const { top, bottom, aw } = room(), ah = stage.clientHeight - top - bottom;
+    T = Math.floor(Math.max(24, Math.min(110, (aw - 20) / (cols + 1.8) - 4, (ah - 28) / rows - 4)));
+    board = document.createElement('div'); board.className = 'board ' + (place().theme || '');
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${cols},${T}px);margin:${top}px ${T * .85}px ${bottom}px`;
     for(let y = 0; y < rows; y++) for(let x = 0; x < cols; x++){
       const c = grid[y][x], el = document.createElement('div');
-      c.el = el;
-      if(c.deco){ el.className = 'tile deco'; el.innerHTML = `<span>${c.deco}</span>`; }
-      else {
-        el.className = 'tile' + (c.lock ? ' lock' : ' turn');
+      c.el = el; c.x = x; c.y = y; el.className = 'tile';
+      if(c.water) el.className = 'tile water';
+      if(c.deco){ el.className += ' deco'; el.innerHTML = `<span>${c.deco}</span>`; }
+      else if(c.type === 'bridge'){ el.innerHTML = wrap(rail(c.rot, c.rot + 2)); el.firstChild.style.transform = 'rotate(90deg)'; }
+      else if(c.type === 'tunnel') el.innerHTML = wrap(spin(c.rot, HALF));
+      else if(c.type === 'dead'){ el.className = 'tile yard'; el.innerHTML = wrap(spin(c.rot, DEAD)); }
+      else if(c.type === 'switch'){
+        el.className = 'tile yard' + (c.merge ? '' : ' turn'); el.innerHTML = wrap(switchPic(c));
+        if(!c.merge){ el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Change this switch'); el.onclick = () => flip(c); }
+      } else if(c.type === 'open') el.innerHTML = '<div class="tk"></div>';
+      else if(c.water) el.setAttribute('aria-label', 'Water');
+      else if(c.type){
+        const still = cur.switches; // yard lines never turn, and need no bolt to say so
+        el.className = still ? 'tile yard' : 'tile' + (c.lock ? ' lock' : ' turn');
         el.innerHTML = svg(c.type); c.turns = c.rot; el.firstChild.style.transform = `rotate(${c.rot * 90}deg)`;
-        if(c.stop){ const r = document.createElement('i'); r.className = 'rider'; r.textContent = c.stop; el.appendChild(r); }
-        if(!c.lock){ el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Turn this track piece'); el.onclick = () => turn(c); }
+        if(!c.lock && !still){ el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Turn this track piece'); el.onclick = () => turn(c); }
+      }
+      if(c.stop){
+        const r = document.createElement('i'), s = c.stop;
+        r.className = lay ? 'stop' : 'rider'; r.textContent = s.e;
+        if(lay){ const b = document.createElement('b'); b.textContent = s.n || (s.want ? s.want.stop.give : '♥'); if(s.give && s.give !== s.e) b.textContent = s.give; if(s.want) b.className = 'want'; r.appendChild(b); }
+        el.appendChild(r);
       }
       board.appendChild(el);
     }
+    grid.flat().forEach(c => { if(c.type === 'bridge') cover(c, spin(c.rot, DECK)); if(c.type === 'tunnel') cover(c, spin(c.rot, hill(c.pair, c.rot))); });
     const gap = 4, pad = 10;
     const s = document.createElement('div'); s.className = 'end'; s.textContent = '🚉';
-    s.style.left = `${-T - 8}px`; s.style.top = `${pad + startR * (T + gap)}px`; board.appendChild(s);
+    s.style.left = `${-T * .82}px`; s.style.top = `${pad + startR * (T + gap) - T * .46}px`; board.appendChild(s);
     const e = document.createElement('div'); e.className = 'end'; e.textContent = '🏁';
-    e.style.left = `${pad * 2 + cols * (T + gap) - gap + 8}px`; e.style.top = `${pad + endR * (T + gap)}px`; board.appendChild(e);
-    train = document.createElement('div'); train.className = 'train'; train.innerHTML = '<span>🚂</span>';
-    board.appendChild(train); setTrain(-T * .55 + pad, pad + startR * (T + gap) + T / 2);
+    e.style.left = `${pad * 2 + cols * (T + gap) - gap + 2}px`; e.style.top = `${pad + endR * (T + gap)}px`; board.appendChild(e);
+    train = makeCar(0); moveCar(train, { x: -T * .38, y: pad + startR * (T + gap) + T / 2, ang: 0 });
     stage.appendChild(board);
-    glow();
+    if(lay){ board.classList.add('drag'); layInput(); paintLay(); } else glow();
   }
-  function setTrain(x, y, ang){ train.style.transform = `translate(${x}px,${y}px)${ang !== undefined ? ` rotate(${ang}deg)` : ''}`; }
+  // Something that sits above the train: a bridge deck or a tunnel hill.
+  function cover(c, art){
+    const o = document.createElement('div'); o.className = 'over'; o.innerHTML = wrap(art);
+    o.style.left = 10 + c.x * (T + 4) + 'px'; o.style.top = 10 + c.y * (T + 4) + 'px'; board.appendChild(o); c.over = o;
+  }
   const center = (x, y) => ({ x: 10 + x * (T + 4) + T / 2, y: 10 + y * (T + 4) + T / 2 });
+
+  /* ---------- the train ---------- */
+  const myStars = () => LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
+  const myEngine = () => { const i = KG.store.get('train-tracks:engine', 0), n = myStars(); return ENGINES[i] && ENGINES[i].need <= n ? i : 0; };
+  function makeCar(n, load){
+    const el = document.createElement('div'); el.className = 'car' + (n ? ' wagon' : '');
+    el.innerHTML = n ? wagonArt(n - 1) + `<span>${load || ''}</span>` : engineArt(ENGINES[myEngine()]);
+    board.appendChild(el); return { el, n, z: 4 };
+  }
+  function moveCar(car, p){
+    car.el.style.transform = `translate(${p.x}px,${p.y}px) rotate(${p.ang}rad)`;
+    car.el.style.opacity = p.hide ? 0 : 1;
+    const z = p.high ? 6 : 4; if(z !== car.z){ car.z = z; car.el.style.zIndex = z; }
+    if(car.n) car.el.lastChild.style.transform = `rotate(${-p.ang}rad)`;
+  }
+  const lag = n => T * (.12 + .56 * n); // how far wagon n is behind the engine
+  // The line a train drives along: points with the distance from the start.
+  function newLine(){ return { p: [], end: 0 }; }
+  function addPt(line, x, y, o){
+    const q = line.p[line.p.length - 1];
+    if(q){ const d = o && o.jump ? T : Math.hypot(x - q.x, y - q.y); if(d < .01) return; line.end += d; }
+    line.p.push(Object.assign({ x, y, l: line.end }, o));
+  }
+  function onLine(line, d){
+    const p = line.p; let a = 0, b = p.length - 1;
+    if(d <= p[0].l) return { x: p[0].x, y: p[0].y, ang: Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x), hide: d < p[0].l - 1 };
+    if(d >= p[b].l) d = p[b].l - .001;
+    while(b - a > 1){ const m = a + b >> 1; if(p[m].l <= d) a = m; else b = m; }
+    const A = p[a], B = p[b], k = (d - A.l) / (B.l - A.l);
+    return { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k, ang: Math.atan2(B.y - A.y, B.x - A.x), hide: !!B.jump, high: !!B.high };
+  }
+  // Adds one square to the line, from one side to another. Bends follow a real curve.
+  function addCell(line, x, y, from, out, high){
+    const c = center(x, y), r = T / 2, o = { high }, edge = d => addPt(line, c.x + DX[d] * r, c.y + DY[d] * r, o);
+    if(from < 0){ addPt(line, c.x, c.y, { jump: true }); edge(out); return; }
+    edge(from);
+    if(out < 0){ addPt(line, c.x, c.y, o); return; }
+    if((from + 2) % 4 !== out){
+      const kx = c.x + (DX[from] + DX[out]) * r, ky = c.y + (DY[from] + DY[out]) * r;
+      for(let i = 1; i < 8; i++){ const a = i / 8 * Math.PI / 2, co = Math.cos(a) * r, si = Math.sin(a) * r; addPt(line, kx - DX[out] * co - DX[from] * si, ky - DY[out] * co - DY[from] * si, o); }
+    }
+    edge(out);
+  }
+  function puff(x, y){
+    if(calm || !board) return;
+    const s = document.createElement('div'); s.className = 'puff'; s.style.left = x + 'px'; s.style.top = y + 'px'; board.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+  function floatAt(p, text){ const br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(); KG.float(p.x + br.left - sr.left, p.y + br.top - sr.top - T * .4, text); }
 
   /* ---------- playing ---------- */
   function turn(c){
@@ -217,104 +581,618 @@
     c.rot = (c.rot + 1) % 4; c.turns++; taps++; KG.stat('taps', taps);
     c.el.firstChild.style.transform = `rotate(${c.turns * 90}deg)`;
     KG.tone(700 + Math.random() * 80, .05, 'square', .05);
-    glow();
-    const route = trace();
-    if(route){ playing = false; setTimeout(() => go(route), 300); }
+    afterTap();
   }
-  // Follow the track from the station. Returns the cells in order if it reaches the flag.
-  function trace(){
+  function flip(c){
+    if(!playing) return;
+    c.k = 1 - c.k; taps++; KG.stat('taps', taps); c.el.firstChild.outerHTML = wrap(switchPic(c));
+    KG.tone(260, .06, 'square', .06); KG.tone(420, .07, 'square', .05, .06);
+    afterTap();
+  }
+  function afterTap(){
+    const f = follow(); glow(f);
+    if(!f.end) return;
+    const miss = missing(f.route);
+    if(!miss.length){ playing = false; const id = runId; setTimeout(() => { if(id === runId) go(f.route); }, 300); return; }
+    // The track reaches the flag but goes past someone. Say so, instead of doing nothing.
+    KG.sfx('drop'); KG.toast(`Nearly! ${miss[0].stop.e} still needs a ride. Find a way past them.`);
+    miss.forEach(m => wiggle(m.el));
+  }
+  function wiggle(el){ el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+  // Follow the track from the station, as far as it is joined up.
+  function follow(){
     let x = 0, y = startR, from = 3;
-    const route = [];
-    for(let n = 0; n < cols * rows + 1; n++){
-      const c = grid[y] && grid[y][x];
-      if(!c || !has(c, from)) return null;
-      route.push({ x, y, from });
-      const out = sides(c).find(d => d !== from);
-      if(x === cols - 1 && y === endR && out === 1) return grid.flat().every(g => !g.stop || route.some(q => grid[q.y][q.x] === g)) ? route : null;
+    const route = [], seen = new Set();
+    for(;;){
+      const c = at(x, y), k = `${x},${y},${from}`; let out = exit(c, from);
+      if(c && c.type === 'dead' && c.rot === from) route.push({ x, y, from, out: -1 });
+      if(out < 0 || seen.has(k)) return { route, end: false };
+      seen.add(k); route.push({ x, y, from, out: out === 9 ? -1 : out });
+      if(out === 9){ const o = c.other; x = o.x; y = o.y; out = o.rot; route.push({ x, y, from: -1, out }); }
+      if(x === cols - 1 && y === endR && out === 1) return { route, end: true };
       x += DX[out]; y += DY[out]; from = (out + 2) % 4;
-      if(route.some(p => p.x === x && p.y === y)) return null;
     }
-    return null;
   }
+  // The places a route visits in a good order: milk before the shop, 1 before 2.
+  function visited(route){
+    const done = new Set();
+    route.forEach(e => { const c = at(e.x, e.y); if(c && c.stop && (!c.stop.need || done.has(c.stop.need))) done.add(c); });
+    return done;
+  }
+  function missing(route){ const v = visited(route); return grid.flat().filter(c => c.stop && !v.has(c)); }
+  // The whole route in order, or null if it doesn't reach the flag with everyone on board.
+  function trace(){ const f = follow(); return f.end && !missing(f.route).length ? f.route : null; }
   // Light up the track that's joined to the station so far.
-  function glow(){
+  function glow(f){
     grid.flat().forEach(c => c.el && c.el.classList.remove('on'));
-    let x = 0, y = startR, from = 3;
-    for(let n = 0; n < cols * rows; n++){
-      const c = grid[y] && grid[y][x];
-      if(!c || !has(c, from) || c.el.classList.contains('on')) return;
-      c.el.classList.add('on');
-      const out = sides(c).find(d => d !== from);
-      x += DX[out]; y += DY[out]; from = (out + 2) % 4;
-    }
+    (f || follow()).route.forEach(e => at(e.x, e.y).el.classList.add('on'));
   }
   function go(route){
+    const id = ++runId; playing = false;
     KG.tone(392, .25, 'sine', .12); KG.tone(523, .35, 'sine', .12, .2);
-    const pts = [];
-    route.forEach(p => {
-      const c = center(p.x, p.y);
-      pts.push({ x: c.x + DX[p.from] * T / 2, y: c.y + DY[p.from] * T / 2 });
-      pts.push(c);
+    const line = newLine(), first = center(0, startR), stopsAt = [], ok = visited(route), did = new Set();
+    addPt(line, -T * .38, first.y);
+    route.forEach(e => {
+      const c = at(e.x, e.y), l0 = line.end;
+      addCell(line, e.x, e.y, e.from, e.out, c.type === 'bridge' && e.from % 2 === (c.rot ? 1 : 0));
+      if(c.stop && ok.has(c)) stopsAt.push({ l: (l0 + line.end) / 2 + 2, c });
     });
-    const last = route[route.length - 1], lc = center(last.x, last.y);
-    pts.push({ x: lc.x + T / 2, y: lc.y }, { x: lc.x + T * 1.1, y: lc.y });
-    let i = 0, t0 = performance.now(), smokeAt = 0;
-    const seg = 170 - Math.min(80, route.length * 4);
+    const last = center(cols - 1, endR);
+    addPt(line, last.x + T * 1.1, last.y);
+    const cars = [train], speed = (T + 4) / (340 - Math.min(160, route.length * 8));
+    let d = 0, t0 = performance.now(), smokeAt = 0, click = 0;
     const step = now => {
-      const k = Math.min(1, (now - t0) / seg), a = pts[i], b = pts[i + 1];
-      const x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k;
-      const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-      setTrain(x, y, ang); train.firstChild.style.transform = Math.abs(ang) > 90 ? 'scaleX(-1) scaleY(-1)' : 'scaleX(-1)';
-      if(now - smokeAt > 220){ smokeAt = now; const s = document.createElement('div'); s.className = 'smoke'; s.textContent = '💨'; s.style.left = x + 'px'; s.style.top = (y - T * .3) + 'px'; board.appendChild(s); setTimeout(() => s.remove(), 1000); }
-      if(k >= 1){ i++; t0 = now; if(i % 2 === 0) KG.tone(1100, .03, 'square', .03);
-        const cell = route[Math.floor(i / 2) - 1], g = cell && grid[cell.y][cell.x];
-        if(g && g.stop && !g.picked){ g.picked = true; const r = g.el.querySelector('.rider'); if(r) r.classList.add('gone'); KG.sfx('good'); const br = board.getBoundingClientRect(), sr = stage.getBoundingClientRect(); KG.float(x + br.left - sr.left, y + br.top - sr.top - T * .4, '+ ' + g.stop); }
-      }
-      if(i < pts.length - 1) requestAnimationFrame(step); else done();
+      if(id !== runId || !board) return;
+      d += Math.max(0, Math.min(50, now - t0)) * speed; t0 = now;
+      cars.forEach((c, i) => moveCar(c, onLine(line, i ? d - lag(i) - T * .1 : d)));
+      const p = onLine(line, d);
+      if(now - smokeAt > 200 && !p.hide){ smokeAt = now; puff(p.x + Math.cos(p.ang) * T * .2, p.y + Math.sin(p.ang) * T * .2); }
+      if(d > click){ click = d + T; KG.tone(1100, .03, 'square', .03); }
+      stopsAt.forEach(s => {
+        if(d < s.l || did.has(s.c) || (s.c.stop.need && !did.has(s.c.stop.need))) return;
+        did.add(s.c); const st = s.c.stop, r = s.c.el.querySelector('.rider,.stop'), pos = center(s.c.x, s.c.y);
+        KG.sfx('good');
+        if(st.give){ if(r && st.give === st.e) r.classList.add('rider', 'gone'); floatAt(pos, '+ ' + st.give); cars.push(makeCar(cars.length, st.give)); cars[cars.length - 1].load = s.c; }
+        else if(st.want){ const w = cars.find(q => q.load === st.want); if(w) w.el.lastChild.textContent = '💛'; floatAt(pos, `${st.want.stop.give} ✓`); }
+        else floatAt(pos, `Stop ${st.n} ✓`);
+      });
+      if(d < line.end) requestAnimationFrame(step); else if(daily) dailyDone(); else done();
     };
     requestAnimationFrame(step);
   }
+  function starsNow(){
+    let n;
+    if(lay) n = lay.used <= cur.min ? 3 : lay.used <= cur.min + 2 ? 2 : 1;
+    else { const extra = taps - minTaps; n = extra <= 1 ? 3 : extra <= minTaps ? 2 : 1; }
+    return hinted ? Math.min(2, n) : n;
+  }
+  const tally = () => lay ? `The train made it with ${lay.used} pieces.` : `The train made it in ${taps} tap${taps === 1 ? '' : 's'}.`;
   function done(){
     KG.sfx('win'); KG.confetti(50);
-    const extra = taps - minTaps, stars = extra <= 1 ? 3 : extra <= minTaps ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `track ${level + 1}`); KG.track('tracks', 1);
+    const before = myStars(), stars = starsNow();
+    KG.stars('L' + level, stars); KG.xp(15 + Math.min(level, 20) * 3, `track ${level + 1}`); KG.track('tracks', 1);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    const now = myStars(), got = ENGINES.findIndex(e => e.need > before && e.need <= now), next = ENGINES.find(e => e.need > now);
+    if(got > 0) KG.store.set('train-tracks:engine', got);
+    const extra = { html: got > 0 ? `<div class="shed" style="grid-template-columns:1fr"><button class="sel" tabindex="-1">${engineArt(ENGINES[got])}New: ${ENGINES[got].name}!</button></div>` : '',
+      best: next ? `🚂 ${next.need - now} more star${next.need - now === 1 ? '' : 's'} for the ${next.name.toLowerCase()}` : '' };
     if(level === LEVELS.length - 1){
       KG.badge('train-done'); KG.xp(40, 'every track');
-      KG.panel({ emoji: '🏆', wait: 1500, title: 'Master engineer!', text: `${'⭐'.repeat(stars)}<br>You built all ${LEVELS.length} railways! Every track is new each time, so play again for 3 stars on each.`,
-        buttons: [{ label: 'All tracks', onClick: chooser }] });
+      KG.panel(Object.assign({ emoji: '🏆', wait: 1500, title: 'Master engineer!', text: `${'⭐'.repeat(stars)}<br>You finished all ${LEVELS.length} railways! There is a new track of the day every day, and your own railway to build.`,
+        buttons: [{ label: 'My railway', onClick: openYard }, { label: 'Track of the day', alt: true, onClick: startDaily }, { label: 'All tracks', alt: true, onClick: chooser }] }, extra));
       return;
     }
-    const tip = stars < 3 ? ` The fewest taps for this track was ${minTaps}. Plan before you tap for 3 stars!` : ' Great planning!';
-    KG.panel({ emoji: '🚂', wait: 1000, title: `Track ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>The train made it in ${taps} taps.${tip}`,
-      buttons: [{ label: 'Next track', onClick: () => start(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => start(level) }, { label: 'All tracks', alt: true, onClick: chooser }] });
+    const best = lay ? `${cur.min} pieces` : `${minTaps} tap${minTaps === 1 ? '' : 's'}`;
+    const tip = stars === 3 ? ' Great planning!' : hinted ? ' Try it with no hints for 3 stars!' : ` It can be done with ${best}. Plan first for 3 stars!`;
+    const g = place(), end = level === g.to - 1;
+    KG.panel(Object.assign({ emoji: end ? '🎉' : '🚂', wait: 1000, title: end ? `${g.name} done!` : `Track ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>${tally()}${tip}${end ? `<br><br><b>True train fact:</b> ${g.fact}` : ''}`,
+      buttons: [{ label: end ? `Next: ${GROUPS[GROUPS.indexOf(g) + 1].name}` : 'Next track', onClick: () => start(level + 1) }, { label: stars === 3 ? 'Play again' : 'Try for more stars', alt: true, onClick: () => start(level) }, { label: 'All tracks', alt: true, onClick: chooser }] }, extra));
   }
   function hint(){
-    // After lots of taps, glow one piece that is still turned the wrong way.
+    grid.flat().forEach(c => c.el.classList.remove('hint'));
+    // Glow one piece on the right route that is still turned the wrong way.
+    if(cur.switches){
+      const sw = grid.flat().filter(c => c.type === 'switch' && !c.merge), was = sw.map(c => c.k); let best = null, n = 99;
+      for(let m = 0; m < 1 << sw.length; m++){ const f = sw.filter((c, i) => m >> i & 1); if(f.length >= n) continue; f.forEach(c => c.k = 1 - c.k); if(trace()){ best = f; n = f.length; } sw.forEach((c, i) => c.k = was[i]); }
+      if(best && best.length) wiggle(best[0].el); return;
+    }
     const wrong = grid.flat().filter(c => c.path && !c.lock && !fits(c));
-    if(wrong.length){ const c = KG.pick(wrong); c.el.classList.remove('hint'); void c.el.offsetWidth; c.el.classList.add('hint'); }
+    if(wrong.length) wiggle(wrong[0] && KG.pick(wrong).el);
   }
-  setInterval(() => { if(playing && taps > minTaps + 8 + misses * 6){ misses++; hint(); KG.toast('Try the glowing piece ✨'); } }, 1000);
+  setInterval(() => { if(playing && !lay && !KG.panelOpen() && taps > minTaps + 8 + misses * 6){ misses++; hint(); KG.toast('Try the glowing piece ✨'); } }, 1000);
+  function askHint(){
+    if(!playing) return;
+    hinted = true;
+    if(lay) layHint(); else { hint(); KG.toast(cur.switches ? 'Tap the glowing switch ✨' : 'Turn the glowing piece until it fits ✨'); }
+  }
+  function puzzleTools(){
+    tools = document.createElement('div'); tools.className = 'tools';
+    tools.innerHTML = (lay ? '<div class="left" aria-live="polite"></div><button data-t="undo">↩ Undo</button>' : '') + '<button data-t="hint">💡 Hint</button>';
+    tools.querySelector('[data-t=hint]').onclick = askHint;
+    if(lay) tools.querySelector('[data-t=undo]').onclick = () => { if(playing) cutTo(lay.path.length - (lay.path.length > 1 && lay.path[lay.path.length - 1].from < 0 ? 3 : 2)); };
+    stage.appendChild(tools);
+  }
 
+  /* ---------- laying your own track ---------- */
+  function buildMap(L){
+    cols = L.map[0].length; rows = L.map.length; startR = L.S; endR = L.E;
+    const tunnels = [], named = {}, theme = place().theme;
+    grid = L.map.map((row, y) => [...row].map((ch, x) => {
+      if(ch === 'w') return { type: 'block', water: true };
+      if(ch === 't') return { type: 'block', deco: theme === 'sandy' ? '🌴' : '🌳' };
+      if(ch === 'r') return { type: 'block', deco: '🪨' };
+      if(ch === '#') return { type: 'bridge', rot: 1, lock: true };
+      if('^>v<'.includes(ch)){ const c = { type: 'tunnel', rot: '^>v<'.indexOf(ch), pair: 0, x, y }; tunnels.push(c); return c; }
+      const c = { type: 'open' };
+      if(ch !== '.'){ c.stop = Object.assign({}, L.places[ch]); named[ch] = c; }
+      return c;
+    }));
+    grid.forEach((row, y) => row.forEach((c, x) => { c.x = x; c.y = y; }));
+    if(tunnels.length === 2){ tunnels[0].other = tunnels[1]; tunnels[1].other = tunnels[0]; }
+    Object.values(named).forEach(c => { const s = c.stop; if(s.want) s.want = named[s.want]; if(s.want || s.need) s.need = s.want || named[s.need]; });
+    lay = { path: [], used: 0 };
+  }
+  // Can the track go into this square from this side? used holds a mark for every square with track.
+  function canEnter(c, x, y, from, used){
+    if(!c || c.type === 'block') return false;
+    const u = used[y * cols + x] || 0;
+    if(c.type === 'bridge') return !(u & (from % 2 ? 2 : 1));
+    if(c.type === 'tunnel') return !u && from === c.rot;
+    return !u;
+  }
+  const markOf = (c, from) => c.type === 'bridge' ? (from % 2 ? 2 : 1) : 3;
+  function usedBy(path){
+    const used = new Uint8Array(cols * rows);
+    path.forEach(e => used[e.y * cols + e.x] |= markOf(at(e.x, e.y), e.from));
+    return used;
+  }
+  const countPieces = path => path.filter(e => at(e.x, e.y).type === 'open').length;
+  // The squares a route passes when it goes into x, y. A tunnel gives two squares at once.
+  function entries(x, y, from){
+    const c = at(x, y);
+    if(c.type === 'tunnel') return [{ x, y, from, out: -1 }, { x: c.other.x, y: c.other.y, from: -1, out: c.other.rot }];
+    return [{ x, y, from, out: c.type === 'bridge' ? (from + 2) % 4 : null }];
+  }
+  function extend(x, y, quiet){
+    const h = lay.path[lay.path.length - 1]; let from = 3;
+    if(h){
+      const d = [0, 1, 2, 3].find(d => h.x + DX[d] === x && h.y + DY[d] === y);
+      if(d === undefined || d === h.from || (h.out !== null && h.out !== d)) return false;
+      from = (d + 2) % 4;
+    } else if(x !== 0 || y !== startR) return false;
+    const c = at(x, y);
+    if(!canEnter(c, x, y, from, usedBy(lay.path))) return false;
+    if(c.type === 'open' && lay.used >= cur.box){ if(!quiet || !lay.told){ lay.told = true; KG.sfx('drop'); KG.toast('The box is empty! Slide back or tap Undo for more pieces.'); } return false; }
+    if(h) h.out = (from + 2) % 4;
+    lay.path.push(...entries(x, y, from)); lay.told = false;
+    KG.tone(480 + lay.path.length * 22, .06, 'triangle', .1);
+    if(c.type === 'tunnel') KG.toast('Out you pop! Carry on from the other tunnel.');
+    changed(); arrive(c, x, y);
+    return true;
+  }
+  function arrive(c, x, y){
+    const miss = missing(lay.path), v = visited(lay.path);
+    if(c.stop){
+      if(v.has(c)) KG.sfx('good');
+      else { KG.sfx('drop'); KG.toast(c.stop.want ? `${c.stop.e} is waiting for ${c.stop.want.stop.give}. Go to ${c.stop.want.stop.e} first.` : `This is stop ${c.stop.n}. Go to stop ${c.stop.n - 1} first.`); }
+    }
+    if(x !== cols - 1 || y !== endR || c.type !== 'open') return;
+    if(miss.length){ KG.toast(`Nearly! The train still has to visit ${miss.map(m => m.stop.e).join(' ')}`); miss.forEach(m => wiggle(m.el)); return; }
+    lay.path[lay.path.length - 1].out = 1; playing = false; paintLay();
+    const id = runId; setTimeout(() => { if(id === runId) go(lay.path); }, 350);
+  }
+  function cutTo(i){
+    if(i < -1 || i >= lay.path.length - 1) return;
+    lay.path.length = i + 1; const h = lay.path[i];
+    if(h && at(h.x, h.y).type === 'open') h.out = null;
+    lay.told = false; KG.tone(330, .05, 'triangle', .08); changed();
+  }
+  function changed(){ lay.used = countPieces(lay.path); KG.stat('taps', lay.used); paintLay(); }
+  function paintLay(){
+    const by = {}, v = visited(lay.path), h = lay.path[lay.path.length - 1];
+    lay.path.forEach(e => { by[e.x + ',' + e.y] = e; });
+    grid.flat().forEach(c => {
+      const e = by[c.x + ',' + c.y];
+      if(c.type === 'open'){
+        const art = !e ? '' : e.out === null ? wrap(spin(e.from, HALF)) : wrap(rail(e.from, e.out));
+        if(c.art !== art){ c.art = art; c.el.firstChild.innerHTML = art; }
+      }
+      c.el.classList.toggle('head', playing && (h ? h.x === c.x && h.y === c.y : c.x === 0 && c.y === startR));
+      const s = c.el.querySelector('.stop'); if(s){ s.classList.toggle('sm', !!e); s.classList.toggle('ok', v.has(c)); }
+    });
+    const left = cur.box - lay.used, el = tools.querySelector('.left');
+    el.textContent = `📦 ${left} piece${left === 1 ? '' : 's'} left`; el.classList.toggle('out', !left);
+  }
+  function cellFrom(e){
+    const r = board.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - 8) / (T + 4)), y = Math.floor((e.clientY - r.top - 8) / (T + 4));
+    return { x, y };
+  }
+  // Calls fn for every new square a finger or mouse passes, even when it moves fast.
+  function dragCells(onDown, onMove, onUp){
+    let last = null, px = 0, py = 0;
+    board.onpointerdown = e => { if(e.button) return; try{ board.setPointerCapture(e.pointerId); }catch(err){} last = cellFrom(e); px = e.clientX; py = e.clientY; onDown(last.x, last.y); };
+    board.onpointermove = e => {
+      if(!last) return;
+      const n = Math.max(1, Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / (T / 4)));
+      for(let i = 1; i <= n && last; i++){
+        const c = cellFrom({ clientX: px + (e.clientX - px) * i / n, clientY: py + (e.clientY - py) * i / n });
+        if(c.x !== last.x || c.y !== last.y){ const p = last; last = c; onMove(c.x, c.y, p.x, p.y); }
+      }
+      px = e.clientX; py = e.clientY;
+    };
+    board.onpointerup = board.onpointercancel = () => { if(last && onUp) onUp(); last = null; };
+  }
+  function layInput(){
+    const findLast = (x, y) => { for(let i = lay.path.length - 1; i >= 0; i--) if(lay.path[i].x === x && lay.path[i].y === y) return i; return -1; };
+    dragCells((x, y) => {
+      if(!playing) return;
+      const h = lay.path[lay.path.length - 1];
+      if(h && h.x === x && h.y === y) return;
+      if(extend(x, y)) return;
+      const i = findLast(x, y);
+      if(i >= 0){ cutTo(at(x, y).type === 'tunnel' && lay.path[i].from >= 0 ? i + 1 : i); return; }
+      const c = at(x, y);
+      if(c && c.type === 'block'){ KG.sfx('tick'); KG.toast(c.water ? 'Track can\'t go on water.' : 'Something is in the way here.'); }
+      else if(c) { const g = board.querySelector('.head'); if(g) wiggle(g); if(lay.used < cur.box) KG.toast('Carry on from the orange box.'); }
+    }, (x, y) => {
+      if(!playing) return;
+      const i = findLast(x, y), n = lay.path.length;
+      if(i >= 0 && i < n - 1 && i >= n - 3 && !(i === n - 2 && lay.path[n - 1].from < 0)){ cutTo(i); return; } // sliding back picks the track up again
+      extend(x, y, true);
+    });
+  }
+  // Looks for the shortest way to finish from the track laid so far, with the pieces left.
+  function solveFrom(path, maxPieces){
+    const stops = grid.flat().filter(c => c.stop), N = cols * rows, INF = 999;
+    const next = (x, y, d) => at(x + DX[d], y + DY[d]);
+    // Fewest new pieces from every square to one square, with no rule about crossing.
+    const far = goal => {
+      const dist = new Array(N).fill(INF); dist[goal.y * cols + goal.x] = 0;
+      for(let again = true; again;){
+        again = false;
+        for(const c of grid.flat()){
+          if(c.type === 'block') continue;
+          const o = c.type === 'tunnel' ? c.other : c;
+          for(let d = 0; d < 4; d++){
+            if(c.type === 'tunnel' && d !== o.rot) continue;
+            const q = next(o.x, o.y, d); if(!q || q.type === 'block' || (q.type === 'tunnel' && q.rot !== (d + 2) % 4)) continue;
+            const v = dist[q.y * cols + q.x] + (q.type === 'open' ? 1 : 0), k = c.y * cols + c.x;
+            if(v < dist[k]){ dist[k] = v; again = true; }
+          }
+        }
+      }
+      return dist;
+    };
+    const end = far(at(cols - 1, endR)), to = stops.map(far), tail = stops.map(s => end[s.y * cols + s.x]);
+    const used = usedBy(path), done = visited(path), full = (1 << stops.length) - 1;
+    let mask0 = 0; stops.forEach((s, i) => { if(done.has(s)) mask0 |= 1 << i; });
+    const guess = (k, mask) => { let g = end[k]; for(let i = 0; i < stops.length; i++) if(!(mask >> i & 1)) g = Math.max(g, to[i][k] + tail[i]); return g; };
+    let nodes = 0, lim = 0; const trail = [];
+    const leave = (e, cost, mask) => { // e is the square the track ends on
+      for(let d = 0; d < 4; d++){
+        if(d === e.from || (e.out !== null && e.out !== d)) continue;
+        const x = e.x + DX[d], y = e.y + DY[d], c = at(x, y);
+        if(canEnter(c, x, y, (d + 2) % 4, used) && enter(x, y, (d + 2) % 4, cost, mask)) return true;
+      }
+      return false;
+    };
+    const enter = (x, y, from, cost, mask) => {
+      const c = at(x, y); if(c.type === 'open') cost++;
+      if(++nodes > 400000 || cost + guess(y * cols + x, mask) > lim) return false;
+      const es = entries(x, y, from), was = es.map(e => used[e.y * cols + e.x]);
+      es.forEach(e => used[e.y * cols + e.x] |= markOf(at(e.x, e.y), e.from)); trail.push({ x, y });
+      const i = stops.indexOf(c); if(i >= 0 && (!c.stop.need || mask >> stops.indexOf(c.stop.need) & 1)) mask |= 1 << i;
+      if((x === cols - 1 && y === endR && mask === full) || leave(es[es.length - 1], cost, mask)) return true;
+      trail.pop(); es.forEach((e, n) => used[e.y * cols + e.x] = was[n]); return false;
+    };
+    const h = path[path.length - 1];
+    for(lim = h ? guess(h.y * cols + h.x, mask0) : 1; lim <= maxPieces && nodes <= 400000; lim++) if(h ? leave(h, 0, mask0) : enter(0, startR, 3, 0, 0)) return { cells: trail, pieces: lim };
+    return null;
+  }
+  function layHint(){
+    // If this track can still work, glow the next square. If not, glow where to go back to.
+    let i = lay.path.length;
+    for(; i >= 0; i--){
+      const p = lay.path.slice(0, i).map(e => Object.assign({}, e)), h = p[i - 1];
+      if(h && h.from >= 0 && h.out === -1) continue; // never stop inside a tunnel
+      if(h && at(h.x, h.y).type === 'open') h.out = null;
+      const s = solveFrom(p, cur.box - countPieces(p)); if(!s) continue;
+      if(i === lay.path.length){ s.cells.slice(0, 2).forEach(q => wiggle(at(q.x, q.y).el)); KG.toast('Go this way next ✨'); }
+      else if(h){ wiggle(at(h.x, h.y).el); KG.toast('Tap the glowing piece to go back to it ✨'); }
+      else { cutTo(-1); KG.toast('Let\'s start again from the station.'); }
+      return;
+    }
+  }
+
+  /* ---------- my railway: build anything, then drive it ----------
+     Every square keeps m (which sides have track: 1 up, 2 right, 4 down, 8 left), k (which
+     way a switch is set), st (station), cv (tunnel on top) and it (a tree, cow or house). */
+  const YW = 8, YH = 7;
+  const TOOLS = [['track', '🛤️', 'Lay track'], ['erase', '🧽', 'Rub out'], ['st', '🚉', 'Station'], ['cv', '⛰️', 'Tunnel'], ...['🌳', '🌲', '🌷', '🏡', '🏰', '🐄', '🐑', '🦆', '🌊', '🪨', '⛄', '🎡'].map(e => [e, e, 'Put ' + e])];
+  // Little building ideas, ticked off as the kid finds them.
+  const IDEAS = [
+    ['loop', 'Fill the gap so the train goes round and round'], ['st', 'Put a station 🚉 on the track'], ['cv', 'Hide the train in a tunnel ⛰️'],
+    ['x', 'Make two tracks cross'], ['sw', 'Join 3 tracks, then tap the switch while the train runs'], ['big', 'Drive on a railway with 30 pieces']
+  ];
+  const bits = m => [0, 1, 2, 3].filter(d => m >> d & 1);
+  const ways = m => { const [a, b, c] = bits(m); return [[a, b], [a, c], [b, c]]; };
+  const cellY = (x, y) => yard.cells[y] && yard.cells[y][x] || null;
+  const joined = (x, y, d) => { const q = cellY(x + DX[d], y + DY[d]); return !!q && !!(q.m >> (d + 2) % 4 & 1); };
+  function starter(){
+    const cells = Array.from({ length: YH }, () => Array.from({ length: YW }, () => ({ m: 0, k: 0, st: 0, cv: 0, it: '' })));
+    const put = (x, y, m) => cells[y][x].m = m;
+    put(1, 1, 6); put(6, 1, 12); put(1, 5, 3); put(6, 5, 9);
+    for(let x = 2; x < 6; x++){ put(x, 1, 10); put(x, 5, 10); }
+    for(let y = 2; y < 5; y++){ put(1, y, 5); put(6, y, 5); }
+    put(4, 1, 0); cells[5][3].st = 1;
+    [[0, 0, '🌳'], [7, 6, '🌲'], [3, 3, '🐄'], [0, 6, '🌷'], [7, 0, '🏡']].forEach(([x, y, e]) => cells[y][x].it = e);
+    return cells;
+  }
+  function loadYard(){
+    const s = KG.store.get('train-tracks:railway', null);
+    if(!s || !Array.isArray(s.cells) || s.cells.length !== YW * YH) return starter();
+    return Array.from({ length: YH }, (_, y) => Array.from({ length: YW }, (_, x) => { const [m, k, st, cv, it] = s.cells[y * YW + x]; return { m: m & 15, k: k % 3 || 0, st, cv, it: typeof it === 'string' ? it : '' }; }));
+  }
+  function saveYard(){ if(yard) KG.store.set('train-tracks:railway', { v: 1, cells: yard.cells.flat().map(c => [c.m, c.k, c.st, c.cv, c.it]) }); }
+  function openYard(){
+    stop(); KG.scene('playroom'); daily = false; cur = {};
+    yard = { cells: loadYard(), tool: 'track', run: false, cars: [], ideas: KG.store.get('train-tracks:ideas', []) };
+    KG.stat('level', '🛠️'); label('Stops'); KG.stat('taps', 0); nameEl.textContent = 'My railway'; showIdea(); drawYard();
+  }
+  function showIdea(){
+    const next = IDEAS.find(i => !yard.ideas.includes(i[0]));
+    tipEl.textContent = next ? `Idea ${yard.ideas.length + 1} of ${IDEAS.length}: ${next[1]}` : 'Build anything you like. It saves by itself.';
+  }
+  function idea(id){
+    if(!yard || yard.ideas.includes(id)) return;
+    yard.ideas.push(id); KG.store.set('train-tracks:ideas', yard.ideas);
+    KG.sfx('win'); KG.confetti(40); KG.xp(15, 'railway idea'); showIdea();
+    if(yard.ideas.length === IDEAS.length){ KG.badge('train-builder'); KG.toast('You did every idea! Now invent your own.'); }
+    else KG.toast('You did it! Here is a new idea.');
+  }
+  function drawYard(){
+    if(board) board.remove(); if(tools) tools.remove();
+    tools = document.createElement('div'); tools.className = 'tools';
+    tools.innerHTML = `<div class="palette" role="toolbar" aria-label="Things to build with">${TOOLS.map(([id, e, n]) => `<button data-tool="${id}" class="${id === yard.tool ? 'sel' : ''}" aria-label="${n}" title="${n}">${e}</button>`).join('')}</div><i class="br"></i>
+      <button class="go" data-t="go">▶ Go</button><button data-t="toot">🎺 Toot</button><button data-t="shed">🚂 Engines</button><button data-t="clear" aria-label="Clear the field">🗑️</button>`;
+    stage.appendChild(tools);
+    tools.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { yard.tool = b.dataset.tool; tools.querySelectorAll('[data-tool]').forEach(q => q.classList.toggle('sel', q === b)); KG.sfx('tick'); });
+    const on = (t, fn) => tools.querySelector(`[data-t=${t}]`).onclick = fn;
+    on('go', () => yard.run ? stopYard() : runYard()); on('toot', toot); on('shed', () => shed(openYard));
+    on('clear', () => KG.panel({ emoji: '🗑️', title: 'Clear the field?', text: 'This takes away all your track and trees.', wait: 400, buttons: [
+      { label: 'Keep it', onClick: () => {} }, { label: 'Clear it', alt: true, onClick: () => { stopYard(); yard.cells.flat().forEach(c => Object.assign(c, { m: 0, k: 0, st: 0, cv: 0, it: '' })); yard.cells.flat().forEach(paintYard); saveYard(); } }] }));
+    const { top, bottom, aw } = room();
+    T = Math.floor(Math.max(24, Math.min(100, (aw - 24) / YW - 4, (stage.clientHeight - top - bottom - 28) / YH - 4)));
+    board = document.createElement('div'); board.className = 'board drag';
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${YW},${T}px);margin:${top}px 0 ${bottom}px`;
+    yard.cells.forEach((row, y) => row.forEach((c, x) => {
+      c.x = x; c.y = y; c.el = document.createElement('div'); board.appendChild(c.el);
+      c.over = null;
+    }));
+    stage.appendChild(board); yard.cells.flat().forEach(paintYard); yardInput();
+  }
+  function paintYard(c){
+    const n = bits(c.m).length; let art = '';
+    if(n === 1) art = spin(bits(c.m)[0], DEAD);
+    if(n === 2) art = rail(...bits(c.m));
+    if(n === 3){ const w = ways(c.m); art = w.map((p, i) => i === c.k ? '' : `<g opacity=".3">${rail(...p)}</g>`).join('') + rail(...w[c.k]) + '<circle cx="50" cy="50" r="11" fill="#ff9500" stroke="#fff" stroke-width="4"/>'; }
+    if(n === 4) art = rail(1, 3);
+    c.el.className = 'tile' + (c.it === '🌊' ? ' water' : c.it ? ' deco' : '');
+    c.el.innerHTML = c.it && c.it !== '🌊' ? `<span>${c.it}</span>` : art ? wrap(art) + (c.st ? '<i class="rider">🚉</i>' : '') : '';
+    if(c.over){ c.over.remove(); c.over = null; }
+    if(n === 4) cover(c, DECK);
+    if(c.cv && n === 2) cover(c, '<rect x="8" y="8" width="84" height="84" rx="30" fill="#7f9a6a"/><rect x="15" y="14" width="70" height="70" rx="26" fill="#9dba83"/><path d="M50 26L68 58H32Z" fill="#8c96a8"/><path d="M50 26L58 40 50 38 42 40Z" fill="#fff"/>');
+  }
+  // Adds one side to a square. A loose end that leads nowhere is tidied up first.
+  function addSide(c, d){
+    if(c.m >> d & 1) return;
+    const loose = bits(c.m).filter(s => !joined(c.x, c.y, s)), was = bits(c.m).length === 2 ? c.m : 0;
+    while(bits(c.m).length >= 2 && loose.length) c.m &= ~(1 << loose.pop());
+    c.m |= 1 << d; c.it = '';
+    const n = bits(c.m).length;
+    if(n === 3){ c.k = Math.max(0, was ? ways(c.m).findIndex(([a, b]) => (1 << a | 1 << b) === was) : 0); }
+    if(n > 2){ c.st = 0; c.cv = 0; }
+  }
+  function join(x, y, d){
+    const a = cellY(x, y), b = cellY(x + DX[d], y + DY[d]); if(!a || !b) return;
+    if((a.m >> d & 1) && (b.m >> (d + 2) % 4 & 1)) return;
+    const had = a.m >> d & 1;
+    if(!had) addSide(a, d);
+    addSide(b, (d + 2) % 4); paintYard(a); paintYard(b); KG.tone(520 + KG.randInt(0, 6) * 40, .05, 'triangle', .1);
+  }
+  function rub(c){
+    if(!c.m && !c.it) return;
+    bits(c.m).forEach(d => { if(!joined(c.x, c.y, d)) return; const q = cellY(c.x + DX[d], c.y + DY[d]); q.m &= ~(1 << (d + 2) % 4); if(bits(q.m).length < 2){ q.st = 0; q.cv = 0; } q.k = 0; paintYard(q); });
+    Object.assign(c, { m: 0, k: 0, st: 0, cv: 0, it: '' }); paintYard(c); KG.tone(260, .05, 'triangle', .08);
+  }
+  function tapTrack(c){
+    const n = bits(c.m).length;
+    if(n === 3){ c.k = (c.k + 1) % 3; paintYard(c); KG.tone(420, .07, 'square', .05); if(yard.run) idea('sw'); return; }
+    if(n === 4){ KG.toast('Tracks cross here. One goes over, one goes under.'); return; }
+    if(!n){
+      c.it = '';
+      // Join up with any track next to this square that has an end to spare.
+      for(let d = 0; d < 4; d++){ const q = cellY(c.x + DX[d], c.y + DY[d]); if(q && q.m && (bits(q.m).length === 1 || (q.m >> (d + 2) % 4 & 1)) && bits(c.m).length < 2) join(c.x, c.y, d); }
+      if(!c.m) c.m = 10;
+    } else {
+      const keep = bits(c.m).filter(d => joined(c.x, c.y, d)).reduce((m, d) => m | 1 << d, 0), all = [10, 5, 6, 12, 9, 3].filter(m => (m & keep) === keep);
+      if(bits(keep).length > 1) return;
+      c.m = all[(all.indexOf(c.m) + 1) % all.length];
+    }
+    KG.tone(620, .05, 'triangle', .1); paintYard(c);
+  }
+  function yardInput(){
+    let moved = false, first = null;
+    const place = c => {
+      const t = yard.tool, n = bits(c.m).length;
+      if(t === 'st' || t === 'cv'){
+        if(n !== 2){ KG.toast(t === 'st' ? 'Put the station on a piece of track.' : 'Put the tunnel on a piece of track.'); KG.sfx('tick'); return; }
+        c[t] = c[t] ? 0 : 1; if(c[t]) c[t === 'st' ? 'cv' : 'st'] = 0;
+      } else {
+        if(n){ if(!moved) KG.toast('That goes on the grass, not on the track.'); return; }
+        c.it = c.it === t && !moved ? '' : t;
+      }
+      KG.sfx('pop'); paintYard(c);
+    };
+    dragCells((x, y) => { moved = false; first = cellY(x, y); if(!first) return; if(yard.tool === 'erase') rub(first); else if(yard.tool !== 'track') place(first); },
+      (x, y, px, py) => {
+        moved = true; const c = cellY(x, y), t = yard.tool;
+        if(t === 'erase'){ if(c) rub(c); return; }
+        if(t !== 'track'){ if(c && t !== 'st' && t !== 'cv') place(c); return; }
+        const d = [0, 1, 2, 3].find(d => px + DX[d] === x && py + DY[d] === y);
+        if(d !== undefined) join(px, py, d);
+      },
+      () => { if(!moved && first && yard.tool === 'track') tapTrack(first); first = null; saveYard(); });
+  }
+  function toot(){ [330, 415, 494].forEach(f => { KG.tone(f, .22, 'square', .035); KG.tone(f, .5, 'square', .035, .3); }); if(yard && yard.pos) puff(yard.pos.x, yard.pos.y); }
+  function stopYard(){
+    if(!yard) return; yard.run = false; runId++; yard.cars.forEach(c => c.el.remove()); yard.cars = []; yard.pos = null;
+    const b = tools && tools.querySelector('.go'); if(b){ b.textContent = '▶ Go'; b.classList.remove('stopgo'); }
+  }
+  // Which side a train leaves by. A switch that is set the other way lets the train push through.
+  function wayOut(c, from){
+    const s = bits(c.m), n = s.length;
+    if(n < 2 || !s.includes(from)) return -1;
+    if(n === 2) return s.find(d => d !== from);
+    if(n === 4) return (from + 2) % 4;
+    const w = ways(c.m)[c.k];
+    return w.includes(from) ? w.find(d => d !== from) : w.includes((from + 2) % 4) ? (from + 2) % 4 : w[0];
+  }
+  function runYard(){
+    const all = yard.cells.flat(), c0 = all.find(c => c.st) || all.find(c => bits(c.m).length === 2) || all.find(c => c.m);
+    if(!c0){ KG.toast('Lay some track first. Slide your finger on the grass!'); KG.sfx('drop'); return; }
+    stopYard(); const id = runId; yard.run = true;
+    const b = tools.querySelector('.go'); b.textContent = '■ Stop'; b.classList.add('stopgo');
+    yard.cars = [makeCar(0), makeCar(1), makeCar(2)]; toot();
+    let line, d, x = c0.x, y = c0.y, from = bits(c0.m)[0], halt = null, wait = 0, hidden = null, trips = new Set(), stopsMade = 0, smokeAt = 0, t0 = performance.now();
+    // from is the side the engine comes in by; the line grows one square at a time.
+    const enter = () => {
+      const c = cellY(x, y), out = wayOut(c, from), n = bits(c.m).length, l0 = line.end;
+      addCell(line, x, y, from, out, n === 4 && from % 2 === 0);
+      if(c.st) halt = { l: (l0 + line.end) / 2, c };
+      if(c.cv) hidden = (l0 + line.end) / 2;
+      if(n === 4) idea('x');
+      const k = `${x},${y},${from}`; if(trips.has(k)) idea('loop'); trips.add(k);
+      if(trips.size > 1 && all.filter(q => q.m).length >= 30) idea('big');
+      return out;
+    };
+    let out = -1;
+    const begin = () => { line = newLine(); d = 0; halt = null; hidden = null; trips = new Set(); out = enter(); };
+    begin();
+    const step = now => {
+      if(id !== runId || !yard || !board) return;
+      requestAnimationFrame(step);
+      const dt = Math.max(0, Math.min(50, now - t0)); t0 = now;
+      if(KG.panelOpen()) return;
+      if(wait > 0){ wait -= dt; return; }
+      d += dt * (T + 4) / 420;
+      if(halt && d >= halt.l){ d = halt.l; ding(halt.c); halt = null; wait = 1000; }
+      if(hidden !== null && d >= hidden){ hidden = null; idea('cv'); }
+      if(d >= line.end){
+        const nx = x + DX[out], ny = y + DY[out], c = out < 0 ? null : cellY(nx, ny);
+        if(c && (c.m >> (out + 2) % 4 & 1)){
+          x = nx; y = ny; from = (out + 2) % 4;
+          while(line.p.length > 60 && line.p[1].l < d - T * 3) line.p.shift();
+          out = enter();
+        } else {
+          // End of the line: the train turns round and heads back.
+          const here = cellY(x, y);
+          if(!here.m){ KG.toast('The track is gone! Press Go to start again.'); stopYard(); return; }
+          const p = onLine(line, d); puff(p.x, p.y); KG.tone(330, .15, 'square', .04); wait = 350;
+          if(out >= 0 && (here.m >> out & 1)) from = out;
+          else {
+            // A buffer in the middle of a square: go back out by the only side.
+            const s = bits(here.m)[0], c0 = center(x, y); line = newLine(); d = 0; halt = null; trips = new Set();
+            addPt(line, c0.x, c0.y); addPt(line, c0.x + DX[s] * T / 2, c0.y + DY[s] * T / 2); out = s; return;
+          }
+          begin(); return;
+        }
+      }
+      yard.cars.forEach((c, i) => moveCar(c, onLine(line, i ? d - lag(i) - T * .1 : d)));
+      yard.pos = onLine(line, d);
+      if(now - smokeAt > 260){ smokeAt = now; puff(yard.pos.x, yard.pos.y); }
+    };
+    const ding = c => {
+      KG.tone(880, .3, 'sine', .1); KG.tone(660, .4, 'sine', .1, .25); KG.stat('taps', ++stopsMade); idea('st');
+      const w = yard.cars.find(q => q.n && !q.el.lastChild.textContent) || yard.cars[1 + stopsMade % 2], s = w.el.lastChild, p = center(c.x, c.y);
+      if(s.textContent){ floatAt(p, 'Bye ' + s.textContent); s.textContent = ''; } else { s.textContent = KG.pick(RIDERS); floatAt(p, 'Hi ' + s.textContent); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- track of the day ---------- */
+  const dayInfo = () => KG.store.get('train-tracks:daily', { last: '', n: 0 });
+  function startDaily(){
+    stop(); daily = true; KG.scene('railway');
+    R = KG.seeded('train-tracks' + KG.today());
+    const kind = rPick([
+      { name: 'Bridge day', bridges: 2, stops: 1, extra: .5 }, { name: 'Tunnel day', tunnels: 2, stops: 1, extra: .5 },
+      { name: 'Bridge and tunnel day', bridges: 1, tunnels: 1, stops: 1, extra: .5 }, { name: 'Switch day', switches: 4, stops: 1 }
+    ]);
+    cur = Object.assign({ c: 6, r: 6 }, kind);
+    build(cur); R = Math.random;
+    begin(); KG.stat('level', '📅'); label('Taps');
+    nameEl.textContent = `Track of the day: ${cur.name}`; tipEl.textContent = 'Everyone gets this same track today.';
+    draw(); learn(cur.bridges ? 'bridge' : cur.switches ? 'switch' : 'tunnel', () => { if(cur.tunnels) learn('tunnel'); });
+  }
+  function dailyDone(){
+    const i = dayInfo(), first = i.last !== KG.today();
+    if(first){ i.last = KG.today(); i.n++; KG.store.set('train-tracks:daily', i); }
+    KG.sfx('win'); KG.confetti(70); KG.xp(first ? 40 : 10, 'track of the day'); KG.track('tracks', 1);
+    KG.panel({ emoji: '🎫', wait: 1000, title: first ? 'You got a ticket!' : 'Done again!', text: `${tally()} You have ${i.n} day ticket${i.n === 1 ? '' : 's'} now. A new track comes tomorrow.`,
+      buttons: [{ label: 'Back to the levels', onClick: chooser }, { label: 'My railway', alt: true, onClick: openYard }] });
+  }
+
+  /* ---------- engines to collect ---------- */
+  function shed(back){
+    const n = myStars(), now = myEngine();
+    KG.panel({ emoji: '', title: 'Engine shed', wait: 200, text: `You have ${n} train star${n === 1 ? '' : 's'}. Tap an engine to drive it.`,
+      html: `<div class="shed">${ENGINES.map((e, i) => `<button data-e="${i}" class="${i === now ? 'sel' : ''}${e.need > n ? ' no' : ''}">${engineArt(e)}${e.name}${e.need > n ? `<br>⭐ ${e.need}` : ''}</button>`).join('')}</div>`,
+      buttons: [{ label: 'Done', onClick: back }] });
+    document.querySelectorAll('.shed button').forEach(b => b.onclick = e => {
+      e.stopPropagation(); const i = +b.dataset.e;
+      if(ENGINES[i].need > n){ KG.sfx('tick'); KG.toast(`${ENGINES[i].need - n} more stars for this one`); return; }
+      KG.store.set('train-tracks:engine', i); KG.sfx('good'); document.querySelectorAll('.shed button').forEach(q => q.classList.toggle('sel', q === b));
+    });
+  }
+
+  /* ---------- starting and stopping ---------- */
+  const label = text => { const el = document.getElementById('kg-taps'); if(el && el.nextElementSibling) el.nextElementSibling.textContent = text; };
+  // Shows what a new kind of piece does, once.
+  function learn(id, then){
+    const L = LEARN[id], seen = KG.store.get('train-tracks:seen', []);
+    if(!L || seen.includes(id)){ if(then) then(); return; }
+    KG.store.set('train-tracks:seen', seen.concat(id));
+    KG.panel({ title: L.title, text: L.text, wait: 500, html: `<div class="learn"><svg viewBox="-25 0 150 100" aria-hidden="true">${L.pic()}</svg></div>`, buttons: [{ label: 'Got it', onClick: then }] });
+  }
+  function stop(){
+    if(yard){ saveYard(); stopYard(); yard = null; }
+    runId++; playing = false; lay = null; R = Math.random;
+    if(board) board.remove(); if(tools) tools.remove(); board = tools = null;
+  }
+  function begin(){ taps = 0; misses = 0; hinted = false; playing = true; KG.stat('taps', 0); }
   function start(i){
-    level = i; taps = 0; misses = 0; playing = true;
-    const L = LEVELS[i];
-    build(L); draw();
-    KG.stat('level', i + 1); KG.stat('taps', 0);
+    stop(); level = i; daily = false; cur = LEVELS[i];
+    const L = cur; KG.scene(place().scene);
+    if(L.map) buildMap(L); else for(let n = 0; n < 50; n++){ build(L); if(!trace()) break; } // never start on a track that is already done
+    begin(); KG.stat('level', i + 1); label(L.map ? 'Pieces' : 'Taps');
     nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = L.tip || `Join 🚉 to 🏁. Try to use about ${minTaps} taps.`;
-    if(trace()){ start(i); return; }
-    if(L.tip) KG.toast(L.tip);
+    draw(); learn(L.learn);
   }
-  function chooser(){ if(board) board.remove(); KG.levelMap({ emoji: '🚂', title: 'Tracks', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function chooser(){ stop(); KG.scene('railway'); KG.stat('level', Math.min(KG.unlocked(), LEVELS.length - 1) + 1); KG.stat('taps', 0); label('Taps'); nameEl.textContent = ''; tipEl.textContent = ''; KG.levelMap({ emoji: '🚂', title: 'Tracks', levels: LEVELS, groups: GROUPS, onPick: start, buttons: [{ label: 'Back', alt: true, onClick: intro }, { label: 'Engines', alt: true, onClick: () => shed(chooser) }] }); }
   function intro(){
-    playing = false; if(board) board.remove(); board = null; nameEl.textContent = ''; tipEl.textContent = '';
-    KG.stat('level', 1); KG.stat('taps', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '🚂', title: 'Train Tracks', text: `The train needs to get to the station! Turn the track pieces to build the way. ${LEVELS.length} levels, and every track is new each time.`,
+    stop(); KG.scene('railway'); nameEl.textContent = ''; tipEl.textContent = '';
+    KG.stat('level', 1); KG.stat('taps', 0); label('Taps');
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), day = dayInfo();
+    KG.panel({ emoji: '🚂', title: 'Train Tracks', text: `Help the train get from the station to the flag! ${LEVELS.length} levels with bridges, tunnels and switches, and a railway of your own.`,
       how: [KG.isTouch ? 'Tap a track piece to turn it.' : 'Click a track piece to turn it.', 'Pieces joined to the train light up yellow.', 'Join 🚉 to 🏁 and the train goes!', 'Fewer taps earn more stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All tracks', alt: true, onClick: chooser }] });
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => start(at) }, { label: 'All tracks', alt: true, onClick: chooser },
+        { label: `📅 Track of the day${day.last === KG.today() ? ' ✓' : ''}`, alt: true, onClick: startDaily }, { label: '🛠️ My railway', alt: true, onClick: openYard }],
+      best: day.n ? `🎫 ${day.n} day ticket${day.n === 1 ? '' : 's'}` : '' });
   }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing) draw(); }, 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    if(yard){ stopYard(); drawYard(); } else if(board && playing) draw();
+  }, 150); });
   intro();
 })();
 </script>

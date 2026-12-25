@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bug Hunt — Free Debugging Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="A free game that teaches kids to debug. Run the steps, see what goes wrong, find the one bad step and fix it. Starts with everyday steps like brushing teeth, then moves on to robot programs with repeats and loops. 15 levels. No ads, no sign-up.">
+<meta name="description" content="A free game that teaches kids to debug. Run the steps, see what goes wrong, find the one bad step and fix it. Starts with everyday steps like brushing teeth, then moves on to robot programs, loops and small pieces of real code. 42 levels and new bugs every day. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/bug-hunt.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:linear-gradient(#f0f7ec,#f3f1ff 75%);display:flex;flex-direction:column;align-items:center}
   [hidden]{display:none!important}
@@ -109,11 +109,127 @@
   .task h2{font-family:'Les Flos','Geist',sans-serif;font-weight:400;font-size:1.5rem}
   .looprow{background:var(--card);border-radius:100px;padding:.35rem 1rem}
   .kg-dark .step{border-color:#3f4890;box-shadow:0 5px 0 #171c42,0 12px 18px rgba(0,0,0,.35)}
+  /* Level name and tip sit above the field, so a long tip never covers the game. */
+  .lvl{position:relative;top:auto;flex:0 0 auto;width:100%;padding:12px 1rem 4px;min-height:92px}
+  #stage .lvl span{max-width:min(620px,100%);border-radius:14px;line-height:1.35;font-size:.86rem;padding:.24rem .8rem}
+  #stage .lvl span.bad{background:#fff1d6;color:#6b3d00;box-shadow:0 0 0 2px var(--orange)}
+  .kg-dark #stage .lvl span.bad{background:#4d3a1e;color:#ffe3b0}
+  .field{padding-top:0;align-items:flex-start;touch-action:pan-y}
+  .field>*{margin:auto}
+
+  /* Code levels: the program on one side, the plan and the result on the other */
+  .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;width:min(860px,94%);align-items:center;padding:4px 0 8px}
+  .listing{display:flex;flex-direction:column;gap:6px;background:#26305e;border-radius:20px;padding:12px;border:3px solid #fff;box-shadow:0 6px 0 rgba(20,30,70,.35)}
+  .ln{position:relative;display:flex;align-items:center;gap:9px;min-height:42px;margin-left:calc(var(--d)*24px);padding:5px 10px 5px 8px;background:#fff;border-radius:12px;text-align:left;color:#1d1d1f;font-weight:600;font-size:1.02rem;
+    box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .2s var(--spring),box-shadow .2s}
+  .ln:not(:disabled):hover{transform:translateX(3px)}
+  .ln::before{content:'';position:absolute;left:-14px;top:-7px;bottom:-1px;width:5px;border-radius:5px;background:#c58cff}
+  .ln[style*="--d:0"]::before{display:none}
+  .ln .no{flex:0 0 22px;color:#777d9c;font-size:.75rem;font-weight:800;text-align:center}
+  .ln .note{margin-left:auto;font-style:normal;font-size:.75rem;font-weight:800;color:#7b43c0;white-space:nowrap}
+  .ln.now{box-shadow:0 0 0 3px var(--orange),0 6px 14px rgba(0,0,0,.3);background:#fff6e0;transform:translateX(4px)}
+  .ln.fail{background:#ffe3e0;box-shadow:0 0 0 3px var(--red)}
+  .ln.sel{box-shadow:0 0 0 3px #4c9cff}
+  .ln.glow{animation:glow 1s ease-in-out 4 alternate;box-shadow:0 0 0 3px #ffcc00}
+  @keyframes glow{to{box-shadow:0 0 0 7px rgba(255,204,0,.55)}}
+  .ln.fixed,.jarbug .new{animation:fixed .6s var(--spring)}
+  .tx{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;row-gap:0}
+  .tx strong{font-weight:800;color:#0062c4}.tx .lp{color:#8a35bd}.tx .iff{color:#b8480a}
+  .tx b{color:#1a7f37;font-weight:800;font-size:1.1em}
+  .tx u{text-decoration:none;font-weight:700;background:#fff0c2;border:2px solid #e3b441;border-radius:7px;padding:0 6px;line-height:1.35;color:#5c4300}
+  .val{display:inline-flex;align-items:center;gap:6px}
+  .val .ic{width:32px;height:26px}.val .ic.flat{height:15px}.val .em{font-style:normal;font-size:1.25rem;line-height:1}
+  .val .dot{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  .show{display:flex;gap:12px;justify-content:center;align-items:stretch;min-width:0}
+  .card{position:relative;flex:1 1 0;min-width:0;background:var(--card);border:4px solid #fff;border-radius:20px;padding:8px 8px 10px;box-shadow:0 6px 0 rgba(20,40,60,.16),0 14px 22px rgba(20,40,60,.16);text-align:center;color:var(--text);display:flex;flex-direction:column;align-items:center}
+  .card h3{font-size:.82rem;font-weight:800;color:var(--text2);margin:0 0 6px}
+  .card>svg,.out>svg{display:block;width:100%;height:210px}
+  .out{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .wait{color:var(--text3);font-weight:700;font-size:.9rem;line-height:1.5;padding:12px 4px}
+  .goal::after{content:'';position:absolute;top:-11px;left:50%;width:46px;height:16px;margin-left:-23px;border-radius:4px;background:rgba(255,204,0,.85);transform:rotate(-3deg)}
+  .made.yes{border-color:var(--green)}.made.no{border-color:var(--orange)}
+  .snack .card{background:repeating-linear-gradient(90deg,rgba(255,120,110,.13) 0 14px,transparent 14px 28px),repeating-linear-gradient(rgba(255,120,110,.13) 0 14px,transparent 14px 28px),var(--card)}
+  .monster .card{background:radial-gradient(rgba(120,90,200,.14) 1.5px,transparent 2px) 0 0/16px 16px,var(--card)}
+  .row .show,.fair .show{flex-direction:column}
+  .row .card,.fair .card{flex:0 0 auto;width:100%}
+  .row .card{background:radial-gradient(circle at 12% 30%,#fff 1px,transparent 1.6px),radial-gradient(circle at 64% 16%,#fff 1px,transparent 1.6px),radial-gradient(circle at 86% 62%,#fff 1px,transparent 1.6px),radial-gradient(circle at 36% 78%,#fff 1px,transparent 1.6px),linear-gradient(#1f2a63,#453a86)}
+  .row .card h3,.row .wait{color:#dfe4ff}
+  .fair .card{background:linear-gradient(transparent 62%,rgba(105,192,70,.32) 62%),var(--card)}
+  .string{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px;min-height:66px;width:100%;padding-top:10px}
+  .string::before{content:'';position:absolute;left:0;right:0;top:9px;height:3px;border-radius:3px;background:#c9a66b}
+  .lamp{position:relative;width:40px;height:46px;margin-top:9px;border-radius:14px 14px 17px 17px;font-style:normal;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.75),transparent 58%),var(--c,#f0b51d);box-shadow:inset 0 -5px 0 var(--k,#c98f0b),0 0 14px var(--c,#f0b51d);font-size:1.3rem;font-weight:800;color:#3a2500}
+  .lamp::before{content:'';position:absolute;top:-10px;left:50%;width:14px;height:11px;margin-left:-7px;border-radius:3px 3px 0 0;background:#8b6a3b}
+  .lamp.em{background:none;box-shadow:none;font-size:2rem}
+  .boxes{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:7px}
+  .boxes span{display:flex;align-items:center;gap:5px;background:#fff0c2;border:2px solid #e3b441;border-radius:9px;padding:1px 7px;color:#5c4300;line-height:1.35}
+  .boxes small{font-weight:700;font-size:.75rem}.boxes b{font-size:1rem}
+  .guests{display:flex;justify-content:center;gap:6px;width:100%}
+  .guest{flex:1 1 0;max-width:104px;display:flex;flex-direction:column;align-items:center;border-radius:14px;padding:3px 2px;transition:background .2s}
+  .guest.on{background:rgba(255,204,0,.35)}
+  .guest .face{height:44px;display:flex;align-items:flex-end;line-height:1.05}
+  .guest em{font-style:normal;font-size:.75rem;font-weight:700;color:var(--text2);white-space:nowrap;background:var(--card);border-radius:8px;padding:0 5px}
+  .bag{height:34px;display:flex;align-items:center;gap:2px;font-size:1.45rem;line-height:1}.bag i{font-style:normal}
+  .new{animation:popIn .3s var(--spring)}
+  svg .new{transform-box:fill-box;transform-origin:50% 100%}
+  @keyframes popIn{from{transform:translateY(-16px) scale(.6);opacity:.2}}
+  .ask{color:var(--text);background:var(--card);border-radius:100px;padding:.35rem 1rem;font-weight:800;text-align:center;align-self:center;border:0}
+  .predict .show{flex-direction:column;align-items:center}
+  .guesses{display:flex;gap:10px;width:100%}
+  .row .guesses{flex-direction:column}
+  .guess{cursor:pointer;transition:transform .2s var(--spring),opacity .2s}
+  .guess:not(:disabled):hover{transform:translateY(-4px);border-color:#4c9cff}
+  .guess:disabled{opacity:.35;cursor:default}
+  .guess>svg{height:170px}
+  .predict .made{width:min(320px,100%);flex:0 0 auto}
+  .pick .opt.code{min-height:48px;background:#fff;color:#1d1d1f;box-shadow:inset 0 0 0 2px #d5dbef}
+  .pick .opt.code.on{box-shadow:inset 0 0 0 3px #4c9cff}
+  .pick .opt small{margin-left:auto;font-weight:700;color:#5b6285;font-size:.75rem;text-align:right}
+  .pick .done.quiet{background:var(--bg);color:var(--text2);height:38px;margin-top:10px}
+  /* On wide screens the choices open beside the code, so the line and the plan stay in view. */
+  @media (min-width:720px){
+    .pick.side{left:auto;right:calc(50% - min(470px,50vw - 8px));bottom:8px;width:300px;transform:none;animation-name:sideIn}
+  }
+  @keyframes sideIn{from{transform:translateY(12px) scale(.95);opacity:0}}
+
+  /* The bug jar and the bugs in it */
+  .bugpic{width:64px;height:64px;display:block;margin:0 auto}
+  .jar{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:.5rem}
+  .jarbug{position:relative;background:var(--bg);border-radius:16px;padding:.6rem .5rem;font-size:.75rem;line-height:1.35;color:var(--text2)}
+  .jarbug b{display:block;font-size:.95rem;color:var(--text);margin:.15rem 0}
+  .jarbug i{position:absolute;top:.4rem;right:.55rem;font-style:normal;font-weight:800;color:var(--text3)}
+  .jarbug.no .bugpic{filter:brightness(0);opacity:.22}
+  .kg-dark .jarbug.no .bugpic{filter:brightness(0) invert(1);opacity:.25}
+  /* Compact panels, so the buttons show without scrolling */
+  .kg-panel.bugwin{max-width:500px;padding:1.3rem 1.4rem 1.4rem}
+  .bugwin .kg-emoji{font-size:2.8rem;margin-bottom:.4rem}
+  .bugwin p{font-size:.95rem;line-height:1.4}
+  .bugwin .kg-choices{margin-top:.9rem}
+  .caught{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+  .caught>div{flex:1 1 190px;max-width:290px;display:grid;grid-template-columns:52px 1fr;column-gap:.6rem;align-content:center;text-align:left;background:var(--bg);border-radius:16px;padding:.45rem .7rem .45rem .5rem;font-size:.8rem;line-height:1.35;color:var(--text2)}
+  .caught .bugpic{width:52px;height:52px;grid-row:1/3}
+  .caught b{align-self:end;color:var(--text);font-size:.95rem}.caught em{font-style:normal;color:#fff;background:#1f8a3d;border-radius:8px;padding:0 6px;font-size:.72rem;margin-left:.2rem}
+  .kg-panel .why{margin-top:.6rem;font-size:.9rem}
+
+  @media (max-width:719px){
+    .lab{grid-template-columns:minmax(0,1fr);gap:12px}
+    .lab:not(.predict) .show{order:-1}
+    .card>svg,.out>svg{height:128px}.guess>svg{height:120px}
+    .lvl{min-height:88px}
+    .listing{gap:5px;padding:10px;border-radius:16px}.ln{min-height:38px;font-size:.96rem}
+    .fair .card,.row .card{padding:6px 6px 7px}.card h3{margin-bottom:3px}
+    .string{min-height:58px}.lamp{width:34px;height:40px;font-size:1.15rem}
+    .bag{height:27px;font-size:1.25rem}
+    .fair.lab,.fair .show{gap:8px}.fair .face{height:36px;font-size:30px!important}.fair .listing{gap:4px;padding:8px 10px}.fair .ln{min-height:35px;padding-block:3px}
+  }
+  .kg-dark .card{border-color:#3f4890}.kg-dark .made.yes{border-color:var(--green)}.kg-dark .made.no{border-color:var(--orange)}
+  .kg-dark .listing{border-color:#3f4890;background:#1a2148}
+  .kg-dark .ln,.kg-dark .pick .opt.code{background:#eef0ff}
+  .kg-dark .ln.now{background:#fff0cf}.kg-dark .ln.fail{background:#ffd9d5}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area">
-  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip" aria-live="polite"></span></div>
   <div class="field" id="field"></div>
   <div class="dock" id="dock" hidden>
     <div class="pick" id="pick" hidden></div>
@@ -122,7 +238,7 @@
     <div class="pad"><button class="key" id="run">▶ Run</button></div>
   </div>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -180,19 +296,154 @@
       prog: [[1, 2], [2, 1]], loops: 3, bugs: [{ i: 0, n: 3 }] },
     { name: 'Snake bugs', kind: 'robot', reps: true, loop: true, map: ['B.G..', '####.', '.....', '.####', '..G..', '####.', 'R....'],
       prog: [[1, 4], [0, 2], [3, 4], [0, 2]], loops: 2, bugs: [{ i: 2, n: 3 }, { loops: 1 }],
-      tip: 'Two bugs hide in this loop. Debug one at a time!' }
+      tip: 'Two bugs hide in this loop. Debug one at a time!' },
+
+    // Code levels: lines is the working program in a tiny language (see runCode). bugs swap one line for a bad one; swap trades two lines.
+    // predict levels have no bug: others are programs whose results are shown as the wrong answers.
+    /* Snack shack */
+    { name: 'Sock burger', kind: 'code', fam: ['step'], stage: 'snack', lines: ['put bottom bun', 'put patty', 'put cheese', 'put lettuce', 'put top bun'],
+      bugs: [{ i: 1, bad: 'put sock', others: ['put fish'] }], fail: 'Eww, there is a sock in the burger!',
+      tip: 'New! This is code. The snack should look like the order card. Run it and compare.',
+      why: 'Coders compare what they wanted with what they got.' },
+    { name: 'Upside-down cone', kind: 'code', fam: ['order'], stage: 'snack', lines: ['put cone', 'put pink scoop', 'put mint scoop', 'put cherry'],
+      swap: [0, 3], fail: 'The cone landed on top! What a mess.',
+      tip: 'The first line goes on the bottom. Two lines traded places: tap one, then the other.',
+      why: 'Code runs from the top line down, so the order matters.' },
+    { name: 'Pancake tower', kind: 'code', fam: ['loop'], stage: 'snack', lines: ['repeat 3', '  put pancake', 'put butter'],
+      bugs: [{ i: 0, bad: 'repeat 9', others: ['repeat 2'] }], fail: 'Whoa, that is way too many pancakes!',
+      tip: 'New! Repeat does the lines tucked inside it again and again.',
+      why: 'A loop saves typing, but its number has to be right.' },
+    { name: 'Secret spelling', kind: 'code', fam: ['typo'], stage: 'snack', lines: ['put bottom bun', 'put tomato', 'put cheese', 'put top bun'],
+      bugs: [{ i: 2, bad: 'put cheeze', others: ['put chese'] }],
+      tip: 'New! Computers only know words that are spelled just right.',
+      why: 'You can read a word with a typo. A computer stops and asks for help.' },
+    { name: 'Butter every one', kind: 'code', fam: ['loop'], stage: 'snack', lines: ['repeat 3', '  put pancake', '  put butter', 'put berry'],
+      bugs: [{ i: 2, bad: 'put butter' }], fail: 'Only the last pancake got butter.',
+      tip: 'New! A line can be inside the loop or after it. Which one is right here?',
+      why: 'Lines inside a loop repeat. Lines after it happen once.' },
+    { name: 'Double trouble', kind: 'code', fam: ['loop', 'step'], stage: 'snack', lines: ['put bottom bun', 'repeat 2', '  put patty', '  put cheese', 'put top bun'],
+      bugs: [{ i: 1, bad: 'repeat 5', others: ['repeat 3'] }, { i: 3, bad: '  put boot', others: ['  put tomato'] }], fail: 'Five boots! Nobody ordered boots.',
+      tip: 'Two bugs this time! Fix one, run it, then find the other.',
+      why: 'Fix one bug at a time and test after each fix.' },
+
+    /* Monster lab */
+    { name: 'Too many eyes', kind: 'code', fam: ['number'], stage: 'monster', lines: ['color = purple', 'eyes = 2', 'arms = 2', 'legs = 2'],
+      bugs: [{ i: 1, bad: 'eyes = 9', others: ['eyes = 1'] }], fail: 'Nine eyes! That is a lot of blinking.',
+      tip: 'New! A name is like a labeled box. eyes = 2 puts a 2 in the eyes box.',
+      why: 'A box with a name is called a variable. It remembers a number or a word.' },
+    { name: 'Where are my legs?', kind: 'code', fam: ['name'], stage: 'monster', lines: ['color = green', 'eyes = 3', 'arms = 2', 'legs = 4'],
+      bugs: [{ i: 3, bad: 'arms = 4', others: ['eyes = 4'] }], fail: 'It has no legs, and too many arms!',
+      tip: 'Read the names on the boxes. Is each number in the right box?',
+      why: 'The right number in the wrong box is still a bug.' },
+    { name: 'Paint job', kind: 'code', fam: ['order'], stage: 'monster', lines: ['color = blue', 'color = pink', 'eyes = 1', 'legs = 3', 'hat = crown'],
+      swap: [0, 1], fail: 'The new paint covered the old paint.',
+      tip: 'A box holds one thing. A new color pushes the old one out. Tap two lines to trade them.',
+      why: 'The last line to fill a box wins.' },
+    { name: 'Copycat legs', kind: 'code', fam: ['name'], stage: 'monster', lines: ['color = orange', 'eyes = 4', 'arms = 2', 'legs = eyes'],
+      bugs: [{ i: 3, bad: 'legs = arms', others: ['eyes = legs'] }], fail: 'Only two legs. It copied the wrong box.',
+      tip: 'New! legs = eyes looks in the eyes box and copies the number into legs.',
+      why: 'The box on the left gets filled. The box on the right gets read.' },
+    { name: 'Growing legs', kind: 'code', fam: ['step'], stage: 'monster', lines: ['color = blue', 'eyes = 2', 'legs = 1', 'repeat 3', '  legs = legs + 1'],
+      bugs: [{ i: 4, bad: '  legs = 1', others: ['  legs = legs - 1'] }], fail: 'It never grew. Still just one leg!',
+      tip: 'New! legs = legs + 1 means: take the number in the box and add 1.',
+      why: 'Adding 1 again and again is how games count your points.' },
+    { name: 'Royal monster', kind: 'code', fam: ['typo', 'number'], stage: 'monster', lines: ['color = purple', 'eyes = 2', 'arms = eyes + 2', 'legs = eyes + 1', 'hat = crown'],
+      bugs: [{ i: 0, bad: 'color = purpel', others: ['color = perple'] }, { i: 3, bad: 'legs = eyes - 1', others: ['legs = arms + 1'] }],
+      tip: 'Two bugs! One stops the code. The other hides until you fix the first.',
+      why: 'Fixing one bug can show you the next one. That happens to every coder.' },
+
+    /* Crystal ball */
+    { name: 'Guess the sandwich', kind: 'code', stage: 'snack', predict: true, lines: ['put bottom bun', 'put cheese', 'put tomato', 'put top bun'],
+      others: [['put top bun', 'put tomato', 'put cheese', 'put bottom bun'], ['put bottom bun', 'put tomato', 'put cheese', 'put top bun']],
+      tip: 'New! No bug here. Read the code and tap what it will make.', hint: 'The first line goes on the bottom. What goes on next?',
+      why: 'You ran the code in your head. That is how coders spot bugs early.' },
+    { name: 'Guess the lanterns', kind: 'code', stage: 'row', predict: true, lines: ['repeat 2', '  hang red', '  hang blue'],
+      others: [['hang red', 'hang red', 'hang blue', 'hang blue'], ['hang red', 'hang blue']],
+      tip: 'This code hangs lanterns from left to right. What will you see?', hint: 'It does red, then blue. Then it goes back to the top of the loop.',
+      why: 'The whole loop runs, then it starts again from its first line.' },
+    { name: 'Guess the monster', kind: 'code', stage: 'monster', predict: true, lines: ['color = green', 'eyes = 3', 'legs = 2', 'eyes = 1'],
+      others: [['color = green', 'eyes = 3', 'legs = 2'], ['color = green', 'eyes = 4', 'legs = 2']],
+      tip: 'Watch the eyes box. It gets filled two times!', hint: 'A box holds one number. The new number pushes out the old one.',
+      why: 'The old number is gone once a new one goes in.' },
+    { name: 'Inside or after?', kind: 'code', stage: 'row', predict: true, lines: ['repeat 3', '  hang red', 'hang star'],
+      others: [['repeat 3', '  hang red', '  hang star'], ['hang red', 'hang star']],
+      tip: 'Look closely at which line is inside the loop.', hint: 'The star line is not tucked in, so it only happens once.',
+      why: 'The space in front of a line can change what the code does.' },
+    { name: 'What is in the box?', kind: 'code', stage: 'row', predict: true, lines: ['n = 2', 'n = n + 3', 'hang n'],
+      others: [['hang 23'], ['hang 3']],
+      tip: 'Follow the number in the n box. Which lantern will it hang?', hint: 'n starts as 2. Then the computer adds 3 to it.',
+      why: 'Following a box line by line is called tracing.' },
+
+    /* Fun fair */
+    { name: 'Feeding time', kind: 'code', fam: ['if'], stage: 'fair', guests: [{ guest: 'monkey' }, { guest: 'bunny' }, { guest: 'monkey' }],
+      lines: ['for each guest', '  if guest is bunny', '    give carrot', '  else', '    give banana'],
+      bugs: [{ i: 1, bad: '  if guest is monkey', others: ['  if guest is penguin'] }], fail: 'The monkeys got the carrots!',
+      tip: 'New! If asks a yes or no question. Yes: do the line inside. No: do the else line.',
+      why: 'If lets code choose what to do.' },
+    { name: 'Hot and cold', kind: 'code', fam: ['order'], stage: 'fair', guests: [{ guest: 'penguin', feels: 'hot' }, { guest: 'cat', feels: 'cold' }, { guest: 'dog', feels: 'hot' }],
+      lines: ['for each guest', '  if feels is cold', '    give scarf', '  else', '    give ice cream'],
+      swap: [2, 4], fail: 'The cold cat got ice cream. Brrr!',
+      tip: 'Two lines traded places. Who should get the scarf?',
+      why: 'Check the yes part and the no part. Both can have bugs.' },
+    { name: 'Tall enough', kind: 'code', fam: ['if'], stage: 'fair', guests: [{ guest: 'bunny', height: 2 }, { guest: 'dog', height: 6 }, { guest: 'cat', height: 4 }, { guest: 'penguin', height: 8 }],
+      lines: ['for each guest', '  if height > 5', '    give ticket', '  else', '    give balloon'],
+      bugs: [{ i: 1, bad: '  if height < 5', others: ['  if height > 9'] }], fail: 'The little ones got the big ride tickets!',
+      tip: 'New! height > 5 means bigger than 5. height < 5 means smaller than 5.',
+      why: 'The wide side of > faces the bigger number.' },
+    { name: 'Just tall enough', kind: 'code', fam: ['edge'], stage: 'fair', guests: [{ guest: 'cat', height: 4 }, { guest: 'monkey', height: 5 }, { guest: 'dog', height: 7 }],
+      lines: ['for each guest', '  if height >= 5', '    give ticket', '  else', '    give balloon'],
+      bugs: [{ i: 1, bad: '  if height > 5', others: ['  if height >= 4'] }], fail: 'The monkey is 5 tall and should get a ticket too!',
+      tip: 'New! height ≥ 5 means 5 or more. So 5 counts too.',
+      why: 'Bugs love to hide right at the edge, so test the number in the middle.' },
+    { name: 'Party bags', kind: 'code', fam: ['if'], stage: 'fair', guests: [{ guest: 'dog' }, { guest: 'cat' }, { guest: 'bunny' }],
+      lines: ['for each guest', '  if guest is dog', '    give bone', '  if guest is cat', '    give fish', '  give balloon'],
+      bugs: [{ i: 3, bad: '  if guest is dog', others: ['  if guest is bunny'] }, { i: 5, bad: '    give balloon' }], fail: 'The cat and the bunny got nothing at all.',
+      tip: 'Two bugs! Everyone should get a balloon. Who gets the fish?',
+      why: 'A line tucked inside an if only runs when the answer is yes.' },
+
+    /* Light show */
+    { name: 'Light the lanterns', kind: 'code', fam: ['edge'], stage: 'row', lines: ['count n from 1 to 5', '  hang n'],
+      bugs: [{ i: 0, bad: 'count n from 1 to 4', others: ['count n from 1 to 6'] }], fail: 'One lantern is missing at the end.',
+      tip: 'New! Count changes the number in the n box each time around.',
+      why: 'One too many or one too few is one of the most common bugs there is.' },
+    { name: 'Blast off', kind: 'code', fam: ['loop'], stage: 'row', lines: ['count n from 3 down to 1', '  hang n', 'hang rocket'],
+      bugs: [{ i: 2, bad: '  hang rocket' }], fail: 'Too soon! The rocket went off after every number.',
+      tip: 'When should the rocket go: each time around, or at the very end?',
+      why: 'If something happens too often, look for a line inside the loop.' },
+    { name: 'Two by two', kind: 'code', fam: ['number'], stage: 'row', lines: ['count n from 1 to 4', '  hang n + n'],
+      bugs: [{ i: 1, bad: '  hang n + 2', others: ['  hang n'] }], fail: 'It counted 3, 4, 5, 6. The card counts by twos.',
+      tip: 'Say the numbers on the card out loud. What do you do to n to get each one?',
+      why: 'Try the first number, then the second. A good fix works for all of them.' },
+    { name: 'Moon and stars', kind: 'code', fam: ['edge'], stage: 'row', lines: ['count n from 1 to 5', '  if n > 3', '    hang star', '  else', '    hang moon'],
+      bugs: [{ i: 1, bad: '  if n > 2', others: ['  if n < 3'] }], fail: 'The stars came out one too soon.',
+      tip: 'A question inside a loop! Count which lantern is the first star.',
+      why: 'Loops and ifs work as a team in almost every game.' },
+    { name: 'The grand show', kind: 'code', fam: ['loop', 'typo'], stage: 'row', lines: ['repeat 2', '  repeat 3', '    hang red', '  hang star', 'hang rocket'],
+      bugs: [{ i: 1, bad: '  repeat 2', others: ['  repeat 4'] }, { i: 3, bad: '    hang star' }, { i: 4, bad: 'hang rokket', others: ['hang rockit'] }],
+      tip: 'A loop inside a loop, and three bugs. Fix them one at a time!',
+      why: 'You read, ran, compared and fixed. That is real debugging.' }
   ];
   /*END*/
-  const GROUPS = [{ name: 'Step by step', from: 0, to: 5 }, { name: 'Robot bugs', from: 5, to: 12 }, { name: 'Loop bugs', from: 12, to: 15 }];
+  // Each world has its own backdrop. next is shown when the world before it is finished.
+  const GROUPS = [{ name: 'Step by step', from: 0, to: 5 }, { name: 'Robot bugs', from: 5, to: 12, next: 'Next up: robot programs with bugs!' }, { name: 'Loop bugs', from: 12, to: 15, next: 'Next up: programs that repeat!' },
+    { name: 'Snack shack', from: 15, to: 21, scene: 'table', next: 'Next up: the Snack shack! Fix the code that stacks the food.' },
+    { name: 'Monster lab', from: 21, to: 27, scene: 'playroom', next: 'Next up: the Monster lab! Code can remember things in boxes.' },
+    { name: 'Crystal ball', from: 27, to: 32, scene: 'dojo', next: 'Next up: the Crystal ball! Can you guess what code will do?' },
+    { name: 'Fun fair', from: 32, to: 37, scene: 'stadium', next: 'Next up: the Fun fair! Code can ask questions with if.' },
+    { name: 'Light show', from: 37, to: 42, scene: 'skyline', next: 'Last world: the Light show! Count, loop and light up the night.' }];
 
   let level = 0, L = null, playing = false, running = false, stopFlag = false, fails = 0, oops = 0;
   let shown = [], sel = -1;                                         // step levels
   let grid = [], W = 0, H = 0, start = null, goal = null, gems = [], prog = [], loops = 1, board = null, bot = null, T = 64, pickAt = -1; // robot levels
+  let code = [], guesses = [], miss = 0, today = null, runId = 0;   // code levels, today's bugs, and which run is playing
 
   KG.mount({ title: 'Bug Hunt', game: 'bug-hunt', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'bugs', label: 'Bugs left', value: 0 }], onRestart: intro });
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const free = () => L.kind === 'robot' ? L.bugs.length : 1;  // runs that find a bug don't cost stars
+  const free = () => L.bugs ? L.bugs.length : 1;  // runs that find a bug don't cost stars
   function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+  // The tip under the level name doubles as the place for feedback, so kids can read it at their own speed.
+  function say(t, bad){ tipEl.textContent = t; tipEl.classList.toggle('bad', !!bad); }
 
   /* ---------- step levels ---------- */
   function buildShown(){
@@ -204,7 +455,6 @@
   function drawSteps(){
     field.innerHTML = '';
     const box = document.createElement('div'); box.className = 'task';
-    box.innerHTML = `<h2>${L.name}</h2>`;
     shown.forEach((s, i) => {
       const el = document.createElement('button'); el.className = 'step' + (i === sel ? ' sel' : ''); el.dataset.i = i;
       el.innerHTML = `<span class="no">${i + 1}</span><span class="e">${s.e}</span><span>${s.t}</span>`;
@@ -221,16 +471,16 @@
     if(running || !playing) return;
     clearMarks();
     if(L.type === 'wrong'){
-      if(shown[i].k >= 0){ oops++; shake(el); KG.sfx('bad'); KG.toast('That step looks fine. Look for the silly one!'); return; }
+      if(shown[i].k >= 0){ oops++; shake(el); KG.sfx('bad'); say('That step looks fine. ' + (++miss > 2 ? `Hint: look at step ${L.bug + 1}.` : 'Look for the silly one!'), true); return; }
       KG.sfx('pop'); openStepPick(i);
       return;
     }
-    if(sel < 0){ sel = i; KG.sfx('pop'); drawSteps(); KG.toast('Now tap where that step should go.'); return; }
+    if(sel < 0){ sel = i; KG.sfx('pop'); drawSteps(); say('Now tap where that step should go.'); return; }
     if(sel === i){ sel = -1; KG.sfx('drop'); drawSteps(); return; }
     [shown[sel], shown[i]] = [shown[i], shown[sel]];
     const a = sel, b = i; sel = -1; KG.sfx('drop'); drawSteps();
     [a, b].forEach(j => stepEl(j).classList.add('fixed'));
-    KG.toast('Swapped! Press ▶ Run to test it.');
+    say('Swapped! Press ▶ Run to test it.');
   }
   function openStepPick(i){
     const opts = KG.shuffle([{ s: L.steps[L.bug], ok: true }, ...L.others.map(s => ({ s, ok: false }))]);
@@ -240,9 +490,9 @@
       const b = document.createElement('button'); b.className = 'opt';
       b.innerHTML = `<span class="e">${o.s[0]}</span><span>${o.s[1]}</span>`;
       b.onclick = () => {
-        if(!o.ok){ oops++; shake(b); KG.sfx('bad'); KG.toast('Hmm, that would still go wrong.'); return; }
+        if(!o.ok){ oops++; shake(b); KG.sfx('bad'); say('Hmm, that would still go wrong. Try another one.', true); return; }
         shown[i] = { e: o.s[0], t: o.s[1], k: L.bug }; closePick(); KG.sfx('good'); drawSteps();
-        stepEl(i).classList.add('fixed'); KG.toast('Fixed! Press ▶ Run to test it again.');
+        stepEl(i).classList.add('fixed'); say('Fixed! Press ▶ Run to test it again.');
       };
       row.appendChild(b);
     });
@@ -252,11 +502,11 @@
   }
   async function runSteps(){
     closePick(); sel = -1; drawSteps();
-    running = true; stopFlag = false; setRun(true);
+    running = true; stopFlag = false; setRun(true); const my = ++runId;
     let bad = -1;
     for(let i = 0; i < shown.length; i++){
       if(stopFlag) break;
-      const el = stepEl(i); el.classList.add('now'); KG.tone(380 + i * 50, .07, 'triangle', .06); await wait(520);
+      const el = stepEl(i); el.classList.add('now'); KG.tone(380 + i * 50, .07, 'triangle', .06); await wait(520); if(my !== runId) return;
       el.classList.remove('now');
       const good = L.type === 'wrong' ? shown[i].k >= 0 : shown[i].k === i;
       if(!good){ el.classList.add('fail'); bad = i; KG.sfx('bad'); break; }
@@ -269,8 +519,7 @@
     const s = shown[bad];
     const first = L.type === 'wrong' ? s.k < 0 : (s.k === L.swap[1] && bad === L.swap[0]);
     let msg = first && L.fail ? L.fail : `Step ${bad + 1}, "${s.t}", happens at the wrong time.`;
-    KG.toast(`🐞 Bug found at step ${bad + 1}! ${msg}`);
-    tipEl.textContent = L.type === 'wrong' ? 'Tap the step that went wrong to fix it.' : 'Tap the step that\'s in the wrong spot, then tap where it goes.';
+    say(`🐞 Bug at step ${bad + 1}! ${msg} ${L.type === 'wrong' ? 'Tap that step to fix it.' : 'Tap the step that\'s in the wrong spot, then tap where it goes.'}`, true);
   }
 
   /* ---------- robot levels ---------- */
@@ -297,7 +546,7 @@
   }
   function draw(){
     field.innerHTML = '';
-    const aw = field.clientWidth - 30, ah = field.clientHeight - 80;
+    const aw = field.clientWidth - 30, ah = field.clientHeight - 16;
     T = Math.max(28, Math.floor(Math.min(84, (aw - 20) / W - 4, (ah - 20) / H - 4)));
     board = document.createElement('div'); board.className = 'board';
     board.style.cssText = `--t:${T};grid-template-columns:repeat(${W},${T}px)`;
@@ -342,7 +591,7 @@
     pick.querySelector('.done').onclick = closePick;
     pick.hidden = false;
   }
-  function closePick(){ pick.hidden = true; pick.innerHTML = ''; const was = pickAt; pickAt = -1; if(was >= 0 && L && L.kind === 'robot') drawProg(); }
+  function closePick(){ pick.hidden = true; pick.innerHTML = ''; const was = pickAt; pickAt = -1; if(was >= 0 && L && L.kind === 'robot') drawProg(); if(was >= 0 && L && L.kind === 'code' && field.querySelector('.listing')) drawLines(); }
   document.getElementById('lm').onclick = () => { if(!running && loops > 1){ loops--; KG.sfx('tick'); loopRow.classList.remove('bad'); drawProg(); } };
   document.getElementById('lp').onclick = () => { if(!running && loops < 9){ loops++; KG.sfx('tick'); loopRow.classList.remove('bad'); drawProg(); } };
   function resetBot(){
@@ -353,7 +602,8 @@
   async function runRobot(){
     closePick(); loopRow.classList.remove('bad');
     running = true; stopFlag = false; setRun(true);
-    resetBot(); await wait(150);
+    const my = ++runId;
+    resetBot(); await wait(150); if(my !== runId) return;
     let x = start.x, y = start.y; const got = new Set(); let result = 'short', badAt = -1, edge = false;
     outer: for(let t = 0; t < (L.loop ? loops : 1); t++){
       for(let i = 0; i < prog.length; i++){
@@ -363,12 +613,12 @@
           const d = prog[i].d, nx = x + DX[d], ny = y + DY[d];
           if(!open(nx, ny)){
             result = 'bonk'; badAt = i; edge = !(nx >= 0 && ny >= 0 && nx < W && ny < H);
-            bot.style.transform += ` translate(${DX[d] * T * .22}px,${DY[d] * T * .22}px)`; await wait(140);
+            bot.style.transform += ` translate(${DX[d] * T * .22}px,${DY[d] * T * .22}px)`; await wait(140); if(my !== runId) return;
             place(x, y); bot.classList.add('bonk'); KG.sfx('bad'); break outer;
           }
           x = nx; y = ny; place(x, y); cellEl(x, y).classList.add('trail');
           KG.tone(300 + y * 30 + x * 15, .05, 'square', .03);
-          await wait(220);
+          await wait(220); if(my !== runId) return;
           const gi = gems.findIndex(g => g.x === x && g.y === y);
           if(gi >= 0 && !got.has(gi)){ got.add(gi); cellEl(x, y).querySelector('.gem').classList.add('got'); KG.sfx('good'); }
           if(x === goal.x && y === goal.y && got.size === gems.length){ result = 'win'; break outer; }
@@ -385,9 +635,8 @@
     else if(x === goal.x && y === goal.y) msg = '🐞 Bug! The robot skipped a 💎. Which block should go another way?';
     else { msg = L.loop ? '🐞 Bug! The robot stopped too soon. Check the blocks and the 🔁 number.' : L.reps ? '🐞 Bug! The robot stopped too soon. Check the numbers.' : '🐞 Bug! The robot ended up in the wrong spot. Which block went the wrong way?'; if(L.loop) loopRow.classList.add('bad'); }
     if(fails >= free() + 2) msg += ' ' + hint();
-    KG.toast(msg);
-    tipEl.textContent = 'Tap a block to change it, then press ▶ Run.';
-    setTimeout(() => { if(!running) resetBot(); }, 1200);
+    say(msg, true);
+    setTimeout(() => { if(!running && my === runId && board) resetBot(); }, 1200);
   }
   function hint(){
     const b = L.bugs.find(b => 'loops' in b ? loops !== (L.loops || 1) : (prog[b.i].d !== L.prog[b.i][0] || prog[b.i].n !== L.prog[b.i][1]));
@@ -395,11 +644,372 @@
     return 'loops' in b ? 'Hint: look at the 🔁 number.' : `Hint: look at block ${b.i + 1}.`;
   }
 
+  /* ---------- the tiny language for code levels ----------
+     put / hang / give a thing, box = value, repeat, count, for each guest, if and else. Two spaces tuck a line inside the one above. */
+  const COLORS = { purple: ['#a970ea', '#7b43c0'], green: ['#66c94f', '#3d9330'], blue: ['#56a5f5', '#2d73c4'], pink: ['#ff8fbf', '#d6568c'], orange: ['#ffa94a', '#d77812'], red: ['#ff6257', '#c9352b'] };
+  const EMO = { carrot: '🥕', banana: '🍌', bone: '🦴', fish: '🐟', ticket: '🎟️', balloon: '🎈', scarf: '🧣', 'ice cream': '🍦', star: '⭐', moon: '🌙', rocket: '🚀', crown: '👑',
+    bunny: '🐰', monkey: '🐵', penguin: '🐧', cat: '🐱', dog: '🐶', cold: '🥶', hot: '🥵' };
+  const HANG = ['red', 'blue', 'green', 'star', 'moon', 'rocket'], GIVE = ['carrot', 'banana', 'bone', 'fish', 'ticket', 'balloon', 'scarf', 'ice cream'];
+  const ASK = ['bunny', 'monkey', 'penguin', 'cat', 'dog', 'cold', 'hot'], HATS = ['crown'];
+  // Each snack layer is drawn in a 120 wide box: [height, art].
+  const sc = (a, b) => [31, `<path d="M34 33a27 27 0 1 1 52 0q-5 8-13 2-6 6-13 0-7 6-13 0-8 6-13-2z" fill="${a}"/><path d="M42 20q4-11 15-14" stroke="${b}" stroke-width="5" fill="none" stroke-linecap="round"/>`];
+  const LAYERS = {
+    'bottom bun': [24, '<path d="M12 2h96v8q0 14-16 14H28Q12 24 12 10z" fill="#dd9a48"/><path d="M12 2h96v6H12z" fill="#f8dca6"/>'],
+    'top bun': [36, '<path d="M11 36q-3-34 49-34t49 34z" fill="#dd9a48"/><path d="M24 20q9-11 28-13" stroke="#f3c482" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#fff3d6"><ellipse cx="62" cy="12" rx="3.5" ry="2"/><ellipse cx="80" cy="17" rx="3.5" ry="2"/><ellipse cx="50" cy="21" rx="3.5" ry="2"/><ellipse cx="70" cy="25" rx="3.5" ry="2"/><ellipse cx="93" cy="27" rx="3.5" ry="2"/></g>'],
+    patty: [16, '<rect x="10" width="100" height="16" rx="8" fill="#7b4a2c"/><path d="M20 4h78" stroke="#9a6440" stroke-width="3" stroke-linecap="round"/><g fill="#5d351d"><circle cx="34" cy="10" r="2"/><circle cx="58" cy="11" r="2"/><circle cx="84" cy="10" r="2"/></g>'],
+    cheese: [13, '<path d="M8 0h104v6H96l-11 8-11-8H46l-9 7-9-7H8z" fill="#ffc53d"/><path d="M8 0h104v2.500H8z" fill="#ffe08a"/>'],
+    lettuce: [13, '<path d="M6 3h108q4 6-4 9-7 3-13-1-7 5-14 0-7 5-14 0-7 5-14 0-7 5-14 0-7 5-14 0-6 4-13 1-8-3-4-9z" fill="#69c046"/><path d="M12 5h96" stroke="#a5e07f" stroke-width="2.5" stroke-linecap="round"/>'],
+    tomato: [13, '<rect x="11" width="98" height="13" rx="6.5" fill="#ee4b3e"/><g fill="#ff9a86"><ellipse cx="34" cy="6.5" rx="8" ry="3"/><ellipse cx="60" cy="6.5" rx="8" ry="3"/><ellipse cx="86" cy="6.5" rx="8" ry="3"/></g>'],
+    sock: [36, '<path d="M28 1h26v17l30 2q13 2 13 9 0 7-11 7H42q-14 0-14-14z" fill="#4f8df0"/><path d="M28 1h26v6H28zM28 12h26v4H28z" fill="#fff"/><path d="M84 20q13 2 13 9 0 7-11 7-6-8-2-16z" fill="#ff7f9f"/>'],
+    fish: [30, '<path d="M88 15l20-12v24z" fill="#3aa7bd"/><ellipse cx="56" cy="15" rx="40" ry="14" fill="#52c3d8"/><path d="M62 6q8 9 0 18M74 8q6 7 0 14" stroke="#3aa7bd" stroke-width="3" fill="none"/><circle cx="32" cy="12" r="4.5" fill="#fff"/><circle cx="31" cy="12" r="2.2" fill="#1d1d1f"/>'],
+    boot: [40, '<path d="M30 1h28v20q20 1 30 7 6 4 6 10H30z" fill="#a4632f"/><path d="M28 34h68v6H28z" fill="#5a3216"/><path d="M28 1h32v6H28z" fill="#d69a5e"/><path d="M52 14h8M52 20h10" stroke="#ffe08a" stroke-width="2.5"/>'],
+    pancake: [15, '<rect x="13" width="94" height="15" rx="7.5" fill="#c67f2d"/><rect x="13" width="94" height="10" rx="5" fill="#f1bd67"/>'],
+    butter: [12, '<path d="M40 12q2-6 20-6t22 6z" fill="#ffeb99"/><rect x="45" width="30" height="11" rx="3" fill="#ffdc55"/><path d="M48 3h22" stroke="#fff6c9" stroke-width="2.5" stroke-linecap="round"/>'],
+    berry: [22, '<g fill="#5a62d8"><circle cx="50" cy="14" r="8"/><circle cx="70" cy="14" r="8"/><circle cx="60" cy="8" r="8"/></g><path d="M56 5l4 3 4-3M46 12l4 2 4-2M66 12l4 2 4-2" stroke="#2f358f" stroke-width="2" fill="none"/>'],
+    cone: [58, '<path d="M35 3h50L60 58z" fill="#e0a052"/><path d="M42 18l28 18M50 36l14 10M78 18L50 36M70 36L56 47M52 4l26 15M68 4L42 19" stroke="#b97830" stroke-width="2"/><rect x="31" width="58" height="8" rx="4" fill="#f3c482"/>'],
+    'pink scoop': sc('#ff9ec4', '#ffd3e4'), 'mint scoop': sc('#8fe0b6', '#d5f7e6'),
+    cherry: [24, '<path d="M60 10q2-8 12-9" stroke="#4d8a2f" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="60" cy="15" r="9" fill="#e0263c"/><circle cx="57" cy="12" r="2.5" fill="#ffb0b8"/>']
+  };
+
+  // Runs a program and writes down every step, so the screen can play it back.
+  function runCode(lines, guests){
+    const P = lines.map(s => ({ d: (s.length - s.trimStart().length) / 2, t: s.trim() }));
+    const v = { eyes: 0, arms: 0, legs: 0 }, row = [], gifts = (guests || []).map(() => []), seen = [], trace = [];
+    let g = -1, err = null;
+    const stop = (i, w, say) => { throw { i, w, say }; };
+    const mark = (i, note = '') => { if(trace.length > 200) stop(i, ''); trace.push({ i, note, g, v: { ...v }, row: row.slice(), gifts: gifts.map(a => a.slice()), boxes: seen.map(k => [k, v[k]]) }); };
+    const set = (k, x) => { v[k] = x; if(typeof x === 'number' && !seen.includes(k)) seen.push(k); };
+    const term = (i, w) => /^\d+$/.test(w) ? +w : typeof v[w] === 'number' ? v[w] : stop(i, w);
+    const num = (i, s) => { const p = s.split(' '); let n = term(i, p[0]); for(let k = 1; k < p.length; k += 2) n += (p[k] === '-' ? -1 : 1) * term(i, p[k + 1]); return n; };
+    const thing = (i, w, list) => list.includes(w) ? w : stop(i, w);
+    function ask(i, s){
+      const [, a, op, b] = /^(\w+) (is|>=|>|<) (.+)$/.exec(s) || stop(i, s);
+      if(!(a in v)) stop(i, a);
+      if(op === 'is') return v[a] === (typeof v[a] === 'number' ? num(i, b) : thing(i, b, ASK));
+      const n = num(i, b); return op === '>' ? v[a] > n : op === '<' ? v[a] < n : v[a] >= n;
+    }
+    function exec(from, to){
+      for(let i = from; i < to;){
+        const { d, t } = P[i]; let end = i + 1, m; while(end < to && P[end].d > d) end++;
+        if(m = /^put (.+)$/.exec(t)){ row.push(thing(i, m[1], Object.keys(LAYERS))); mark(i); }
+        else if(m = /^hang (.+)$/.exec(t)){ row.push(HANG.includes(m[1]) ? m[1] : num(i, m[1])); mark(i); }
+        else if(m = /^give (.+)$/.exec(t)){ if(g < 0) stop(i, '', 'There is no guest here to give it to.'); gifts[g].push(thing(i, m[1], GIVE)); mark(i); }
+        else if(m = /^repeat (\d+)$/.exec(t)){ for(let k = 1; k <= +m[1]; k++){ mark(i, `${k} of ${m[1]}`); exec(i + 1, end); } }
+        else if(m = /^count (\w+) from (\d+) (down )?to (\d+)$/.exec(t)){
+          const s = m[3] ? -1 : 1;
+          for(let k = +m[2]; s > 0 ? k <= +m[4] : k >= +m[4]; k += s){ set(m[1], k); mark(i, `${m[1]} = ${k}`); exec(i + 1, end); }
+        }
+        else if(t === 'for each guest'){ guests.forEach((q, k) => { g = k; Object.assign(v, q); mark(i, `${k + 1} of ${guests.length}`); exec(i + 1, end); }); g = -1; }
+        else if(m = /^if (.+)$/.exec(t)){
+          const yes = ask(i, m[1]); mark(i, yes ? 'yes' : 'no');
+          let after = end;
+          if(end < to && P[end].t === 'else' && P[end].d === d){ after = end + 1; while(after < to && P[after].d > d) after++; }
+          if(yes) exec(i + 1, end); else if(after > end){ mark(end); exec(end + 1, after); }
+          i = after; continue;
+        }
+        else if(m = /^(\w+) = (.+)$/.exec(t)){ set(m[1], m[1] === 'color' ? thing(i, m[2], Object.keys(COLORS)) : m[1] === 'hat' ? thing(i, m[2], HATS) : num(i, m[2])); mark(i); }
+        else stop(i, t, t === 'else' ? 'Else needs an if just above it.' : '');
+        i = end;
+      }
+    }
+    try{ exec(0, P.length); }catch(e){ if(!e || !('w' in e)) throw e; err = e; }
+    const last = trace[trace.length - 1] || { v, row, gifts, boxes: [], g: -1 };
+    return { trace, err, end: { ...last, g: -1 } };
+  }
+  // What a kid can see at the end, as text, so two results can be compared.
+  const look = (stage, r) => r.err ? 'error' : JSON.stringify(stage === 'monster' ? ['eyes', 'arms', 'legs'].map(k => Math.max(0, r.end.v[k])).concat(r.end.v.color || '', r.end.v.hat || '') : stage === 'fair' ? r.end.gifts : r.end.row);
+  const result = lines => look(L.stage, runCode(lines, L.guests));
+  function buggyLines(l){
+    const c = l.lines.slice();
+    if(l.swap) tradeLines(c, ...l.swap); else (l.bugs || []).forEach(b => c[b.i] = b.bad);
+    return c;
+  }
+  // Trading two lines keeps the space in front where it is; only the words move.
+  function tradeLines(c, a, b){ const pad = s => s.slice(0, s.length - s.trimStart().length), x = c[a], y = c[b]; c[a] = pad(x) + y.trim(); c[b] = pad(y) + x.trim(); }
+
+  /* ---------- pictures of what a program made ---------- */
+  function stackSVG(list){
+    const total = list.reduce((t, x) => t + LAYERS[x][0], 0), H = Math.max(150, total + 24); let y = H - 12;
+    return `<svg viewBox="0 0 120 ${H}" aria-hidden="true"><ellipse cx="60" cy="${H - 8}" rx="58" ry="7" fill="#b9c4dc"/><ellipse cx="60" cy="${H - 10}" rx="58" ry="7" fill="#fff"/><ellipse cx="60" cy="${H - 10}" rx="44" ry="4" fill="#e3e9f5"/>` +
+      list.map(x => { y -= LAYERS[x][0]; return `<g transform="translate(0 ${y})"><g class="pop">${LAYERS[x][1]}</g></g>`; }).join('') + '</svg>';
+  }
+  function monsterSVG(v){
+    const [c, dark] = COLORS[v.color] || ['#d3d6e0', '#a2a7b8'], n = k => Math.min(12, Math.max(0, v[k] || 0));
+    let s = '<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="190" rx="66" ry="7" fill="rgba(0,0,0,.14)"/>';
+    const legs = n('legs'), lw = Math.min(16, 66 / Math.max(1, legs));
+    for(let i = 0; i < legs; i++){ const x = 58 + 84 * (i + .5) / legs; s += `<path d="M${x} 145V182" stroke="${dark}" stroke-width="${lw}"/><ellipse cx="${x + 2}" cy="185" rx="${lw * .85}" ry="6" fill="${dark}"/>`; }
+    for(let i = 0; i < n('arms'); i++){ const y = 92 + (i >> 1) * 17, q = i % 2 ? 1 : -1, x = 100 + q * 48, hx = x + q * 34, hy = y - 24 + (i >> 1) * 10; s += `<path d="M${x} ${y}Q${x + q * 28} ${y + 6} ${hx} ${hy}" stroke="${dark}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="8" fill="${c}" stroke="${dark}" stroke-width="3"/>`; }
+    s += `<path d="M70 58L62 34l20 14zM130 58l8-24-20 14z" fill="#fff3d6" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/><path d="M47 112q0-66 53-66t53 66v18q0 26-26 26H73q-26 0-26-26z" fill="${c}" stroke="${dark}" stroke-width="4"/>`;
+    s += `<ellipse cx="100" cy="140" rx="30" ry="14" fill="rgba(255,255,255,.35)"/><g fill="${dark}" opacity=".45"><circle cx="60" cy="126" r="5"/><circle cx="140" cy="122" r="6"/><circle cx="134" cy="138" r="4"/><circle cx="66" cy="142" r="4"/></g>`;
+    const eyes = n('eyes'), cols = eyes === 4 ? 2 : Math.min(3, eyes), rows = Math.ceil(eyes / 3) || 1, r = eyes === 1 ? 19 : eyes < 4 ? 14 : eyes < 7 ? 11.5 : 9;
+    for(let i = 0; i < eyes; i++){
+      const rr = Math.floor(i / cols), inRow = Math.min(cols, eyes - rr * cols), x = 100 + (i % cols - (inRow - 1) / 2) * (r * 2 + 3), y = 86 + (rr - ((eyes === 4 ? 2 : rows) - 1) / 2) * (r * 2 + 1);
+      s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${dark}" stroke-width="2.5"/><circle cx="${x + 1}" cy="${y + 2}" r="${r * .48}" fill="#1d1d1f"/><circle cx="${x + 3}" cy="${y - 1}" r="${r * .17}" fill="#fff"/>`;
+    }
+    s += '<path d="M80 121q20 17 40 0z" fill="#5a2338"/><path d="M88 122h8v6zM104 122h8l-7 6z" fill="#fff"/>';
+    if(v.hat === 'crown') s += '<path d="M76 50L70 20l16 13 14-19 14 19 16-13-6 30z" fill="#ffcf3f" stroke="#c98f0b" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="41" r="4.5" fill="#e0263c"/><circle cx="84" cy="42" r="3" fill="#4f8df0"/><circle cx="116" cy="42" r="3" fill="#4f8df0"/>';
+    return s + '</svg>';
+  }
+  const lampHTML = x => typeof x === 'number' ? `<i class="lamp num">${x}</i>` : COLORS[x] ? `<i class="lamp" style="--c:${COLORS[x][0]};--k:${COLORS[x][1]}"></i>` : `<i class="lamp em">${EMO[x]}</i>`;
+  const guestHTML = (q, gifts, on) => `<div class="guest${on ? ' on' : ''}"><span class="face" style="font-size:${q.height ? 20 + q.height * 2.6 : 38}px">${EMO[q.guest]}</span>${q.height ? `<em>height ${q.height}</em>` : q.feels ? `<em>feels ${q.feels} ${EMO[q.feels]}</em>` : `<em>${q.guest}</em>`}<span class="bag">${gifts.map(x => `<i class="pop">${EMO[x]}</i>`).join('')}</span></div>`;
+  function picture(stage, s, guests){
+    if(stage === 'snack') return stackSVG(s.row);
+    if(stage === 'monster') return monsterSVG(s.v);
+    if(stage === 'fair') return `<div class="guests">${guests.map((q, i) => guestHTML(q, s.gifts[i], i === s.g)).join('')}</div>`;
+    return `<div class="string">${s.row.map(lampHTML).join('')}</div>`;
+  }
+
+  /* ---------- code levels ---------- */
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>=/g, '≥').replace(/>/g, '&gt;');
+  // Flat layers are stretched a little so they still read as a tiny picture. Small ones are zoomed in.
+  function iconSVG(s){
+    const h = LAYERS[s][0], small = /butter|berry|cherry/.test(s), flat = h < 25 && !small;
+    return `<svg class="ic${flat ? ' flat' : ''}" viewBox="${small ? 38 : 6} -1 ${small ? 44 : 108} ${h + 2}"${flat ? ' preserveAspectRatio="none"' : ''} aria-hidden="true">${LAYERS[s][1]}</svg>`;
+  }
+  function value(s){
+    const icon = LAYERS[s] ? iconSVG(s) : COLORS[s] ? `<i class="dot" style="background:${COLORS[s][0]}"></i>` : EMO[s] ? `<i class="em">${EMO[s]}</i>` : '';
+    return icon ? `<span class="val">${icon}${s}</span>` : s.split(' ').map(w => /^\d+$/.test(w) ? `<b>${w}</b>` : /^(eyes|arms|legs|n)$/.test(w) ? `<u>${w}</u>` : esc(w)).join(' ');
+  }
+  function lineHTML(line){
+    const t = line.trim(), k = (w, c) => `<strong class="${c}">${w}</strong>`; let m;
+    if(m = /^(put|hang|give) (.+)$/.exec(t)) return `${k(m[1], 'do')} ${value(m[2])}`;
+    if(m = /^repeat (\d+)$/.exec(t)) return `${k('repeat', 'lp')} <b>${m[1]}</b> times`;
+    if(m = /^count (\w+) (from) (\d+) (down to|to) (\d+)$/.exec(t)) return `${k('count', 'lp')} <u>${m[1]}</u> from <b>${m[3]}</b> ${m[4]} <b>${m[5]}</b>`;
+    if(t === 'for each guest') return k(t, 'lp');
+    if(m = /^if (\w+) (is|>=|>|<) (.+)$/.exec(t)) return `${k('if', 'iff')} <u>${m[1]}</u> ${esc(m[2])} ${value(m[3])}`;
+    if(t === 'else') return k('else', 'iff');
+    if(m = /^(\w+) = (.+)$/.exec(t)) return `<u>${m[1]}</u> = ${value(m[2])}`;
+    return esc(t);
+  }
+  const depth = s => (s.length - s.trimStart().length) / 2;
+  const labHTML = () => code.map((s, i) => `<button class="ln${i === sel ? ' sel' : ''}${i === pickAt ? ' sel' : ''}" data-i="${i}" style="--d:${depth(s)}" aria-label="Line ${i + 1}: ${esc(s.trim())}${depth(s) ? ', tucked inside' : ''}"><span class="no">${i + 1}</span><span class="tx">${lineHTML(s)}</span><em class="note"></em></button>`).join('');
+  const lineEl = i => field.querySelector(`.ln[data-i="${i}"]`);
+  const GOAL = { snack: 'Order card', monster: 'The plan', row: 'The plan', fair: 'What should happen' };
+  function drawLab(){
+    const goalPic = picture(L.stage, runCode(L.lines, L.guests).end, L.guests);
+    const show = L.predict
+      ? `<div class="ask">What will this code ${{ snack: 'make', monster: 'draw' }[L.stage] || 'hang'}?</div><div class="guesses">${guesses.map((g, i) => `<button class="card guess" data-g="${i}" aria-label="Picture ${i + 1}">${picture(L.stage, runCode(g.lines, L.guests).end, L.guests)}</button>`).join('')}</div>`
+      : `<div class="card goal"><h3>${GOAL[L.stage]}</h3>${goalPic}</div><div class="card made"><h3>What it did</h3><div class="out"></div></div>`;
+    field.innerHTML = `<div class="lab ${L.stage}${L.predict ? ' predict' : ''}"><div class="listing"></div><div class="show">${show}</div></div>`;
+    field.scrollTop = 0; drawLines();
+    if(L.predict) field.querySelectorAll('.guess').forEach(b => b.onclick = () => guess(+b.dataset.g, b));
+    else blankOut();
+  }
+  function blankOut(){ field.querySelector('.out').innerHTML = '<div class="wait">Press ▶ Run<br>to see</div>'; }
+  function drawLines(){
+    const box = field.querySelector('.listing'); box.innerHTML = labHTML();
+    if(L.predict) box.querySelectorAll('.ln').forEach(b => b.disabled = true);
+    else box.querySelectorAll('.ln').forEach((b, i) => b.onclick = () => tapLine(i));
+  }
+  const badLine = () => L.swap ? code.findIndex((s, i) => s !== L.lines[i]) : (L.bugs.find(b => code[b.i] !== L.lines[b.i]) || { i: -1 }).i;
+  function codeBugs(){ return L.predict || result(code) === look(L.stage, runCode(L.lines, L.guests)) ? 0 : L.swap ? 1 : Math.max(1, L.bugs.filter(b => code[b.i] !== L.lines[b.i]).length); }
+  function pointAt(){ const i = badLine(); if(i < 0) return ''; lineEl(i).classList.add('glow'); return L.swap ? ` Hint: line ${i + 1} is in the wrong place.` : ` Hint: look at line ${i + 1}.`; }
+  function tapLine(i){
+    if(running || !playing) return;
+    if(L.swap){
+      if(sel < 0){ sel = i; KG.sfx('pop'); drawLines(); say(`Now tap the line to trade with line ${i + 1}.`); return; }
+      if(sel === i){ sel = -1; KG.sfx('drop'); drawLines(); return; }
+      const a = sel; sel = -1; tradeLines(code, a, i); KG.sfx('drop'); drawLines(); [a, i].forEach(j => lineEl(j).classList.add('fixed')); say(`Lines ${a + 1} and ${i + 1} traded places. Press ▶ Run to test it.`);
+      return;
+    }
+    if(!L.bugs.some(b => b.i === i)){
+      oops++; miss++; closePick(); shake(lineEl(i)); KG.sfx('bad');
+      say(`Line ${i + 1} does its job.` + (miss > 2 ? pointAt() : fails ? ' Look for a line that makes the pictures different.' : ' Press ▶ Run first and watch.'), true); return;
+    }
+    KG.sfx('pop'); openLinePick(i);
+  }
+  // When the choices only differ by where the line sits, say it in words too.
+  function placeName(s, i){
+    const d = depth(s); for(let j = i - 1; j >= 0; j--){ const h = code[j].trim().split(' ')[0]; if(!/^(repeat|count|if|for)$/.test(h)) continue; const n = h === 'for' ? 'for each' : h; if(depth(code[j]) === d - 1) return `inside ${n}`; if(depth(code[j]) === d) return `after ${n}`; }
+    return '';
+  }
+  function openLinePick(i){
+    const b = L.bugs.find(x => x.i === i), opts = b.order || (b.order = KG.shuffle([L.lines[i], b.bad, ...(b.others || [])]));
+    const moves = opts.some(o => depth(o) !== depth(opts[0]));
+    pickAt = i; drawLines();
+    pick.innerHTML = `<h3>${moves ? `Where should line ${i + 1} go?` : `What should line ${i + 1} say?`}</h3><div class="row">${opts.map((o, k) => `<button class="opt code${code[i] === o ? ' on' : ''}" data-o="${k}"><span class="tx">${lineHTML(o)}</span><small>${[moves ? placeName(o, i) : '', code[i] === o ? 'now' : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div><button class="done quiet">Close</button>`;
+    pick.querySelectorAll('[data-o]').forEach(btn => btn.onclick = () => {
+      const same = code[i] === opts[+btn.dataset.o]; code[i] = opts[+btn.dataset.o]; closePick(); KG.sfx('drop');
+      if(!same){ lineEl(i).classList.add('fixed'); say(`Line ${i + 1} changed. Press ▶ Run to test it.`); }
+    });
+    pick.querySelector('.done').onclick = closePick; pick.hidden = false;
+  }
+  async function playTrace(lines, my){
+    const r = runCode(lines, L.guests), ms = r.trace.length > 24 ? 190 : r.trace.length > 12 ? 280 : 430; let was = -1, had = 0;
+    const out = field.querySelector('.out');
+    const boxes = s => /snack|fair/.test(L.stage) || !s.boxes.length ? '' : `<div class="boxes">${s.boxes.map(([k, x]) => `<span><small>${k}</small><b>${x}</b></span>`).join('')}</div>`;
+    out.innerHTML = picture(L.stage, { row: [], v: {}, gifts: (L.guests || []).map(() => []), g: -1 }, L.guests);
+    for(const s of r.trace){
+      if(was >= 0) lineEl(was).classList.remove('now');
+      const el = lineEl(was = s.i); el.classList.add('now'); el.scrollIntoView({ block: 'nearest' }); el.querySelector('.note').textContent = s.note;
+      out.innerHTML = picture(L.stage, s, L.guests) + boxes(s);
+      // Only the newest piece should pop in.
+      const pops = out.querySelectorAll('.pop, .lamp'), isNew = pops.length > had; had = pops.length; pops.forEach((p, i) => p.classList.toggle('new', isNew && (L.stage === 'fair' ? p.closest('.on') && !p.nextElementSibling : i === pops.length - 1)));
+      KG.tone(340 + s.i * 40, .06, 'triangle', .06);
+      await wait(ms); if(my !== runId) return null;
+      if(stopFlag) return null;
+    }
+    if(was >= 0) lineEl(was).classList.remove('now');
+    if(!r.err) out.innerHTML = picture(L.stage, r.end, L.guests) + boxes(r.end);
+    return r;
+  }
+  async function runLab(){
+    closePick(); sel = -1; drawLines();
+    running = true; stopFlag = false; setRun(true); const my = ++runId;
+    field.querySelector('.made').classList.remove('yes', 'no');
+    const r = await playTrace(code, my); if(my !== runId) return;
+    running = false; setRun(false);
+    if(!r){ drawLines(); blankOut(); return; }
+    const left = codeBugs(); KG.stat('bugs', left);
+    const made = field.querySelector('.made'); made.classList.add(left ? 'no' : 'yes');
+    if(!left) return done();
+    fails++; if(fails > free()) oops++;
+    KG.sfx('bad'); shake(made);
+    const first = L.fail && code.join() === buggyLines(L).join();
+    let msg;
+    if(r.err){ lineEl(r.err.i).classList.add('fail'); msg = `Line ${r.err.i + 1} stopped! ${r.err.say || `The computer does not know the word "${r.err.w}".`}`; }
+    else msg = first ? L.fail : tellDifference(r);
+    if(fails >= free() + 2) msg += pointAt();
+    else if(L.swap) msg += ' Tap two lines to trade them.'; else msg += first || r.err ? ' Tap the line with the bug.' : ' Tap a line to try again.';
+    say('🐞 ' + msg, true);
+  }
+  // Points at the first thing that is not like the plan.
+  function tellDifference(r){
+    const a = r.end, b = runCode(L.lines, L.guests).end, s = (n, w) => `${n} ${n === 1 ? w.replace(/s$/, '') : w}`;
+    if(L.stage === 'monster'){
+      const k = ['eyes', 'arms', 'legs'].find(k => Math.max(0, a.v[k]) !== Math.max(0, b.v[k]));
+      return k ? `Look at the ${k}. It has ${s(Math.max(0, a.v[k]), k)}, but the plan has ${s(b.v[k], k)}.` : 'The color or the hat is not like the plan.';
+    }
+    if(L.stage === 'fair'){ const i = L.guests.findIndex((_, i) => a.gifts[i].join() !== b.gifts[i].join()); return `Look at guest ${i + 1}, the ${L.guests[i].guest}. That is not what should happen.`; }
+    if(a.row.length !== b.row.length) return `It used ${s(a.row.length, 'pieces')}. The ${L.stage === 'snack' ? 'card' : 'plan'} shows ${b.row.length}.`;
+    const i = a.row.findIndex((x, i) => x !== b.row[i]);
+    return L.stage === 'snack' ? `Piece ${i + 1} from the bottom is different.` : `Lantern ${i + 1} is different.`;
+  }
+  async function guess(i, btn){
+    if(running || !playing || btn.disabled) return;
+    if(!guesses[i].ok){
+      oops++; btn.disabled = true; shake(btn); KG.sfx('bad'); say('Not that one. ' + L.hint, true); return;
+    }
+    running = true; stopFlag = false; const my = ++runId; KG.sfx('good');
+    say('You got it! Watch the code do it.');
+    field.querySelector('.show').innerHTML = `<div class="card made yes"><h3>What it did</h3><div class="out"></div></div>`; field.scrollTop = 0;
+    await playTrace(L.lines, my); if(my !== runId) return;
+    await wait(500); if(my !== runId) return;
+    running = false; done();
+  }
+
+  /* ---------- the bug jar ----------
+     Every kind of bug is a little creature. Fixing one puts it in the jar. */
+  const FAMS = {
+    step:   { name: 'Oddball',  c: '#2fb7a3', text: 'A step that does the wrong thing.', art: '<path d="M28 34h9v9h-9zM47 32l6 10H41z"/><circle cx="35" cy="56" r="5"/><path d="M46 52h8v8h-8z"/>' },
+    order:  { name: 'Jumble',   c: '#4f8df0', text: 'Good steps in the wrong order.', art: '<text x="28" y="45">3</text><text x="44" y="45">1</text><text x="36" y="63">2</text>' },
+    turn:   { name: 'Zigzag',   c: '#7bbf3f', text: 'A step that goes the wrong way.', art: '<path d="M28 34l24 6-24 9 24 6-20 8" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>' },
+    number: { name: 'Miscount', c: '#ff9500', text: 'A number too big or too small.', art: '<text x="30" y="58" style="font-size:30px">9</text>' },
+    loop:   { name: 'Loopy',    c: '#a970ea', text: 'A loop with the wrong count or the wrong lines inside.', art: '<path d="M40 48q4-4 0-8-8-2-9 7 1 11 12 11 11-2 10-14-3-11-15-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>' },
+    typo:   { name: 'Scribble', c: '#e8588f', text: 'A word with a spelling mistake.', art: '<text x="25" y="54" style="font-size:18px">bgu</text>' },
+    name:   { name: 'Mixup',    c: '#3aa7bd', text: 'Code that uses the wrong box.', art: '<path d="M27 34h12v12H27zM42 48h12v12H42z"/><path d="M44 38q8 0 7 7M37 58q-7 0-7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' },
+    'if':   { name: 'Iffy',     c: '#d6803a', text: 'An if with the wrong question or answer.', art: '<text x="31" y="59" style="font-size:32px">?</text>' },
+    edge:   { name: 'Edgy',     c: '#ee4b3e', text: 'It stops one too soon or goes one too far.', art: '<path d="M27 60V51h9v-9h9v-9h9v27z"/>' },
+    gold:   { name: 'Goldie',   c: '#f0b51d', text: 'You get one each day you fix all of today\'s bugs.', art: '<path d="M40 31l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z"/>' }
+  };
+  const bugSVG = id => { const f = FAMS[id]; return `<svg class="bugpic" viewBox="0 0 80 80" aria-hidden="true"><g stroke="#3a3046" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M20 40L8 34M19 50H6M22 60L11 68M60 40l12-6M61 50h13M58 60l11 8M33 16q-2-9-9-10M47 16q2-9 9-10"/></g><circle cx="40" cy="22" r="13" fill="#3a3046"/><circle cx="35" cy="19" r="4.5" fill="#fff"/><circle cx="45" cy="19" r="4.5" fill="#fff"/><circle cx="35.5" cy="20" r="2" fill="#1d1d1f"/><circle cx="45.5" cy="20" r="2" fill="#1d1d1f"/><ellipse cx="40" cy="48" rx="23" ry="25" fill="${f.c}" stroke="rgba(0,0,0,.2)" stroke-width="2"/><path d="M24 38q4-10 13-12" stroke="rgba(255,255,255,.55)" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fff" style="font:800 17px Geist,sans-serif">${f.art}</g></svg>`; };
+  // Which kinds of bug a level holds. Code levels name them; older levels are worked out from their data.
+  function kinds(l){
+    if(l.predict) return [];
+    if(l.fam) return l.fam;
+    return l.kind === 'steps' ? [l.type === 'swap' ? 'order' : 'step'] : l.bugs.map(b => 'loops' in b ? 'loop' : 'd' in b ? 'turn' : 'number');
+  }
+  function jar(){
+    const n = {}; Object.keys(FAMS).forEach(k => n[k] = 0);
+    LEVELS.forEach((l, i) => { if(KG.getStars('L' + i)) kinds(l).forEach(k => n[k]++); });
+    const d = dailySave(); Object.keys(d.fam).forEach(k => { if(k in n) n[k] += d.fam[k]; }); n.gold = d.days;
+    return n;
+  }
+  function showJar(){
+    hide(); const n = jar(), ids = Object.keys(FAMS), got = ids.filter(k => n[k]).length;
+    KG.panel({ emoji: '🫙', title: 'Bug jar', cls: 'kg-map-panel', wait: 300, text: `${got} of ${ids.length} kinds caught. Fix bugs to fill the jar.`,
+      html: `<div class="kg-map-wrap"><div class="jar">${ids.map(k => `<div class="jarbug${n[k] ? '' : ' no'}">${bugSVG(k)}<b>${n[k] ? FAMS[k].name : '???'}</b>${n[k] ? `<i>×${n[k]}</i>` : ''}<span>${FAMS[k].text}</span></div>`).join('')}</div></div>`,
+      buttons: [{ label: 'Back', onClick: intro }] });
+  }
+
+  /* ---------- today's bugs ----------
+     Three little programs made from the date. Each one is run before it is shown, to be sure that one fix, and only one, works. */
+  const DAILY_FROM = 21;                                            // opens once Snack shack is finished
+  const dailySave = () => Object.assign({ day: '', at: 0, days: 0, fam: {} }, KG.store.get('bug-hunt:daily', {}));
+  const TYPO = { cheese: ['cheeze', 'chese'], lettuce: ['letuce', 'lettus'], tomato: ['tomatto', 'tommato'], patty: ['paty', 'patti'], purple: ['purpel', 'perple'], green: ['gren', 'grean'], blue: ['bloo', 'bule'], pink: ['pnik', 'pinc'], orange: ['ornage', 'oringe'] };
+  // A level is fair when the bug really breaks it and exactly one mix of choices repairs it.
+  function fair(l){
+    const goal = look(l.stage, runCode(l.lines, l.guests)), ok = c => look(l.stage, runCode(c, l.guests)) === goal, broken = buggyLines(l);
+    if(goal === 'error' || ok(broken)) return false;
+    if(l.swap) return true;
+    let mixes = [broken]; l.bugs.forEach(b => { mixes = mixes.flatMap(c => [l.lines[b.i], b.bad, ...(b.others || [])].map(o => { const x = c.slice(); x[b.i] = o; return x; })); });
+    return mixes.filter(ok).length === 1;
+  }
+  function makeLevel(type, R){
+    const n = (a, b) => a + Math.floor(R() * (b - a + 1)), mix = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = n(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    for(;;){
+      let l;
+      if(type === 'snack'){
+        const [a, b, c] = mix(['cheese', 'lettuce', 'tomato', 'patty']), k = n(2, 4), silly = mix(['sock', 'fish', 'boot'])[0], inn = n(0, 1);
+        l = { name: 'Mystery sandwich', lines: ['put bottom bun', `repeat ${k}`, `  put ${a}`, `${inn ? '  ' : ''}put ${b}`, 'put top bun'] };
+        Object.assign(l, [{ fam: ['step'], bugs: [{ i: 2, bad: `  put ${silly}`, others: [`  put ${c}`] }] }, { fam: ['typo'], bugs: [{ i: 2, bad: `  put ${TYPO[a][0]}`, others: [`  put ${TYPO[a][1]}`] }] },
+          { fam: ['loop'], bugs: [{ i: 1, bad: `repeat ${k + 2}`, others: [`repeat ${k - 1}`] }] }, { fam: ['loop'], bugs: [{ i: 3, bad: `${inn ? '' : '  '}put ${b}` }] }, { fam: ['order'], swap: [0, 4] }][n(0, 4)]);
+      } else if(type === 'monster'){
+        const c = mix(['purple', 'green', 'blue', 'pink', 'orange'])[0], [e, a] = mix([1, 2, 3, 4, 5]), k = n(1, 3);
+        l = { name: 'Mystery monster', lines: [`color = ${c}`, `eyes = ${e}`, `arms = ${a}`, `legs = eyes + ${k}`] };
+        Object.assign(l, [{ fam: ['number'], bugs: [{ i: 1, bad: `eyes = ${e + 4}`, others: [`eyes = ${e + 1}`] }] }, { fam: ['name'], bugs: [{ i: 3, bad: `legs = arms + ${k}`, others: [`arms = eyes + ${k}`] }] },
+          { fam: ['typo'], bugs: [{ i: 0, bad: `color = ${TYPO[c][0]}`, others: [`color = ${TYPO[c][1]}`] }] }, { fam: ['order'], swap: [1, 3] }][n(0, 3)]);
+      } else if(type === 'fair'){
+        const food = { bunny: 'carrot', monkey: 'banana', dog: 'bone', cat: 'fish' }, who = mix(Object.keys(food));
+        if(n(0, 1)){
+          const [a, b, c] = who; l = { name: 'Mystery fair', guests: mix([a, a, b, b === 'cat' ? 'dog' : b]).map(guest => ({ guest })), lines: ['for each guest', `  if guest is ${a}`, `    give ${food[a]}`, '  else', '    give balloon'] };
+          Object.assign(l, n(0, 1) ? { fam: ['if'], bugs: [{ i: 1, bad: `  if guest is ${b}`, others: [`  if guest is ${c}`] }] } : { fam: ['order'], swap: [2, 4] });
+        } else {
+          const h = n(3, 6), hs = mix([h - 1, h, h + 2]);
+          l = { name: 'Mystery ride', guests: who.slice(0, 3).map((guest, i) => ({ guest, height: hs[i] })), lines: ['for each guest', `  if height >= ${h}`, '    give ticket', '  else', '    give balloon'], fam: ['edge'], bugs: [{ i: 1, bad: `  if height > ${h}`, others: [`  if height >= ${h - 1}`] }] };
+        }
+      } else {
+        const k = n(3, 6), end = mix(['star', 'moon', 'rocket'])[0];
+        l = { name: 'Mystery lights', lines: [`count n from 1 to ${k}`, '  hang n', `hang ${end}`] };
+        Object.assign(l, [{ fam: ['edge'], bugs: [{ i: 0, bad: `count n from 1 to ${k - 1}`, others: [`count n from 1 to ${k + 1}`] }] }, { fam: ['loop'], bugs: [{ i: 2, bad: `  hang ${end}` }] }, { fam: ['number'], bugs: [{ i: 1, bad: '  hang n + 1', others: ['  hang n + 2'] }] }][n(0, 2)]);
+      }
+      Object.assign(l, { kind: 'code', stage: type, daily: true, tip: 'Run it, compare the pictures, then fix the bug.', why: 'Every bug you fix makes the next one easier to spot.' });
+      if(fair(l)) return l;
+    }
+  }
+  // Only uses ideas the kid has already met.
+  function dailySet(seed){
+    const R = KG.seeded(seed), at = KG.unlocked(), more = ['monster', 'fair', 'row'].filter((_, i) => at >= [27, 37, 42][i] || KG.getStars('L' + [26, 36, 41][i]));
+    const types = ['snack', more[0] || 'snack', more.length > 1 ? more[1 + Math.floor(R() * (more.length - 1))] : 'snack'];
+    return types.map(t => makeLevel(t, R));
+  }
+  function startDaily(){
+    const day = KG.today(), d = dailySave(), again = d.day === day && d.at > 2;
+    today = { day, again, i: again || d.day !== day ? 0 : d.at, set: dailySet(again ? 'bug-hunt extra ' + Math.random() : 'bug-hunt ' + day) };
+    goDaily();
+  }
+  function goDaily(){ level = -1; begin(today.set[today.i]); KG.stat('level', `${today.i + 1}/3`); nameEl.textContent = `${today.again ? 'Extra' : 'Today\'s'} bug ${today.i + 1} of 3: ${L.name}`; }
+  function dailyDone(stars){
+    const d = dailySave(), was = jar(); kinds(L).forEach(k => d.fam[k] = (d.fam[k] || 0) + 1);
+    const last = today.i === 2, gold = last && !today.again;
+    if(!today.again){ d.day = today.day; d.at = today.i + 1; if(last) d.days++; }
+    KG.store.set('bug-hunt:daily', d); KG.track('bugs', 1); KG.xp(today.again ? 5 : 10, 'bug fixed'); if(gold) KG.xp(30, 'today\'s bugs');
+    if(d.days >= 7) KG.badge('bug-gold');
+    if(!last){ today.i++; KG.panel({ cls: 'bugwin', wait: 900, title: 'Bug fixed!', html: caught(was), buttons: [{ label: 'Next bug', onClick: goDaily }, { label: 'Stop for now', alt: true, onClick: intro }] }); return; }
+    KG.panel({ cls: 'bugwin', emoji: gold ? '🌟' : '', wait: 1100, title: gold ? 'All 3 fixed!' : 'Bugs all gone!', text: gold ? `You caught a golden bug! You have ${d.days} now. Three new bugs come tomorrow.` : 'Nice extra practice.', html: caught(was),
+      buttons: [{ label: 'Bug jar', onClick: showJar }, { label: 'More bugs', alt: true, onClick: startDaily }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  // The bugs just fixed, for the win panel.
+  function caught(was){
+    const ks = [...new Set(kinds(L))];
+    return (ks.length ? `<div class="caught">${ks.map(k => `<div>${bugSVG(k)}<b>${FAMS[k].name}${was[k] ? '' : ' <em>new!</em>'}</b><span>${FAMS[k].text}</span></div>`).join('')}</div>` : '') + (L.why ? `<p class="why">💡 ${L.why}</p>` : '');
+  }
+
   /* ---------- shared ---------- */
   function setRun(on){ runBtn.textContent = on ? '■ Stop' : '▶ Run'; runBtn.classList.toggle('stop', on); }
-  runBtn.onclick = () => { if(!playing) return; if(running){ stopFlag = true; return; } L.kind === 'robot' ? runRobot() : runSteps(); };
+  runBtn.onclick = () => { if(!playing) return; if(running){ stopFlag = true; return; } L.kind === 'robot' ? runRobot() : L.kind === 'code' ? runLab() : runSteps(); };
   addEventListener('keydown', e => {
-    if(!playing || KG.panelOpen()) return;
+    if(!playing || dock.hidden || KG.panelOpen()) return;
     if(e.key === 'Escape' && !pick.hidden){ e.preventDefault(); closePick(); return; }
     if(L.kind === 'robot' && pickAt >= 0){
       const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
@@ -409,35 +1019,44 @@
     if(e.key === 'Enter' && document.activeElement === document.body){ e.preventDefault(); runBtn.click(); }
   });
   document.addEventListener('pointerdown', e => {
-    if(pick.hidden || pick.contains(e.target) || e.target.closest('.blk, .step')) return;
+    if(pick.hidden || pick.contains(e.target) || e.target.closest('.blk, .step, .ln')) return;
     closePick();
   });
 
   function done(){
-    playing = false; KG.sfx('win'); KG.confetti(50);
+    playing = false; KG.sfx('win'); KG.confetti(50); KG.stat('bugs', 0);
     if(bot && L.kind === 'robot') bot.classList.add('win');
     const stars = oops === 0 ? 3 : oops <= 2 ? 2 : 1;
-    const n = L.kind === 'robot' ? L.bugs.length : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `bug hunt ${level + 1}`); KG.track('bugs', n);
+    if(L.daily) return dailyDone(stars);
+    const was = jar();
+    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `bug hunt ${level + 1}`); if(!L.predict) KG.track('bugs', L.bugs ? L.bugs.length : 1);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    const tip = stars === 3 ? ' Clean fix!' : ' Look closely before you change things for 3 stars.';
+    if(Object.entries(jar()).every(([k, n]) => n || k === 'gold')) KG.badge('bug-jar');
+    const tip = stars === 3 ? (L.predict ? ' Great reading!' : ' Clean fix!') : ' Look closely before you change things for 3 stars.';
     if(level === LEVELS.length - 1){
       KG.badge('bug-done'); KG.xp(40, 'every bug');
-      KG.panel({ emoji: '🏆', wait: 1200, title: 'Master debugger!', text: `${'⭐'.repeat(stars)}<br>You found and fixed every bug in all ${LEVELS.length} levels. Real coders debug every day!`,
-        buttons: [{ label: 'All levels', onClick: chooser }] });
+      KG.panel({ cls: 'bugwin', emoji: '🏆', wait: 1200, title: 'Master debugger!', text: `${'⭐'.repeat(stars)}<br>You finished all ${LEVELS.length} levels. Real coders debug every day! Three new bugs wait for you each day.`, html: caught(was),
+        buttons: [{ label: 'Today\'s bugs', onClick: startDaily }, { label: 'Bug jar', alt: true, onClick: showJar }, { label: 'All levels', alt: true, onClick: chooser }] });
       return;
     }
-    const next = LEVELS[level + 1];
-    const extra = next.kind === 'robot' && L.kind === 'steps' ? '<br>Next up: robot programs with bugs!' : '';
-    KG.panel({ emoji: '🐞', wait: 1100, title: `Bug fixed!`, text: `${'⭐'.repeat(stars)}<br>Level ${level + 1} works now.${tip}${extra}`,
-      buttons: [{ label: 'Next level', onClick: () => go(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const world = GROUPS.find(g => g.from === level + 1);
+    KG.panel({ cls: 'bugwin', emoji: L.predict ? '🔮' : '', wait: 1100, title: L.predict ? 'You saw it coming!' : L.bugs && L.bugs.length > 1 ? 'Bugs fixed!' : 'Bug fixed!', text: `${'⭐'.repeat(stars)}<br>Level ${level + 1} ${L.predict ? 'is done' : 'works now'}.${tip}${world ? '<br><b>' + world.next + '</b>' : ''}`, html: caught(was),
+      buttons: [{ label: 'Next level', onClick: () => go(level + 1) }, { label: stars < 3 ? 'Try for more stars' : 'Play again', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function go(i){
-    level = i; L = LEVELS[i]; fails = 0; oops = 0; sel = -1; playing = true; running = false; setRun(false);
-    pick.hidden = true; pickAt = -1; dock.hidden = false; loopRow.classList.remove('bad');
-    KG.stat('level', i + 1);
-    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
-    if(L.kind === 'steps'){
+    level = i; begin(LEVELS[i]);
+    KG.stat('level', i + 1); nameEl.textContent = `Level ${i + 1}: ${L.name}`;
+  }
+  function begin(l){
+    L = l; fails = 0; oops = 0; miss = 0; sel = -1; playing = true; running = false; runId++; setRun(false);
+    pick.hidden = true; pickAt = -1; pick.classList.toggle('side', L.kind === 'code'); dock.hidden = !!L.predict; loopRow.classList.remove('bad'); tipEl.classList.remove('bad');
+    const world = GROUPS.find(g => level >= g.from && level < g.to) || GROUPS.find(g => g.name === { snack: 'Snack shack', monster: 'Monster lab', fair: 'Fun fair', row: 'Light show' }[L.stage]);
+    KG.scene(world && world.scene || 'forest');
+    if(L.kind === 'code'){
+      progBox.hidden = true; loopRow.hidden = true; board = null; bot = null;
+      code = buggyLines(L); if(L.predict) guesses = KG.shuffle([{ lines: L.lines, ok: true }, ...L.others.map(lines => ({ lines }))]);
+      say(L.tip); drawLab(); KG.stat('bugs', L.predict ? 0 : L.swap ? 1 : L.bugs.length);
+    } else if(L.kind === 'steps'){
       progBox.hidden = true; loopRow.hidden = true; board = null; bot = null;
       buildShown(); drawSteps();
       tipEl.textContent = L.tip || 'One step has a bug. Run it to find out which.';
@@ -447,14 +1066,18 @@
       tipEl.textContent = L.tip || `Find the bug${L.bugs.length > 1 ? 's' : ''} and fix ${L.bugs.length > 1 ? 'them' : 'it'}.`;
     }
   }
-  function hide(){ playing = false; dock.hidden = true; pick.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
+  function hide(){ playing = false; running = false; runId++; dock.hidden = true; pick.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
   function chooser(){ hide(); KG.levelMap({ emoji: '🐞', title: 'Bug Hunt levels', levels: LEVELS, groups: GROUPS, onPick: go, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
-    hide(); KG.stat('level', 1); KG.stat('bugs', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '🐞', title: 'Bug Hunt', text: `A bug is a mistake in the steps. Coders find bugs and fix them. That's called debugging! ${LEVELS.length} levels, from brushing teeth to robot loops.`,
-      how: ['Press ▶ Run to test the steps.', 'Watch where it goes wrong.', KG.isTouch ? 'Tap the bad step and fix it.' : 'Click the bad step and fix it.', 'Run it again. Fewer wrong guesses earn more stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => go(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    hide(); KG.stat('level', 1); KG.stat('bugs', 0); KG.scene('forest');
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), d = dailySave(), ready = KG.unlocked() >= DAILY_FROM || d.days > 0, doneToday = d.day === KG.today() && d.at > 2;
+    const buttons = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => go(at) }];
+    if(ready) buttons.push({ label: doneToday ? '🌟 Extra bugs' : '🌟 Today\'s bugs', alt: true, onClick: startDaily });
+    if(at) buttons.push({ label: '🫙 Bug jar', alt: true, onClick: showJar });
+    buttons.push({ label: 'All levels', alt: true, onClick: chooser });
+    KG.panel({ cls: 'bugwin', emoji: '🐞', title: 'Bug Hunt', text: `A bug is a mistake in the steps. Coders find bugs and fix them. That's called debugging! ${LEVELS.length} levels, from brushing teeth to real code.`,
+      how: at > 2 ? null : ['Press ▶ Run to test the steps.', 'Watch where it goes wrong.', KG.isTouch ? 'Tap the bad step and fix it.' : 'Click the bad step and fix it.', 'Run it again. Fewer wrong guesses earn more stars.'],
+      best: ready ? (doneToday ? 'Today\'s golden bug is in your jar!' : 'Fix today\'s 3 bugs to catch a golden bug.') : at ? `Finish level ${DAILY_FROM} to open three new bugs every day.` : '', buttons });
   }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing && !running && L.kind === 'robot'){ draw(); } }, 150); });
   intro();

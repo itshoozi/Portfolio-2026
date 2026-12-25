@@ -4,111 +4,233 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Robot Path — Free Kids Coding Game | Jeremy Pringle</title>
-<meta name="description" content="A free first coding game for kids. Line up arrow blocks to program a robot to its battery. Learn steps, repeats and loops over 15 levels. No ads, no sign-up.">
+<meta name="description" content="A free first coding game for kids. Line up blocks to program a robot to its battery. Learn repeats, loops, recipes, sensors, ifs and debugging over 40 levels, a daily mission and a map maker. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/robot-path.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:linear-gradient(#eef3ff,#f6f2ff 70%);display:flex;flex-direction:column;align-items:center}
   [hidden]{display:none!important}
-  .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
+  .lvl{position:absolute;left:0;right:0;top:10px;text-align:center;z-index:6;pointer-events:none;padding:0 1rem}
   .lvl b{display:block;font-weight:700;color:var(--text2);font-size:.95rem}
   .lvl span{display:block;color:var(--text3);font-size:.85rem;margin-top:3px}
-  .field{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding-top:58px}
-  .board{position:relative;display:grid;gap:4px;padding:10px;border-radius:22px;background:#d9def5;box-shadow:0 18px 40px rgba(50,60,140,.14),inset 0 0 0 3px rgba(255,255,255,.55)}
-  .cell{position:relative;width:calc(var(--t)*1px);height:calc(var(--t)*1px);border-radius:12px;background:#f4f6ff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.05);
-    display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
-  .cell.rock{background:#c7cde8}
-  .cell.trail::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:#8fa2ff;opacity:.55}
+  .kg-has-scene .lvl span:not(:empty){border-radius:16px;font-size:.88rem;line-height:1.3;max-width:620px}
+  .kg-has-scene .lvl span.msg:not(:empty){background:#fff1b8;color:#5b4300}
+  html.kg-dark .kg-has-scene .lvl span.msg:not(:empty){background:#5b4a17;color:#fff3c9}
+  .field{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:74px}
+  /* One program, several places: a tab for each map. */
+  .tabs{display:flex;gap:6px;align-items:center}
+  .tabs .goal{align-self:auto;margin:0 0 0 6px}
+  .tabs button{height:34px;padding:0 14px;border-radius:100px;background:rgba(255,255,255,.85);color:#515154;font-weight:700;font-size:.85rem;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+  .tabs button.on{background:var(--blue);color:#fff}
+  .tabs button.ok::after{content:' ✓'}
+  .kg-dark .tabs button{background:#2c3366;color:#eef0ff}
+  .kg-dark .tabs button.on{background:#2f6fc4;color:#fff}
+  /* Each place has its own ground: --frame, --edge, --cell, --rock. */
+  .board{--frame:#8a4b57;--edge:#63333f;--cell:#f3b98c;--rock:#b06a55;position:relative;display:grid;gap:4px;padding:10px;border-radius:22px;background:var(--frame);
+    box-shadow:0 8px 0 var(--edge),0 24px 34px rgba(40,10,40,.4),inset 0 0 0 3px rgba(255,255,255,.2)}
+  .board.arcade{--frame:#5a4bc0;--edge:#3c3190;--cell:#e9e4ff;--rock:#a596ea}
+  .board.playroom{--frame:#c78343;--edge:#8f5a28;--cell:#fff0cf;--rock:#f0c186}
+  .board.sea{--frame:#1f6f9c;--edge:#134c6d;--cell:#c5ecf6;--rock:#5aa5c2}
+  .board.forest{--frame:#7a5633;--edge:#50361d;--cell:#d9f0b4;--rock:#86bb6c}
+  .board.skyline{--frame:#54638a;--edge:#39466a;--cell:#e6ebf4;--rock:#a7b5d0}
+  .cell{position:relative;width:calc(var(--t)*1px);height:calc(var(--t)*1px);border-radius:calc(var(--t)*.17px);background-color:var(--cell);
+    background-image:radial-gradient(circle at 25% 30%,rgba(90,40,30,.1) 0 7%,transparent 8%),radial-gradient(circle at 70% 68%,rgba(90,40,30,.08) 0 10%,transparent 11%),radial-gradient(circle at 78% 22%,rgba(255,255,255,.35) 0 4%,transparent 5%);
+    box-shadow:inset 0 calc(var(--t)*-.07px) 0 rgba(100,40,30,.18),inset 0 calc(var(--t)*.04px) 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:calc(var(--t)*.5px)}
+  .cell.rock{background-color:var(--rock);box-shadow:inset 0 5px 10px rgba(40,10,20,.3)}
+  .cell.trail::after{content:'';position:absolute;width:22%;height:22%;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
   .cell .gem{transition:transform .35s var(--spring),opacity .35s}
   .cell .gem.got{transform:translateY(-20px) scale(.3);opacity:0}
+  /* Color spots have their own shape too: green is round, blue is a diamond. */
+  .sig{display:inline-block;width:.62em;height:.62em;background:#1fa84a;border-radius:50%;box-shadow:inset 0 0 0 .07em rgba(255,255,255,.75),0 0 0 .05em #14783a;flex:0 0 auto}
+  .sig.b{background:#1f7ae0;border-radius:.1em;transform:rotate(45deg) scale(.86);box-shadow:inset 0 0 0 .07em rgba(255,255,255,.8),0 0 0 .05em #1558a8}
+  .cell>.sig{font-size:1.25em}
   .bot{position:absolute;left:0;top:0;width:calc(var(--t)*1px);height:calc(var(--t)*1px);display:flex;align-items:center;justify-content:center;
-    font-size:calc(var(--t)*.62px);z-index:3;pointer-events:none;transition:transform .24s var(--ease);filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
-  .bot.bonk span{animation:bonk .45s}
+    z-index:3;pointer-events:none;transition:transform var(--mv,.24s) var(--ease);filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+  .botart{display:block;width:92%;height:92%;overflow:visible}
+  .botart .eyes{transition:transform .15s}
+  .botart .bad,.botart .glad{display:none}
+  .bonk .botart .ok,.win .botart .ok{display:none}
+  .bonk .botart .bad,.win .botart .glad{display:block}
+  .bot.bonk>span{animation:bonk .45s}
   @keyframes bonk{20%{transform:translateX(-7px) rotate(-8deg)}50%{transform:translateX(7px) rotate(8deg)}80%{transform:translateX(-3px)}}
-  .bot.win span{animation:hop .5s var(--spring) 2}
+  .bot.win>span{animation:hop .5s var(--spring) 2}
+  .bot>span{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
   @keyframes hop{50%{transform:translateY(-14px) scale(1.1)}}
-  .dock{flex:0 0 auto;width:min(720px,100%);padding:10px 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-  .prog{background:var(--card);border-radius:18px;padding:10px;box-shadow:0 6px 20px rgba(40,50,120,.08);min-height:68px;display:flex;align-items:center;gap:8px}
-  .prog .lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);writing-mode:vertical-rl;transform:rotate(180deg)}
-  .blocks{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:48px}
-  .blocks.loop{border:2.5px solid var(--purple);border-radius:14px;padding:6px;position:relative}
-  .blocks .empty{color:var(--text3);font-size:.85rem;padding:0 4px}
-  .blk{position:relative;width:48px;height:48px;border-radius:12px;background:var(--blue);color:#fff;font-size:1.5rem;font-weight:800;display:flex;align-items:center;justify-content:center;
-    box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);transition:transform .2s var(--spring),background .2s;animation:pop .25s var(--spring)}
+  .bub{position:absolute;left:62%;bottom:78%;min-width:26px;height:26px;padding:0 6px;border-radius:13px 13px 13px 3px;background:#fff;color:#1d1d1f;font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  .dock{flex:0 0 auto;width:min(860px,100%);padding:6px 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;position:relative;z-index:7}
+  .goal{align-self:center;font-size:.8rem;font-weight:700;background:rgba(255,255,255,.93);color:#515154;border-radius:100px;padding:.2rem .8rem;margin-bottom:-2px}
+  .lvl em{display:none;font-style:normal;font-size:.8rem;margin-left:.5rem}
+  .kg-dark .goal{background:rgba(32,38,84,.95);color:#eef0ff}
+  .progs{display:flex;gap:9px;flex-wrap:wrap}
+  .prog{flex:1 1 300px;background:var(--card);border-radius:18px;padding:9px 10px;box-shadow:0 6px 20px rgba(40,50,120,.12);min-height:66px;display:flex;align-items:center;gap:8px;border:3px solid transparent}
+  .prog.rec{flex-grow:.6;flex-basis:210px}
+  .progs.two .prog{cursor:pointer}
+  .progs.two .prog.act{border-color:var(--orange)}
+  .prog .lbl{font-size:.68rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--text2);writing-mode:vertical-rl;transform:rotate(180deg)}
+  .blocks{flex:1;display:flex;flex-wrap:wrap;row-gap:7px;align-items:center;min-height:48px}
+  .blocks.loop{border:2.5px solid var(--purple);border-radius:14px;padding:5px;position:relative}
+  .blocks .empty{color:var(--text2);font-size:.85rem;padding:0 4px}
+  .gap{position:relative;width:9px;height:48px;flex:0 0 auto;z-index:1}
+  .gap::before{content:'';position:absolute;inset:0 -3px}
+  .gap::after{content:'';position:absolute;left:3px;top:8px;bottom:8px;width:3px;border-radius:3px;background:transparent}
+  .gap:hover::after{background:var(--border)}
+  .gap.cur::after{background:var(--orange);top:2px;bottom:2px;width:4px;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .blk{position:relative;width:48px;height:48px;border-radius:12px;background:var(--b,#0071e3);color:#fff;font-size:1.5rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+    box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 5px 8px rgba(0,0,0,.2);transition:transform .2s var(--spring),background .2s}
+  .blk.new{animation:pop .25s var(--spring)}
   @keyframes pop{from{transform:scale(.4)}}
-  .blk.slot{background:transparent;border:2px dashed var(--border);box-shadow:none;animation:none;cursor:default}
-  .blk.now{background:var(--orange);transform:scale(1.12)}
-  .blk.bad{background:var(--red)}
-  .blk .n{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#fff;color:var(--blue);font-size:.75rem;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-  .blk .x{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--text2);color:var(--card);font-size:.7rem;line-height:20px;text-align:center}
-  .looprow{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--purple);font-size:.9rem}
-  .looprow button{width:34px;height:34px;border-radius:50%;background:rgba(175,82,222,.12);color:var(--purple);font-size:1.2rem;font-weight:800}
-  .looprow b{min-width:28px;text-align:center;font-size:1.1rem}
-  .pad{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-  .key{width:58px;height:58px;border-radius:16px;background:var(--card);color:var(--blue);font-size:1.7rem;font-weight:800;box-shadow:0 4px 14px rgba(40,50,120,.1),inset 0 -3px 0 rgba(0,0,0,.06);
-    transition:transform .12s}
-  .key:active{transform:scale(.92)}
-  .key.small{font-size:1.1rem;color:var(--text2)}
-  .key.run{width:auto;padding:0 22px;background:var(--green);color:#fff;font-size:1.05rem}
-  .key.run.stop{background:var(--red)}
+  .blk.wall{--b:#0f7f95}.blk.if{--b:#7a3fd0}.blk.recipe{--b:#c2410c}
+  .blk small{font-size:.66rem;display:flex;align-items:center;gap:3px;margin-bottom:1px}
+  .blk small .sig{font-size:1rem}
+  .blk.if small{align-self:flex-start;margin-left:6px}
+  .blk.if{font-size:1.2rem}
+  .blk i{font-style:normal;display:block}
+  .blk.slot{background:transparent;border:2px dashed var(--text3);opacity:.55;box-shadow:none;cursor:default;margin-left:9px}
+  .blk.now{background:var(--orange);color:#1d1d1f;transform:scale(1.12);z-index:2}
+  .blk.bad{background:#d92d20;color:#fff}
+  .blk .n{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#fff;color:#0058b0;font-size:.75rem;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+  .blk .x{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#515154;color:#fff;font-size:.7rem;line-height:22px;text-align:center;z-index:2}
+  .looprow{display:flex;align-items:center;gap:5px;font-weight:700;color:#8432b0;font-size:.85rem;white-space:nowrap}
+  .kg-dark .looprow{color:var(--purple)}
+  .looprow button{width:36px;height:36px;border-radius:50%;background:rgba(175,82,222,.15);font-size:1.2rem;font-weight:800}
+  .looprow b{min-width:26px;text-align:center;font-size:1.05rem}
+  .looprow.bad{animation:bonk .45s}
+  .pad{display:flex;gap:9px 18px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .keys{display:flex;gap:8px}
+  .key{position:relative;width:56px;height:56px;border-radius:16px;background:var(--card);color:#0066cc;font-size:1.6rem;font-weight:800;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 5px 0 #c9cfe6,0 10px 16px rgba(40,10,40,.25);transition:transform .12s}
+  .kg-dark .key{box-shadow:0 5px 0 #171c42;color:#7db8ff}
+  .key i{font-style:normal;display:block}
+  .key small{font-size:.62rem;font-weight:800;color:var(--text2);display:block}
+  .key:active{transform:translateY(4px)}
+  .key.small{font-size:1.15rem;color:var(--text2)}
+  .key.wall{color:#0f7f95}.kg-dark .key.wall{color:#63d8ec}
+  .key.arm{background:#ffe08a;outline:3px solid var(--orange)}
+  .key.arm,.key.arm small{color:#3d2c00}
+  .arming [data-d]{outline:3px dashed var(--orange);outline-offset:1px}
+  .key.run{width:auto;padding:0 20px;background:#1f9d45;color:#fff;font-size:1.05rem;box-shadow:0 5px 0 #15752f,0 10px 16px rgba(40,10,40,.25);white-space:nowrap}
+  .key.run.stop{background:#d92d20;box-shadow:0 5px 0 #9c1d14}
+  .key.pulse{animation:pulse 1s 3}
+  @keyframes pulse{50%{transform:scale(1.12)}}
   .key:disabled{opacity:.4}
-  @media (max-width:520px){ .key{width:52px;height:52px} .blk{width:42px;height:42px;font-size:1.3rem} }
+  .busy [data-d],.busy .sp,.busy #undo,.busy #hint{opacity:.4}
+  @media (max-width:560px){ .key{width:50px;height:50px;font-size:1.4rem} .key.run{padding:0 16px} .blk{width:42px;height:42px;font-size:1.3rem} .gap{height:42px;width:11px} .blk.slot{margin-left:7px} .field{padding-top:92px} .keys{gap:7px} .dock{gap:8px;padding-inline:10px} .prog{padding:7px 8px;gap:6px;min-height:60px;flex-basis:100%}.prog.rec{flex-basis:100%} .blocks{min-height:42px} .looprow{gap:2px} .looprow .w{display:none} .looprow button{width:34px} .blocks.loop{padding:4px 3px} .blocks.loop .slot{margin-left:5px} }
+  @media (max-width:560px) and (max-height:700px){ .goal{display:none} .lvl em{display:inline} .prog{min-height:52px;padding:4px 8px} .field{padding-top:80px} .key{height:44px;font-size:1.3rem;gap:1px} .dock{gap:7px;padding-top:4px} }
+  @media (max-height:480px){ .key{height:42px;width:46px;font-size:1.2rem} .lvl{right:auto;width:30%;text-align:left;padding-right:0} .kg-has-scene .lvl b,.kg-has-scene .lvl span:not(:empty){margin-inline:0} .field{padding-top:8px;gap:6px} .tabs button{height:28px} .goal{display:none} .lvl em{display:block;margin:0} .dock{gap:6px} .prog{min-height:52px;padding:3px 8px} }
+  /* Little pictures inside the "new idea" cards, the code view, the garage and the map maker. */
+  .demo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:1rem;background:var(--bg);border-radius:16px;padding:.9rem .6rem;font-weight:800;color:var(--text)}
+  .demo .blk .x{display:none}
+  .demo u{text-decoration:none;border:2.5px solid var(--purple);border-radius:14px;padding:6px;display:flex;gap:8px}
+  .code{margin-top:.9rem;text-align:left;background:#20264f;color:#eef0ff;border-radius:14px;padding:.7rem .95rem;font-size:.84rem;line-height:1.55;max-height:150px;overflow-y:auto;touch-action:pan-y}
+  .code b{display:block;color:#ffd866;font-size:.72rem}
+  .code div{padding-left:1.1rem}
+  .learn{margin-top:.9rem;background:#fff3cf;color:#5b4300;border-radius:14px;padding:.7rem .95rem;font-size:.92rem;line-height:1.45;font-weight:600}
+  .kg-dark .learn{background:#4d4120;color:#ffefc0}
+  .gar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:.8rem}
+  .gar button{position:relative;width:58px;height:64px;border-radius:14px;background:var(--bg);font-size:1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text)}
+  .gar button small{font-size:.66rem;font-weight:700;color:var(--text2)}
+  .gar button.on{outline:3px solid var(--blue)}
+  .gar button.lock>span{filter:grayscale(1);opacity:.35}
+  .gar .dot{width:30px;height:30px;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+  .garbot{width:112px;height:112px;margin:0 auto}
+  .menu .garbot{width:84px;height:84px}
+  .menu .kg-go.alt{min-height:46px;padding:0 1.05rem;font-size:.95rem}
+  .kg-panel.menu{padding-block:1.4rem}
+  /* Win card: what you learned and your code side by side, and the buttons always in sight. */
+  .kg-panel.won{max-width:640px;padding:1.3rem 1.5rem 0}
+  .won .kg-emoji{font-size:2.6rem;margin-bottom:.4rem}
+  .won .kg-choices{position:sticky;bottom:0;margin-top:.8rem;padding:.5rem 0 1.2rem;background:var(--card);z-index:1}
+  .won .kg-go.alt{min-height:46px;padding:0 1.05rem;font-size:.95rem}
+  .facts{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:.9rem}
+  .facts>div{flex:1 1 230px;margin-top:0}
+  .mine{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
+  .mine button{min-height:92px;border-radius:16px;background:var(--bg);color:var(--text2);font-weight:700;font-size:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .mini{display:grid;gap:1px;grid-template-columns:repeat(7,10px)}
+  .mini i{width:10px;height:10px;border-radius:2px;background:#f3b98c}
+  .mini .k{background:#7d4a3f}.mini .r{background:#0071e3}.mini .g{background:#4fd1e6}.mini .e{background:#34c759}
+  .make{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 12px max(18px,env(safe-area-inset-bottom));position:relative;z-index:7}
+  .make .key.on{background:#ffe08a;outline:3px solid var(--orange)}
+  .make .key.on small{color:#3d2c00}
+  .make .key.wide{width:auto;padding:0 18px;font-size:1rem;color:var(--text)}
+  .making .cell{cursor:pointer}
   /* Dark mode: a night lab instead of black. */
   .kg-dark #stage{background:linear-gradient(var(--night2),var(--night) 70%)}
-  .kg-dark .board{background:#2d3470;box-shadow:0 18px 40px rgba(0,0,0,.4),inset 0 0 0 3px rgba(255,255,255,.06)}
-  .kg-dark .cell{background:#3a4285;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
-  .kg-dark .cell.rock{background:#262c5c}
-  .kg-dark .prog,.kg-dark .key{box-shadow:0 6px 20px rgba(0,0,0,.3)}
-  .kg-dark .blk .n{background:var(--night)}
-  .board{background:#8a4b57;box-shadow:0 8px 0 #63333f,0 24px 34px rgba(40,10,40,.4),inset 0 0 0 3px rgba(255,255,255,.2)}
-  .cell{background-color:#f3b98c;background-image:radial-gradient(circle at 25% 30%,rgba(120,50,20,.12) 0 7%,transparent 8%),radial-gradient(circle at 70% 68%,rgba(120,50,20,.1) 0 10%,transparent 11%),radial-gradient(circle at 78% 22%,rgba(255,255,255,.35) 0 4%,transparent 5%);box-shadow:inset 0 -5px 0 rgba(130,50,20,.22),inset 0 3px 0 rgba(255,255,255,.35)}
-  .cell.rock{background-color:#b06a55;box-shadow:inset 0 5px 10px rgba(60,10,10,.35)}
-  .cell.trail::after{background:#fff;opacity:.85}
-  .blk{box-shadow:inset 0 -5px 0 rgba(0,0,0,.22),0 5px 8px rgba(0,0,0,.2)}
-  .kg-dark .board{background:#3b2d6b;box-shadow:0 8px 0 #251b49,0 24px 34px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.1)}
-  .kg-dark .cell{background-color:#6a549c}
-  .kg-dark .cell.rock{background-color:#3f2f70}
-  .key{box-shadow:0 5px 0 #c9cfe6,0 10px 16px rgba(40,10,40,.25)}
-  .key.run{box-shadow:0 5px 0 #1f9d45,0 10px 16px rgba(40,10,40,.25)}
-  .key:active{transform:translateY(4px)}
-  .kg-dark .key{box-shadow:0 5px 0 #171c42}
-  .kg-dark .key.run{box-shadow:0 5px 0 #1f7a45}
-  .looprow{background:var(--card);border-radius:100px;padding:.35rem 1rem}
+  .kg-dark .board{--frame:#3b2d6b;--edge:#251b49;--cell:#6a549c;--rock:#3f2f70;box-shadow:0 8px 0 var(--edge),0 24px 34px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.1)}
+  .kg-dark .board.arcade{--frame:#3a3185;--edge:#251e5c;--cell:#665ab4;--rock:#3a3278}
+  .kg-dark .board.playroom{--frame:#5e4128;--edge:#3b2817;--cell:#8a7058;--rock:#55402f}
+  .kg-dark .board.sea{--frame:#164a69;--edge:#0d3047;--cell:#37799a;--rock:#1c4a62}
+  .kg-dark .board.forest{--frame:#46331f;--edge:#2b1e11;--cell:#527d50;--rock:#2e4f31}
+  .kg-dark .board.skyline{--frame:#333e60;--edge:#212945;--cell:#5d6d92;--rock:#37435f}
+  .kg-dark .cell{box-shadow:inset 0 calc(var(--t)*-.07px) 0 rgba(0,0,0,.2),inset 0 calc(var(--t)*.04px) 0 rgba(255,255,255,.12)}
+  .kg-dark .prog{box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .kg-dark .key.run{color:#fff}
+  .kg-dark .foot{filter:brightness(2.6)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area">
-  <div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div>
+  <div class="lvl"><b id="lvlName"></b><span id="lvlTip" role="status"></span></div>
   <div class="field" id="field"></div>
   <div class="dock" id="dock" hidden>
-    <div class="prog"><span class="lbl">Program</span><div class="blocks" id="blocks"></div></div>
-    <div class="looprow" id="looprow" hidden>🔁 Repeat the program <button id="lm" aria-label="Fewer repeats">−</button><b id="ln">1</b><button id="lp" aria-label="More repeats">+</button> times</div>
+    <div class="goal" id="goal"></div>
+    <div class="progs" id="progs">
+      <div class="prog" id="mainBox"><span class="lbl">Program</span><div class="blocks" id="blocks"></div>
+        <div class="looprow" id="looprow" hidden><span id="lt"></span><button id="lm" aria-label="Fewer repeats">−</button><b id="ln">×1</b><button id="lp" aria-label="More repeats">+</button></div></div>
+      <div class="prog rec" id="recBox" hidden><span class="lbl">Recipe</span><div class="blocks" id="recBlocks"></div></div>
+    </div>
     <div class="pad">
-      <button class="key" data-d="3" aria-label="Add a left block">←</button>
-      <button class="key" data-d="0" aria-label="Add an up block">↑</button>
-      <button class="key" data-d="2" aria-label="Add a down block">↓</button>
-      <button class="key" data-d="1" aria-label="Add a right block">→</button>
-      <button class="key small" id="undo" aria-label="Remove the last block">⌫</button>
-      <button class="key run" id="run">▶ Run</button>
+      <div class="keys">
+        <button class="key" data-d="3" aria-label="Add a left block"><i style="transform:rotate(-90deg)">↑</i></button>
+        <button class="key" data-d="0" aria-label="Add an up block"><i>↑</i></button>
+        <button class="key" data-d="2" aria-label="Add a down block"><i style="transform:rotate(180deg)">↑</i></button>
+        <button class="key" data-d="1" aria-label="Add a right block"><i style="transform:rotate(90deg)">↑</i></button>
+      </div>
+      <div class="keys" id="specials">
+        <button class="key sp wall" id="kWall" title="W key" aria-label="Go to the wall: then pick an arrow">⇥<small>to wall</small></button>
+        <button class="key sp" id="kG" title="G key" aria-label="If on green: then pick a block"><span class="sig"></span><small>if green</small></button>
+        <button class="key sp" id="kB" title="B key" aria-label="If on blue: then pick a block"><span class="sig b"></span><small>if blue</small></button>
+        <button class="key sp" id="kRec" title="R key" aria-label="Use the recipe">📜<small>recipe</small></button>
+      </div>
+      <div class="keys">
+        <button class="key small" id="undo" aria-label="Remove the last block">⌫</button>
+        <button class="key small" id="hint" title="H key" aria-label="Give me a hint">💡<small>hint</small></button>
+        <button class="key small" id="step" title="S key" aria-label="Run one step at a time"><span class="foot">👣</span><small>step</small></button>
+        <button class="key run" id="run">▶ Run</button>
+      </div>
+    </div>
+  </div>
+  <div class="make" id="make" hidden>
+    <div class="keys" id="tools">
+      <button class="key on" data-t="#">🪨<small>rock</small></button>
+      <button class="key" data-t="G">💎<small>gem</small></button>
+      <button class="key" data-t="R">🤖<small>robot</small></button>
+      <button class="key" data-t="B">🔋<small>battery</small></button>
+      <button class="key" data-t=".">🧽<small>rub out</small></button>
+    </div>
+    <div class="keys">
+      <button class="key wide" id="mBack">Back</button>
+      <button class="key wide" id="mClear">Clear</button>
+      <button class="key run" id="mPlay">▶ Play my map</button>
     </div>
   </div>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('planet');
-  const stage = document.getElementById('stage'), field = document.getElementById('field'), dock = document.getElementById('dock');
-  const blocksEl = document.getElementById('blocks'), runBtn = document.getElementById('run'), loopRow = document.getElementById('looprow');
-  const nameEl = document.getElementById('lvlName'), tipEl = document.getElementById('lvlTip');
   // Directions: 0 up, 1 right, 2 down, 3 left.
-  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], ARROW = ['↑', '→', '↓', '←'];
-  // Maps: R robot, B battery, G gem, # rock, . floor. Each level adds one idea.
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], WAY = ['up', 'right', 'down', 'left'];
+  // Maps: R robot, B battery, G gem, # rock, . floor, g green spot, b blue spot. Each level adds one idea.
   // reps = tap a block to repeat it. loop = repeat the whole program. slots = most blocks allowed.
+  // rec = spaces in the recipe. until = "go to the wall" blocks. sig = colors for "if" blocks. ifrec = an if can use the recipe.
+  // forever = repeat until the battery. maps = one program has to work in all of them. bug = a broken program to fix.
+  // sol and bug are written as: r3 (right 3), R2 (recipe twice), d* (down to the wall), g:u (if green, up), "main | recipe", "x5" (loops).
   const LEVELS = [
     { name: 'First steps', map: ['.....', 'R...B', '.....'], tip: 'Tap → to add a block, then press Run. Get the robot to the battery 🔋!' },
     { name: 'Go up', map: ['....B', '....#', 'R....'], tip: 'Mix ↑ and → blocks. The robot does them in order.' },
@@ -116,197 +238,568 @@
     { name: 'Down the hall', map: ['R.#..', '..#..', '....B'] },
     { name: 'Grab the gem', map: ['..G..', 'R...B', '.....'], tip: 'Pick up every gem 💎 before you reach the battery.' },
     { name: 'Two gems', map: ['G.#..', '...#G', 'R...B'] },
-    { name: 'Big steps', reps: true, map: ['........', 'R......B', '........'], tip: 'New! Tap a block to make it repeat: → ×7 is one block.' },
+    { name: 'Big steps', idea: 'reps', reps: true, map: ['........', 'R......B', '........'], tip: 'Tap a block to make it repeat: → ×7 is one block.' },
     { name: 'Long way round', reps: true, map: ['R.......', '######..', 'B.......'], tip: 'Use ← too. Try to do it in 3 blocks.' },
     { name: 'Gem run', reps: true, map: ['R...G...', '.######.', 'G......B'] },
     { name: 'Spiral', reps: true, map: ['R......', '######.', '.B...#.', '.#####.', '.......'] },
     { name: 'Gem maze', reps: true, map: ['R..#....', '.#.#.##.', '.#...#G.', '.###.#.#', 'G....#.B'] },
     { name: 'Big field', reps: true, map: ['..G.....', '.##..##.', 'R....G.B', '.##..##.', '.....G..'] },
-    { name: 'Stairs', reps: true, loop: true, slots: 2, map: ['...#B', '..#..', '.#...', '#....', 'R...#'], tip: 'New! Only 2 blocks fit. Use 🔁 to repeat the whole program.' },
-    { name: 'Down the stairs', reps: true, loop: true, slots: 2, map: ['R..#...', '#....#.', '..#....', '..#...B'], tip: 'Find the pattern, then repeat it.' },
-    { name: 'Snake climb', reps: true, loop: true, slots: 4, map: ['B.G..', '####.', '.....', '.####', '..G..', '####.', 'R....'], tip: 'Four blocks and a loop. Look for the pattern!' }
+    { name: 'Stairs', idea: 'loop', reps: true, loop: true, slots: 2, map: ['...#B', '..#..', '.#...', '#....', 'R...#'], sol: 'r1 u1 x4', tip: 'Only 2 blocks fit. Use 🔁 to repeat the whole program.' },
+    { name: 'Down the stairs', reps: true, loop: true, slots: 2, map: ['R..#...', '#....#.', '..#....', '..#...B'], sol: 'r2 d1 x3', tip: 'Find the pattern, then repeat it.' },
+    { name: 'Snake climb', reps: true, loop: true, slots: 4, map: ['B.G..', '####.', '.....', '.####', '..G..', '####.', 'R....'], sol: 'r4 u2 l4 u2 x2', tip: 'Four blocks and a loop. Look for the pattern!' },
+
+    { name: 'Wrong way', idea: 'bug', reps: true, map: ['....B', '.##..', 'R....'], bug: 'r4 d2', tip: 'One block points the wrong way. Take it out with ✕ and put in the right one.' },
+    { name: 'Not far enough', reps: true, map: ['R...#', '###.#', 'B....'], bug: 'r2 d2 l3', tip: 'The robot bonks in block 2, but is block 2 the one that is wrong?' },
+    { name: 'Missing block', idea: 'gap', reps: true, map: ['R..#..B', '##.#.##', '##...##'], bug: 'r2 d2 u2 r2', tip: 'One block is missing. Tap between two blocks to put it there.' },
+    { name: 'One too many', reps: true, map: ['G...#', '.##..', 'R###B'], bug: 'u2 r3 d1 l1 r1 d1', tip: 'There is a block that should not be here. Step through and find it.' },
+    { name: 'Two bugs', reps: true, map: ['R..#G..', '##...#.', '.#####.', '......B'], bug: 'r2 u1 r2 u1 r1 d3', tip: 'Fix the first bug, run it, then hunt for the next one.' },
+
+    { name: 'Fetch!', idea: 'recipe', reps: true, slots: 6, rec: 2, map: ['#G##G#', '#.##.#', 'R....B'], bug: ' | u2 d2', sol: 'r1 R1 r3 R1 r1 | u2 d2', par: 7, tip: 'The recipe goes up and back down. Use the 📜 block when you need it.' },
+    { name: 'Write a recipe', reps: true, slots: 3, rec: 3, map: ['R......B', '#.#.#.##', '#G#G#G##'], sol: 'r1 R3 | d2 u2 r2', par: 5, tip: 'Tap the recipe box and fill it. What does the robot do 3 times?' },
+    { name: 'Over the blocks', reps: true, slots: 4, rec: 3, map: ['........', 'R#G.#G#B'], sol: 'R1 r1 R2 | u1 r2 d1', par: 6, tip: 'Make a recipe that hops over one block.' },
+    { name: 'Two stairs', reps: true, slots: 4, rec: 3, map: ['###G.##B', '##...#..', '#..#...#', 'R.##..##'], sol: 'R3 r1 d3 R3 | r1 u1', par: 6, tip: 'The same stairs, two times. Write them once!' },
+    { name: 'Recipe in a loop', reps: true, loop: true, slots: 3, rec: 2, map: ['G######', '.#G####', 'R..#G##', '##...##', '####...', '######B'], sol: 'R1 r2 d1 x3 | u2 d2', par: 5, tip: 'Now you have a recipe and a loop. Start with one gem, then repeat.' },
+
+    { name: 'Feel the wall', idea: 'until', until: true, slots: 4, map: ['R.......', '#######.', 'B.......'], sol: 'r* d* l*', par: 3, tip: 'Tap ⇥ and then an arrow. The robot goes until something stops it.' },
+    { name: 'Two caves', idea: 'tests', until: true, slots: 4, maps: [['R...###', '###.###', '###...B'], ['R.....#', '#####.#', '#####.B']], sol: 'r* d* r*', par: 3, tip: 'One program for both caves! Tap Cave 2 to look at it.' },
+    { name: 'Deep dive', until: true, reps: true, slots: 4, maps: [['R#B##', '.#.##', '.....', '#####', '#####'], ['R#B##', '.#.##', '.#.##', '.#.##', '.....']], sol: 'd* r2 u*', par: 3, tip: 'How deep is it? That changes. How far across? That stays the same.' },
+    { name: 'Zigzag dive', until: true, loop: true, slots: 2, map: ['R...####', '###..###', '####.###', '####G...', '#######.', '#######B'], sol: 'r* d* x3', par: 2, tip: 'Every step has a different size. The wall tells the robot when to stop.' },
+    { name: 'Wide and narrow', until: true, loop: true, slots: 4, maps: [['R.....', '#####.', '......', '.#####', '.....B'], ['R...##', '###.##', '....##', '.#####', '.....B']], sol: 'r* d* l* d* x2', par: 4, tip: 'Four blocks and a loop, for both caves.' },
+
+    { name: 'Green means up', idea: 'if', forever: true, sig: 'g', slots: 3, map: ['#####..B', '####.g##', '##..g###', 'R.g#####'], sol: 'r1 g:u', par: 2, tip: 'Tap the green "if" and then an arrow. The loop runs until the battery.' },
+    { name: 'New woods, same rule', forever: true, sig: 'g', slots: 3, maps: [['#####.B', '##...g#', 'R.g####'], ['####..B', '#...g##', 'Rg#####']], sol: 'r1 g:u', par: 2, tip: 'The green spots moved. Does your rule still work in both?' },
+    { name: 'Green up, blue down', forever: true, sig: 'gb', slots: 4, map: ['#..b####', 'Rg#.b.GB', '####.g##'], sol: 'r1 g:u b:d', par: 3, tip: 'Two colors, two rules.' },
+    { name: 'Check at the wall', forever: true, until: true, sig: 'gb', slots: 4, map: ['#####.##', '###..gb#', 'Rb.g##.B', '#.######'], sol: 'r* g:u b:d', par: 3, tip: 'Some spots are tricks! Only the spots next to a wall matter.' },
+    { name: 'Green means fetch', idea: 'ifrec', reps: true, forever: true, sig: 'g', ifrec: true, rec: 2, slots: 3, maps: [['##G##G##', '##.##.##', 'R.g..g.B'], ['#G####G#', '#.####.#', 'Rg....gB']], sol: 'r1 g:R | u2 d2', par: 4, tip: 'Tap the green "if" and then 📜. Green means: do the recipe.' },
+
+    { name: 'Fix the loop', reps: true, loop: true, slots: 5, map: ['#####.B', '###...#', '#...G.#', 'R.G.###', 'G.#####'], bug: 'd1 r1 u1 r1 x2', sol: 'd1 r1 u2 r1 x3', par: 4, tip: 'Two bugs: one is in a block and one is in the 🔁 number.' },
+    { name: 'Chimney sweep', until: true, reps: true, forever: true, slots: 4, maps: [['###G###', '###.###', '#G#.###', '#.#.#G#', 'R.....B'], ['#G#####', '#.###G#', '#.###.#', '#.#G#.#', 'R.....B']], sol: 'u* d* r1', par: 3, tip: 'Every chimney has a different height. No chimney? Then ⇥ just does nothing.' },
+    { name: 'Lift shafts', until: true, reps: true, rec: 3, slots: 5, maps: [['#######', '#G#####', '#.##G##', '#.##.##', 'R.....B'], ['####G##', '####.##', '####.##', '#G##.##', 'R.....B']], sol: 'r1 R2 | u* d* r3', par: 5, tip: 'Put wall blocks in your recipe. Then it works for any lift.' },
+    { name: 'Traffic lights', until: true, reps: true, forever: true, sig: 'gb', ifrec: true, rec: 3, slots: 4, maps: [['##...#..#', '##.#.#..#', 'R.g#..b##', '######..B'], ['#########', '###...###', 'Rb#.#.###', '#..g#...B']], sol: 'r* g:R b:d | u2 r2 d2', par: 6, tip: 'Green: hop over the building. Blue: go down.' },
+    { name: 'Robot city', until: true, reps: true, forever: true, sig: 'gb', ifrec: true, rec: 3, slots: 4, maps: [['######.bB', '#.##.bgG#', 'R.b.g.###', '##.##.###', '##G##G###'], ['#######.B', '#####..g#', '##..bg###', 'Rbg#G####', '#G#######']], sol: 'r1 g:u b:R | d* u*', par: 5, tip: 'Green: go up. Blue: fetch the gem from the cellar. You know every block you need!' }
   ];
-  const GROUPS = [{ name: 'First programs', from: 0, to: 6 }, { name: 'Repeats', from: 6, to: 12 }, { name: 'Loops', from: 12, to: 15 }];
+  const GROUPS = [
+    { name: 'First programs', from: 0, to: 6, scene: 'planet', learned: 'A program is a list of steps, and the robot does them in order.' },
+    { name: 'Repeats', from: 6, to: 12, scene: 'planet', learned: 'One block can do a step many times. Short programs are easier to read.' },
+    { name: 'Loops', from: 12, to: 15, scene: 'planet', learned: 'When a pattern comes back, repeat it. Coders call this a loop.' },
+    { name: 'Bug workshop', from: 15, to: 20, scene: 'arcade', learned: 'Go step by step, find what is wrong, fix it, try again. Coders call this debugging.' },
+    { name: 'Recipe room', from: 20, to: 25, scene: 'playroom', learned: 'Write steps once, give them a name, use them many times. Coders call this a function.' },
+    { name: 'Deep sea sensors', from: 25, to: 30, scene: 'sea', place: 'Cave', learned: 'A sensor lets the robot find out things for itself, so one program works in many places.' },
+    { name: 'If forest', from: 30, to: 35, scene: 'forest', place: 'Forest', learned: 'The robot can check something and then choose. Coders call this an if.' },
+    { name: 'Robot city', from: 35, to: 40, scene: 'skyline', place: 'City', learned: 'Loops, recipes, sensors and ifs all work together. That is how real programs are made.' }
+  ];
   const MAX_BLOCKS = 12;
-  let level = 0, L = null, grid = [], W = 0, H = 0, start = null, goal = null, gems = [], prog = [], loops = 1, par = 0;
-  let running = false, stopFlag = false, fails = 0, board = null, bot = null, T = 64, playing = false;
+
+  /* ---------- the robot's brain: no drawing here ---------- */
+  // Blocks: {d, n} steps, {rec, n} use the recipe, {u, d} go to the wall, {c, d} or {c, rec} if on that color.
+  const LET = 'urdl';
+  function readBlock(t){
+    if(t[1] === ':') return t[2] === 'R' ? { c: t[0], rec: 1 } : { c: t[0], d: LET.indexOf(t[2]) };
+    if(t[0] === 'R') return { rec: 1, n: +t.slice(1) || 1 };
+    return t[1] === '*' ? { u: 1, d: LET.indexOf(t[0]) } : { d: LET.indexOf(t[0]), n: +t.slice(1) || 1 };
+  }
+  const writeBlock = b => (b.c ? b.c + ':' : '') + (b.rec ? 'R' : LET[b.d]) + (b.u ? '*' : b.n || '');
+  function readProg(s){
+    const [main, rec] = (s || '').split('|'), P = { main: [], rec: [], loops: 1 };
+    main.split(' ').filter(Boolean).forEach(t => { if(t[0] === 'x') P.loops = +t.slice(1); else P.main.push(readBlock(t)); });
+    (rec || '').split(' ').filter(Boolean).forEach(t => P.rec.push(readBlock(t)));
+    return P;
+  }
+  function readMap(rows){
+    const w = { grid: rows.map(r => [...r]), gems: [], start: null, goal: null }; w.H = rows.length; w.W = rows[0].length;
+    w.grid.forEach((r, y) => r.forEach((c, x) => {
+      if(c === 'R') w.start = { x, y };
+      if(c === 'B') w.goal = { x, y };
+      if(c === 'G') w.gems.push({ x, y });
+    }));
+    return w;
+  }
+  const open = (w, x, y) => x >= 0 && y >= 0 && x < w.W && y < w.H && w.grid[y][x] !== '#';
+  // Runs a program on one map and lists everything that happens: move, bonk, look (already at a wall),
+  // yes / no (an if), round (going in circles for ever) and short (the program ended too early).
+  function trace(w, P, loops){
+    const out = [], got = new Set(), been = new Set(); let x = w.start.x, y = w.start.y;
+    const step = (at, d) => {
+      const nx = x + DX[d], ny = y + DY[d];
+      if(!open(w, nx, ny)){ out.push({ ev: 'bonk', ...at, d, x, y, edge: !(nx >= 0 && ny >= 0 && nx < w.W && ny < w.H) }); return true; }
+      x = nx; y = ny;
+      const gi = w.gems.findIndex(g => g.x === x && g.y === y), gem = gi >= 0 && !got.has(gi); if(gem) got.add(gi);
+      const win = x === w.goal.x && y === w.goal.y && got.size === w.gems.length;
+      out.push({ ev: 'move', ...at, d, x, y, gem, win }); return win;
+    };
+    const row = (r, from) => {
+      for(let i = 0; i < P[r].length; i++){
+        const b = P[r][i], at = { r, i, from };
+        if(b.u){
+          let k = 0; while(open(w, x + DX[b.d], y + DY[b.d])) if(step({ ...at, k: ++k }, b.d)) return true;
+          if(!k) out.push({ ev: 'look', ...at, d: b.d, x, y }); continue;
+        }
+        if(b.c){ const yes = w.grid[y][x] === b.c; out.push({ ev: yes ? 'yes' : 'no', ...at, c: b.c, x, y }); if(!yes) continue; }
+        for(let k = 1; k <= (b.n || 1); k++) if(b.rec ? row('rec', i) : step({ ...at, k }, b.d)) return true;
+      }
+      return false;
+    };
+    for(let t = 0; t < loops; t++){
+      const k = [x, y, [...got].sort()].join(); if(been.has(k)){ out.push({ ev: 'round', x, y }); return out; }
+      been.add(k); if(row('main')) return out;
+    }
+    out.push({ ev: 'short', x, y, left: w.gems.length - got.size }); return out;
+  }
+  // The shortest program for a plain map: each block is one step, or one straight run when blocks repeat.
+  function shortest(w, reps){
+    const all = (1 << w.gems.length) - 1, seen = new Set();
+    let now = [{ x: w.start.x, y: w.start.y, m: 0, d: -1, r: 0 }], next = [];
+    while(now.length){
+      while(now.length){
+        const s = now.pop(), k = [s.x, s.y, s.m, s.d, s.r].join();
+        if(seen.has(k)) continue; seen.add(k);
+        if(s.x === w.goal.x && s.y === w.goal.y && s.m === all){
+          const steps = []; for(let q = s; q.p; q = q.p) steps.unshift(q);
+          return steps.reduce((a, q) => { q.r > 1 ? a[a.length - 1].n = q.r : a.push({ d: q.d, n: 1 }); return a; }, []);
+        }
+        for(let d = 0; d < 4; d++){
+          const x = s.x + DX[d], y = s.y + DY[d]; if(!open(w, x, y)) continue;
+          const gi = w.gems.findIndex(g => g.x === x && g.y === y), m = gi < 0 ? s.m : s.m | (1 << gi), same = reps && d === s.d && s.r < 9;
+          (same ? now : next).push({ x, y, m, d, r: same ? s.r + 1 : 1, p: s });
+        }
+      }
+      now = next; next = [];
+    }
+    return null;
+  }
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), field = $('field'), dock = $('dock'), progsEl = $('progs'), runBtn = $('run'), loopRow = $('looprow'), nameEl = $('lvlName'), tipEl = $('lvlTip');
+  const ROWS = { main: $('blocks'), rec: $('recBlocks') };
+  const ROCK = { planet: '🪨', arcade: '🧱', playroom: '🧸', sea: '🪨', forest: '🌲', skyline: '🏢' };
+  // mode: 'level' is a numbered level, 'daily' is today's mission, 'mine' is a map the kid made.
+  let mode = 'level', level = 0, L = null, worlds = [], at = 0, w = null, scene = 'planet', P = null, act = 'main', cur = 0, arm = null, par = 0, sol = null;
+  let running = false, stopFlag = false, stepping = false, goOn = null, turn = 0, fails = 0, hinted = false, playing = false, making = false;
+  let board = null, bot = null, T = 64;
 
   KG.mount({ title: 'Robot Path', game: 'robot-path', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'blocks', label: 'Blocks', value: 0 }], onRestart: intro });
 
-  function parse(){
-    grid = L.map.map(r => [...r]); H = grid.length; W = grid[0].length; gems = [];
-    grid.forEach((r, y) => r.forEach((c, x) => {
-      if(c === 'R') start = { x, y };
-      if(c === 'B') goal = { x, y };
-      if(c === 'G') gems.push({ x, y });
-    }));
+  /* ---------- the robot and its garage ---------- */
+  // Colors and hats open up with stars from this game.
+  const PAINT = [['blue', '#5aa9ff', 0], ['mint', '#4fd19a', 6], ['sunny', '#ffc83d', 18], ['berry', '#ff7aa8', 36], ['grape', '#a98bff', 60], ['silver', '#b9c4d8', 90]];
+  const HATS = [['none', '', 0], ['cap', '🧢', 12], ['bow', '🎀', 24], ['top', '🎩', 45], ['school', '🎓', 75], ['crown', '👑', 110]];
+  const myStars = () => LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
+  function myBot(){
+    const s = KG.store.get('robot-path:bot', {}) || {}, n = myStars();
+    return { paint: PAINT.find(p => p[0] === s.paint && n >= p[2]) || PAINT[0], hat: HATS.find(h => h[0] === s.hat && n >= h[2]) || HATS[0] };
   }
-  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && grid[y][x] !== '#';
-  // Fewest blocks that solve the level: each block is one step, or one straight run when blocks repeat.
-  function fewest(){
-    if(L.loop) return L.slots;
-    const all = (1 << gems.length) - 1, seen = new Set(), q = [[start.x, start.y, 0, -1, 0, 0]];
-    while(q.length){
-      q.sort((a, b) => a[5] - b[5]);
-      const [x, y, m, d, r, c] = q.shift(), k = [x, y, m, d, r].join();
-      if(seen.has(k)) continue; seen.add(k);
-      if(x === goal.x && y === goal.y && m === all) return c;
-      for(let nd = 0; nd < 4; nd++){
-        const nx = x + DX[nd], ny = y + DY[nd]; if(!open(nx, ny)) continue;
-        const gi = gems.findIndex(g => g.x === nx && g.y === ny), nm = gi < 0 ? m : m | (1 << gi);
-        const same = L.reps && nd === d && r < 9;
-        q.push([nx, ny, nm, nd, same ? r + 1 : 1, c + (same ? 0 : 1)]);
-      }
-    }
-    return 99;
+  function botArt(b = myBot()){
+    return `<svg class="botart" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 22V11" stroke="#5b6785" stroke-width="5"/><circle cx="50" cy="9" r="6" fill="#ffd54a"/>
+      <circle cx="33" cy="90" r="8" fill="#3a4260"/><circle cx="67" cy="90" r="8" fill="#3a4260"/><circle cx="33" cy="90" r="3" fill="#c9d2e6"/><circle cx="67" cy="90" r="3" fill="#c9d2e6"/>
+      <rect x="10" y="66" width="12" height="16" rx="6" fill="#5b6785"/><rect x="78" y="66" width="12" height="16" rx="6" fill="#5b6785"/>
+      <rect x="24" y="62" width="52" height="26" rx="10" fill="${b.paint[1]}"/><rect x="24" y="78" width="52" height="10" rx="5" fill="rgba(0,0,0,.18)"/><circle cx="50" cy="73" r="5" fill="#fff" opacity=".85"/>
+      <rect x="13" y="19" width="74" height="47" rx="16" fill="${b.paint[1]}"/><rect x="17" y="21" width="66" height="8" rx="4" fill="#fff" opacity=".35"/>
+      <rect x="21" y="29" width="58" height="30" rx="11" fill="#1d2447"/>
+      <g class="eyes"><g class="ok"><ellipse cx="38" cy="42" rx="5" ry="6.5" fill="#7ff0ff"/><ellipse cx="62" cy="42" rx="5" ry="6.5" fill="#7ff0ff"/><path d="M43 52q7 4 14 0" stroke="#7ff0ff" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g class="bad" stroke="#ffb86b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M33 37l9 9M42 37l-9 9M58 37l9 9M67 37l-9 9M45 53h10"/></g>
+      <g class="glad" stroke="#8dffb0" stroke-width="4" stroke-linecap="round" fill="none"><path d="M32 44q6-9 12 0M56 44q6-9 12 0M42 50q8 8 16 0"/></g></g>
+      ${b.hat[1] ? `<text x="50" y="24" font-size="38" text-anchor="middle">${b.hat[1]}</text>` : ''}</svg>`;
+  }
+  function garage(){
+    hide();
+    const n = myStars(), b = myBot();
+    const btn = (kind, it, on, face) => `<button data-k="${kind}" data-v="${it[0]}" class="${on ? 'on' : ''}${n < it[2] ? ' lock' : ''}" aria-label="${it[0]}${n < it[2] ? ', needs ' + it[2] + ' stars' : ''}"><span>${face}</span><small>${n < it[2] ? '⭐ ' + it[2] : it[0]}</small></button>`;
+    KG.panel({ cls: 'won', title: 'Robot garage', wait: 200, text: `You have ${n} ⭐ in Robot Path. More stars open more parts.`,
+      html: `<div class="garbot win">${botArt(b)}</div><div class="gar">${PAINT.map(p => btn('paint', p, p === b.paint, `<span class="dot" style="display:block;background:${p[1]}"></span>`)).join('')}</div>
+        <div class="gar">${HATS.map(h => btn('hat', h, h === b.hat, h[1] || '🚫')).join('')}</div>`,
+      buttons: [{ label: 'Done', onClick: intro }] });
+    document.querySelectorAll('.gar button').forEach(el => el.onclick = e => {
+      e.stopPropagation(); const it = (el.dataset.k === 'hat' ? HATS : PAINT).find(a => a[0] === el.dataset.v);
+      if(n < it[2]){ KG.toast(`${it[2] - n} more ⭐ to open this`); KG.sfx('bad'); return; }
+      const s = { paint: b.paint[0], hat: b.hat[0] }; s[el.dataset.k] = it[0]; KG.store.set('robot-path:bot', s); KG.sfx('pop'); garage();
+    });
   }
 
   /* ---------- drawing ---------- */
+  const cellHTML = c => c === '#' ? ROCK[scene] : c === 'B' ? '🔋' : c === 'G' ? '<span class="gem">💎</span>' : c === 'g' || c === 'b' ? `<span class="sig ${c}"></span>` : '';
   function draw(){
     field.innerHTML = '';
-    const aw = field.clientWidth - 30, ah = field.clientHeight - 70;
-    T = Math.max(28, Math.floor(Math.min(84, (aw - 20) / W - 4, (ah - 20) / H - 4)));
-    board = document.createElement('div'); board.className = 'board';
-    board.style.cssText = `--t:${T};grid-template-columns:repeat(${W},${T}px)`;
-    grid.forEach((r, y) => r.forEach((c, x) => {
-      const el = document.createElement('div'); el.className = 'cell' + (c === '#' ? ' rock' : '');
-      if(c === '#') el.textContent = '🪨';
-      if(c === 'B') el.textContent = '🔋';
-      if(c === 'G'){ const g = document.createElement('span'); g.className = 'gem'; g.textContent = '💎'; el.appendChild(g); }
+    if(worlds.length > 1){
+      const tabs = document.createElement('div'); tabs.className = 'tabs';
+      worlds.forEach((_, i) => { const b = document.createElement('button'); b.textContent = `${L.place} ${i + 1}`; b.className = i === at ? 'on' : ''; b.onclick = () => { if(!running){ KG.sfx('tick'); show(i); } }; tabs.appendChild(b); });
+      const g = document.createElement('span'); g.className = 'goal'; g.textContent = `⭐⭐⭐ up to ${par}`; tabs.appendChild(g); field.appendChild(tabs);
+    }
+    // The map starts below the level name and tip, however many lines they need.
+    const lvl = nameEl.parentNode; field.style.paddingTop = ''; let top = parseFloat(getComputedStyle(field).paddingTop);
+    if(lvl.offsetWidth > field.clientWidth * .6 && lvl.offsetTop + lvl.offsetHeight + 8 > top) field.style.paddingTop = (top = lvl.offsetTop + lvl.offsetHeight + 8) + 'px';
+    const aw = field.clientWidth - 24, ah = field.clientHeight - top - 14 - (worlds.length > 1 ? 42 : 0);
+    T = Math.max(20, Math.floor(Math.min(84, (aw - 20) / w.W - 4, (ah - 20) / w.H - 4)));
+    board = document.createElement('div'); board.className = 'board ' + scene;
+    board.style.cssText = `--t:${T};grid-template-columns:repeat(${w.W},${T}px)`;
+    w.grid.forEach((r, y) => r.forEach((c, x) => {
+      const el = document.createElement('div'); el.className = 'cell' + (c === '#' ? ' rock' : ''); el.innerHTML = cellHTML(c);
       el.dataset.k = x + ',' + y; board.appendChild(el);
     }));
-    bot = document.createElement('div'); bot.className = 'bot'; bot.innerHTML = '<span>🤖</span>';
+    bot = document.createElement('div'); bot.className = 'bot'; bot.innerHTML = `<span>${botArt()}</span>`;
     board.appendChild(bot); field.appendChild(board);
-    place(start.x, start.y, true);
+    place(w.start.x, w.start.y, true);
   }
+  // Shows one of the maps of this level.
+  function show(i){ const ok = [...field.querySelectorAll('.tabs .ok')].map(b => [...b.parentNode.children].indexOf(b)); at = i; w = worlds[i]; draw(); ok.forEach(markTab); }
+  const markTab = i => { const b = field.querySelectorAll('.tabs button')[i]; if(b) b.classList.add('ok'); };
   function place(x, y, instant){
-    if(instant){ bot.style.transition = 'none'; requestAnimationFrame(() => bot.style.transition = ''); }
+    if(instant){ const b = bot; b.style.transition = 'none'; requestAnimationFrame(() => b.style.transition = ''); }
     bot.style.transform = `translate(${10 + x * (T + 4)}px,${10 + y * (T + 4)}px)`;
   }
   const cellEl = (x, y) => board.querySelector(`[data-k="${x},${y}"]`);
-  function drawProg(now = -1, bad = -1){
-    blocksEl.innerHTML = '';
-    blocksEl.classList.toggle('loop', !!L.loop);
-    const cap = L.loop ? L.slots : MAX_BLOCKS;
-    prog.forEach((b, i) => {
-      const el = document.createElement('button');
-      el.className = 'blk' + (i === now ? ' now' : '') + (i === bad ? ' bad' : '');
-      el.innerHTML = `${ARROW[b.d]}${b.n > 1 ? `<span class="n">×${b.n}</span>` : ''}<span class="x" aria-hidden="true">✕</span>`;
-      el.setAttribute('aria-label', `${['Up', 'Right', 'Down', 'Left'][b.d]} ${b.n} ${b.n > 1 ? 'times' : 'time'}. Tap to ${L.reps ? 'change how many times' : 'remove'}.`);
-      el.onclick = e => {
-        if(running) return;
-        if(e.target.classList.contains('x') || !L.reps){ prog.splice(i, 1); KG.sfx('drop'); }
-        else { b.n = b.n % 9 + 1; KG.tone(440 + b.n * 60, .06, 'triangle', .08); }
-        drawProg();
-      };
-      blocksEl.appendChild(el);
-    });
-    if(L.loop) for(let i = prog.length; i < cap; i++){ const s = document.createElement('span'); s.className = 'blk slot'; blocksEl.appendChild(s); }
-    if(!prog.length && !L.loop){ const e = document.createElement('span'); e.className = 'empty'; e.textContent = KG.isTouch ? 'Tap the arrows below to add blocks' : 'Click the arrows below, or press arrow keys'; blocksEl.appendChild(e); }
-    document.getElementById('ln').textContent = loops;
-    KG.stat('blocks', prog.length);
+  const say = (text, msg) => { tipEl.textContent = text; tipEl.classList.toggle('msg', !!msg); };
+  const bubble = html => { const o = bot.querySelector('.bub'); if(o) o.remove(); if(html){ const b = document.createElement('div'); b.className = 'bub'; b.innerHTML = html; bot.appendChild(b); } };
+
+  // What one block looks like, and how it reads as words.
+  const face = b => b.rec ? '📜' : b.u ? `<i style="transform:rotate(${(b.d - 1) * 90}deg)">⇥</i>` : `<i style="transform:rotate(${b.d * 90}deg)">↑</i>`;
+  const look = b => `${b.c ? `<small>if <span class="sig ${b.c}"></span></small>` : ''}${face(b)}${b.n > 1 ? `<span class="n">×${b.n}</span>` : ''}`;
+  const kind = b => b.c ? ' if' : b.rec ? ' recipe' : b.u ? ' wall' : '';
+  const times = n => n > 1 ? ` ${n} times` : '';
+  const words = b => b.c ? `if on ${b.c === 'g' ? 'green' : 'blue'}: ${b.rec ? 'do the recipe' : 'go ' + WAY[b.d]}` : b.rec ? `do the recipe${times(b.n)}` : b.u ? `go ${WAY[b.d]} until something is in the way` : `go ${WAY[b.d]}${times(b.n)}`;
+  const count = b => !b.c && !b.u && L.reps;
+  const size = () => P.main.length + P.rec.length;
+  const cap = r => r === 'rec' ? L.rec : L.slots || MAX_BLOCKS;
+  function drawProg(fresh = -1){
+    for(const r of ['main', 'rec']){
+      const el = ROWS[r], row = P[r]; el.innerHTML = '';
+      const gap = i => { const g = document.createElement('button'); g.className = 'gap' + (r === act && i === cur && i < row.length ? ' cur' : ''); g.setAttribute('aria-label', `Put the next block before block ${i + 1}`); g.tabIndex = -1;
+        g.onclick = e => { e.stopPropagation(); if(running) return; act = r; cur = i; KG.sfx('tick'); drawProg(); }; el.appendChild(g); };
+      row.forEach((b, i) => {
+        gap(i);
+        const k = document.createElement('button'); k.className = 'blk' + kind(b) + (r === act && i === fresh ? ' new' : ''); k.dataset.i = i;
+        k.innerHTML = look(b) + '<span class="x" aria-hidden="true">✕</span>';
+        k.setAttribute('aria-label', `Block ${i + 1}: ${words(b)}. Tap to ${count(b) ? 'change how many times' : 'remove'}.`);
+        k.onclick = e => {
+          e.stopPropagation(); if(running) return; act = r; quiet();
+          if(e.target.classList.contains('x') || !count(b)){ row.splice(i, 1); cur = i; KG.sfx('drop'); }
+          else { b.n = b.n % 9 + 1; KG.tone(440 + b.n * 60, .06, 'triangle', .08); }
+          drawProg();
+        };
+        el.appendChild(k);
+      });
+      if(row.length) gap(row.length);
+      if(r === 'rec' ? L.rec : L.slots) for(let i = row.length; i < cap(r); i++){ const s = document.createElement('span'); s.className = 'blk slot'; el.appendChild(s); }
+      else if(!row.length){ const e = document.createElement('span'); e.className = 'empty'; e.textContent = KG.isTouch ? 'Tap the arrows below to add blocks' : 'Click the arrows below, or press arrow keys'; el.appendChild(e); }
+    }
+    $('mainBox').classList.toggle('act', act === 'main'); $('recBox').classList.toggle('act', act === 'rec');
+    $('ln').textContent = '×' + P.loops;
+    [['kWall', arm && arm.u], ['kG', arm && arm.c === 'g'], ['kB', arm && arm.c === 'b']].forEach(([id, on]) => $(id).classList.toggle('arm', !!on));
+    dock.classList.toggle('arming', !!arm);
+    KG.stat('blocks', size());
+  }
+  const blockEl = (r, i) => ROWS[r].querySelector(`.blk[data-i="${i}"]`);
+  function light(e){
+    dock.querySelectorAll('.blk.now').forEach(b => { b.classList.remove('now'); const n = b.querySelector('.n'); if(n && n.dataset.n){ n.textContent = n.dataset.n; } });
+    if(!e || e.i === undefined) return;
+    if(e.r === 'rec') blockEl('main', e.from).classList.add('now');
+    const b = blockEl(e.r, e.i), n = b.querySelector('.n'); b.classList.add('now');
+    if(n && !P[e.r][e.i].rec && e.k){ n.dataset.n = n.dataset.n || n.textContent; n.textContent = `${e.k}/${P[e.r][e.i].n}`; }
   }
 
   /* ---------- building the program ---------- */
-  function add(d){
+  // After a failed run the message and the red block stay until the kid changes something.
+  function quiet(){ if(tipEl.classList.contains('msg')) say(L.tip || '', false); if(!running && board && bot.classList.contains('bonk')) reset(); }
+  function put(b){
     if(running || !playing) return;
-    const cap = L.loop ? L.slots : MAX_BLOCKS;
-    if(prog.length >= cap){ KG.toast(L.loop ? `Only ${cap} blocks fit. Use 🔁 to repeat them!` : 'That is a lot of blocks! Run it and see.'); KG.sfx('bad'); return; }
-    prog.push({ d, n: 1 }); KG.sfx('pop'); drawProg();
+    if(act === 'rec' && b.rec){ KG.toast('A recipe cannot use itself. Put this in the program box.'); KG.sfx('bad'); return; }
+    if(P[act].length >= cap(act)){ KG.toast(act === 'rec' ? `Only ${cap('rec')} blocks fit in the recipe.` : L.loop ? `Only ${cap('main')} blocks fit. Use 🔁 to repeat them!` : L.rec ? `Only ${cap('main')} blocks fit. Use your 📜 recipe!` : L.slots ? `Only ${cap('main')} blocks fit here.` : 'That is a lot of blocks! Run it and see.'); KG.sfx('bad'); return; }
+    quiet(); P[act].splice(cur, 0, b); cur++; arm = null; KG.sfx('pop'); drawProg(cur - 1);
+  }
+  const add = d => put(arm ? { ...arm, d } : { d, n: 1 });
+  function useRecipe(){
+    if(running || !playing || !L.rec) return;
+    if(arm && arm.u){ KG.toast('Now pick an arrow for ⇥'); return; }
+    if(arm && arm.c && !L.ifrec){ KG.toast('Now pick an arrow'); return; }
+    put(arm ? { ...arm, rec: 1 } : { rec: 1, n: 1 });
+  }
+  function setArm(a, on){
+    if(running || !playing || !on) return;
+    arm = arm && JSON.stringify(arm) === JSON.stringify(a) ? null : a; KG.sfx('tick'); drawProg();
+    if(arm) KG.toast(a.c && L.ifrec ? 'Now pick an arrow or 📜' : 'Now pick an arrow');
   }
   dock.querySelectorAll('[data-d]').forEach(b => b.onclick = () => add(+b.dataset.d));
-  document.getElementById('undo').onclick = () => { if(!running && prog.length){ prog.pop(); KG.sfx('drop'); drawProg(); } };
-  document.getElementById('lm').onclick = () => { if(!running && loops > 1){ loops--; KG.sfx('tick'); drawProg(); } };
-  document.getElementById('lp').onclick = () => { if(!running && loops < 9){ loops++; KG.sfx('tick'); drawProg(); } };
-  runBtn.onclick = () => running ? (stopFlag = true) : run();
+  $('kRec').onclick = useRecipe; $('kWall').onclick = () => setArm({ u: 1 }, L.until);
+  $('kG').onclick = () => setArm({ c: 'g' }, (L.sig || '').includes('g')); $('kB').onclick = () => setArm({ c: 'b' }, (L.sig || '').includes('b'));
+  for(const r of ['main', 'rec']) $(r + 'Box').onclick = () => { if(!running && L.rec && act !== r){ act = r; cur = P[r].length; KG.sfx('tick'); drawProg(); } };
+  $('undo').onclick = () => { if(running || !playing) return; if(arm){ arm = null; drawProg(); return; } if(cur > 0){ quiet(); P[act].splice(--cur, 1); KG.sfx('drop'); drawProg(); } };
+  const loopBy = n => { if(!running && playing && P.loops + n >= 1 && P.loops + n <= 9){ quiet(); P.loops += n; KG.sfx('tick'); drawProg(); } };
+  $('lm').onclick = () => loopBy(-1); $('lp').onclick = () => loopBy(1);
+  runBtn.onclick = () => running ? stop() : run(false);
+  $('step').onclick = () => { if(!running) run(true); else { stepping = true; next(); } };
+  $('hint').onclick = hint;
   addEventListener('keydown', e => {
-    if(!playing || KG.panelOpen()) return;
-    const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 };
+    if(!playing || KG.panelOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+    const map = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }, keys = { w: 'kWall', g: 'kG', b: 'kB', r: 'kRec', s: 'step', h: 'hint' };
     if(e.key in map){ e.preventDefault(); add(map[e.key]); }
-    else if(e.key === 'Backspace'){ e.preventDefault(); document.getElementById('undo').click(); }
-    else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); runBtn.click(); }
+    else if(e.key === 'Backspace'){ e.preventDefault(); $('undo').click(); }
+    else if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if(!e.repeat) runBtn.click(); }
+    else if(keys[e.key.toLowerCase()] && !e.repeat && !$(keys[e.key.toLowerCase()]).hidden) $(keys[e.key.toLowerCase()]).click();
   });
+  // A hint puts one right block in place, so nobody is ever stuck.
+  function hint(){
+    if(running || !playing) return;
+    quiet(); arm = null; const first = !hinted; let msg = '';
+    for(const r of ['rec', 'main']){
+      const a = P[r], b = sol[r], same = (x, y) => x && y && writeBlock(x) === writeBlock(y);
+      let i = 0; while(i < b.length && same(a[i], b[i])) i++;
+      if(i === b.length && a.length === i) continue;
+      act = r;
+      if(i === b.length){ a.length = i; msg = 'You do not need the blocks after this one.'; }
+      else if(same(a[i + 1], b[i])){ a.splice(i, 1); msg = 'One block was too many. I took it out.'; }
+      else { if(same(a[i], b[i + 1]) || a.length < b.length && a.length > i) a.splice(i, 0, { ...b[i] }); else a[i] = { ...b[i] }; a.length = Math.min(a.length, cap(r)); msg = `Try this for block ${i + 1}${r === 'rec' ? ' of the recipe' : ''}: ${words(b[i])}.`; }
+      cur = Math.min(i + 1, a.length); break;
+    }
+    if(!msg && L.loop && P.loops !== sol.loops){ P.loops = sol.loops; msg = `Repeat it ${sol.loops} times.`; }
+    if(!msg){ say('This program works. Press Run!', true); KG.sfx('good'); return; }
+    hinted = true; KG.sfx('good'); drawProg(cur - 1); say(msg + (first ? ' (With hints you can get 2 stars.)' : ''), true);
+  }
 
   /* ---------- running ---------- */
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  // In step mode every beat waits for the next press of Step.
+  const beat = ms => stepping ? new Promise(r => { goOn = r; }) : wait(ms);
+  function next(){ const g = goOn; goOn = null; if(g) g(); }
+  function stop(){ stopFlag = true; next(); }
   function reset(){
+    if(!board) return;
     board.querySelectorAll('.trail').forEach(c => c.classList.remove('trail'));
     board.querySelectorAll('.gem.got').forEach(g => g.classList.remove('got'));
-    bot.classList.remove('bonk', 'win'); place(start.x, start.y, true);
+    dock.querySelectorAll('.blk.bad').forEach(b => b.classList.remove('bad'));
+    bot.classList.remove('bonk', 'win'); bubble(''); place(w.start.x, w.start.y, true);
   }
-  async function run(){
-    if(!prog.length){ KG.toast('Add some blocks first!'); KG.sfx('bad'); return; }
-    running = true; stopFlag = false; runBtn.textContent = '■ Stop'; runBtn.classList.add('stop');
-    reset(); await wait(150);
-    let x = start.x, y = start.y; const got = new Set(); let result = 'short', badAt = -1, edge = false;
-    outer: for(let t = 0; t < (L.loop ? loops : 1); t++){
-      for(let i = 0; i < prog.length; i++){
-        drawProg(i);
-        for(let k = 0; k < prog[i].n; k++){
-          if(stopFlag){ result = 'stop'; break outer; }
-          const d = prog[i].d, nx = x + DX[d], ny = y + DY[d];
-          if(!open(nx, ny)){
-            result = 'bonk'; badAt = i; edge = !(nx >= 0 && ny >= 0 && nx < W && ny < H);
-            bot.style.transform += ` translate(${DX[d] * T * .22}px,${DY[d] * T * .22}px)`; await wait(140);
-            place(x, y); bot.classList.add('bonk'); KG.sfx('bad'); break outer;
-          }
-          x = nx; y = ny; place(x, y); cellEl(x, y).classList.add('trail');
-          KG.tone(300 + y * 30 + x * 15, .05, 'square', .03);
-          await wait(240);
-          const gi = gems.findIndex(g => g.x === x && g.y === y);
-          if(gi >= 0 && !got.has(gi)){ got.add(gi); cellEl(x, y).querySelector('.gem').classList.add('got'); KG.sfx('good'); }
-          if(x === goal.x && y === goal.y && got.size === gems.length){ result = 'win'; break outer; }
+  function idle(){ running = stepping = stopFlag = false; goOn = null; runBtn.textContent = '▶ Run'; runBtn.classList.remove('stop'); dock.classList.remove('busy'); light(); }
+  const loops = () => L.forever ? 99 : L.loop ? P.loops : 1;
+  async function run(slow){
+    if(!P.main.length){ KG.toast(L.rec && P.rec.length ? 'Now use 📜 in the program box!' : 'Add some blocks first!'); KG.sfx('bad'); return; }
+    const me = ++turn; running = true; stopFlag = false; stepping = slow; arm = null; drawProg(); say(L.tip || '', false);
+    runBtn.textContent = '■ Stop'; runBtn.classList.add('stop'); dock.classList.add('busy');
+    let end = null;
+    for(let m = 0; m < worlds.length; m++){
+      if(worlds.length > 1) show(m);
+      reset(); if(!slow || m) await wait(200);
+      const list = trace(w, P, loops()), pace = list.length > 22 ? Math.max(110, 5200 / list.length) : 240;
+      bot.style.setProperty('--mv', pace / 1000 + 's');
+      for(const e of list){
+        if(me !== turn) return;
+        if(stopFlag){ idle(); reset(); say(L.tip || '', false); return; }
+        end = e; if(e.ev === 'round' || e.ev === 'short') break;
+        light(e); bubble('');
+        const b = P[e.r][e.i], no = e.r === 'rec' ? `Recipe block ${e.i + 1}` : `Block ${e.i + 1}`;
+        if(stepping) say(`${no}: ${words(b)}.${b.n > 1 && !b.rec ? ` Step ${e.k} of ${b.n}.` : ''}${e.ev === 'yes' ? ' Yes!' : e.ev === 'no' ? ' No, so skip it.' : e.ev === 'look' ? ' Already at a wall.' : ''}`, true);
+        if(e.d !== undefined) bot.querySelector('.eyes').style.transform = `translate(${DX[e.d] * 5}px,${DY[e.d] * 4}px)`;
+        if(e.ev === 'bonk'){
+          bot.style.transform += ` translate(${DX[e.d] * T * .22}px,${DY[e.d] * T * .22}px)`; await wait(140); if(me !== turn) return;
+          place(e.x, e.y); bot.classList.add('bonk'); KG.sfx('bad'); break;
+        }
+        if(e.ev === 'move'){
+          place(e.x, e.y); if(!'gb'.includes(w.grid[e.y][e.x])) cellEl(e.x, e.y).classList.add('trail'); KG.tone(300 + e.y * 30 + e.x * 15, .05, 'square', .03);
+          if(e.gem){ cellEl(e.x, e.y).querySelector('.gem').classList.add('got'); KG.sfx('good'); }
+          if(e.win) break;
+          await beat(pace);
+        } else {
+          bubble(e.ev === 'look' ? 'wall' : `<span class="sig ${e.c}"></span>${e.ev === 'yes' ? 'yes!' : 'no'}`);
+          if(e.ev === 'yes') KG.tone(880, .08, 'triangle', .1);
+          await beat(e.ev === 'no' ? Math.min(pace, 170) : pace * 1.4);
         }
       }
+      if(me !== turn) return;
+      if(!end.win) break;
+      markTab(m); bubble('');
+      if(m < worlds.length - 1){ bot.classList.add('win'); KG.sfx('good'); say(`It works in ${L.place.toLowerCase()} ${m + 1}! Now the same program in ${L.place.toLowerCase()} ${m + 2}.`, true); await wait(1100); if(me !== turn) return; }
     }
-    running = false; runBtn.textContent = '▶ Run'; runBtn.classList.remove('stop');
-    if(result === 'win') return done();
-    drawProg(-1, badAt);
-    if(result === 'stop') return reset();
-    fails++;
-    if(result === 'bonk') KG.toast(`Bonk! Block ${badAt + 1} runs into ${edge ? 'the edge' : 'a rock'}. Fix it and run again.`);
-    else if(x === goal.x && y === goal.y) KG.toast('Collect every 💎 before the battery!');
-    else KG.toast(L.loop ? 'Not there yet. Add more blocks or more repeats.' : 'The robot stopped early. Add more blocks!');
-    setTimeout(() => { if(!running) reset(); }, 1100);
+    const e = end; idle();
+    if(e.win) return done();
+    fails++; bubble('');
+    const where = worlds.length > 1 ? ` in ${L.place.toLowerCase()} ${at + 1}` : '', gems = w.gems.length;
+    if(e.ev === 'bonk'){
+      blockEl(e.r, e.i).classList.add('bad');
+      say(`Bonk! ${e.r === 'rec' ? 'Recipe block' : 'Block'} ${e.i + 1} hits ${e.edge ? 'the edge' : { planet: 'a rock', arcade: 'a brick', playroom: 'a toy', sea: 'a rock', forest: 'a tree', skyline: 'a building' }[scene]}${where}. ${fails > 1 ? 'Or is the bug before it? Press 👣 to watch.' : 'Fix it and run again.'}`, true);
+    } else {
+      KG.sfx('drop');
+      say(e.ev === 'round' ? `The robot goes round and round for ever${where}! Coders call that an endless loop. Change a block.`
+        : e.x === w.goal.x && e.y === w.goal.y ? 'So close! Get every 💎 before the battery.'
+        : L.loop ? `Not there yet${where}. Try more repeats, or look for another pattern.` : gems && e.left ? `The program ended${where}. There ${e.left > 1 ? `are ${e.left} gems` : 'is 1 gem'} left. Add more blocks!` : `The program ended too early${where}. Add more blocks!`, true);
+    }
+    if(fails % 3 === 2){ const h = $('hint'); h.classList.remove('pulse'); void h.offsetWidth; h.classList.add('pulse'); }
+    setTimeout(() => { if(me === turn && !running && board && bot.classList.contains('bonk') === false) reset(); }, 1800);
+  }
+  // The program as words, because that is what real code looks like.
+  function codeHTML(){
+    const list = r => P[r].map(b => `<div>${words(b)}</div>`).join('');
+    const main = L.forever ? `repeat until the battery:<div>${list('main')}</div>` : L.loop ? `repeat ${P.loops} times:<div>${list('main')}</div>` : list('main').replace(/<div>/g, '<div style="padding:0">');
+    return `<div class="code"><b>Your program in words</b>${P.rec.length ? `recipe:<div>${list('rec')}</div>` : ''}${main}</div>`;
   }
   function done(){
     playing = false; bot.classList.add('win'); KG.sfx('win'); KG.confetti(50);
-    const used = prog.length;
-    let stars = used <= par ? 3 : used <= par + 2 ? 2 : 1;
-    if(L.loop) stars = fails === 0 ? 3 : fails <= 2 ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 3, `robot ${level + 1}`); KG.track('programs', 1);
+    const used = size(); let stars = used <= par ? 3 : used <= par + 2 ? 2 : 1; if(hinted) stars = Math.min(stars, 2);
+    KG.track('programs', 1);
+    if(mode === 'daily') return dailyDone(used);
+    if(mode === 'mine') return mineDone(used);
+    const before = myStars(), bots = PAINT.concat(HATS).filter(p => p[2] > before);
+    KG.stars('L' + level, stars); KG.xp(15 + Math.min(level, 20) * 3, `robot ${level + 1}`);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    const tip = stars === 3 ? ' Perfect program!' : L.loop ? ' Try it with fewer wrong runs for 3 stars.' : ` It can be done in ${par} block${par > 1 ? 's' : ''}. Can you find it?`;
-    if(level === LEVELS.length - 1){
-      KG.badge('robot-done'); KG.xp(40, 'every robot');
-      KG.panel({ emoji: '🏆', wait: 1200, title: 'Master coder!', text: `${'⭐'.repeat(stars)}<br>You programmed all ${LEVELS.length} robots, with repeats and loops. That's real coding!`,
-        buttons: [{ label: 'All levels', onClick: chooser }] });
-      return;
-    }
-    KG.panel({ emoji: '🤖', wait: 1100, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Your program used ${used} block${used > 1 ? 's' : ''}.${tip}`,
-      buttons: [{ label: 'Next level', onClick: () => go(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const part = bots.filter(p => p[2] <= myStars()).pop(), G = GROUPS.find(g => g.to === level + 1), last = level === LEVELS.length - 1;
+    const tip = used < par ? ' That is even shorter than ours. Wow!' : stars === 3 ? ' Perfect program!' : hinted ? ' Do it without hints for 3 stars.' : ` It can be done in ${par}. Can you find it?`;
+    const html = (part ? `<div class="learn">🔧 New in the garage: ${part[1][0] === '#' ? `${part[0]} paint` : part[1]}</div>` : '') + (level === 6 ? '<div class="learn">🗓️ The daily mission and ✏️ the map maker are open now. Find them on the first page.</div>' : '') + (G ? `<div class="learn">💡 ${G.learned}</div>` : '') + codeHTML();
+    if(last){ KG.badge('robot-done'); KG.xp(40, 'every robot'); }
+    KG.panel({ cls: 'won', emoji: last ? '🏆' : G ? '🎉' : '🤖', wait: 1100, title: last ? 'Master coder!' : G ? `${G.name}: done!` : `Level ${level + 1} done!`,
+      text: `${'⭐'.repeat(stars)}<br>${last ? `You programmed all ${LEVELS.length} robots. That is real coding! There is a new daily mission every day.` : `Your program used ${used} block${used > 1 ? 's' : ''}.${tip}`}`, html: `<div class="facts">${html}</div>`,
+      buttons: last ? [{ label: 'Daily mission', onClick: daily }, { label: 'Make a map', alt: true, onClick: myMaps }, { label: 'All levels', alt: true, onClick: chooser }]
+        : [{ label: G ? `On to ${GROUPS[GROUPS.indexOf(G) + 1].name}` : 'Next level', onClick: () => go(level + 1) }, { label: stars < 3 ? 'Try for more stars' : 'Play again', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
 
-  function go(i){
-    level = i; L = LEVELS[i]; parse(); par = fewest();
-    prog = []; loops = 1; fails = 0; playing = true; running = false;
-    dock.hidden = false; loopRow.hidden = !L.loop;
-    draw(); drawProg();
-    KG.stat('level', i + 1);
-    nameEl.textContent = `Level ${i + 1}: ${L.name}`;
-    tipEl.textContent = L.tip || (L.loop ? `Repeat a ${L.slots} block pattern.` : `Can you do it in ${par} blocks?`);
-    if(L.tip) KG.toast(L.tip);
+  /* ---------- new ideas, one card each ---------- */
+  const pic = s => s.split(' ').map(t => t === '=' || t === '+' ? `<span>${t}</span>` : `<span class="blk${kind(readBlock(t))}">${look(readBlock(t))}</span>`).join('');
+  const IDEAS = {
+    reps: ['👆', 'New: one block, many steps', 'Tap a block to change its number. The robot does that step again and again.', () => pic('r1 r1 r1 = r3')],
+    loop: ['🔁', 'New: repeat it all', 'Some paths are the same little pattern over and over. Build the pattern once, then use 🔁 to repeat the whole program.', () => `<u>${pic('r1 u1')}</u> 🔁 ×2 = ${pic('r1 u1 r1 u1')}`],
+    bug: ['🐞', 'New: fix the bug', 'Somebody made this program, and it goes wrong. A mistake in a program is called a bug. Press 👣 Step to run one step at a time and see where it goes wrong.', () => `${pic('r2 u1')} <span class="blk bad">↓</span>`],
+    gap: ['🕳️', 'New: squeeze a block in', 'Tap the space between two blocks. The orange line shows where the next block will go.', () => `${pic('r2')} <span style="width:4px;height:44px;border-radius:3px;background:var(--orange)"></span> ${pic('u1')}`],
+    recipe: ['📜', 'New: recipes', 'A recipe is a little program with its own box. Write it once. Every 📜 block does the whole recipe. This time the recipe is already written.', () => `${pic('R1')} = ${pic('u2 d2')}`],
+    until: ['⇥', 'New: go to the wall', 'You do not have to count! This block makes the robot go until something is in the way. Tap ⇥ first, then an arrow.', () => pic('r* d*')],
+    tests: ['🗺️', 'New: one program, two places', 'Now your program must work in both caves. They look a bit different, so counting steps will not help. Going to the wall will!', () => pic('r* d* r*')],
+    if: ['🚦', 'New: if', 'The robot looks at the ground. If it stands on green, it does the block. If not, it skips it. Here the program repeats by itself until the battery.', () => `<span class="sig" style="font-size:2.4rem"></span> ${pic('g:u')}`],
+    ifrec: ['🧠', 'New: if can use a recipe', 'Tap the green "if" and then 📜. On green, the robot does the whole recipe.', () => pic('g:R')]
+  };
+  function card(id, then){
+    const [emoji, title, text, art] = IDEAS[id], seen = KG.store.get('robot-path:seen', []) || [];
+    if(seen.includes(id)) return then && then();
+    KG.store.set('robot-path:seen', seen.concat(id));
+    KG.panel({ emoji, title, text, wait: 400, html: `<div class="demo">${art()}</div>`, buttons: [{ label: 'Let\'s try it', onClick: then }] });
   }
-  function hide(){ playing = false; dock.hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; tipEl.textContent = ''; }
+
+  /* ---------- starting a map ---------- */
+  function start(level_, name){
+    L = level_; turn++; making = false; stage.classList.remove('making'); $('make').hidden = true;
+    worlds = (L.maps || [L.map]).map(readMap); at = 0; w = worlds[0];
+    if(L.sol) sol = readProg(L.sol); else sol = { main: shortest(w, L.reps), rec: [], loops: 1 };
+    par = L.par || (L.loop ? L.slots : sol.main.length);
+    P = readProg(L.bug); act = 'main'; cur = P.main.length; arm = null; fails = 0; hinted = false; playing = true; idle();
+    KG.scene(scene);
+    dock.hidden = false; loopRow.hidden = !L.loop && !L.forever; $('lt').innerHTML = L.forever ? '🔁 until 🔋' : '🔁 <span class="w">Repeat</span>';
+    $('lm').hidden = $('lp').hidden = $('ln').hidden = !L.loop; ROWS.main.classList.toggle('loop', !!(L.loop || L.forever));
+    $('recBox').hidden = $('kRec').hidden = !L.rec; progsEl.classList.toggle('two', !!L.rec); $('kWall').hidden = !L.until;
+    $('kG').hidden = !(L.sig || '').includes('g'); $('kB').hidden = !(L.sig || '').includes('b'); $('specials').hidden = !(L.rec || L.until || L.sig);
+    $('goal').hidden = worlds.length > 1; $('goal').textContent = `⭐⭐⭐ ${par > 1 ? `up to ${par} blocks` : '1 block'}${L.rec ? ', recipe too' : ''}`;
+    nameEl.innerHTML = `${name}<em>⭐⭐⭐ up to ${par}</em>`; if(!L.tip) L.tip = `Can you do it in ${par} blocks?`; say(L.tip, false);
+    drawProg(); draw();
+  }
+  function go(i){
+    mode = 'level'; level = Math.min(i, LEVELS.length - 1);
+    const G = GROUPS.find(g => level >= g.from && level < g.to); scene = G.scene;
+    KG.stat('level', level + 1); start({ ...LEVELS[level], place: G.place }, `Level ${level + 1}: ${LEVELS[level].name}`);
+    if(L.idea) card(L.idea);
+  }
+
+  /* ---------- daily mission: the same for everyone, new every day ---------- */
+  const runs = (map, p) => { const t = trace(readMap(map), p, p.loops); return !!t[t.length - 1].win; };
+  function planMap(rnd){
+    for(let n = 0; n < 500; n++){
+      const g = Array.from({ length: 5 }, () => Array.from({ length: 8 }, () => rnd() < .36 ? '#' : '.'));
+      g[Math.floor(rnd() * 5)][0] = 'R'; g[Math.floor(rnd() * 5)][7] = 'B';
+      for(let k = 0; k < 2; k++) g[Math.floor(rnd() * 5)][1 + Math.floor(rnd() * 6)] = 'G';
+      const map = g.map(r => r.join('')), s = shortest(readMap(map), true);
+      if(s && s.length >= 5 && s.length <= 8) return { map, s };
+    }
+    const map = LEVELS[11].map; return { map, s: shortest(readMap(map), true) };
+  }
+  function bugMap(rnd){
+    for(let n = 0; n < 40; n++){
+      const { map, s } = planMap(rnd), i = Math.floor(rnd() * s.length), b = s.map(x => ({ ...x })), how = Math.floor(rnd() * 3);
+      if(how === 0) b[i].d = (b[i].d + 2) % 4; else if(how === 1) b[i].n = b[i].n > 1 ? b[i].n - 1 : 2; else b.splice(i, 1);
+      if(!runs(map, { main: b, rec: [], loops: 1 })) return { map, s, bug: b.map(writeBlock).join(' ') };
+    }
+    return planMap(rnd);
+  }
+  function loopMap(rnd){
+    for(let n = 0; n < 400; n++){
+      const body = [], reps = 3 + Math.floor(rnd() * 2);
+      while(body.length < 3){ const d = Math.floor(rnd() * 4), p = body[body.length - 1]; if(p && p.d % 2 === d % 2) continue; body.push({ d, n: 1 + Math.floor(rnd() * 3) }); }
+      let x = 0, y = 0; const cells = [[0, 0]], marks = [];
+      for(let t = 0; t < reps; t++) body.forEach((b, i) => { for(let k = 0; k < b.n; k++){ x += DX[b.d]; y += DY[b.d]; cells.push([x, y]); } if(i === 0) marks.push([x, y]); });
+      const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.max(...xs) - x0 + 1, H = Math.max(...ys) - y0 + 1;
+      if(W > 8 || H > 7 || W < 4 || H < 3 || new Set(cells.map(String)).size !== cells.length) continue;
+      const g = Array.from({ length: H }, () => Array.from({ length: W }, () => rnd() < .2 ? '.' : '#')), set = (c, v) => { g[c[1] - y0][c[0] - x0] = v; };
+      cells.forEach(c => set(c, '.')); marks.forEach(c => set(c, 'G')); set(cells[0], 'R'); set(cells[cells.length - 1], 'B');
+      const map = g.map(r => r.join('')), p = { main: body, rec: [], loops: reps };
+      if(runs(map, p)) return { map, s: body, loops: reps };
+    }
+    return { map: LEVELS[12].map, s: readProg('r1 u1').main, loops: 4 };
+  }
+  function dailyLevel(day){
+    const rnd = KG.seeded('robot-path ' + day), pick = Math.floor(rnd() * 3), theme = ['planet', 'arcade', 'playroom', 'sea', 'forest', 'skyline'][Math.floor(rnd() * 6)];
+    const type = pick === 1 && KG.unlocked() >= 15 ? 'bug' : pick === 2 && KG.unlocked() >= 13 ? 'loop' : 'plan', m = { bug: bugMap, loop: loopMap, plan: planMap }[type](rnd);
+    const tail = m.loops ? ` x${m.loops}` : '';
+    return { theme, reps: true, map: m.map, sol: m.s.map(writeBlock).join(' ') + tail, bug: m.bug, loop: !!m.loops, slots: m.loops ? m.s.length : 0, par: m.s.length,
+      tip: m.loops ? `Find the pattern: ${m.s.length} blocks and a 🔁 loop.` : m.bug ? 'This program has one bug. Find it and fix it!' : `Get the gems, then the battery. It can be done in ${m.s.length} blocks.` };
+  }
+  function daily(){ const day = KG.today(), D = dailyLevel(day); mode = 'daily'; scene = D.theme; KG.stat('level', '🗓️'); start({ ...D, day }, 'Daily mission'); }
+  function dailyDone(used){
+    const d = KG.store.get('robot-path:daily', { day: '', n: 0 }) || { day: '', n: 0 }, fresh = d.day !== L.day;
+    if(fresh){ d.day = L.day; d.n++; KG.store.set('robot-path:daily', d); KG.xp(40, 'daily mission'); }
+    KG.panel({ cls: 'won', emoji: '🗓️', wait: 1100, title: 'Mission done!', text: `You used ${used} block${used > 1 ? 's' : ''}.${used > par ? ` It can be done in ${par}.` : ' Perfect program!'}<br>Daily missions done: ${d.n}. Come back tomorrow for a new one.`, html: codeHTML(),
+      buttons: [{ label: 'Done', onClick: intro }, { label: 'Play again', alt: true, onClick: daily }] });
+  }
+
+  /* ---------- map maker: only maps that can be won can be played ---------- */
+  const BLANK = ['.......', '.......', 'R.....B', '.......', '.......'], SPOTS = 6;
+  let mine = null, tool = '#', painting = false;
+  const savedMaps = () => { const m = KG.store.get('robot-path:maps', []); return Array.isArray(m) ? m.slice(0, SPOTS) : []; };
+  const saveMap = (i, v) => { const m = savedMaps(); while(m.length < i) m.push(null); m[i] = v; KG.store.set('robot-path:maps', m); };
+  function myMaps(){
+    hide(); const m = savedMaps();
+    KG.panel({ emoji: '✏️', title: 'My maps', wait: 300, text: 'Make your own robot map. Then solve it, or let somebody else try!',
+      html: `<div class="mine">${Array.from({ length: SPOTS }, (_, i) => `<button data-m="${i}">${m[i] ? `<span class="mini">${m[i].map.join('').split('').map(c => `<i class="${{ '#': 'k', R: 'r', G: 'g', B: 'e' }[c] || ''}"></i>`).join('')}</span>Map ${i + 1}${m[i].done ? ' ⭐' : ''}` : '<span style="font-size:1.6rem">＋</span>New map'}</button>`).join('')}</div>`,
+      buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+    document.querySelectorAll('[data-m]').forEach(b => b.onclick = e => { e.stopPropagation(); KG.hidePanel(); const i = +b.dataset.m; edit(i, m[i] ? m[i].map : BLANK); });
+  }
+  function edit(i, map){
+    hide(); making = true; stage.classList.add('making'); scene = 'planet'; KG.scene(scene); L = {}; mine = i; worlds = [readMap(map)]; at = 0; w = worlds[0];
+    KG.stat('level', '✏️'); $('make').hidden = false; nameEl.textContent = `Map maker: map ${i + 1}`; say('Pick a thing, then tap or drag on the map.', false); draw();
+  }
+  const rowsNow = () => w.grid.map(r => r.join(''));
+  function paint(e){
+    const c = document.elementFromPoint(e.clientX, e.clientY), k = c && c.closest && c.closest('.cell'); if(!k || !board.contains(k)) return;
+    const [x, y] = k.dataset.k.split(',').map(Number), old = w.grid[y][x]; if(old === tool || old === 'R' || old === 'B') return;
+    if(tool === 'G' && w.gems.length >= 4){ painting = false; KG.toast('4 gems is the most.'); return; }
+    if(tool === 'R' || tool === 'B') w.grid.forEach(r => r.forEach((v, j) => { if(v === tool) r[j] = '.'; }));
+    w.grid[y][x] = tool; worlds[0] = w = readMap(rowsNow()); KG.sfx('tick'); draw();
+  }
+  field.addEventListener('pointerdown', e => { if(making && !KG.panelOpen()){ painting = true; paint(e); } });
+  addEventListener('pointermove', e => { if(making && painting) paint(e); });
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { painting = false; }));
+  $('tools').querySelectorAll('button').forEach(b => b.onclick = () => { tool = b.dataset.t; KG.sfx('tick'); $('tools').querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); });
+  const keepMap = () => { const map = rowsNow(), old = savedMaps()[mine]; if(!old || old.map.join() !== map.join()){ if(old || map.join() !== BLANK.join()) saveMap(mine, { map, done: false }); } };
+  $('mBack').onclick = () => { keepMap(); myMaps(); };
+  $('mClear').onclick = () => { worlds[0] = w = readMap(BLANK); KG.sfx('drop'); draw(); };
+  $('mPlay').onclick = () => {
+    const s = shortest(w, true);
+    if(!s){ KG.sfx('bad'); say(w.gems.length ? 'The robot can\'t get to every gem and the battery. Rub out some rocks.' : 'The robot can\'t get to the battery. Rub out some rocks.', true); return; }
+    if(s.length > MAX_BLOCKS){ KG.sfx('bad'); say(`This map needs more than ${MAX_BLOCKS} blocks. Rub out some rocks.`, true); return; }
+    keepMap(); playMine();
+  };
+  function playMine(){ const map = rowsNow(); mode = 'mine'; scene = 'planet'; start({ reps: true, map, tip: 'This is your own map. Can you solve it?' }, `Map ${mine + 1}`); }
+  function mineDone(used){
+    const map = L.map, i = mine; if(savedMaps()[i]) saveMap(i, { map, done: true });
+    KG.panel({ cls: 'won', emoji: '✏️', wait: 1100, title: 'You made it, you solved it!', text: `You used ${used} block${used > 1 ? 's' : ''}.${used > par ? ` It can be done in ${par}.` : ' That is the shortest way!'} Ask somebody to try your map.`, html: codeHTML(),
+      buttons: [{ label: 'My maps', onClick: myMaps }, { label: 'Change this map', alt: true, onClick: () => edit(i, map) }, { label: 'Play again', alt: true, onClick: () => { edit(i, map); playMine(); } }] });
+  }
+
+  /* ---------- menus ---------- */
+  function hide(){ playing = making = false; turn++; idle(); stage.classList.remove('making'); dock.hidden = $('make').hidden = true; field.innerHTML = ''; board = null; nameEl.textContent = ''; say('', false); }
   function chooser(){ hide(); KG.levelMap({ emoji: '🤖', title: 'Robot levels', levels: LEVELS, groups: GROUPS, onPick: go, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
     hide(); KG.stat('level', 1); KG.stat('blocks', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '🤖', title: 'Robot Path', text: `Program the robot! Line up arrow blocks, press Run, and watch it follow your code to the battery. ${LEVELS.length} levels with repeats and loops.`,
-      how: [KG.isTouch ? 'Tap the arrows to add blocks.' : 'Click the arrows, or use the arrow keys.', 'Press ▶ Run to start the robot.', 'Bonk? Find the wrong block and fix it. That\'s debugging!', 'Fewer blocks earn more stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => go(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const next = Math.min(KG.unlocked(), LEVELS.length - 1), extra = KG.unlocked() >= 7, d = KG.store.get('robot-path:daily', {}) || {};
+    KG.panel({ emoji: `<div class="garbot">${botArt()}</div>`, title: 'Robot Path', cls: 'menu', text: `Program the robot! Line up blocks, press Run, and watch it follow your code to the battery. ${LEVELS.length} levels in ${GROUPS.length} places.`,
+      how: next > 5 ? null : [KG.isTouch ? 'Tap the arrows to add blocks.' : 'Click the arrows, or use the arrow keys.', 'Press ▶ Run to start the robot.', 'Bonk? Find the wrong block and fix it. That\'s debugging!', 'Fewer blocks earn more stars.'],
+      buttons: [{ label: next ? `Keep going: level ${next + 1}` : 'Start', onClick: () => go(next) }]
+        .concat(extra ? [{ label: `🗓️ Daily mission${d.day === KG.today() ? ' ✓' : ''}`, alt: true, onClick: daily }, { label: '✏️ Make a map', alt: true, onClick: myMaps }] : [])
+        .concat([{ label: '🔧 Garage', alt: true, onClick: garage }, { label: 'All levels', alt: true, onClick: chooser }]),
+      best: extra ? '' : 'Finish level 7 to open the daily mission and the map maker.' });
   }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && playing && !running){ draw(); } }, 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if(board && (playing || making) && !running) draw(); }, 150); });
   intro();
 })();
 </script>

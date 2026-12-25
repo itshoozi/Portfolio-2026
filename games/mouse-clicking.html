@@ -4,102 +4,663 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mouse Clicking Practice — Free Kids Game | Jeremy Pringle</title>
-<meta name="description" content="A free mouse clicking game for young kids. Click the friendly targets, from big and still to small, moving and double-click. No ads, no sign-up.">
+<meta name="description" content="A free mouse clicking game for young kids. Left click, double-click and right-click through 33 levels: light lanterns, meet moles, grow a garden and launch rockets. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/mouse-clicking.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
-  #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair}
-  .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
-    transform:translate(-50%,-50%) scale(0);animation:tIn .35s var(--spring) forwards;box-shadow:0 10px 24px rgba(0,0,0,.14),inset 0 -6px 0 rgba(0,0,0,.12)}
-  .tgt::after{content:'';position:absolute;inset:14%;border-radius:50%;border:3px dashed rgba(255,255,255,.7)}
-  .tgt span{font-size:45%;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  #stage{background:radial-gradient(circle at 20% 10%,#e8f2ff 0,transparent 45%),radial-gradient(circle at 85% 90%,#fff1e0 0,transparent 45%),var(--bg);cursor:crosshair;-webkit-touch-callout:none}
+  .tgt{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;
+    transform:translate(-50%,-50%) scale(0);animation:tIn .35s var(--spring) forwards;
+    border:5px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.28),inset 0 -10px 0 rgba(0,0,0,.16),inset 0 8px 0 rgba(255,255,255,.28)}
+  .tgt::after{content:'';position:absolute;inset:14%;border-radius:50%;border:3px dashed rgba(255,255,255,.55)}
+  .tgt span{font-size:52%;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
   .tgt.dbl::before{content:'2×';position:absolute;top:-10px;right:-10px;background:var(--text);color:#fff;font-weight:800;font-size:13px;
     width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
   .tgt.half{outline:5px solid rgba(255,255,255,.9);outline-offset:3px}
-  .tgt.decoy{background:#c7ccd4 !important;cursor:not-allowed}
+  .tgt.decoy{background:#c7ccd4 !important;border-color:#eceff4;cursor:not-allowed;z-index:2}
   .tgt.decoy::after{border-color:rgba(0,0,0,.12)}
-  .tgt.decoy.shake{animation:dShake .35s}
+  .tgt.decoy.shake{animation:dShake .35s;transform:translate(-50%,-50%)}
   @keyframes dShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-58%,-50%)}75%{transform:translate(-42%,-50%)}}
   .tgt.fading{transition:opacity var(--fade) linear;opacity:.25}
   .tgt.hit{animation:tOut .3s ease-in forwards;pointer-events:none}
   @keyframes tIn{to{transform:translate(-50%,-50%) scale(1)}}
-  @keyframes tOut{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
-  .ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--text3);pointer-events:none;animation:rip .45s ease-out forwards}
+  @keyframes tOut{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
+  .ripple{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--text3);pointer-events:none;animation:rip .45s ease-out forwards;z-index:4}
   @keyframes rip{from{transform:scale(.3);opacity:.8}to{transform:scale(1.8);opacity:0}}
-  .progress{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:5}
-  .progress i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.1);transition:background .2s,transform .3s var(--spring)}
+  .progress{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;z-index:5;pointer-events:none;
+    background:rgba(255,255,255,.85);border-radius:100px;padding:7px 11px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+  .progress:empty{display:none}
+  .progress i{width:12px;height:12px;border-radius:50%;background:rgba(0,0,0,.16);transition:background .2s,transform .3s var(--spring)}
   .progress i.on{background:var(--green);transform:scale(1.2)}
-  .lvl-name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5}
-  /* Dark mode */
+  .progress.many{gap:3px}.progress.many i{width:8px;height:8px}
+  .kg-float{white-space:nowrap;color:#137a36;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff;z-index:16}
+  .kg-float.no{color:#a8480b}
+  /* The card at the top always says what to do and which click to use. */
+  .goal{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;align-items:center;gap:.7rem;
+    width:max-content;max-width:min(600px,calc(100% - 16px));background:#fffdf6;color:#1d1d1f;border:3px solid #fff;border-radius:20px;padding:.45rem .95rem .5rem .6rem;box-shadow:0 5px 0 rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.16)}
+  .goal:empty{display:none}
+  .goal small{display:block;font-size:.72rem;font-weight:700;color:#6e6e73}
+  .goal b{display:block;font-size:1.02rem;line-height:1.22;font-weight:700}
+  .goal.say{background:#fff3c4}
+  .goal .big{font-size:2.5rem;line-height:1;min-width:2.8rem;text-align:center;font-weight:800;color:#0a5fc0}
+  .ci{display:inline-flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto;width:40px;height:44px}
+  .ci svg{width:32px;height:42px;display:block}
+  .ci i{font-style:normal;font-size:27px;line-height:1}
+  .ci em{position:absolute;right:-5px;bottom:-3px;font-style:normal;font-weight:800;font-size:11px;line-height:1;color:#fff;background:#0a5fc0;border-radius:100px;padding:3px 5px}
+  .badge{position:absolute;top:-6%;right:-6%;width:44px;height:48px;border-radius:14px;background:#fffdf6;box-shadow:0 3px 8px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;font-size:16px}
+  .badge .ci{transform:scale(.84)}
+  .badge:empty{display:none}
+  .kg-dark .goal{background:#2c3366;color:#eef0ff;border-color:#4a53a0}
+  .kg-dark .goal small{color:#b9bfee}.kg-dark .goal .big{color:#9cc8ff}
+  .kg-dark .goal.say{background:#5a4a1c}
   .kg-dark .tgt.dbl::before{background:#eef0ff;color:#1b2042}
-  .kg-dark .tgt.decoy{background:#4a5078 !important}
-  .kg-dark .progress i{background:rgba(255,255,255,.14)}
-  .tgt{border:5px solid #fff;box-shadow:0 10px 18px rgba(0,0,0,.28),inset 0 -10px 0 rgba(0,0,0,.16),inset 0 8px 0 rgba(255,255,255,.28)}
-  .tgt::after{border-color:rgba(255,255,255,.55)}
-  .tgt span{font-size:52%}
-  .tgt.decoy{border-color:#eceff4}
+  .kg-dark .tgt.decoy{background:#4a5078 !important;border-color:#8d93c6}
+  .kg-dark .progress{background:rgba(32,38,84,.9)}.kg-dark .progress i{background:rgba(255,255,255,.22)}
+  .kg-dark .progress i.on{background:var(--green)}
+  /* Things to click */
+  #board{position:absolute;left:0;right:0;top:90px;bottom:50px;z-index:3}
+  .it{position:absolute;transform:translate(-50%,-50%);cursor:pointer;line-height:1}
+  .in{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;animation:itIn .35s var(--spring) backwards;filter:drop-shadow(0 6px 5px rgba(0,0,0,.24))}
+  .in>svg{width:100%;height:100%;display:block;overflow:visible}
+  .in>.em{font-size:.72em}
+  .plate{border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#f3ead8);border:4px solid #fff}
+  .plate>.em{font-size:.6em}
+  .kg-dark .plate{background:radial-gradient(circle at 35% 28%,#5a63b0,#3a4285);border-color:#7d86cf}
+  @keyframes itIn{from{transform:scale(0)}}
+  .it.wob>.in{animation:wob .4s}
+  @keyframes wob{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  .it.happy>.in{animation:happy .6s}
+  @keyframes happy{0%,100%{transform:none}35%{transform:translateY(-14%) scale(1.08,.96)}70%{transform:scale(1.06,.94)}}
+  .it.gone>.in{transition:transform .35s ease-in,opacity .35s;transform:scale(1.5);opacity:0}
+  .it.gone,.it.off{pointer-events:none}
+  .it.half>.in{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #ffd21f)}
+  .it.hint::before,.tgt.hint{animation:none}
+  .it.hint::before{content:'';position:absolute;inset:-9%;border-radius:50%;border:5px solid #ffcf26;box-shadow:0 0 14px #ffcf26,inset 0 0 10px #ffcf26;animation:hintP 1s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes hintP{to{transform:scale(1.1);opacity:.45}}
+  .it.holding::after{content:'';position:absolute;inset:-12%;border-radius:50%;border:7px solid #0a84ff;animation:holdR .45s linear;pointer-events:none}
+  @keyframes holdR{from{transform:scale(.4);opacity:.2}to{transform:scale(1);opacity:1}}
+  /* Lanterns */
+  .lamp .paper{fill:#8b90a6;transition:fill .25s}.lamp .glow{opacity:0;transition:opacity .25s}
+  .lamp.lit .paper{fill:var(--c)}.lamp.lit .glow{opacity:.5}
+  .lamp .num{position:absolute;font-weight:800;font-size:.34em;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);pointer-events:none}
+  .lamp.soft .paper{fill:var(--c)}
+  .rise .lamp{transition:top 1s ease-in;top:-30%!important}
+  .fly{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#fffbd0 0 22%,#ffe14d 38%,rgba(255,225,77,0) 70%);box-shadow:0 0 22px 8px rgba(255,230,90,.75);transition:left .42s ease-in-out,top .42s ease-in-out;pointer-events:none;z-index:4}
+  .mini{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:5;min-height:46px;padding:0 1.2rem;border-radius:100px;background:#0a6fdc;color:#fff;font-weight:700;font-size:1rem;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 5px 12px rgba(0,0,0,.22);white-space:nowrap}
+  .mini:active{transform:translateX(-50%) translateY(2px)}
+  .mini.hint{outline:5px solid #ffcf26;outline-offset:2px}
+  .mini[disabled]{opacity:.45}
+  /* Presents */
+  .gift .lid{transition:transform .4s var(--spring),opacity .4s;transform-origin:50% 40%}
+  .gift.open .lid{transform:translateY(-46px) rotate(-16deg);opacity:0}
+  .gift .pop{position:absolute;font-size:.6em;opacity:0;transform:translateY(20%) scale(.2);transition:transform .45s var(--spring),opacity .2s;pointer-events:none}
+  .gift.open .pop{opacity:1;transform:translateY(-34%) scale(1)}
+  .belt{position:absolute;left:0;right:0;height:26px;background:repeating-linear-gradient(90deg,#5a6072 0 26px,#6d7488 26px 52px);border-top:5px solid #3d4252;border-bottom:7px solid #3d4252;pointer-events:none}
+  /* Pets and their little menu */
+  .bubble{position:absolute;left:50%;bottom:98%;transform:translateX(-50%);background:#fff;color:#1d1d1f;font-size:17px;font-weight:700;white-space:nowrap;padding:.6rem .9rem;border-radius:18px;box-shadow:0 5px 14px rgba(0,0,0,.2);pointer-events:none}
+  .bubble::after{content:'';position:absolute;left:50%;top:99%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
+  .menu{position:absolute;z-index:8;width:176px;background:#fff;color:#1d1d1f;border-radius:14px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,.32);border:1px solid rgba(0,0,0,.12)}
+  .menu button{display:flex;align-items:center;gap:.7rem;width:100%;height:46px;padding:0 .7rem;border-radius:9px;font-weight:700;font-size:1.05rem;text-align:left}
+  .menu button span{font-size:1.5rem}
+  .menu button:hover,.menu button.hint{background:#dcebff}
+  .menu button.hint{box-shadow:inset 0 0 0 3px #ffcf26}
+  .kg-dark .bubble,.kg-dark .menu{background:#323a75;color:#eef0ff}.kg-dark .bubble::after{border-top-color:#323a75}
+  .kg-dark .menu button:hover,.kg-dark .menu button.hint{background:#4a55a8}
+  /* Moles */
+  .clip{position:absolute;left:10%;right:10%;top:-8%;bottom:17%;overflow:hidden;border-radius:0 0 46% 46%/0 0 14% 14%;pointer-events:none}
+  .mole{position:absolute;left:0;right:0;bottom:0;height:82%;transform:translateY(104%);transition:transform .2s var(--ease);display:flex;justify-content:center;align-items:flex-end}
+  .mole svg{height:100%;overflow:visible}.mole .em{font-size:.62em;margin-bottom:.06em}
+  .hole.up .mole{transform:none}
+  .hole .snack{position:absolute;top:22%;left:50%;font-size:.34em;transform:translateX(-50%);animation:itIn .25s var(--spring);pointer-events:none}
+  /* Garden, cake, rocket and stars */
+  .plant{position:absolute;left:50%;bottom:58%;transform:translateX(-50%);font-size:.56em;pointer-events:none;animation:itIn .4s var(--spring)}
+  .candles{position:absolute;left:20%;right:20%;bottom:66%;display:flex;justify-content:center;gap:1.5%;pointer-events:none}
+  .candles i{width:8%;height:.24em;border-radius:3px;background:repeating-linear-gradient(-45deg,var(--c) 0 6px,#fff 6px 10px);position:relative;animation:itIn .25s var(--spring);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  .lit .candles i::before{content:'';position:absolute;left:50%;bottom:102%;width:11px;height:17px;margin-left:-5.5px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(circle at 50% 75%,#fff6b0,#ffb020 70%)}
+  .count{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-size:26px;font-weight:800;color:#7a2f4b;background:#fff;border-radius:100px;padding:.15rem .8rem;pointer-events:none;white-space:nowrap}
+  .meter{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(460px,84%);height:44px;border-radius:100px;background:#ffd9c7;border:5px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.28);overflow:hidden;cursor:pointer}
+  .meter u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#2fb55a 0 12px,#46cc71 12px 24px)}
+  .meter i{position:absolute;top:0;bottom:0;width:10px;margin-left:-5px;background:#1d1d1f;border-radius:6px;box-shadow:0 0 0 2px #fff}
+  .rocket .fire{opacity:0}
+  .rocket.launch>.in{transition:transform .9s cubic-bezier(.5,0,.9,.5);transform:translateY(-420%)}
+  .rocket.launch .fire{opacity:1}
+  .dotline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .dot .em{position:absolute;font-size:1em!important}
+  .dot .num{position:absolute;font-size:17px;font-weight:800;color:#5a3a00;pointer-events:none}
+  .dot:not(.got) .in{filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)) saturate(.35) brightness(1.15)}
+  .dot.got .num{opacity:0}
+  .reveal{position:absolute;transform:translate(-50%,-50%);pointer-events:none;animation:itIn .5s var(--spring);text-align:center}
+  /* Friend book */
+  .fb{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:.45rem}
+  .fb button{aspect-ratio:1;border-radius:16px;font-size:1.9rem;line-height:1;background:var(--bg);display:flex;align-items:center;justify-content:center;border:3px solid transparent}
+  .fb button.on{background:#e4f3ff;border-color:#b9dcff}.fb button.gold{background:#fff3c4;border-color:#f5b800}
+  .fb button.no span{filter:brightness(0);opacity:.2}
+  .kg-dark .fb button.on{background:#36418a;border-color:#5a67c4}.kg-dark .fb button.gold{background:#5a4a1c;border-color:#f5b800}
+  .kg-dark .fb button.no span{filter:brightness(0) invert(1);opacity:.22}
+  .fact{min-height:3em;margin-top:.7rem}
+  .friend{display:flex;align-items:center;gap:.9rem;text-align:left;margin-top:1rem;padding:.7rem .9rem;border-radius:18px;background:#e4f3ff;color:#1d1d1f;font-size:.92rem;line-height:1.35}
+  .friend>span{font-size:2.7rem;line-height:1}.friend b{display:block;font-size:1rem}
+  .kg-dark .friend{background:#36418a;color:#eef0ff}
+  .learn{display:flex;justify-content:center;height:132px;align-items:center}
+  .learn .ci{transform:scale(2.7)}
+  @media(max-width:560px){.kg-go.alt{padding:0 1rem;font-size:.95rem;min-height:48px}.kg-map-wrap .fb{grid-template-columns:repeat(5,1fr)}.goal{gap:.5rem;padding:.35rem .7rem .4rem .45rem}.goal b{font-size:.94rem}.goal .big{font-size:2.1rem;min-width:2.3rem}}
+  @media(max-height:480px){.learn{height:86px}.learn .ci{transform:scale(1.8)}#board{bottom:40px}.menu button{height:38px}}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=25"></script>
+<main id="stage" aria-label="Game area"><div class="goal" id="goal" aria-live="polite"></div><div id="board"></div><div class="progress" id="progress"></div></main>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('meadow');
-  const stage = document.getElementById('stage');
+  const stage = document.getElementById('stage'), board = document.getElementById('board'), goalEl = document.getElementById('goal');
   const COLORS = ['#0071e3', '#34c759', '#ff9500', '#ff2d55', '#af52de', '#30b0c7'];
   const FACES = ['⭐', '🍎', '🐞', '🎈', '🐟', '🌼', '🍪', '🐢'];
-  let PER_LEVEL = 10;
-  const dblTip = KG.isTouch ? 'Tap twice, quickly, on the same circle.' : 'Click twice, quickly, without moving the mouse.';
+  const DBL_MS = 700, HOLD_MS = 450;
+  // Follows what the kid is really using, so a laptop with a touch screen gets the right words.
+  let touch = KG.isTouch;
+  const two = (mouse, finger) => () => touch ? finger : mouse;
+  const val = v => typeof v === 'function' ? v() : v;
+  const dblTip = two('Click twice, quickly, without moving the mouse.', 'Tap twice, quickly, on the same circle.');
+
+  /* ---------- levels ----------
+     Levels 1 to 15 are the circles. Later levels are made of parts, played one after
+     another; every part is one of the MODES further down. */
   const LEVELS = [
-    { name: 'Big and still', tip: 'Move the mouse onto the circle and click once.', size: [130, 150] },
+    { name: 'Big and still', tip: two('Move the mouse onto the circle and click once.', 'Tap the circle once.'), size: [130, 150] },
     { name: 'A bit smaller', tip: 'A little smaller now. Move slowly, then click.', size: [100, 115] },
     { name: 'Smaller', tip: 'These are smaller. Move slowly, then click.', size: [72, 90] },
     { name: 'Slow movers', tip: 'These drift slowly. Follow one, then click it.', size: [100, 115], move: .7 },
     { name: 'On the move', tip: 'These drift around. Follow one, then click it.', size: [85, 100], move: 1.1 },
-    { name: 'Double-click', tip: dblTip, size: [110, 130], dbl: true },
+    { name: 'Double-click', tip: dblTip, size: [110, 130], dbl: true, learn: { kind: 'dbl', title: 'New: double-click', text: two('Press the left button twice, quickly. Keep the mouse still. On a computer, a double-click opens things.', 'Tap twice, quickly, on the same spot. On a computer, two quick clicks open things.') } },
     { name: 'Not the gray ones', tip: 'Gray circles are sleeping. Click only the bright one!', size: [100, 120], decoy: 2 },
     { name: 'Quick, before it fades', tip: 'Each circle fades away and jumps. Click it before it goes!', size: [100, 115], fade: 3000 },
     { name: 'Small and moving', tip: 'Small circles that drift. Take your time.', size: [62, 76], move: 1.1 },
-    { name: 'Double-click movers', tip: dblTip + ' These ones move slowly.', size: [100, 115], dbl: true, move: .6 },
+    { name: 'Double-click movers', tip: () => dblTip() + ' These ones move slowly.', size: [100, 115], dbl: true, move: .6 },
     { name: 'Lots of gray', tip: 'More sleeping circles now. Find the bright one.', size: [80, 95], decoy: 4 },
     { name: 'Fast fade', tip: 'These fade faster. Be quick!', size: [80, 95], fade: 2000 },
     { name: 'Tiny', tip: 'Tiny circles. Slow and steady wins.', size: [46, 56] },
     { name: 'Moving with gray ones', tip: 'Everything moves, and the gray ones are mixed in.', size: [75, 90], move: 1, decoy: 3 },
-    { name: 'Tiny and quick', tip: 'The last one! Small circles that move fast.', size: [50, 60], move: 1.6, per: 12 }
+    { name: 'Tiny and quick', tip: 'The last of the circles! Small ones that move fast.', size: [50, 60], move: 1.6, per: 12 },
+    // Lantern night
+    { name: 'Light the lanterns', scene: 'lake', parts: [{ m: 'lanterns', n: 4 }, { m: 'lanterns', n: 7 }] },
+    { name: 'Lanterns in order', scene: 'lake', parts: [{ m: 'order', n: 5 }, { m: 'order', n: 8 }] },
+    { name: 'Follow the firefly', scene: 'lake', parts: [{ m: 'echo', len: 2, of: 3 }, { m: 'echo', len: 2, of: 4 }, { m: 'echo', len: 3, of: 4 }, { m: 'echo', len: 3, of: 5 }, { m: 'echo', len: 4, of: 5 }] },
+    // Two buttons
+    { name: 'The other button', scene: 'playroom', parts: [{ m: 'gifts', n: 4 }, { m: 'gifts', n: 6 }], learn: { kind: 'right', title: 'New: right-click', text: two('A mouse has two buttons. Press the one on the right with your next finger. On a laptop pad, press with two fingers.', 'A mouse has a right button. On a touch screen, press and hold does the same job. Keep your finger still until the ring is full.') } },
+    { name: 'Left or right?', scene: 'playroom', parts: [{ m: 'sort', n: 12, of: 4, kinds: ['balloon', 'gift'] }] },
+    { name: 'The little menu', scene: 'meadow', parts: [2, 3, 3, 4, 4, 4].map(k => ({ m: 'pets', k })), learn: { kind: 'right', title: 'New: little menus', text: two('On a computer, a right-click opens a little menu. Right-click the pet, then left-click what it wants.', 'On a computer, a right-click opens a little menu. Here, press and hold the pet, then tap what it wants.') } },
+    // Mole garden
+    { name: 'Hello, moles', scene: 'garden', parts: [{ m: 'moles', n: 10, holes: 5, up: 3 }] },
+    { name: 'Prickly surprise', scene: 'garden', parts: [{ m: 'moles', n: 12, holes: 6, up: 2.6, max: 2, hogs: true }] },
+    { name: 'Grow a garden', scene: 'garden', parts: [{ m: 'grow', n: 2 }, { m: 'grow', n: 3 }] },
+    // Sharp eyes
+    { name: 'Find the match', scene: 'table', parts: [6, 6, 8, 8, 10, 10, 12, 12].map(of => ({ m: 'find', of })) },
+    { name: 'Odd one out', scene: 'table', parts: [[4, 0], [6, 0], [6, 1], [9, 1], [9, 1], [12, 2], [12, 2], [12, 2]].map(([of, hard]) => ({ m: 'odd', of, hard })) },
+    { name: 'Birthday candles', scene: 'playroom', parts: [[0, 3], [0, 5], [6, 4], [2, 6], [8, 5], [3, 7]].map(([start, want]) => ({ m: 'cake', start, want })) },
+    // Star trip
+    { name: 'Shooting stars', scene: 'planet', parts: [{ m: 'fall', n: 12 }] },
+    { name: 'Rocket launch', scene: 'planet', parts: [[.34, .32], [.32, .36], [.3, .4], [.27, .44], [.25, .48], [.23, .5]].map(([w, v]) => ({ m: 'dial', w, v })) },
+    { name: 'Star pictures', scene: 'planet', parts: [{ m: 'dots', pic: 'house' }, { m: 'dots', pic: 'fish' }, { m: 'dots', pic: 'crown' }] },
+    // The big show
+    { name: 'Click parade', scene: 'arcade', parts: [{ m: 'parade', n: 14, v: 78 }] },
+    { name: 'Moles in hats', scene: 'garden', parts: [{ m: 'moles', n: 14, holes: 7, up: 2.8, max: 2, hogs: true, hats: true }] },
+    { name: 'The big show', scene: 'arcade', parts: [{ m: 'order', n: 5 }, { m: 'gifts', n: 3 }, { m: 'find', of: 12 }, { m: 'pets', k: 4 }, { m: 'cake', start: 6, want: 4 }, { m: 'dial', w: .26, v: .45 }, { m: 'echo', len: 3, of: 4 }, { m: 'dots', pic: 'heart' }] }
   ];
-  const GROUPS = [{ name: 'Getting started', from: 0, to: 5 }, { name: 'New tricks', from: 5, to: 10 }, { name: 'Expert', from: 10, to: 15 }];
-  let decoys = [], fadeT = 0, level = 0, hits = 0, clicks = 0, totalHits = 0, totalClicks = 0, startT = 0, target = null, raf = 0, playing = false;
+  const GROUPS = [{ name: 'Getting started', from: 0, to: 5 }, { name: 'New tricks', from: 5, to: 10 }, { name: 'Tiny and quick', from: 10, to: 15 },
+    { name: 'Lantern night', from: 15, to: 18 }, { name: 'Two buttons', from: 18, to: 21 }, { name: 'Mole garden', from: 21, to: 24 },
+    { name: 'Sharp eyes', from: 24, to: 27 }, { name: 'Star trip', from: 27, to: 30 }, { name: 'The big show', from: 30, to: 33 }];
+  const CIRCLES = 15, DAILY_FROM = 21, LAST = LEVELS.length - 1;
+  // One friend waits at the end of each level.
+  const FRIENDS = [
+    ['🐞', 'Dot the ladybug', 'Ladybugs eat tiny bugs that hurt plants.'],
+    ['🐢', 'Tilly the turtle', 'A turtle\'s shell is part of its body.'],
+    ['🐝', 'Bea the bee', 'Honey bees dance to show other bees where flowers are.'],
+    ['🐌', 'Sully the snail', 'A snail can have thousands of tiny teeth.'],
+    ['🦋', 'Flo the butterfly', 'Butterflies can taste with their feet.'],
+    ['🐰', 'Hop the rabbit', 'Happy rabbits jump and twist in the air.'],
+    ['🐨', 'Kip the koala', 'Koalas sleep for most of the day.'],
+    ['🦎', 'Zip the lizard', 'Some lizards can lose their tail and grow a new one.'],
+    ['🐜', 'Andy the ant', 'Ants can carry things much heavier than they are.'],
+    ['🦘', 'Joey the kangaroo', 'A baby kangaroo is called a joey.'],
+    ['🐱', 'Mo the cat', 'Cats can not taste sweet things.'],
+    ['🐧', 'Pip the penguin', 'Penguins can not fly, but they swim very well.'],
+    ['🐭', 'Mia the mouse', 'A baby mouse is called a pup.'],
+    ['🐟', 'Finn the fish', 'Fish use gills to breathe under water.'],
+    ['🦊', 'Fern the fox', 'A baby fox can be called a kit.'],
+    ['🦉', 'Olive the owl', 'Owls can turn their heads much farther than you can.'],
+    ['🦇', 'Bram the bat', 'Many bats listen for echoes to find their way in the dark.'],
+    ['🐸', 'Fig the frog', 'Most frogs start life as tadpoles.'],
+    ['🐵', 'Coco the monkey', 'Some monkeys can hang by their tails.'],
+    ['🦀', 'Clem the crab', 'Many crabs walk sideways.'],
+    ['🐶', 'Biscuit the dog', 'Dogs can smell much better than people can.'],
+    ['🐻', 'Bruno the bear', 'Many bears rest in a den all winter.'],
+    ['🦔', 'Hazel the hedgehog', 'Hedgehogs roll into a ball when they are scared.'],
+    ['🐛', 'Cal the caterpillar', 'Caterpillars grow up to be butterflies or moths.'],
+    ['🐙', 'Otto the octopus', 'An octopus has three hearts.'],
+    ['🦓', 'Zuri the zebra', 'No two zebras have the same stripes.'],
+    ['🐘', 'Ellie the elephant', 'Elephants pick things up with their trunks.'],
+    ['🦆', 'Dilly the duck', 'Water rolls right off a duck\'s feathers.'],
+    ['🐆', 'Lola the leopard', 'Leopards are very good at climbing trees.'],
+    ['🐳', 'Wally the whale', 'Whales come up to the top of the water to breathe.'],
+    ['🦜', 'Rio the parrot', 'Some parrots can copy words that people say.'],
+    ['🐿️', 'Nutty the squirrel', 'Many squirrels hide nuts and eat them later.'],
+    ['🦁', 'Leo the lion', 'You can hear a lion roar from very far away.']
+  ];
+
+  let decoys = [], fadeT = 0, fadeMs = 0, level = 0, cur = LEVELS[0], need = 10, hits = 0, misses = 0, totalHits = 0, totalMiss = 0, run = null, target = null, playing = false;
+  let tick = null, raf = 0, lastF = 0, lastGood = 0, hint = null, relay = null, soft = false, menu = null, part = 0, timers = new Set(), rnd = Math.random;
+  const rr = (a, b) => a + rnd() * (b - a), ri = (a, b) => Math.floor(rr(a, b + 1)), pick = a => a[Math.floor(rnd() * a.length)];
+  const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 
   KG.mount({ title: 'Mouse Clicking', game: 'mouse-clicking', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'aim', label: 'Aim', value: '—' }], onRestart: intro });
 
-  function setProgress(){
-    const p = document.getElementById('progress');
-    p.innerHTML = Array.from({ length: PER_LEVEL }, (_, i) => `<i class="${i < hits ? 'on' : ''}"></i>`).join('');
+  /* ---------- pictures ---------- */
+  // A little mouse with the right button lit up, or a finger on touch screens.
+  function clickIcon(kind){
+    if(touch) return `<span class="ci"><i>👆</i>${kind === 'dbl' ? '<em>2×</em>' : kind === 'right' ? '<em>hold</em>' : ''}</span>`;
+    const lit = '#1a86ff', off = '#fff';
+    return `<span class="ci"><svg viewBox="0 0 32 42"><path d="M16 2v-4" stroke="#5b6172" stroke-width="2.500"/><rect x="3" y="2" width="26" height="38" rx="13" fill="#dfe5ef"/>
+      <path d="M16 2H16A13 13 0 003 15v4h13z" fill="${kind === 'right' ? off : lit}"/><path d="M16 2A13 13 0 0129 15v4H16z" fill="${kind === 'right' ? lit : off}"/>
+      <rect x="3" y="2" width="26" height="38" rx="13" fill="none" stroke="#5b6172" stroke-width="2.500"/><path d="M16 3v16M3 19h26" stroke="#5b6172" stroke-width="2"/></svg>${kind === 'dbl' ? '<em>2×</em>' : ''}</span>`;
   }
-  function aim(){ return totalClicks ? Math.round(totalHits / totalClicks * 100) : 100; }
+  const em = e => `<span class="em">${e}</span>`;
+  const LAMPS = ['#ff6b5e', '#ffb02e', '#4fc36b', '#3fa2ff', '#b57bff', '#ff7fb0', '#21b9b0', '#e8794a'], NOTES = [392, 440, 523, 587, 659, 784, 880, 988];
+  const lamp = n => `<svg viewBox="0 0 100 100"><circle class="glow" cx="50" cy="50" r="49" fill="#ffe27a"/><path d="M50 0v14M50 86v12" stroke="#f0b63c" stroke-width="4"/><ellipse class="paper" cx="50" cy="50" rx="38" ry="31"/><path d="M50 19v62M33 22q-16 28 0 56M67 22q16 28 0 56" stroke="rgba(0,0,0,.17)" fill="none" stroke-width="2.500"/><ellipse cx="36" cy="38" rx="8" ry="11" fill="#fff" opacity=".28"/><rect x="33" y="12" width="34" height="10" rx="4" fill="#7a3b2a"/><rect x="33" y="78" width="34" height="10" rx="4" fill="#7a3b2a"/></svg>${n ? `<span class="num">${n}</span>` : ''}`;
+  const gift = (a, b) => `<svg viewBox="0 0 100 100"><rect x="14" y="42" width="72" height="52" rx="6" fill="${a}"/><path d="M14 80h72v8a6 6 0 01-6 6H20a6 6 0 01-6-6z" fill="rgba(0,0,0,.14)"/><g fill="#fff" opacity=".35"><circle cx="26" cy="58" r="4"/><circle cx="74" cy="58" r="4"/><circle cx="28" cy="78" r="4"/><circle cx="72" cy="78" r="4"/></g><rect x="43" y="42" width="14" height="52" fill="${b}"/><g class="lid"><rect x="9" y="27" width="82" height="19" rx="6" fill="${a}"/><rect x="9" y="27" width="82" height="7" rx="4" fill="#fff" opacity=".25"/><rect x="43" y="27" width="14" height="19" fill="${b}"/><path d="M50 27C36 4 16 10 24 22c5 6 18 6 26 5zM50 27C64 4 84 10 76 22c-5 6-18 6-26 5z" fill="${b}" stroke="rgba(0,0,0,.16)" stroke-width="2"/></g></svg><span class="pop">${pick(['🐥', '🧸', '🐸', '🦄', '🍭', '🐼', '🦖', '🪁', '🐙', '🎩', '🐨', '🤖'])}</span>`;
+  const GIFTS = [['#ff6b6b', '#ffe066'], ['#4c9cff', '#fff'], ['#51c878', '#ff7fb0'], ['#b07bff', '#ffd84d'], ['#ff9f43', '#4c6fff']];
+  const balloon = c => `<svg viewBox="0 0 100 100"><path d="M50 78q-8 10 1 22" stroke="#8a8f9e" stroke-width="2.500" fill="none"/><path d="M50 4c25 0 34 18 34 34 0 20-18 38-34 38S16 58 16 38C16 22 25 4 50 4z" fill="${c}"/><path d="M43 82l7-8 7 8z" fill="${c}"/><ellipse cx="36" cy="26" rx="7" ry="12" fill="#fff" opacity=".5" transform="rotate(20 36 26)"/></svg>`;
+  const DRUM = `<svg viewBox="0 0 100 100"><path d="M10 34v40c0 12 18 20 40 20s40-8 40-20V34z" fill="#e2483d"/><path d="M10 36l14 52 14-46 12 50 12-50 14 46 14-52" fill="none" stroke="#ffe066" stroke-width="4" stroke-linejoin="round"/><ellipse cx="50" cy="34" rx="40" ry="17" fill="#fff6e3" stroke="#ffd84d" stroke-width="5"/><path d="M58 30L88 4M42 32L14 6" stroke="#9a6236" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="30" r="5" fill="#c98f58"/><circle cx="42" cy="32" r="5" fill="#c98f58"/></svg>`;
+  const mole = hat => `<svg viewBox="0 0 100 100"><path d="M12 104V58a38 42 0 0176 0v46z" fill="#8b6a58"/><path d="M20 60a30 34 0 0130-34" fill="none" stroke="#a98a77" stroke-width="5" stroke-linecap="round"/><ellipse cx="50" cy="92" rx="24" ry="22" fill="#cdae96"/><ellipse cx="50" cy="60" rx="21" ry="14" fill="#efd6c1"/><ellipse cx="50" cy="52" rx="9" ry="7" fill="#ff8398"/><circle cx="32" cy="45" r="5" fill="#2b211c"/><circle cx="68" cy="45" r="5" fill="#2b211c"/><circle cx="33.500" cy="43" r="1.800" fill="#fff"/><circle cx="69.500" cy="43" r="1.800" fill="#fff"/><path d="M43 65q7 6 14 0" stroke="#7a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 94q8-14 18-2M92 94q-8-14-18-2" stroke="#efb5a5" stroke-width="7" stroke-linecap="round" fill="none"/>${hat ? '<g><ellipse cx="50" cy="26" rx="33" ry="7" fill="#3a2b6b"/><path d="M29 25V-4q21-8 42 0v29q-21 7-42 0z" fill="#5a43a8"/><path d="M29 14q21 7 42 0v11q-21 7-42 0z" fill="#ffd84d"/></g>' : ''}</svg>`;
+  const HOLE = '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="49" ry="18" fill="#a8764a"/><ellipse cx="50" cy="78" rx="41" ry="13" fill="#3d2718"/></svg>';
+  const LIP = '<svg viewBox="0 0 100 100" style="position:absolute;inset:0;pointer-events:none"><path d="M9 78a41 13 0 0082 0q8 0 8 3a49 18 0 01-98 0q0-3 8-3z" fill="#b98455"/><g fill="#8a5a34"><circle cx="24" cy="93" r="2.500"/><circle cx="52" cy="96" r="3"/><circle cx="76" cy="92" r="2.500"/></g><path d="M3 86l-3-10 6 6 1-9 4 12zM97 86l3-10-6 6-1-9-4 12z" fill="#4fa352"/></svg>';
+  const POT = '<svg viewBox="0 0 100 100"><path d="M20 52h60l-8 40a8 8 0 01-8 6H36a8 8 0 01-8-6z" fill="#d9713c"/><path d="M28 60l6 32" stroke="#fff" stroke-width="5" opacity=".3" stroke-linecap="round"/><rect x="14" y="42" width="72" height="15" rx="6" fill="#ec8a50"/><ellipse cx="50" cy="43" rx="31" ry="5" fill="#5d3a22"/></svg>';
+  const CAKE = '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="49" ry="7" fill="#dfe6f2"/><path d="M9 58v28c0 5 18 9 41 9s41-4 41-9V58z" fill="#f7c98b"/><path d="M9 74c10 6 70 6 82 0v6c-12 6-72 6-82 0z" fill="#fff4e0"/><path d="M9 38v24q5 9 10 1 5 12 12 3 6 11 13 2 6 10 13 0 6 9 12-1 7 9 12-3 5 7 10-2V38z" fill="#ff8fb5"/><ellipse cx="50" cy="38" rx="41" ry="11" fill="#ffb3cf"/><g fill="#fff"><circle cx="17" cy="52" r="1.800"/><circle cx="38" cy="58" r="1.800"/><circle cx="62" cy="57" r="1.800"/><circle cx="82" cy="51" r="1.800"/></g></svg>';
+  const ROCKET = '<svg viewBox="0 0 100 100"><path class="fire" d="M38 82q12 40 24 0z" fill="#ffb020"/><path d="M32 56L14 78l18 2zM68 56l18 22-18 2z" fill="#e2483d"/><path d="M50 2c20 18 24 44 18 78H32C26 46 30 20 50 2z" fill="#f4f6fc"/><path d="M50 2c20 18 24 44 18 78H56C64 44 60 18 50 2z" fill="#c9d1e6"/><path d="M50 2c9 8 14 17 17 28H33C36 19 41 10 50 2z" fill="#e2483d"/><circle cx="50" cy="46" r="10" fill="#6fd0ff" stroke="#6b7390" stroke-width="4"/><rect x="36" y="78" width="28" height="7" rx="3" fill="#6b7390"/></svg>';
 
+  /* ---------- the card at the top, progress and feedback ---------- */
+  let goal = { text: '', kind: '', big: '' }, sayT = 0;
+  function drawGoal(say){
+    const name = level === 'daily' ? 'Today\'s mix' : `Level ${level + 1}: ${cur.name}`;
+    goalEl.classList.toggle('say', !!say);
+    goalEl.innerHTML = playing ? `${goal.big ? `<span class="big">${goal.big}</span>` : clickIcon(goal.kind)}<div><small>${name}</small><b>${val(say || goal.text)}</b></div>` : '';
+  }
+  function setGoal(text, kind, big){ goal = { text, kind: kind || 'left', big: big || '' }; clearTimeout(sayT); drawGoal(); }
+  function say(text){ drawGoal(text); clearTimeout(sayT); sayT = later(() => drawGoal(), 2400); }
+  addEventListener('pointerdown', e => {
+    const f = e.pointerType !== 'mouse'; if(f === touch) return;
+    touch = f; if(playing) drawGoal(); board.querySelectorAll('.badge').forEach(b => { if(b.dataset.k) b.innerHTML = clickIcon(b.dataset.k); });
+  }, true);
+  function setProgress(){
+    const p = document.getElementById('progress'); p.className = 'progress' + (need > 15 ? ' many' : '');
+    p.innerHTML = playing || hits ? Array.from({ length: need }, (_, i) => `<i class="${i < hits ? 'on' : ''}"></i>`).join('') : '';
+  }
+  const aim = () => totalHits + totalMiss ? Math.round(totalHits / (totalHits + totalMiss) * 100) : 100;
+  function float(at, text, no){
+    const s = stage.getBoundingClientRect(); let x, y;
+    if(at.getBoundingClientRect){ const r = at.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height * .2; } else { x = at.clientX; y = at.clientY - 20; }
+    const half = text.length * 6 + 8;
+    KG.float(Math.max(half, Math.min(s.width - half, x - s.left)), Math.max(30, y - s.top), text);
+    if(no) stage.lastElementChild.classList.add('no');
+  }
+  function clearHint(){ stage.querySelectorAll('.hint').forEach(x => x.classList.remove('hint')); }
+  function good(at, text){
+    hits++; totalHits++; KG.track('clicks', 1); lastGood = performance.now(); clearHint(); if(goalEl.classList.contains('say')) setGoal(goal.text, goal.kind, goal.big);
+    KG.sfx('pop'); if(at) float(at, text || '+1'); KG.stat('aim', aim() + '%'); setProgress();
+  }
+  function slip(at, text){
+    if(!soft){ misses++; totalMiss++; KG.stat('aim', aim() + '%'); }
+    KG.sfx('tick'); if(at && text) float(at, text, true);
+  }
+  function wobble(el, cls = 'wob'){ el.classList.remove('wob', 'happy'); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ---------- pressing things ----------
+     want is 'left', 'right', 'dbl', 'both' (fn gets the button) or '' for nothing yet.
+     On a touch screen, press and hold counts as the right button. */
+  function press(el, want, fn){
+    el._want = want; let first = 0;
+    const act = (kind, e) => {
+      if(!playing || !el.isConnected || KG.panelOpen()) return;
+      const w = el._want;
+      if(w === 'both') return fn(kind, e);
+      if(!w){ if(el._quiet) return; KG.sfx('tick'); wobble(el); return; }
+      if(w === 'dbl' && kind === 'left'){
+        const now = performance.now();
+        if(first && now - first < DBL_MS){ first = 0; el.classList.remove('half'); return fn(kind, e); }
+        first = now; el.classList.add('half'); KG.sfx('tick');
+        later(() => { if(first === now){ first = 0; el.classList.remove('half'); if(el._want === 'dbl' && playing){ float(el, 'Two quick ones', true); } } }, DBL_MS + 20);
+        return;
+      }
+      if(kind === w) return fn(kind, e);
+      wobble(el); slip();
+      if(w === 'right') say(two('Try the other button, on the right.', 'Hold your finger still until the ring is full.'));
+      else say(two('Use the left button for this one.', 'Just a quick tap for this one.'));
+    };
+    el.addEventListener('pointerdown', e => {
+      if(!playing || KG.panelOpen() || e.button === 1) return;
+      if(e.pointerType === 'mouse') return act(e.button === 2 || e.ctrlKey ? 'right' : 'left', e);
+      if(el._want !== 'right' && el._want !== 'both') return act('left', e);
+      el.classList.add('holding');
+      const id = e.pointerId, t = setTimeout(() => { end(); act('right', e); }, HOLD_MS);
+      const end = () => { clearTimeout(t); el.classList.remove('holding'); removeEventListener('pointerup', up); removeEventListener('pointercancel', stopIt); };
+      const up = v => { if(v.pointerId === id){ end(); act('left', e); } }, stopIt = v => { if(v.pointerId === id) end(); };
+      addEventListener('pointerup', up); addEventListener('pointercancel', stopIt);
+    });
+    return el;
+  }
+  function badge(el, k){
+    let b = el.querySelector('.badge'); if(!b){ b = document.createElement('div'); b.className = 'badge'; el.appendChild(b); }
+    b.dataset.k = k || ''; b.innerHTML = k ? clickIcon(k) : '';
+  }
+
+  /* ---------- putting things on the board ---------- */
+  function item(html, cls = '', plate){
+    const el = document.createElement('div'); el.className = 'it ' + cls; el.innerHTML = `<div class="in${plate ? ' plate' : ''}">${html}</div>`;
+    el._jx = rr(-1, 1); el._jy = rr(-1, 1); board.appendChild(el); return el;
+  }
+  function put(el, x, y, s){ el.style.cssText += `;left:${x}px;top:${y}px;width:${s}px;height:${s}px;font-size:${s}px`; el._x = x; el._y = y; el._s = s; }
+  // Spreads things over a grid that fits this screen, so nothing ever overlaps.
+  function lay(els, max, jit = 1){
+    (relay = () => {
+      const W = board.clientWidth, H = board.clientHeight, n = els.length; let best = 0, c = 1;
+      for(let k = 1; k <= n; k++){ const cell = Math.min(W / k, H / Math.ceil(n / k)); if(cell > best){ best = cell; c = k; } }
+      const rows = Math.ceil(n / c), cw = W / c, ch = H / rows, s = Math.min(max, best * .8);
+      els.forEach((el, i) => {
+        const r = Math.floor(i / c), inRow = r === rows - 1 ? n - r * c : c, col = i % c + (c - inRow) / 2;
+        put(el, (col + .5) * cw + el._jx * jit * (cw - s) * .3, (r + .5) * ch + el._jy * jit * (ch - s) * .34, s);
+      });
+    })();
+  }
+  const centre = f => (relay = f)();
+
+  /* ---------- the parts ----------
+     Each one builds the board, sets the card at the top, and calls done() once. It also sets
+     hint(), which points at a right thing to click now: used to help a kid who is stuck. */
+  const KINDS = { balloon: 'left', drum: 'dbl', gift: 'right' };
+  const face = k => k === 'balloon' ? balloon(pick(LAMPS)) : k === 'drum' ? DRUM : gift(...pick(GIFTS));
+  function enjoy(el, k){
+    if(k === 'gift'){ el.classList.add('open'); KG.tone(660, .12, 'sine', .14, .05, 990); }
+    else if(k === 'drum'){ wobble(el, 'happy'); KG.tone(150, .16, 'triangle', .3); KG.tone(130, .2, 'triangle', .3, .12); }
+    else el.classList.add('gone');
+  }
+  const ITEMS = [['🐸', '🐶', '🐱', '🐰', '🐻', '🐼', '🐵', '🦊', '🐷', '🐮', '🐯', '🐨', '🦁', '🐔'], ['🍎', '🍌', '🍇', '🍓', '🍋', '🍉', '🍒', '🥕', '🌽', '🍞', '🧀', '🍪', '🍩', '🍐'], ['🚗', '🚌', '🚲', '🚀', '⛵', '🚂', '🚁', '🚜', '🎈', '⚽', '🎸', '☂️', '🔑', '⏰']];
+  const ODDS = [[['🐸', '🦋'], ['🍎', '🍌'], ['🚗', '🌵'], ['🐟', '🎈']], [['🐶', '🐱'], ['⭐', '🌙'], ['🌻', '🌷'], ['🐻', '🐼'], ['🍓', '🍒']], [['⬆️', '⬇️'], ['🍎', '🍅'], ['😀', '😴'], ['🐟', '🐠'], ['👍', '👎'], ['🐭', '🐹'], ['🔒', '🔓']]];
+  const WISHES = [['🍎', 'Feed', 'I am hungry'], ['🛁', 'Wash', 'I am muddy'], ['⚽', 'Play', 'I want to play'], ['🛏️', 'Sleep', 'I am sleepy'], ['🎩', 'Dress up', 'I want a hat'], ['🎵', 'Sing', 'I want a song']];
+  const PICS = {
+    house: { p: [[22, 90], [22, 46], [50, 12], [78, 46], [78, 90]], e: '🏠', say: 'A house!' },
+    fish: { p: [[92, 50], [66, 24], [36, 32], [10, 12], [20, 50], [10, 88], [36, 68], [66, 76]], e: '🐟', say: 'A fish!' },
+    crown: { p: [[12, 84], [12, 24], [32, 54], [50, 14], [68, 54], [88, 24], [88, 84]], e: '👑', say: 'A crown!' },
+    heart: { p: [[50, 90], [16, 58], [10, 30], [30, 11], [50, 30], [70, 11], [90, 30], [84, 58]], e: '❤️', say: 'A heart!' },
+    boat: { p: [[28, 90], [8, 62], [46, 62], [46, 10], [88, 62], [72, 90]], e: '⛵', say: 'A boat!' },
+    cat: { p: [[14, 12], [36, 28], [64, 28], [86, 12], [90, 60], [66, 88], [34, 88], [10, 60]], e: '🐱', say: 'A cat!' }
+  };
+  const CAREFUL = 'Careful, prickly!';
+
+  const MODES = {
+    lanterns: { need: o => o.n, run(o, done){
+      setGoal(two('Click every dark lantern to light it.', 'Tap every dark lantern to light it.'));
+      const els = Array.from({ length: o.n }, (_, i) => { const el = item(lamp(), 'lamp'); el.style.setProperty('--c', LAMPS[i % 8]);
+        return press(el, 'left', () => { el._want = ''; el.classList.add('lit'); good(el); KG.tone(NOTES[i % 8], .3, 'triangle', .14);
+          if(els.every(x => !x._want)) later(() => { board.classList.add('rise'); later(done, 900); }, 500); }); });
+      lay(els, 125); hint = () => { const el = els.find(x => x._want); return el && { el, want: 'left' }; };
+    } },
+    order: { need: o => o.n, run(o, done){
+      let k = 0; const ask = () => setGoal(two('Click the lanterns in order. Find this number.', 'Tap the lanterns in order. Find this number.'), 'left', k + 1);
+      const els = Array.from({ length: o.n }, (_, i) => { const el = item(lamp(i + 1), 'lamp'); el.style.setProperty('--c', LAMPS[i % 8]);
+        return press(el, 'left', () => {
+          if(i !== k){ wobble(el); slip(el, `Find ${k + 1} first`); return; }
+          el._want = ''; el.classList.add('lit'); good(el, String(i + 1)); KG.tone(NOTES[i % 8], .3, 'triangle', .14); k++;
+          if(k < o.n) ask(); else later(() => { board.classList.add('rise'); later(done, 900); }, 500); }); });
+      ask(); lay(shuf(els), 120); hint = () => els[k] && { el: els[k], want: 'left' };
+    } },
+    echo: { need: () => 1, run(o, done){
+      let k = 0, open = false, tries = 0, gen = 0; const seq = [];
+      while(seq.length < o.len){ const x = ri(0, o.of - 1); if(x !== seq[seq.length - 1]) seq.push(x); }
+      const fly = document.createElement('div'); fly.className = 'fly';
+      const again = document.createElement('button'); again.className = 'mini'; again.textContent = 'Show me again'; again.onclick = () => { if(playing && open) show(); };
+      const flash = (i, ms) => { els[i].classList.add('lit'); KG.tone(NOTES[i], .35, 'triangle', .2); later(() => els[i].classList.remove('lit'), ms); };
+      const els = Array.from({ length: o.of }, (_, i) => { const el = item(lamp(), 'lamp soft'); el.style.setProperty('--c', LAMPS[i]); el._quiet = true;
+        return press(el, '', () => {
+          flash(i, 260);
+          if(i === seq[k]){ lastGood = performance.now(); clearHint(); if(++k === seq.length){ lock(false); good(el, 'Yes!'); els.forEach(x => x.classList.add('lit')); later(done, 1000); } return; }
+          lock(false); slip(el, 'Watch again'); if(++tries >= 2) numbers(); later(show, 1100); }); });
+      const lock = on => { open = on; els.forEach(x => { x._want = on ? 'left' : ''; }); again.disabled = !on; };
+      // After two tries the lanterns show their numbers, so the way is always plain.
+      const numbers = () => els.forEach((el, i) => { el.querySelectorAll('.num').forEach(x => x.remove()); const at = seq.map((v, j) => v === i ? j + 1 : 0).filter(Boolean); if(at.length) el.firstElementChild.insertAdjacentHTML('beforeend', `<span class="num">${at.join(' ')}</span>`); });
+      const show = () => {
+        if(!playing) return; const g = ++gen; lock(false); k = 0; setGoal('Watch where the firefly lands.', '', '👀');
+        seq.forEach((i, j) => later(() => { if(g !== gen) return; fly.style.left = els[i]._x + 'px'; fly.style.top = els[i]._y - els[i]._s * .5 + 'px'; later(() => { if(g === gen) flash(i, 420); }, 420); }, 600 + j * 1000));
+        later(() => { if(g !== gen) return; setGoal(two('Your turn. Click the same lanterns, in the same order.', 'Your turn. Tap the same lanterns, in the same order.')); fly.style.left = '50%'; fly.style.top = '-12px'; lastGood = performance.now(); lock(true); }, 700 + seq.length * 1000);
+      };
+      board.append(fly, again); fly.style.left = '50%'; fly.style.top = '-12px'; lay(els, 130, .7);
+      const base = relay; relay = () => { base(); els.forEach(el => put(el, el._x, el._y * .84 + 4, Math.min(el._s, board.clientHeight * .6))); }; relay();
+      show(); hint = () => open && { el: els[seq[k]], want: 'left' };
+    } },
+    gifts: { need: o => o.n, run(o, done){
+      soft = true; setGoal(two('Right-click each present to open it.', 'Press and hold each present to open it.'), 'right');
+      const els = Array.from({ length: o.n }, () => { const el = item(gift(...pick(GIFTS)), 'gift');
+        return press(el, 'right', () => { el._want = ''; enjoy(el, 'gift'); good(el, 'Surprise!'); if(els.every(x => !x._want)) later(done, 1100); }); });
+      lay(els, 130); hint = () => { const el = els.find(x => x._want); return el && { el, want: 'right' }; };
+    } },
+    sort: { need: o => o.n, run(o, done){
+      setGoal(two('Left-click balloons. Right-click presents.', 'Tap balloons. Press and hold presents.'), 'left', '🎈🎁');
+      const queue = shuf(Array.from({ length: o.n }, (_, i) => o.kinds[i % o.kinds.length])); let left = o.n;
+      const fill = el => { const k = queue.pop(); if(!k){ el.classList.add('off'); return; }
+        const fresh = item(face(k), k); fresh._jx = el._jx; fresh._jy = el._jy; els[els.indexOf(el)] = fresh; el.remove(); badge(fresh, KINDS[k]); arm(fresh, k); relay(); };
+      const arm = (el, k) => press(el, KINDS[k], () => { el._want = ''; el._quiet = true; badge(el, ''); enjoy(el, k); good(el); if(!--left) later(done, 800); else later(() => fill(el), k === 'gift' ? 850 : 450); });
+      const els = Array.from({ length: o.of }, () => item(''));
+      lay(els, 130); els.slice().forEach(fill); hint = () => { const el = els.find(x => x._want); return el && { el, want: el._want }; };
+    } },
+    parade: { need: o => o.n, run(o, done){
+      const kinds = shuf(Array.from({ length: o.n }, (_, i) => ['balloon', 'drum', 'gift'][i % 3])); let left = o.n;
+      setGoal(two('Left-click balloons. Double-click drums. Right-click presents.', 'Tap balloons. Double-tap drums. Press and hold presents.'), 'left', '🎪');
+      const belt = document.createElement('div'); belt.className = 'belt'; board.appendChild(belt); let s = 100, y = 0;
+      const els = kinds.map(k => { const el = item(face(k), k); badge(el, KINDS[k]); el._gap = 1;
+        return press(el, KINDS[k], () => { el._want = ''; el._quiet = true; badge(el, ''); enjoy(el, k); good(el); if(!--left) later(done, 900); else later(() => { el.style.display = 'none'; }, 800); }); });
+      centre(() => { const old = s; s = Math.min(135, board.clientHeight * .5, board.clientWidth * .27); y = board.clientHeight * .5; belt.style.top = y + s * .47 + 'px';
+        els.forEach((el, i) => put(el, el._x === undefined ? board.clientWidth * .55 + i * s * 1.45 : el._x * s / old, y, s)); });
+      tick = dt => { const W = board.clientWidth; let far = -1e9; els.forEach(el => { if(el._want) far = Math.max(far, el._x); });
+        els.forEach(el => { el._x -= o.v * dt; if(el._x < -s * .7 && el._want){ el._x = Math.max(W + s * .7, far + s * 1.45); far = el._x; } el.style.left = el._x + 'px'; }); };
+      hint = () => { const el = els.filter(x => x._want && x._x > s * .5 && x._x < board.clientWidth - s * .5).sort((a, b) => a._x - b._x)[0]; return el && { el, want: el._want }; };
+    } },
+    pets: { need: () => 1, run(o, done){
+      const list = shuf(WISHES).slice(0, o.k), wish = pick(list), fx = rr(.36, .64), fy = rr(.56, .66);
+      setGoal(two('Right-click the pet to open its menu. Then left-click what it needs.', 'Press and hold the pet to open its menu. Then tap what it needs.'), 'right');
+      const pet = item(em(pick(['🐶', '🐱', '🐰', '🐹', '🐷', '🐼'])) + `<div class="bubble">${wish[2]}</div>`, 'pet');
+      const choose = (w, b) => {
+        if(w !== wish){ slip(b, wish[2]); wobble(pet); return; }
+        closeMenu(); pet._want = ''; pet._quiet = true; pet.querySelector('.bubble').textContent = 'Thank you! ' + w[0]; wobble(pet, 'happy'); good(pet, w[0]); later(done, 1200);
+      };
+      press(pet, 'right', (_, e) => {
+        closeMenu(); KG.sfx('drop'); menu = document.createElement('div'); menu.className = 'menu'; menu.setAttribute('role', 'menu');
+        list.forEach(w => { const b = document.createElement('button'); b.innerHTML = `<span>${w[0]}</span>${w[1]}`; b._w = w;
+          b.addEventListener('pointerdown', v => { if(!playing || v.button > 0){ if(playing) say('Use the left button to pick from a menu.'); } });
+          b.onclick = () => { if(playing) choose(w, b); }; menu.appendChild(b); });
+        board.appendChild(menu); const r = board.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+        menu.style.left = Math.max(4, Math.min(r.width - mw - 4, e.clientX - r.left + 6)) + 'px'; menu.style.top = Math.max(0, Math.min(r.height - mh, e.clientY - r.top + 6)) + 'px';
+        lastGood = performance.now(); clearHint(); setGoal(two('Now left-click what the pet needs.', 'Now tap what the pet needs.'));
+      });
+      pet._reset = () => setGoal(two('Right-click the pet to open its menu. Then left-click what it needs.', 'Press and hold the pet to open its menu. Then tap what it needs.'), 'right');
+      centre(() => { closeMenu(); put(pet, board.clientWidth * fx, board.clientHeight * fy, Math.min(190, board.clientHeight * .58)); });
+      hint = () => menu ? { el: [...menu.children].find(b => b._w === wish), want: 'left' } : pet._want ? { el: pet, want: 'right' } : null;
+    } },
+    moles: { need: o => o.n, run(o, done){
+      setGoal(o.hats ? two('Click moles. Double-click moles in hats. Leave the hedgehogs.', 'Tap moles. Double-tap moles in hats. Leave the hedgehogs.')
+        : o.hogs ? two('Click the moles. Leave the prickly hedgehogs alone.', 'Tap the moles. Leave the prickly hedgehogs alone.') : two('Click a mole when it pops up to give it a snack.', 'Tap a mole when it pops up to give it a snack.'), 'left', o.hats ? '🎩' : o.hogs ? '🦔' : '');
+      let left = o.n, wait = .5, stay = o.up, lastHog = false, now = 0;
+      const els = Array.from({ length: o.holes }, () => { const el = item(HOLE + '<div class="clip"><div class="mole"></div></div>' + LIP, 'hole'); el._quiet = true;
+        return press(el, '', () => {
+          if(el._hog){ slip(el, CAREFUL); wobble(el); el._until = Math.min(el._until, now + .5); return; }
+          el._want = ''; el._until = now + .75; el.querySelector('.in').insertAdjacentHTML('beforeend', `<span class="snack">${pick(['🥕', '🍓', '🍪', '🌽', '🍎'])}</span>`); good(el, pick(['Yum!', 'Thanks!', 'Hello!']));
+          if(!--left) later(done, 1000); }); });
+      lay(els, 150, .8);
+      tick = dt => {
+        now += dt; let up = 0;
+        els.forEach(el => { if(!el._up) return; if(now < el._until){ up++; return; }
+          if(el._want === 'left' || el._want === 'dbl') if(!el._hog){ stay = Math.min(o.up * 2, stay * 1.08); } // missed one: the next ones stay a little longer
+          el._up = false; el._want = ''; el._free = now + .5; el.classList.remove('up', 'half', 'hint'); el.querySelector('.snack')?.remove(); });
+        wait -= dt; if(wait > 0 || !left || up >= (o.max || 1)) return;
+        const free = els.filter(el => !el._up && (el._free || 0) < now); if(!free.length) return;
+        const el = pick(free), other = els.some(x => x._up && x._hog), hog = o.hogs && !lastHog && !other && rnd() < .32, hat = !hog && o.hats && rnd() < .5;
+        lastHog = hog; el._hog = hog; el._up = true; el._until = now + (hog ? Math.min(stay, 2) : hat ? stay + .6 : stay); el._want = hat ? 'dbl' : 'left';
+        el.querySelector('.mole').innerHTML = hog ? em('🦔') : mole(hat); void el.offsetWidth; el.classList.add('up'); KG.tone(hog ? 300 : 420, .09, 'triangle', .1, 0, hog ? 340 : 620);
+        wait = o.max ? .6 : .45;
+      };
+      hint = () => { const el = els.find(x => x._up && !x._hog && x._want); return el && { el, want: el._want }; };
+    } },
+    grow: { need: o => o.n * 3, run(o, done){
+      const STEP = [['left', two('Click to plant a seed.', 'Tap to plant a seed.')], ['dbl', two('Double-click to water it.', 'Double-tap to water it.')], ['right', two('Right-click to pick the fruit.', 'Press and hold to pick the fruit.')]];
+      const fruit = shuf(['🍓', '🍅', '🍋', '🌶️', '🍇', '🍒']); let left = o.n;
+      const ask = () => { const el = hint && hint(); if(el) setGoal(STEP[el.el._step][1], STEP[el.el._step][0]); };
+      const show = (el, e) => { el.querySelector('.plant')?.remove(); if(e) el.firstElementChild.insertAdjacentHTML('beforeend', `<span class="plant">${e}</span>`); };
+      const els = Array.from({ length: o.n }, (_, i) => { const el = item(POT, 'pot'); el._step = 0; badge(el, 'left');
+        return press(el, 'left', () => {
+          const s = el._step++; el.classList.remove('half');
+          if(s === 0){ show(el, '🌱'); good(el, 'Planted'); } else if(s === 1){ show(el, fruit[i]); good(el, '💧💧'); KG.tone(900, .15, 'sine', .1, .05, 500); }
+          else { show(el, '✨'); good(el, fruit[i]); }
+          wobble(el, 'happy'); el._want = s < 2 ? STEP[s + 1][0] : ''; badge(el, el._want);
+          if(s === 2 && !--left) later(done, 900); else ask(); }); });
+      lay(els, 175, .5); hint = () => { const el = els.filter(x => x._want).sort((a, b) => a._step - b._step)[0]; return el && { el, want: el._want }; }; ask();
+    } },
+    find: { need: () => 1, run(o, done){
+      const all = shuf(pick(ITEMS)).slice(0, o.of), want = all[0];
+      setGoal(two('Find this one and click it.', 'Find this one and tap it.'), 'left', want);
+      let over = false;
+      const els = shuf(all).map(e => { const el = item(em(e), '', true); el._e = e; return press(el, 'left', () => {
+        if(over) return; if(e !== want){ wobble(el); slip(el, 'Not that one'); return; }
+        over = true; els.forEach(x => { x._want = ''; x._quiet = true; if(x !== el) x.style.opacity = .3; }); wobble(el, 'happy'); good(el, 'Found it!'); later(done, 850); }); });
+      lay(els, 105); hint = () => { const el = els.find(x => x._e === want); return !over && { el, want: 'left' }; };
+    } },
+    odd: { need: () => 1, run(o, done){
+      const p = shuf(pick(ODDS[o.hard])), at = ri(0, o.of - 1); let over = false;
+      setGoal(two('One is different. Click it.', 'One is different. Tap it.'), 'left', '🔍');
+      const els = Array.from({ length: o.of }, (_, i) => { const el = item(em(p[i === at ? 1 : 0]), '', true); return press(el, 'left', () => {
+        if(over) return; if(i !== at){ wobble(el); slip(el, 'Look again'); return; }
+        over = true; els.forEach(x => { x._want = ''; x._quiet = true; }); wobble(el, 'happy'); good(el, 'That\'s it!'); later(done, 850); }); });
+      lay(els, 105, 0); hint = () => !over && { el: els[at], want: 'left' };
+    } },
+    cake: { need: () => 1, run(o, done){
+      let n = 0, over = false, help = false; const cake = item(CAKE + '<div class="candles"></div><div class="count" hidden></div>', 'cake'), row = cake.querySelector('.candles'), count = cake.querySelector('.count');
+      const ask = () => setGoal(two(`Make it ${o.want} candles. Left-click adds one, right-click takes one off.`, `Make it ${o.want} candles. Tap adds one, press and hold takes one off.`), 'left', o.want);
+      const add = () => { n++; const c = document.createElement('i'); c.style.setProperty('--c', LAMPS[n % 8]); row.appendChild(c); };
+      const tell = () => { count.hidden = !help; count.textContent = n; };
+      for(let i = 0; i < o.start; i++) add();
+      press(cake, 'both', kind => {
+        if(over) return; lastGood = performance.now(); clearHint();
+        if(kind === 'left'){ if(n >= 10){ float(cake, 'The cake is full', true); return; } add(); KG.tone(500 + n * 45, .1, 'triangle', .16); }
+        else if(n){ n--; row.lastElementChild.remove(); KG.tone(480, .1, 'triangle', .16, 0, 300); }
+        tell(); });
+      const bell = document.createElement('button'); bell.className = 'mini'; bell.textContent = '🔔 Ready'; board.appendChild(bell);
+      bell.onclick = () => {
+        if(over || !playing) return;
+        if(n !== o.want){ help = true; tell(); slip(); wobble(cake); say(`That is ${n}. We need ${o.want}. ${n < o.want ? val(two('Left-click adds more.', 'Tap to add more.')) : val(two('Right-click takes one off.', 'Press and hold takes one off.'))}`); return; }
+        over = true; cake.classList.add('lit'); bell.disabled = true; good(cake, 'Hooray!'); [523, 659, 784].forEach((f, i) => KG.tone(f, .2, 'triangle', .15, i * .1)); later(done, 1200); };
+      ask(); centre(() => put(cake, board.clientWidth / 2, (board.clientHeight - 54) * .56, Math.min(270, (board.clientHeight - 60) * .86, board.clientWidth * .7)));
+      hint = () => over ? null : n === o.want ? { el: bell, want: 'left' } : { el: cake, want: n < o.want ? 'left' : 'right' };
+    } },
+    fall: { need: o => o.n, run(o, done){
+      setGoal(two('Click the shooting stars to catch them.', 'Tap the shooting stars to catch them.'), 'left', '🌠');
+      let left = o.n, slow = 1; const S = () => Math.min(96, board.clientWidth * .24);
+      const start = (el, wait) => { const W = board.clientWidth, dir = rnd() < .5 ? -1 : 1; el._wait = wait; el._vx = dir * W * rr(.05, .13); el._vy = board.clientHeight * rr(.15, .21); put(el, dir > 0 ? rr(.1, .5) * W : rr(.5, .9) * W, -S(), S()); el.classList.remove('gone'); el._want = 'left'; el.querySelector('svg').style.transform = `rotate(${dir > 0 ? -18 : 18}deg)`; };
+      const els = [0, 1, 2].map(i => { const el = item('<svg viewBox="0 0 100 100"><path d="M36 60L44 -30 56 -30 64 60z" fill="#fff3b0" opacity=".5"/><path d="M50 18l11.500 24 26.500 3.500-19.500 18.500 5 26.500L50 77.500 26.500 90.500l5-26.500L12 45.500 38.500 42z" fill="#ffd21f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="42" cy="55" r="3.500" fill="#5a3a00"/><circle cx="58" cy="55" r="3.500" fill="#5a3a00"/><path d="M44 63q6 5 12 0" stroke="#5a3a00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>', 'star'); el._quiet = true;
+        press(el, 'left', () => { el._want = ''; el.classList.add('gone'); good(el, 'Caught!'); KG.tone(880, .15, 'sine', .14, .05, 1320); if(!--left) later(done, 700); else later(() => start(el, rr(.1, .5)), 400); });
+        start(el, i * 1.3); return el; });
+      tick = dt => { const H = board.clientHeight, W = board.clientWidth; els.forEach(el => { if(!el._want || !left) return; if((el._wait -= dt) > 0) return;
+        el._x += el._vx * dt * slow; el._y += el._vy * dt * slow; if(el._x < S() / 2 || el._x > W - S() / 2){ el._vx *= -1; el._x = Math.max(S() / 2, Math.min(W - S() / 2, el._x)); }
+        if(el._y > H + S()){ slow = Math.max(.6, slow * .95); start(el, .2); return; } el.style.left = el._x + 'px'; el.style.top = el._y + 'px'; }); };
+      hint = () => { const H = board.clientHeight, el = els.find(x => x._want && x._y > S() * .5 && x._y < H - S() * .4); return el && { el, want: 'left' }; };
+    } },
+    dial: { need: () => 1, run(o, done){
+      setGoal(two('Wait for the line to reach the green. Then click the rocket.', 'Wait for the line to reach the green. Then tap the rocket.'), 'left', '🚀');
+      let w = o.w, at = rr(.1, .9 - w), t = rr(0, .3), over = false, x = 0;
+      const rocket = item(ROCKET, 'rocket'), meter = document.createElement('div'); meter.className = 'meter it-m'; meter.innerHTML = '<u></u><i></i>'; board.appendChild(meter);
+      const zone = () => { const z = meter.firstElementChild; z.style.left = at * 100 + '%'; z.style.width = w * 100 + '%'; };
+      const go = () => {
+        if(over) return;
+        if(x >= at - .015 && x <= at + w + .015){ over = true; rocket.classList.add('launch'); good(rocket, 'Lift off!'); KG.tone(120, .9, 'sawtooth', .09, 0, 700); later(done, 1100); return; }
+        slip(rocket, x < at ? 'A bit too soon' : 'Not in the green'); wobble(rocket); w = Math.min(.5, w * 1.2); at = Math.min(at, .95 - w); zone(); }; // each miss makes the green part wider
+      press(rocket, 'left', go); meter.addEventListener('pointerdown', e => { if(playing && !KG.panelOpen() && e.button < 1) go(); }); zone();
+      tick = dt => { if(over) return; t += dt * o.v; const f = t % 2; x = f < 1 ? f : 2 - f; meter.lastElementChild.style.left = 1 + x * 98 + '%'; };
+      centre(() => { const H = board.clientHeight - 64; put(rocket, board.clientWidth / 2, H * .5, Math.min(230, H * .9)); });
+      hint = () => over ? null : { el: rocket, want: 'left', wait: !(x > at + .03 && x < at + w - .03) };
+    } },
+    dots: { need: o => PICS[o.pic].p.length, run(o, done){
+      const P = PICS[o.pic]; let k = 0; const ask = () => setGoal(two('Click the stars in order to draw a picture.', 'Tap the stars in order to draw a picture.'), 'left', k + 1);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'dotline'); svg.innerHTML = '<path fill="none" stroke="#ffe27a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>'; board.appendChild(svg);
+      const draw = () => { const d = els.slice(0, k).map((e, i) => (i ? 'L' : 'M') + e._x + ' ' + e._y).join(''), p = svg.firstElementChild; p.setAttribute('d', d + (k === P.p.length ? 'Z' : '')); if(k === P.p.length) p.setAttribute('fill', 'rgba(255,226,122,.32)'); };
+      const els = P.p.map((q, i) => { const el = item(`${em('⭐')}<span class="num">${i + 1}</span>`, 'dot');
+        return press(el, 'left', () => {
+          if(i !== k){ wobble(el); slip(el, `Find ${k + 1} first`); return; }
+          el._want = ''; el._quiet = true; el.classList.add('got'); k++; good(el, String(k)); KG.tone(NOTES[i % 8], .25, 'triangle', .14); draw();
+          if(k < P.p.length){ ask(); return; }
+          const r = document.createElement('div'), size = board.clientHeight; r.className = 'reveal'; r.style.cssText = `left:50%;top:${size * .55}px;font-size:${Math.min(size, board.clientWidth) * .3}px`; r.textContent = P.e; board.appendChild(r);
+          setGoal(P.say, 'left', P.e); KG.sfx('good'); later(done, 1700); }); });
+      centre(() => { const W = board.clientWidth, H = board.clientHeight, S = Math.min(W - 16, H, 560), s = Math.max(40, Math.min(58, S * .13)); P.p.forEach(([x, y], i) => put(els[i], W / 2 + (x - 50) / 100 * S * (S < W * .7 ? 1.25 : 1), H / 2 + (y - 50) / 100 * S, s)); draw(); });
+      ask(); hint = () => els[k] && { el: els[k], want: 'left' };
+    } }
+  };
+  function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
+
+  /* ---------- starting a level ---------- */
   function intro(){
-    stop(); totalHits = totalClicks = 0;
+    stop(); totalHits = totalMiss = 0; run = null; KG.scene('meadow');
     KG.stat('level', 1); KG.stat('aim', '—');
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1), best = KG.getBest('click-time');
-    KG.panel({ emoji: '🖱️', title: 'Mouse Clicking', text: `Click the friendly circles. ${LEVELS.length} levels, from big and easy to tiny and quick, with gray sleepers and fading circles on the way.`,
-      how: ['Move the mouse so the arrow is on a circle.', 'Press the left button once to click.', 'Missing is fine. Fewer misses earn more stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
-      best: best ? `Best time for all levels: ${best}s` : '' });
+    const at = Math.min(KG.unlocked(), LAST), best = KG.getBest('click-time'), d = daily(), met = FRIENDS.filter((_, i) => KG.getStars('L' + i)).length;
+    const buttons = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }];
+    if(at >= DAILY_FROM) buttons.push({ label: d.day === KG.today() ? '📅 Today\'s mix ✓' : '📅 Today\'s mix', alt: true, onClick: startDaily });
+    buttons.push({ label: 'All levels', alt: true, onClick: chooser }, { label: `Friend book ${met}/${FRIENDS.length}`, alt: true, onClick: friendBook });
+    KG.panel({ emoji: '🖱️', title: 'Mouse Clicking', text: 'Pop circles, light lanterns, meet moles and launch rockets. A new friend waits at the end of every level.',
+      how: ['The card at the top shows which click to use.', 'Stuck? Wait a bit and the right thing glows.'],
+      buttons, best: [best ? `Best time for the first ${CIRCLES} levels: ${best}s` : '', d.days ? `Today's mix played on ${d.days} day${d.days > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ') });
   }
-  function chooser(){ KG.levelMap({ emoji: '🎯', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: i => { totalHits = totalClicks = 0; startLevel(i); }, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function chooser(){ stop(); KG.levelMap({ emoji: '🎯', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: i => { totalHits = totalMiss = 0; startLevel(i); }, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+  function friendBook(){
+    const gold = FRIENDS.filter((_, i) => KG.getStars('L' + i) === 3).length;
+    KG.panel({ title: '📖 Friend book', cls: 'kg-map-panel', wait: 300, text: `Finish a level to meet its friend. Get 3 stars to make it gold. ${gold} of ${FRIENDS.length} gold.`,
+      html: `<div class="kg-map-wrap"><div class="fb">${FRIENDS.map((f, i) => { const s = KG.getStars('L' + i); return `<button data-f="${i}" class="${s === 3 ? 'gold' : s ? 'on' : 'no'}" aria-label="${s ? f[1] : 'Friend from level ' + (i + 1)}"><span>${f[0]}</span></button>`; }).join('')}</div></div><p class="fact">Pick a friend to read about it.</p>`,
+      buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+    stage.querySelectorAll('.fb button').forEach(b => { b.onclick = () => { const i = +b.dataset.f; KG.sfx('pop'); stage.querySelector('.fact').innerHTML = KG.getStars('L' + i) ? `<b>${FRIENDS[i][1]}.</b> ${FRIENDS[i][2]}` : `This friend is waiting at the end of level ${i + 1}: ${LEVELS[i].name}.`; }; });
+  }
   function startLevel(i){
-    level = i; hits = 0; clicks = 0; playing = true; PER_LEVEL = LEVELS[i].per || 10;
-    if(i === 0) startT = performance.now();
+    if(i === 0) run = { t: performance.now(), at: 0 }; else if(run && (i === run.at || i === run.at + 1)) run.at = i; else run = null;
+    stop(); level = i; cur = LEVELS[i]; rnd = Math.random;
+    KG.scene(cur.scene || (i < 5 ? 'meadow' : i < 10 ? 'beach' : 'forest'));
     KG.stat('level', i + 1);
-    document.getElementById('lvlName').textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
-    setProgress(); KG.toast(LEVELS[i].tip); spawn();
+    const L = cur.learn;
+    if(L && !KG.getStars('L' + i)) KG.panel({ title: L.title, html: `<div class="learn">${clickIcon(L.kind)}</div><p>${val(L.text)}</p>`, buttons: [{ label: 'Let\'s try it', onClick: begin }] });
+    else begin();
   }
+  function begin(){
+    hits = misses = 0; playing = true; part = 0; fadeMs = cur.fade || 0;
+    need = cur.parts ? cur.parts.reduce((t, p) => t + MODES[p.m].need(p), 0) : cur.per || 10;
+    setProgress(); lastF = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    if(cur.parts) nextPart(); else { setGoal(cur.tip, cur.dbl ? 'dbl' : 'left'); board.style.top = goalEl.offsetTop + goalEl.offsetHeight + 8 + 'px'; hint = () => target && { el: target.el, want: cur.dbl ? 'dbl' : 'left' }; spawn(); }
+  }
+  function clearBoard(){ closeMenu(); board.innerHTML = ''; board.className = ''; tick = relay = hint = null; soft = false; timers.forEach(clearTimeout); timers.clear(); }
+  function nextPart(){
+    if(part >= cur.parts.length){ levelDone(); return; }
+    const p = cur.parts[part++]; clearBoard();
+    // Build once so the card has its real height, then fit the board under it.
+    let ended = false; MODES[p.m].run(p, () => { if(!ended && playing){ ended = true; nextPart(); } });
+    fit(); lastGood = performance.now();
+  }
+  function fit(){ if(!goalEl.offsetHeight) return; board.style.top = goalEl.offsetTop + goalEl.offsetHeight + 8 + 'px'; if(relay) relay(); }
+  // One loop for everything that moves. It rests while a panel is open.
+  function loop(t){
+    if(!playing) return; raf = requestAnimationFrame(loop);
+    const dt = lastF ? Math.min(.05, (t - lastF) / 1000) : 0; lastF = t;
+    if(KG.panelOpen()){ lastGood += dt * 1000; return; }
+    if(cur.parts){ if(tick) tick(dt); } else if(cur.move && target) drift(dt * 60);
+    if(hint && performance.now() - lastGood > 9000){ const h = hint(); if(h && h.el && !h.el.classList.contains('hint')){ clearHint(); h.el.classList.add('hint'); } }
+  }
+
+  /* ---------- the circles, levels 1 to 15 ---------- */
+  const topY = () => board.offsetTop;
   function makeDecoys(L){
     decoys.forEach(d => d.el.remove()); decoys = [];
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -107,20 +668,19 @@
       const s = KG.rand(L.size[0], L.size[1]), pad = s / 2 + 12, el = document.createElement('div');
       el.className = 'tgt decoy'; el.style.width = el.style.height = el.style.fontSize = s + 'px'; el.innerHTML = '<span>😴</span>';
       let x, y, tries = 0;
-      do { x = KG.rand(pad, w - pad); y = KG.rand(pad + 40, h - pad - 30); tries++; }
-      while([target, ...decoys].some(o => o && Math.hypot(x - o.x, y - o.y) < (s + o.s) / 2 + 20) && tries < 40);
+      do { x = KG.rand(pad, w - pad); y = KG.rand(pad + topY(), h - pad - 40); tries++; }
+      while([target, ...decoys].some(o => o && Math.hypot(x - o.x, y - o.y) < (s + o.s) / 2 + 20) && tries < 60);
       const ang = KG.rand(0, Math.PI * 2), d = { el, x, y, s, vx: Math.cos(ang) * (L.move || 0) * .8, vy: Math.sin(ang) * (L.move || 0) * .8 };
       el.style.left = x + 'px'; el.style.top = y + 'px';
-      el.addEventListener('pointerdown', e => {
-        if(!playing) return; e.stopPropagation(); clicks++; totalClicks++; KG.stat('aim', aim() + '%');
-        KG.sfx('bad'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); KG.float(d.x, d.y - s / 2, 'Shh, sleeping');
+      el.addEventListener('pointerdown', () => {
+        if(!playing || KG.panelOpen()) return;
+        slip(el, 'Shh, sleeping'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
       });
       decoys.push(d); stage.appendChild(el);
     }
   }
   function spawn(){
-    const L = LEVELS[level];
-    const s = KG.rand(L.size[0], L.size[1]);
+    const L = cur, s = KG.rand(L.size[0], L.size[1]);
     const w = stage.clientWidth, h = stage.clientHeight, pad = s / 2 + 12;
     const el = document.createElement('div');
     el.className = 'tgt' + (L.dbl ? ' dbl' : '');
@@ -129,7 +689,7 @@
     el.style.background = KG.pick(COLORS);
     el.innerHTML = `<span>${KG.pick(FACES)}</span>`;
     let x, y, tries = 0;
-    do { x = KG.rand(pad, w - pad); y = KG.rand(pad + 40, h - pad - 30); tries++; }
+    do { x = KG.rand(pad, w - pad); y = KG.rand(pad + topY(), h - pad - 40); tries++; }
     while(target && Math.hypot(x - target.x, y - target.y) < 160 && tries < 20);
     const ang = KG.rand(0, Math.PI * 2);
     target = { el, x, y, s, vx: Math.cos(ang) * (L.move || 0), vy: Math.sin(ang) * (L.move || 0), taps: 0, lastTap: 0 };
@@ -138,83 +698,110 @@
     makeDecoys(L);
     clearTimeout(fadeT);
     if(L.fade){
-      // The circle fades out, then jumps somewhere new. That counts as a miss.
-      el.style.setProperty('--fade', L.fade + 'ms');
+      // The circle fades out, then jumps somewhere new. That counts as a miss, and the next one waits a little longer.
+      el.style.setProperty('--fade', fadeMs + 'ms');
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('fading')));
-      const me = target;
-      fadeT = setTimeout(() => { if(playing && target === me && !KG.panelOpen()){ clicks++; totalClicks++; KG.stat('aim', aim() + '%'); KG.sfx('tick'); me.el.remove(); target = null; spawn(); } }, L.fade);
+      const me = target, gone = () => {
+        if(!playing || target !== me) return;
+        if(KG.panelOpen()){ fadeT = setTimeout(gone, 600); return; }
+        slip(); fadeMs = Math.min(L.fade * 2, fadeMs * 1.12); me.el.remove(); spawn();
+      };
+      fadeT = setTimeout(gone, fadeMs);
     }
-    if(L.move){ cancelAnimationFrame(raf); raf = requestAnimationFrame(drift); }
   }
   function place(){ target.el.style.left = target.x + 'px'; target.el.style.top = target.y + 'px'; }
-  function drift(){
-    if(!target || !playing) return;
-    const w = stage.clientWidth, h = stage.clientHeight, r = target.s / 2;
-    target.x += target.vx; target.y += target.vy;
-    if(target.x < r || target.x > w - r) target.vx *= -1;
-    if(target.y < r + 40 || target.y > h - r - 30) target.vy *= -1;
-    target.x = Math.max(r, Math.min(w - r, target.x)); target.y = Math.max(r + 40, Math.min(h - r - 30, target.y));
-    place();
-    decoys.forEach(d => {
-      d.x += d.vx; d.y += d.vy;
-      if(d.x < d.s / 2 || d.x > w - d.s / 2) d.vx *= -1;
-      if(d.y < d.s / 2 + 40 || d.y > h - d.s / 2 - 30) d.vy *= -1;
-      d.el.style.left = d.x + 'px'; d.el.style.top = d.y + 'px';
+  function drift(k){
+    const w = stage.clientWidth, h = stage.clientHeight, top = topY();
+    [target, ...decoys].forEach(o => {
+      const r = o.s / 2; o.x += o.vx * k; o.y += o.vy * k;
+      if(o.x < r || o.x > w - r) o.vx = Math.abs(o.vx) * (o.x < r ? 1 : -1);
+      if(o.y < r + top || o.y > h - r - 40) o.vy = Math.abs(o.vy) * (o.y < r + top ? 1 : -1);
+      o.x = Math.max(r, Math.min(w - r, o.x)); o.y = Math.max(r + top, Math.min(h - r - 40, o.y));
+      o.el.style.left = o.x + 'px'; o.el.style.top = o.y + 'px';
     });
-    raf = requestAnimationFrame(drift);
   }
   function onTarget(e){
-    if(!playing || e.button > 0) return;
-    e.stopPropagation(); clicks++; totalClicks++;
-    const t = target, L = LEVELS[level];
-    if(L.dbl){
+    if(!playing || KG.panelOpen()) return;
+    if(e.button > 0){ say('Use the left button for the circles.'); return; }
+    const t = target; if(!t || t.el !== e.currentTarget) return;
+    if(cur.dbl){
       const now = performance.now();
-      if(t.taps === 1 && now - t.lastTap < 600){ hit(); }
-      else { t.taps = 1; t.lastTap = now; t.el.classList.add('half'); KG.sfx('tick'); setTimeout(() => { if(target === t && t.taps === 1 && performance.now() - t.lastTap >= 600){ t.taps = 0; t.el.classList.remove('half'); } }, 650); }
-      KG.stat('aim', aim() + '%');
+      if(t.taps === 1 && now - t.lastTap < DBL_MS){ hit(); }
+      else { t.taps = 1; t.lastTap = now; t.el.classList.add('half'); KG.sfx('tick'); setTimeout(() => { if(target === t && playing && t.lastTap === now){ t.taps = 0; t.el.classList.remove('half'); slip(t.el, 'Two quick ones'); } }, DBL_MS + 20); }
       return;
     }
     hit();
   }
   function hit(){
-    const t = target; hits++; totalHits++; clearTimeout(fadeT); KG.track('clicks', 1);
-    t.el.classList.add('hit'); setTimeout(() => t.el.remove(), 320);
-    KG.sfx('pop'); KG.float(t.x, t.y - t.s / 2, '+1');
-    KG.stat('aim', aim() + '%'); setProgress();
-    target = null;
-    if(hits >= PER_LEVEL){ levelDone(); return; }
-    setTimeout(() => { if(playing) spawn(); }, 180);
+    const t = target; clearTimeout(fadeT); target = null;
+    good(t.el); t.el.classList.add('hit'); setTimeout(() => t.el.remove(), 320);
+    if(hits >= need){ levelDone(); return; }
+    setTimeout(() => { if(playing && !cur.parts && !target) spawn(); }, 180);
   }
   stage.addEventListener('pointerdown', e => {
-    if(!playing || KG.panelOpen() || e.target.closest('.tgt')) return;
+    if(!playing || KG.panelOpen() || e.target.closest('.tgt,.menu,.mini,.meter,.kg-overlay')) return;
+    if(menu){ const on = e.target.closest('.it'); if(!on || e.button !== 2){ closeMenu(); KG.sfx('tick'); const p = board.querySelector('.pet'); if(p && p._reset) p._reset(); return; } return; }
+    if(e.target.closest('.it') || !e.isPrimary || e.button > 0) return;
     const r = stage.getBoundingClientRect();
     const d = document.createElement('div'); d.className = 'ripple'; d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
     stage.appendChild(d); setTimeout(() => d.remove(), 500);
-    clicks++; totalClicks++; KG.stat('aim', aim() + '%');
+    slip();
   });
+  // No browser menu anywhere in the play area: right-click belongs to the game.
   stage.addEventListener('contextmenu', e => e.preventDefault());
 
+  /* ---------- finishing ---------- */
+  // A miss is always fine for 3 stars. Longer levels, and ones made of puzzles, allow a few more.
+  function starsFor(){ return misses <= Math.max(cur.parts && need < 9 ? 2 : 1, Math.floor(need / 9)) ? 3 : misses <= Math.max(4, Math.floor(need * .43)) ? 2 : 1; }
+  function halt(){
+    playing = false; cancelAnimationFrame(raf); clearTimeout(fadeT); clearBoard(); drawGoal();
+    decoys.forEach(d => d.el.remove()); decoys = []; target = null;
+  }
   function levelDone(){
-    playing = false; cancelAnimationFrame(raf); clearTimeout(fadeT); decoys.forEach(d => d.el.remove()); decoys = [];
-    const acc = clicks ? Math.round(hits / clicks * 100) : 100;
-    const n = acc >= 90 ? 3 : acc >= 70 ? 2 : 1, stars = '⭐'.repeat(n);
-    KG.stars('L' + level, n); KG.xp(15 + level * 2 + hits, `level ${level + 1}`);
-    KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    if(level === LEVELS.length - 1){ finish(); return; }
-    KG.sfx('good');
-    const more = n < 3 ? ` Miss fewer clicks for ${n + 1} stars.` : '';
-    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`, text: `You hit ${hits} out of ${clicks} clicks.${more} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalClicks -= clicks; startLevel(level); } }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const n = starsFor(); halt();
+    if(level === 'daily'){ dailyDone(n); return; }
+    const i = level, met = !KG.getStars('L' + i), was = KG.getStars('L' + i), f = FRIENDS[i];
+    KG.stars('L' + i, n); KG.xp(15 + i * 2 + hits, `level ${i + 1}`);
+    KG.unlock(Math.min(i + 1, LAST));
+    const friend = `<div class="friend"><span>${f[0]}</span><div><b>${met ? 'New friend: ' : ''}${f[1]}${n === 3 && was < 3 && !met ? ' is gold now!' : ''}</b>${f[2]}</div></div>`;
+    if(i === LAST){ finish(friend); return; }
+    const g = GROUPS.find(x => x.to === i + 1), next = GROUPS.find(x => x.from === i + 1), full = i === CIRCLES - 1 && run && run.at === i;
+    let time = '';
+    if(full){ const secs = Math.round((performance.now() - run.t) / 1000), b = KG.best('click-time', secs, false); time = ` All ${CIRCLES} circle levels took ${secs} seconds.${b.isNew ? ' That is a new best time!' : ''}`; }
+    if(g){ KG.sfx('win'); KG.confetti(80); } else KG.sfx('good');
+    const missed = misses ? `You missed ${misses} time${misses > 1 ? 's' : ''}.` : 'You did not miss once.', more = n < 3 ? ` Miss less for ${n + 1} stars.` : '';
+    KG.panel({ emoji: '⭐'.repeat(n), wait: 1000, title: g ? `${g.name} done!` : `Level ${i + 1} done!`, text: `${missed}${more}${time} Next up: ${next ? next.name : LEVELS[i + 1].name.toLowerCase().replace(/[?!.]$/, '')}.`, html: friend,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(i + 1) }, { label: 'Play this again', alt: true, onClick: () => { totalHits -= hits; totalMiss -= misses; startLevel(i); } }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
-  function finish(){
-    const secs = Math.round((performance.now() - startT) / 1000), full = startT && totalClicks >= LEVELS.length * 10;
-    const b = full ? KG.best('click-time', secs, false) : { isNew: false, best: KG.getBest('click-time') };
+  function finish(friend){
     KG.sfx('win'); KG.confetti(); KG.badge('click-done'); KG.xp(40, 'every level');
-    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, text: `${aim()}% of your clicks were on target.${full ? ` All levels in ${secs} seconds.` : ''}${b.isNew ? ' That\'s a new best time!' : ''} Go back for 3 stars on every level.`,
-      buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Start from level 1', alt: true, onClick: () => { totalHits = totalClicks = 0; startLevel(0); } }], best: b.best !== null && b.best !== undefined ? `Best time: ${b.best}s` : '' });
+    const left = FRIENDS.filter((_, i) => KG.getStars('L' + i) < 3).length;
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, text: `You can left click, double-click, right-click and use a little menu. ${left ? `${left} friend${left > 1 ? 's' : ''} can still turn gold.` : 'Every friend is gold!'} There is a new mix to play every day.`, html: friend,
+      buttons: [{ label: '📅 Today\'s mix', onClick: startDaily }, { label: 'Friend book', alt: true, onClick: friendBook }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
-  function stop(){ playing = false; cancelAnimationFrame(raf); clearTimeout(fadeT); decoys.forEach(d => d.el.remove()); decoys = []; stage.querySelectorAll('.tgt').forEach(t => t.remove()); target = null; document.getElementById('lvlName').textContent = ''; hits = 0; setProgress(); }
-  addEventListener('resize', () => { if(target){ target.x = Math.min(target.x, stage.clientWidth - target.s / 2); target.y = Math.min(target.y, stage.clientHeight - target.s / 2); place(); } });
+
+  /* ---------- today's mix: a few parts, the same for everyone that day ---------- */
+  function daily(){ return KG.store.get('mouse-clicking-daily', { day: '', stars: 0, days: 0 }); }
+  function dailyParts(){
+    const list = [() => ({ m: 'order', n: ri(5, 7) }), () => ({ m: 'echo', len: 3, of: 4 }), () => ({ m: 'gifts', n: 4 }), () => ({ m: 'sort', n: 6, of: 3, kinds: ['balloon', 'gift'] }), () => ({ m: 'pets', k: 4 }), () => ({ m: 'moles', n: 6, holes: 6, up: 2.8, max: 2, hogs: true }),
+      () => ({ m: 'grow', n: 2 }), () => ({ m: 'find', of: 12 }), () => ({ m: 'odd', of: 9, hard: 2 }), () => { const want = ri(3, 8); return { m: 'cake', start: want > 5 ? 2 : want + ri(1, 3), want }; }, () => ({ m: 'fall', n: 5 }), () => ({ m: 'dial', w: .28, v: .42 }), () => ({ m: 'dots', pic: pick(['boat', 'cat', 'fish', 'heart']) }), () => ({ m: 'parade', n: 6, v: 66 })];
+    return shuf(list).slice(0, 5).map(f => f());
+  }
+  function startDaily(){
+    stop(); run = null; totalHits = totalMiss = 0; rnd = KG.seeded('mouse-clicking ' + KG.today());
+    const parts = dailyParts(); level = 'daily'; cur = { name: 'Today\'s mix', parts };
+    KG.scene(pick(['lake', 'playroom', 'garden', 'planet', 'arcade', 'meadow'])); KG.stat('level', '📅'); begin();
+  }
+  function dailyDone(n){
+    const d = daily(), first = d.day !== KG.today(), days = d.days + (first ? 1 : 0);
+    KG.store.set('mouse-clicking-daily', { day: KG.today(), stars: first ? n : Math.max(n, d.stars), days });
+    if(first) KG.xp(50, 'today\'s mix'); if(days >= 7) KG.badge('click-daily');
+    KG.sfx('win'); KG.confetti(90);
+    KG.panel({ emoji: '⭐'.repeat(n), wait: 1000, title: 'Today\'s mix done!', text: `You have played the mix on ${days} day${days > 1 ? 's' : ''}. A new one is ready tomorrow.`,
+      buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Play it again', alt: true, onClick: startDaily }] });
+  }
+  function stop(){ halt(); hits = misses = 0; stage.querySelectorAll('.tgt').forEach(t => t.remove()); setProgress(); }
+  addEventListener('resize', () => { if(!playing) return; fit(); if(target){ target.x = Math.min(target.x, stage.clientWidth - target.s / 2); target.y = Math.max(topY() + target.s / 2, Math.min(target.y, stage.clientHeight - target.s / 2 - 40)); place(); } });
   // Old saves kept the level count elsewhere; open the matching spot on the new map.
   if(!KG.unlocked()){ const had = [0,1,2,3,4].filter(i => KG.getStars('L' + i)).length; if(had) KG.unlock([0, 2, 4, 5, 14][had - 1] || 0); }
   intro();

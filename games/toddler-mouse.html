@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Toddler Mouse Games — Free First Mouse Game | Jeremy Pringle</title>
-<meta name="description" content="Gentle first mouse games for the youngest kids. Move, click and find. Nothing to lose, no reading, stickers to collect. No ads, no sign-up.">
+<meta name="description" content="15 gentle first mouse games for the youngest kids: colors, shapes, counting to 5, animal sounds and more. Nothing to lose, no reading, stickers to collect. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/toddler-mouse.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:linear-gradient(#e6f4ff,#f7fbff 60%,#eaf8ec);transition:background .6s;overflow:hidden;overflow:clip;cursor:pointer}
   #stage.meadow{background:linear-gradient(#e9f8ff,#f4fff2 55%,#bfe8b0)}
@@ -44,37 +44,124 @@
   .shape.done{border-color:transparent}
   .shape.done b{font-size:150px}
   .stickers{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:1rem 0 .25rem}
-  .stickers span{aspect-ratio:1;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+  .stickers span,.stickers button{aspect-ratio:1;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
   .stickers span.no{font-size:1rem;color:var(--text3);font-weight:700}
-  .stickers span.new{background:#fff4cc;animation:pop .5s var(--spring)}
+  .stickers .new{background:#fff4cc;animation:pop .5s var(--spring)}
   @keyframes pop{from{transform:scale(0)}}
-  .scene-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:.5rem}
-  .scene-pick button{aspect-ratio:1;border-radius:22px;background:var(--bg);font-size:3.2rem;display:flex;align-items:center;justify-content:center;transition:transform .2s var(--spring),background .2s}
+  .kg-panel.toys{max-width:640px;padding-block:.8rem}
+  .toys h2{font-size:1.7rem;margin-bottom:0}
+  .toys p{display:none}
+  .toys .kg-choices{margin-top:.75rem}
+  .mini{width:1em;height:1em;vertical-align:-.14em}
+  .kg-go .mini{margin-left:.35em}
+  @media (min-width:601px){.kg-panel.bookp{max-width:680px;padding-block:1rem}.bookp .stickers{grid-template-columns:repeat(10,1fr);margin-top:.6rem}}
+  .scene-pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 12px}
+  .scene-pick h3{grid-column:1/-1;text-align:left;font-size:.78rem;font-weight:800;color:var(--text2);margin-top:.2rem}
+  .scene-pick button{position:relative;height:clamp(64px,13vh,104px);border-radius:22px;background:#e3f0ff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);font-size:clamp(2.4rem,7.4vh,3.4rem);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--spring),background .2s}
   .scene-pick button:hover{background:#fff4cc;transform:scale(1.05)}
-  .scene-pick button.done{background:#eaf8ec}
+  .scene-pick button.g1{background:#fdeed3}
+  .scene-pick button.g2{background:#f0e6ff}
+  .scene-pick i{position:absolute;right:4px;top:4px;font-style:normal;font-size:1.15rem;line-height:1}
+  @media (max-width:600px){
+    .scene-pick{grid-template-columns:repeat(3,1fr);gap:9px}
+    .scene-pick h3{display:none}
+    .scene-pick button{height:clamp(64px,10.5vh,104px)}
+    .kg-panel.toys{padding:1rem .9rem}
+    .stickers{gap:6px}
+  }
+  /* Sticker picture */
+  .tray{position:absolute;transform:translate(-50%,-50%);height:88px;padding:0 10px;display:flex;align-items:center;gap:4px;border-radius:30px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:3}
+  .ts{width:76px;height:80px;display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;touch-action:none}
+  .round{width:56px;height:56px;flex:0 0 auto;border-radius:50%;background:var(--bg);font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+  .round.pl,.round.pr{position:absolute;top:12px;width:64px;height:64px;font-size:2rem;background:var(--card);box-shadow:0 5px 14px rgba(0,0,0,.2);z-index:5}
+  .round.pl{left:12px}.round.pr{right:12px}
+  .pt.held{z-index:6;scale:1.15}
   /* Dark mode: a gentle night sky, still bright enough for little eyes. */
   .kg-dark #stage.meadow{background:linear-gradient(#1d2350,#26306a 55%,#2f5a46)!important}
   .kg-dark #stage.pond{background:linear-gradient(#1d2350 0,#26306a 45%,#1f4f7a 46%,#1b3f66 100%)!important}
   .kg-dark .dots i{background:rgba(255,255,255,.1)}
-  .kg-dark .dots i.on,.kg-dark .stickers span.new{background:#5a4a1c}
+  .kg-dark .dots i.on,.kg-dark .stickers .new{background:#5a4a1c}
   .kg-dark .shape{border-color:rgba(255,255,255,.28)}
   .kg-dark .scene-pick button:hover{background:#3b3570}
-  .kg-dark .scene-pick button.done{background:#28513f}
+  .kg-dark .scene-pick button{background:#2c3f78}
+  .kg-dark .scene-pick button.g1{background:#54452f}
+  .kg-dark .scene-pick button.g2{background:#46387a}
   .t,.tree{filter:drop-shadow(0 12px 8px rgba(0,0,0,.22))}
   .dots i{background:rgba(255,255,255,.8);box-shadow:0 3px 8px rgba(0,0,0,.12)}
   .shape{box-shadow:0 14px 24px rgba(0,0,0,.2)}
+  /* The word for what just happened: said out loud, and here for grown-ups to read. */
+  .cap{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--card);color:var(--text);font-family:'Les Flos','Geist',sans-serif;font-size:26px;line-height:1.1;padding:7px 20px 8px;border-radius:100px;white-space:nowrap;pointer-events:none;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+  .cap:empty{display:none}
+  .cap.in{animation:capIn .35s var(--spring)}
+  @keyframes capIn{from{transform:translateX(-50%) scale(.6)}}
+  /* Learning activities */
+  .t svg{display:block;width:1em;height:auto;overflow:visible;pointer-events:none}
+  .choice::after{content:'';position:absolute;inset:var(--pad,-12px)}
+  .fly{transition:left .45s var(--ease),top .45s var(--ease),transform .45s var(--ease)}
+  .no{animation:no .5s ease-in-out}
+  @keyframes no{20%,60%{transform:translate(-50%,-50%) rotate(-11deg)}40%,80%{transform:translate(-50%,-50%) rotate(11deg)}}
+  .hop{animation:hop .55s ease-out 2}
+  @keyframes hop{40%{translate:0 -26px}70%{translate:0 0}85%{translate:0 -8px}}
+  .num{position:absolute;transform:translate(-50%,-50%);width:1.25em;height:1.05em;border-radius:.35em;background:var(--card);color:var(--blue);font-family:'Les Flos','Geist',sans-serif;line-height:1.05;text-align:center;pointer-events:none;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+  .num:empty{visibility:hidden}
+  .num.in{animation:numIn .35s var(--spring)}
+  @keyframes numIn{from{transform:translate(-50%,-50%) scale(.5)}}
+  .egg svg{width:.86em}
+  .barn .ear{position:absolute;left:50%;top:67%;transform:translate(-50%,-50%);font-size:.2em;opacity:0;transition:opacity .2s}
+  .barn.calls .ear{opacity:1}
+  .shake{animation:shake .5s ease-in-out 2}
+  @keyframes shake{25%{rotate:-2deg}75%{rotate:2deg}}
+  .munch{animation:munch .3s ease-in-out 3}
+  @keyframes munch{50%{scale:1.06 .93}}
+  .hole{pointer-events:none;filter:none}
+  .piece{pointer-events:none;z-index:4}
+  .piece.held svg{transform:scale(1.1) rotate(-4deg)}
+  .piece svg{transition:transform .2s var(--spring)}
+  .disc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fffdf0 40%,#ffe9a0);border:8px solid #fff;pointer-events:none;z-index:1;box-shadow:0 12px 26px rgba(0,0,0,.22)}
+  .shade{pointer-events:none;filter:none}
+  .shade span{filter:brightness(0);opacity:.72}
+  .rocket{pointer-events:none;transition:top 1.5s cubic-bezier(.6,0,.9,.5)}
+  .rocket svg{width:100%}
+  .rocket b{position:absolute;left:50%;top:37.4%;transform:translate(-50%,-50%);font-size:calc(var(--h) * .13)}
+  .rocket .fire{opacity:0}
+  .rocket.up .fire,.rocket.shake2 .fire{opacity:1}
+  .rocket.shake2{animation:shake2 .12s linear infinite}
+  @keyframes shake2{50%{translate:3px 1px}}
+  .bar{border-radius:26px;pointer-events:none;box-shadow:inset 0 -10px 0 rgba(0,0,0,.16),inset 0 8px 0 rgba(255,255,255,.35)}
+  .bar i{position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  .bar i:first-child{top:16px}.bar i:last-child{bottom:22px}
+  .bar.hitbar{animation:hitbar .35s ease-out}
+  @keyframes hitbar{0%{filter:brightness(1.35);scale:.94}60%{scale:1.03}}
+  .note{transition:left .25s var(--spring),opacity .2s;animation:noteBob 1s ease-in-out infinite;filter:drop-shadow(0 5px 5px rgba(0,0,0,.3))}
+  @keyframes noteBob{50%{translate:0 -14px}}
+  .mud{pointer-events:none;filter:none;z-index:3}
+  .bubble{width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 12%,rgba(255,255,255,.35) 30%,rgba(160,215,255,.5) 70%,rgba(255,255,255,.9));animation:burst .8s ease-out forwards}
+  .nightsky{position:absolute;inset:0;background:linear-gradient(#171c48,#2b3178 60%,#3f3f94);pointer-events:none;z-index:0}
+  .nightsky i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:twinkle 3s ease-in-out infinite}
+  @keyframes twinkle{50%{opacity:.25}}
+  .building{position:absolute;transform:translateX(-50%);background:#5a3ea8;border-radius:14px 14px 0 0;pointer-events:none;z-index:1;box-shadow:inset 0 0 0 4px rgba(255,255,255,.1)}
+  .building svg{position:absolute;left:-4%;bottom:calc(100% - 2px);width:108%;height:var(--roof)}
+  .win{display:flex;align-items:center;justify-content:center;border-radius:20px;background:radial-gradient(#fff6c9,#ffd45e);border:6px solid #fff;filter:none;box-shadow:0 0 26px rgba(255,214,94,.65);transition:background .3s,box-shadow .3s}
+  .win.off{background:#26306a;border-color:#8a86c9;box-shadow:none}
+  .win span{transition:filter .4s}
+  .win.off span{filter:brightness(.55)}
+  .win b{position:absolute;right:2%;top:2%;font-size:.5em;animation:noteBob 2.4s ease-in-out infinite}
+  @media (max-height:480px){.cap{left:12px;top:14px;transform:none;font-size:18px;padding:6px 14px}.cap.in{animation:none}} /* a phone on its side */
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="dots" id="dots"></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('balloons');
   const stage = document.getElementById('stage'), dotsEl = document.getElementById('dots');
   const T = KG.isTouch;
-  const STICKERS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐤','🦆','🦉','🐝','🦋','🐞','🐢','🐙','🐠','🐳','🦄','🦕','🌈','🚂','🚀'];
+  const STICKERS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐤','🦆','🦉','🐝','🦋','🐞','🐢','🐙','🐠','🐳','🦄','🦕','🌈','🚂','🚀',
+    // Page 2. Kids keep every sticker they already have.
+    '🦒','🐘','🦓','🦔','🐌','🦀','🐬','🐊','🐿️','🐑','🌻','🌳','🍄','🍎','🍓','🧁','🍦','🍉','🚗','🚌','🚒','✈️','⛵','🚁','⚽','🎈','🎁','🌞','🌙','⭐'];
+  const PAGE = 30;
   const ANIMALS = ['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🐵','🐷','🐮','🐤','🐨'];
   // One big thing to do at a time. A hand shows what to do if nothing happens for a moment.
   const SCENES = [
@@ -82,16 +169,37 @@
     { emoji: '🌳', name: 'Peekaboo', run: peek },
     { emoji: '🦆', name: 'Duck', run: duck },
     { emoji: '🐝', name: 'Bee', run: bee },
-    { emoji: '🖌️', name: 'Paint', run: paint }
+    { emoji: '🖌️', name: 'Paint', run: paint },
+    // Stars are saved by number, so new ones only ever go at the end.
+    { emoji: '🥚', name: 'Eggs', run: eggs },
+    { emoji: '🐮', name: 'Farm', run: farm },
+    { emoji: '🎨', name: 'Colors', run: colors },
+    { emoji: '<svg class="mini" viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="48" width="46" height="46" rx="6" fill="#2f8fff"/><path d="M76 40l22 54H54z" fill="#34b84f"/><circle cx="46" cy="28" r="25" fill="#ff5a5f"/></svg>', name: 'Shapes', run: shapes },
+    { emoji: '🐘', name: 'Big and small', run: sizes },
+    { emoji: '🔦', name: 'Shadows', run: shadows },
+    { emoji: '🚀', name: 'Rocket', run: rocket },
+    { emoji: '🎹', name: 'Music', run: music },
+    { emoji: '🛁', name: 'Bath', run: bath },
+    { emoji: '🌙', name: 'Good night', run: night }
   ];
+  const GROUPS = ['First moves', 'Look and learn', 'Make and play']; // five activities each
   let cur = -1, playing = false, cleanup = [], auto = true, hintT = 0, hintFn = null, hand = null;
+  let paused = false, was = false, stale = false, redo = null; // stale: the screen changed size while a panel was open. redo: draws the sticker picture again
 
   KG.mount({ title: 'Toddler Mouse', game: 'toddler-mouse', stats: [{ id: 'stickers', label: 'Stickers', value: got().length }],
-    onRestart: home, onPause: () => { playing = false; }, onResume: () => { if(cur >= 0) playing = true; } });
+    onRestart: home, onPause: () => { if(!paused){ paused = true; was = playing; playing = false; hush(); } },
+    onResume: () => { paused = false; if(cur < 0){ if(stale && redo) redo(); return; } if(stale) return start(cur); playing = was; if(playing) showHint(1200); } });
 
   function got(){ return KG.store.get('toddler-stickers', []); }
+  // How often each activity was finished: later plays bring new pictures and one more thing to pick from.
+  const plays = k => KG.store.get('toddler-mouse:plays', {})[k] || 0;
   const W = () => stage.clientWidth, H = () => stage.clientHeight;
   const where = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  // A timer that waits while the game is paused, and stops when the activity is left.
+  function later(fn, ms){
+    const id = { t: 0 }, run = () => { if(paused) id.t = setTimeout(run, 250); else fn(); };
+    id.t = setTimeout(run, ms); cleanup.push(() => clearTimeout(id.t));
+  }
   function on(el, ev, fn, o){ el.addEventListener(ev, fn, o); cleanup.push(() => el.removeEventListener(ev, fn, o)); }
   function el(cls, x, y, html, size){ const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; if(size) e.style.fontSize = size + 'px'; e.innerHTML = html; stage.appendChild(e); return e; }
   // A random spot that leaves room for a big target, away from the dots at the top.
@@ -112,12 +220,59 @@
       setTimeout(() => b.remove(), 820);
     }
   }
-  function softMiss(p){ const s = el('sp soft', p.x, p.y, '✨', 36); setTimeout(() => s.remove(), 620); KG.sfx('tick'); showHint(0); }
-  function cheer(k, x, y){ clearTimeout(hintT); hideHand(); burst(x, y); KG.sfx('pop'); KG.tone(523 + k * 90, .18, 'triangle', .12, .05); fillDot(k); }
+  function softMiss(p, wait){ const s = el('sp soft', p.x, p.y, '✨', 36); setTimeout(() => s.remove(), 620); KG.sfx('tick'); showHint(wait || 0); }
+  function cheer(k, x, y, word){ if(word) tell(word); clearTimeout(hintT); hideHand(); burst(x, y); KG.sfx('pop'); KG.tone(523 + k * 90, .18, 'triangle', .12, .05); fillDot(k); }
+
+  /* ---------- voice and animal sounds ----------
+     Says words out loud with a voice that is already on the device. With no such voice, or with
+     the sound off, the word still shows at the top and the game plays the same. */
+  const COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  const quiet = () => KG.store.get('sound', KG.store.get('muted', false) ? 'off' : 'all') === 'off';
+  function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  function say(text){
+    if(quiet() || !window.speechSynthesis) return;
+    try{
+      const v = speechSynthesis.getVoices().filter(x => x.localService && /^en/i.test(x.lang)); if(!v.length) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v.find(x => /samantha|zira|aria|jenny|google|female/i.test(x.name)) || v[0]; u.lang = u.voice.lang; u.rate = .85; u.pitch = 1.15;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  let capEl = null;
+  // Shows a word at the top and says it. spoken: what to say, when that is longer than the word.
+  function tell(word, spoken){
+    if(!capEl || !capEl.isConnected){ capEl = document.createElement('div'); capEl.className = 'cap'; stage.appendChild(capEl); }
+    capEl.textContent = word; capEl.classList.remove('in'); void capEl.offsetWidth; capEl.classList.add('in');
+    say(spoken || word);
+  }
+  // One entry for each animal that makes a sound: the word for it, and the notes.
+  const SOUNDS = {
+    '🐮': ['moo', () => { KG.tone(130, .3, 'sawtooth', .07, 0, 170); KG.tone(170, .9, 'sawtooth', .08, .22, 115); }],
+    '🐶': ['woof', () => [0, .28].forEach(w => { KG.tone(340, .14, 'sawtooth', .1, w, 130); KG.tone(180, .1, 'square', .05, w); })],
+    '🐱': ['meow', () => { KG.tone(480, .22, 'triangle', .16, 0, 860); KG.tone(860, .5, 'triangle', .16, .2, 400); }],
+    '🦆': ['quack', () => [0, .24, .48].forEach(w => KG.tone(430, .15, 'square', .07, w, 250))],
+    '🐑': ['baa', () => { for(let k = 0; k < 7; k++) KG.tone(k % 2 ? 330 : 380, .11, 'sawtooth', .07, k * .1); }],
+    '🐷': ['oink', () => [0, .42].forEach(w => { KG.tone(170, .12, 'sawtooth', .08, w, 400); KG.tone(400, .16, 'sawtooth', .08, w + .11, 150); })],
+    '🐤': ['cheep', () => [0, .2, .4].forEach(w => KG.tone(1900, .12, 'sine', .14, w, 2700))],
+    '🐸': ['ribbit', () => [0, .5].forEach(w => { for(let k = 0; k < 4; k++) KG.tone(120 + k * 25, .05, 'square', .08, w + k * .06); })],
+    '🐵': ['ooh ooh', () => [0, .22, .44].forEach((w, k) => KG.tone(420 + k * 60, .16, 'triangle', .15, w, 720 + k * 60))],
+    '🦉': ['hoo hoo', () => { KG.tone(350, .3, 'sine', .18, 0, 320); KG.tone(350, .6, 'sine', .18, .4, 300); }],
+    '🦁': ['roar', () => { KG.tone(90, .4, 'sawtooth', .1, 0, 190); KG.tone(190, .9, 'sawtooth', .1, .35, 65); }],
+    '🐯': ['roar', () => { KG.tone(110, .3, 'sawtooth', .1, 0, 220); KG.tone(220, .7, 'sawtooth', .1, .26, 80); }],
+    '🐘': ['toot', () => { KG.tone(340, .2, 'sawtooth', .08, 0, 620); KG.tone(620, .6, 'sawtooth', .08, .18, 520); }],
+    '🐝': ['buzz', () => { for(let k = 0; k < 8; k++) KG.tone(k % 2 ? 175 : 195, .1, 'sawtooth', .06, k * .08); }]
+  };
+  const noise = a => { if(SOUNDS[a]) SOUNDS[a][1](); };
+  const NAMES = { '🐶': 'Dog', '🐱': 'Cat', '🐰': 'Bunny', '🦊': 'Fox', '🐻': 'Bear', '🐼': 'Panda', '🐨': 'Koala', '🐯': 'Tiger', '🦁': 'Lion', '🐮': 'Cow',
+    '🐷': 'Pig', '🐸': 'Frog', '🐵': 'Monkey', '🐔': 'Chicken', '🐧': 'Penguin', '🐤': 'Chick', '🦆': 'Duck', '🦉': 'Owl', '🐝': 'Bee', '🦋': 'Butterfly', '🐞': 'Ladybug',
+    '🐢': 'Turtle', '🐙': 'Octopus', '🐠': 'Fish', '🐳': 'Whale', '🦄': 'Unicorn', '🦕': 'Dinosaur', '🌈': 'Rainbow', '🚂': 'Train', '🚀': 'Rocket', '🐑': 'Sheep',
+    '🦒': 'Giraffe', '🐘': 'Elephant', '🦓': 'Zebra', '🦔': 'Hedgehog', '🐌': 'Snail', '🦀': 'Crab', '🐬': 'Dolphin', '🐊': 'Crocodile', '🐿️': 'Chipmunk', '🐍': 'Snake',
+    '🌻': 'Sunflower', '🌳': 'Tree', '🍄': 'Mushroom', '🍎': 'Apple', '🍓': 'Strawberry', '🧁': 'Cupcake', '🍦': 'Ice cream', '🍉': 'Watermelon', '🚗': 'Car', '🚌': 'Bus',
+    '🚒': 'Fire truck', '✈️': 'Plane', '⛵': 'Boat', '🚁': 'Helicopter', '⚽': 'Ball', '🎈': 'Balloon', '🎁': 'Present', '🌞': 'Sun', '🌙': 'Moon', '⭐': 'Star' };
 
   /* ---------- the helping hand ---------- */
   // fn returns the path to show: a list of points. One point means "tap here".
-  function hint(fn){ hintFn = fn; showHint(2200); }
+  function hint(fn, wait){ hintFn = fn; showHint(wait || 2200); }
   function showHint(delay){
     clearTimeout(hintT); hideHand();
     if(!hintFn) return;
@@ -144,24 +299,32 @@
   }
 
   function clearScene(){
-    cleanup.forEach(f => f()); cleanup = []; clearTimeout(hintT); hintFn = null; hand = null;
+    cleanup.forEach(f => f()); cleanup = []; paused = stale = false; redo = null; hush(); clearTimeout(hintT); hintFn = null; hand = null;
     stage.querySelectorAll(':scope > :not(#dots):not(.kg-overlay):not(.kg-scene)').forEach(e => e.remove());
     stage.className = ''; dotsEl.innerHTML = ''; KG.scene('balloons');
   }
 
+  // One activity each day has a present on it: finish it for two stickers.
+  const giftDay = () => KG.store.get('toddler-mouse:gift', '') !== KG.today();
+  const giftAt = () => Math.floor(KG.seeded('toddler-mouse ' + KG.today())() * SCENES.length);
+  const inPage = (have, p) => STICKERS.slice(p * PAGE, (p + 1) * PAGE).filter(s => have.includes(s)).length;
   function home(){
     playing = false; clearScene(); cur = -1;
-    const done = SCENES.map((_, i) => KG.getStars('S' + i) > 0);
-    KG.panel({ emoji: '🧸', title: 'Toddler Mouse', text: 'Tap a picture to play.',
-      html: `<div class="scene-pick">${SCENES.map((s, i) => `<button type="button" data-i="${i}" class="${done[i] ? 'done' : ''}" aria-label="${s.name}">${s.emoji}</button>`).join('')}</div>`,
-      buttons: [{ label: '▶ Play', onClick: () => { auto = true; start(0); } }, { label: `📒 ${got().length}`, alt: true, onClick: () => book() }] });
-    document.querySelectorAll('.scene-pick button').forEach(b => b.onclick = () => { auto = false; KG.hidePanel(); start(+b.dataset.i); });
+    const done = SCENES.map((_, i) => KG.getStars('S' + i) > 0), gift = giftDay() ? giftAt() : -1;
+    // Play goes to the first new activity. When all are done it goes to today's present.
+    const go = done.includes(false) ? done.indexOf(false) : gift >= 0 ? gift : KG.randInt(0, SCENES.length - 1);
+    KG.panel({ cls: 'toys', title: 'Toddler Mouse', text: 'Tap a picture to play.',
+      html: `<div class="scene-pick">${SCENES.map((s, i) => `${i % 5 ? '' : `<h3>${GROUPS[i / 5]}</h3>`}<button type="button" data-i="${i}" class="g${i / 5 | 0}${done[i] ? ' done' : ''}" aria-label="${s.name}">${s.emoji}${i === gift ? '<i>🎁</i>' : done[i] ? '<i>⭐</i>' : ''}</button>`).join('')}</div>`,
+      buttons: [{ label: `▶ ${SCENES[go].emoji}`, onClick: () => { auto = true; start(go); } }, { label: `📒 ${got().length}`, alt: true, onClick: () => book() }].concat(got().length ? [{ label: '🖼️', alt: true, onClick: picture }] : []) });
+    nameButtons('Play', 'Sticker book', 'Sticker picture');
   }
-  function book(fresh){
-    const have = got();
-    KG.panel({ emoji: '📒', title: 'Sticker book', text: `${have.length} of ${STICKERS.length}`,
-      html: `<div class="stickers">${STICKERS.map(s => have.includes(s) ? `<span class="${s === fresh ? 'new' : ''}">${s}</span>` : '<span class="no">?</span>').join('')}</div>`,
-      buttons: [{ label: '🏠', onClick: home }] });
+  function nameButtons(...names){ document.querySelectorAll('.kg-overlay .kg-go').forEach((b, k) => { if(names[k]) b.setAttribute('aria-label', names[k]); }); }
+  function book(fresh, page){
+    const have = got(), p = page ?? (fresh ? Math.floor(STICKERS.indexOf(fresh) / PAGE) : inPage(have, 0) < PAGE ? 0 : 1);
+    KG.panel({ cls: 'bookp', emoji: '📒', title: `Sticker book ${p + 1}`, text: `${inPage(have, p)} of ${PAGE}`, wait: 250,
+      html: `<div class="stickers">${STICKERS.slice(p * PAGE, (p + 1) * PAGE).map(s => have.includes(s) ? `<button type="button" data-s="${s}" class="${s === fresh ? 'new' : ''}" aria-label="${NAMES[s]}">${s}</button>` : '<span class="no">?</span>').join('')}</div>`,
+      buttons: [{ label: '🏠', onClick: home }, { label: p ? '◀ 📒' : '📒 ▶', alt: true, onClick: () => book(null, 1 - p) }].concat(have.length ? [{ label: '🖼️', alt: true, onClick: picture }] : []) });
+    nameButtons('Home', 'Other page', 'Sticker picture');
   }
   function start(i){
     clearScene(); cur = i; playing = true;
@@ -170,19 +333,79 @@
   function sceneDone(i){
     if(cur !== i) return;
     playing = false; clearTimeout(hintT); hintFn = null; hideHand();
-    const have = got(), left = STICKERS.filter(s => !have.includes(s));
-    const s = left.length ? KG.pick(left) : KG.pick(STICKERS);
-    if(left.length){ have.push(s); KG.store.set('toddler-stickers', have); }
+    const have = got(), new2 = [], gift = giftDay() && i === giftAt();
+    if(gift) KG.store.set('toddler-mouse:gift', KG.today());
+    // Page 1 fills up before page 2 starts.
+    for(let k = 0; k < (gift ? 2 : 1); k++){
+      const left = STICKERS.filter(s => !have.includes(s)), page = left.filter(s => STICKERS.indexOf(s) < PAGE), s = left.length ? KG.pick(page.length ? page : left) : null;
+      if(s){ have.push(s); new2.push(s); }
+    }
+    const s = new2[0]; if(s) KG.store.set('toddler-stickers', have);
+    const pl = KG.store.get('toddler-mouse:plays', {}); pl['S' + i] = (pl['S' + i] || 0) + 1; KG.store.set('toddler-mouse:plays', pl);
     KG.stat('stickers', have.length);
     KG.stars('S' + i, 3); KG.xp(12, SCENES[i].name.toLowerCase()); KG.track('scenes', 1);
-    if(have.length >= STICKERS.length) KG.badge('toddler-stickers');
+    if(have.length >= PAGE) KG.badge('toddler-stickers');
+    if(have.length >= STICKERS.length) KG.badge('toddler-book');
+    if(SCENES.every((_, k) => KG.getStars('S' + k))) KG.badge('toddler-done');
     KG.sfx('win'); KG.confetti();
     const nextI = (i + 1) % SCENES.length;
-    setTimeout(() => {
+    later(() => {
       if(cur !== i) return;
-      KG.panel({ emoji: s, wait: 900, title: 'Yay!', text: 'A new sticker!',
+      const text = !s ? 'You did it again!' : gift && new2[1] ? `A present! ${NAMES[s]} and ${NAMES[new2[1]].toLowerCase()} stickers.` : `New sticker: ${NAMES[s].toLowerCase()}!`;
+      say('Yay! ' + text);
+      KG.panel({ emoji: new2.join('') || '🧸', wait: 900, title: 'Yay!', text,
         buttons: [{ label: `▶ ${auto ? SCENES[nextI].emoji : SCENES[i].emoji}`, onClick: () => start(auto ? nextI : i) }, { label: '📒', alt: true, onClick: () => book(s) }, { label: '🏠', alt: true, onClick: home }] });
+      nameButtons('Play', 'Sticker book', 'Home');
     }, 900);
+  }
+
+  /* ---------- sticker picture ----------
+     Pull stickers out of the tray and make a scene. Drag one back to the tray to put it away. Saved by itself. */
+  const PLACES = ['meadow', 'sea', 'beach', 'planet', 'playroom', 'railway', 'skyline'], TRAY = 104, MOST = 24;
+  function picture(){
+    playing = false; clearScene(); cur = -1; redo = picture;
+    const pic = KG.store.get('toddler-mouse:picture', { place: 0, items: [] }), save = () => KG.store.set('toddler-mouse:picture', pic);
+    KG.scene(PLACES[pic.place % PLACES.length]);
+    const have = STICKERS.filter(s => got().includes(s)), size = Math.max(76, Math.min(112, Math.min(W(), H()) * .19));
+    let per = Math.max(2, Math.floor((Math.min(W() - 16, 880) - 128) / 80)), pg = 0, drag = null;
+    const pages = Math.ceil(have.length / per), tray = el('tray', W() / 2, H() - TRAY / 2, '');
+    const btn = (cls, html, name, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'round ' + cls; b.innerHTML = html; b.setAttribute('aria-label', name); b.onclick = () => { KG.sfx('tick'); fn(); }; return b; };
+    const fill = () => {
+      tray.innerHTML = have.slice(pg * per, (pg + 1) * per).map(s => `<span class="ts" data-s="${s}">${s}</span>`).join('');
+      if(pages > 1){ tray.prepend(btn('', '◀', 'Back', () => { pg = (pg + pages - 1) % pages; fill(); })); tray.append(btn('', '▶', 'More stickers', () => { pg = (pg + 1) % pages; fill(); })); }
+    };
+    fill();
+    stage.append(btn('pl', '🏠', 'Home', home), btn('pr', '🏞️', 'New place', () => { pic.place = (pic.place + 1) % PLACES.length; KG.scene(PLACES[pic.place]); save(); }));
+    const place = it => { const e = el('t pt', it[1] * W(), it[2] * (H() - TRAY), it[0], size); e.it = it; return e; };
+    pic.items.forEach(place);
+    const speak = s => { tell(NAMES[s]); if(SOUNDS[s]) later(() => noise(s), 550); };
+    const at = (e, x, y) => { e.style.left = x + 'px'; e.style.top = y + 'px'; };
+    on(stage, 'pointerdown', e => {
+      if(drag || KG.panelOpen()) return; const src = e.target.closest('.ts'), old = e.target.closest('.pt'), q = where(e); if(!src && !old) return;
+      let p = old;
+      if(src){ p = el('t pt', q.x, q.y, src.dataset.s, size); p.it = [src.dataset.s, .5, .5]; }
+      else { stage.appendChild(p); pic.items.push(pic.items.splice(pic.items.indexOf(p.it), 1)[0]); }
+      p.classList.remove('fly', 'hop'); p.classList.add('held');
+      drag = { e: p, id: e.pointerId, from: q, far: 0, isNew: !!src, dx: src ? 0 : q.x - p.it[1] * W(), dy: src ? 0 : q.y - p.it[2] * (H() - TRAY), q };
+      KG.sfx('tick'); speak(p.it[0]);
+    });
+    const end = () => {
+      const d = drag; if(!d) return; drag = null; const p = d.e, it = p.it; p.classList.remove('held');
+      let x = d.q.x - d.dx, y = d.q.y - d.dy; const tap = d.far < 14, floor = H() - TRAY;
+      if(d.isNew && tap){ x = KG.rand(W() * .15, W() * .85); y = KG.rand(floor * .35, floor * .85); void p.offsetWidth; p.classList.add('fly'); }
+      else if(y > floor + 8){ KG.sfx('pop'); p.remove(); pic.items = pic.items.filter(o => o !== it); return save(); }
+      if(tap) p.classList.add('hop'); else KG.sfx('drop');
+      it[1] = Math.max(.04, Math.min(.96, x / W())); it[2] = Math.max(.08, Math.min(.96, y / floor)); at(p, it[1] * W(), it[2] * floor);
+      if(d.isNew) pic.items.push(it);
+      if(pic.items.length > MOST){ const gone = pic.items.shift(); stage.querySelectorAll('.pt').forEach(o => { if(o.it === gone) o.remove(); }); }
+      save();
+    };
+    on(stage, 'pointermove', e => {
+      if(!drag || e.pointerId !== drag.id) return; if(!e.buttons) return end();
+      const q = drag.q = where(e); drag.far = Math.max(drag.far, Math.hypot(q.x - drag.from.x, q.y - drag.from.y)); at(drag.e, q.x - drag.dx, q.y - drag.dy);
+    });
+    ['pointerup', 'pointercancel'].forEach(k => on(window, k, e => { if(drag && e.pointerId === drag.id) end(); }));
+    if(!pic.items.length) tell('Make a picture');
   }
 
   /* 🎈 Pop: one big balloon. Tap it. */
@@ -195,9 +418,9 @@
       b.addEventListener('pointerdown', e => {
         e.stopPropagation(); if(!playing || b.done) return; b.done = true;
         b.classList.remove('pulse'); b.classList.add('hit'); glow.remove();
-        cheer(n, p.x, p.y); n++;
-        const old = b; setTimeout(() => old.remove(), 460);
-        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing){ add(); hint(() => [b.p]); } }, 450);
+        cheer(n, p.x, p.y, COUNT[n + 1]); n++;
+        const old = b; later(() => old.remove(), 460);
+        if(n >= need){ playing = false; later(done, 600); } else later(() => { if(playing){ add(); hint(() => [b.p]); } }, 450);
       });
     };
     add(); hint(() => [b.p]);
@@ -218,10 +441,11 @@
       if(!playing || !t || t.found) return;
       if(Math.abs(q.x - t.p.x) < 100 && Math.abs(q.y - t.p.y) < 100){
         t.found = true; t.classList.remove('pulse'); t.classList.add('peek'); glow.remove();
-        cheer(n, t.p.x, t.p.y - 150); n++;
+        const who = animals[n], snd = SOUNDS[who];
+        cheer(n, t.p.x, t.p.y - 150, NAMES[who]); if(snd) later(() => noise(who), 650); n++;
         const old = t;
-        setTimeout(() => { old.classList.add('hit'); setTimeout(() => old.remove(), 460); }, 1100);
-        if(n >= need){ playing = false; setTimeout(done, 1300); } else setTimeout(() => { if(playing){ add(); hint(() => [t.p]); } }, 1300);
+        later(() => { old.classList.add('hit'); later(() => old.remove(), 460); }, 1100);
+        if(n >= need){ playing = false; later(done, 1300); } else later(() => { if(playing){ add(); hint(() => [t.p]); } }, 1300);
         hint(null);
         return true;
       }
@@ -244,9 +468,9 @@
       d.addEventListener('pointerdown', e => {
         e.stopPropagation(); if(!playing || d.done) return; d.done = true;
         const o = d.o, old = d; old.style.transform = 'translate(-50%,-50%)'; old.classList.add('hit');
-        cheer(n, o.x, o.y); KG.tone(300, .12, 'square', .06, .02, 200); n++;
-        setTimeout(() => old.remove(), 460);
-        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing) add(); }, 600);
+        cheer(n, o.x, o.y, COUNT[n + 1]); noise('🦆'); n++;
+        later(() => old.remove(), 460);
+        if(n >= need){ playing = false; later(done, 600); } else later(() => { if(playing) add(); }, 600);
       });
     };
     const loop = now => {
@@ -279,9 +503,9 @@
       if(!playing) return; const p = where(e); b.p = p; b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
       if(f && !f.done && Math.hypot(p.x - f.p.x, p.y - f.p.y) < 90){
         f.done = true; f.classList.remove('pulse'); f.classList.add('hit'); glow.remove();
-        cheer(n, f.p.x, f.p.y); n++;
-        const old = f; setTimeout(() => old.remove(), 460);
-        if(n >= need){ playing = false; setTimeout(done, 600); } else setTimeout(() => { if(playing){ add(); hint(path); } }, 500);
+        cheer(n, f.p.x, f.p.y, COUNT[n + 1]); n++;
+        const old = f; later(() => old.remove(), 460);
+        if(n >= need){ playing = false; later(done, 600); } else later(() => { if(playing){ add(); hint(path); } }, 500);
         hint(null);
       }
     };
@@ -290,13 +514,15 @@
     on(stage, 'pointermove', move); on(stage, 'pointerdown', move);
   }
 
-  /* 🖌️ Paint: color in the big circle. It turns into a picture. */
+  /* 🖌️ Paint: color in the big circle. It turns into a picture. New pictures each time. */
   function paint(done){
     KG.scene('playroom');
     const c = document.createElement('canvas'); c.className = 'paint'; stage.appendChild(c);
     const dpr = Math.min(2, devicePixelRatio || 1); c.width = W() * dpr; c.height = H() * dpr;
     const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round';
-    const PICS = [['#ffcc00', '🌞'], ['#ff3b30', '🍎'], ['#34c759', '🐢']];
+    const ALL = [['#ffcc00', '🌞', 'Yellow'], ['#ff3b30', '🍎', 'Red'], ['#34c759', '🐢', 'Green'], ['#ff9500', '🥕', 'Orange'], ['#2f8fff', '🐳', 'Blue'], ['#9b51e0', '🍇', 'Purple'],
+      ['#ff7ab8', '🌸', 'Pink'], ['#9a6236', '🐻', 'Brown'], ['#34c759', '🐸', 'Green']];
+    const from = plays('S4') % 3 * 3, PICS = ALL.slice(from, from + 3);
     const need = PICS.length; let n = 0, sh = null, last = null; dots(need);
     const BR = 46;
     const add = () => {
@@ -316,10 +542,10 @@
       if(hit) showHint(2200);
       const f = o.pts.filter(q => q.on).length / o.pts.length;
       if(f > .45 && !sh.done){
-        sh.done = true; sh.classList.add('done'); cheer(n, o.x, o.y); n++;
+        sh.done = true; sh.classList.add('done'); cheer(n, o.x, o.y, PICS[n][2]); n++;
         hint(null);
         const old = sh;
-        setTimeout(() => { old.remove(); if(n >= need){ playing = false; done(); } else if(playing){ add(); hint(zig); } }, 1400);
+        later(() => { old.remove(); if(n >= need){ playing = false; done(); } else if(playing){ add(); hint(zig); } }, 1400);
       }
     };
     const zig = () => { if(!sh || sh.done) return null; const o = sh.o, r = o.r * .55; return [{ x: o.x - r, y: o.y - r }, { x: o.x + r, y: o.y - r * .4 }, { x: o.x - r, y: o.y + r * .2 }, { x: o.x + r, y: o.y + r * .8 }]; };
@@ -333,12 +559,368 @@
     on(stage, 'pointerup', e => { if(e.pointerType !== 'mouse') last = null; });
     on(stage, 'pointerleave', () => { last = null; });
   }
+  /* ---------- shared pieces for the learning activities ---------- */
+  // Where the thing to look at goes (top) and where the things to tap go (bottom), on any screen.
+  function layout(){
+    const top = H() < 420 ? 56 : 108, low = H() * .62, s = Math.min(250, W() * .6, low - top);
+    return { x: W() / 2, y: top + (low - top) / 2, s, rowY: H() * .81, pick: Math.min(135, W() * .27, H() * .29) };
+  }
+  // n spots side by side, kept near the middle on a wide screen.
+  const rowX = (k, n) => { const w = Math.min(W(), n * 260); return (W() - w) / 2 + w * (k + .5) / n; };
+  function flyTo(e, x, y, s){ e.classList.remove('pulse', 'no'); e.classList.add('fly'); e.style.left = x + 'px'; e.style.top = y + 'px'; e.style.transform = `translate(-50%,-50%) scale(${s})`; }
+  // The first play has 2 things to pick from, then 3. Later plays go to 3 sooner.
+  const howMany = (key, k) => plays(key) ? (k < 1 ? 2 : 3) : (k < 3 ? 2 : 3);
+  // Big things to pick from. A wrong pick only wiggles and says what it is, then the hand helps.
+  function choose(items, right, onRight, onWrong, first){
+    const L = layout(); let wrong = 0, over = false;
+    const els = items.map((it, k) => {
+      const e = el('t choice', rowX(k, items.length), it.y || L.rowY, it.html, it.size || L.pick); e.p = { x: rowX(k, items.length), y: it.y || L.rowY }; if(it.size < 90) e.style.setProperty('--pad', '-26px'); // small things get a bigger area to tap
+      e.addEventListener('pointerdown', ev => {
+        ev.stopPropagation(); if(!playing || over) return;
+        if(k === right){ over = true; hint(null); onRight(e, it); return; }
+        e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); KG.tone(330, .16, 'sine', .1, 0, 270);
+        onWrong(it); showHint(++wrong > 1 ? 900 : 4500);
+      });
+      return e;
+    });
+    hint(() => [els[right].p], first ? 2600 : 7000);
+    els.clear = () => els.forEach(e => e.remove());
+    return els;
+  }
+  const farMiss = () => on(stage, 'pointerdown', e => { if(playing && e.target === stage) softMiss(where(e), 2500); });
+  const svg = (box, inner) => `<svg viewBox="0 0 ${box}" aria-hidden="true">${inner}</svg>`;
+  const EYES = (y, gap = 15, col = '#1d1d1f') => `<circle cx="${50 - gap}" cy="${y}" r="5" fill="${col}"/><circle cx="${50 + gap}" cy="${y}" r="5" fill="${col}"/><circle cx="${51.5 - gap}" cy="${y - 1.6}" r="1.7" fill="#fff"/><circle cx="${51.5 + gap}" cy="${y - 1.6}" r="1.7" fill="#fff"/>`;
+
+  /* 🥚 Eggs: tap each egg and count the chicks, one more each time. */
+  function eggs(done){
+    stage.classList.add('meadow'); KG.scene('garden');
+    const need = 5, order = plays('S5') ? KG.shuffle([1, 2, 3, 4, 5]) : [1, 2, 3, 4, 5]; let n = 0; dots(need);
+    const COL = ['#ffd6e4', '#cfe8ff', '#fff0b8', '#d5f5d2', '#e6d9ff'], SPOT = ['#ff7aa8', '#4c9cff', '#ffb400', '#3dbb5e', '#9b6bea'];
+    const egg = c => svg('100 120', `<path d="M50 5C75 5 95 45 95 74a45 41 0 01-90 0C5 45 25 5 50 5z" fill="${COL[c]}" stroke="rgba(0,0,0,.16)" stroke-width="3"/><g fill="${SPOT[c]}"><circle cx="33" cy="48" r="8"/><circle cx="66" cy="60" r="10"/><circle cx="38" cy="85" r="9"/><circle cx="60" cy="28" r="5"/></g><path d="M22 60q5-26 18-38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`);
+    const add = () => {
+      const many = order[n], top = H() < 420 ? 50 : 108, numS = Math.min(110, H() * .2);
+      const num = el('num', W() / 2, top + numS / 2, '', numS);
+      const y0 = top + numS + 10, room = H() - y0 - 10, rows = many > 3 ? 2 : 1, s = Math.min(150, W() * .27, room / rows * .74);
+      let count = 0;
+      const list = Array.from({ length: many }, (_, k) => {
+        const inTop = rows === 1 ? many : Math.ceil(many / 2), r = k < inTop ? 0 : 1, c = r ? k - inTop : k, m = r ? many - inTop : inTop;
+        const x = W() / 2 + (c - (m - 1) / 2) * s * 1.2, y = y0 + room * (r + .5) / rows;
+        const e = el('t egg pulse', x, y, egg(k), s); e.p = { x, y };
+        e.addEventListener('pointerdown', ev => {
+          ev.stopPropagation(); if(!playing || e.open) return; e.open = true; count++;
+          e.classList.remove('pulse'); e.classList.add('chick'); e.innerHTML = '🐥'; burst(x, y);
+          num.textContent = count; num.classList.remove('in'); void num.offsetWidth; num.classList.add('in');
+          KG.sfx('pop'); KG.tone(440 + count * 88, .22, 'triangle', .14, .05); say(COUNT[count]);
+          if(count < many){ hint(next, 3500); return; }
+          hint(null); n++; const k2 = n - 1;
+          later(() => { list.forEach((x2, j) => later(() => x2.classList.add('hop'), j * 110)); cheer(k2, W() / 2, y0, `${COUNT[many]} chick${many > 1 ? 's' : ''}!`); SOUNDS['🐤'][1](); }, 850);
+          later(() => { if(n >= need){ playing = false; done(); } else { list.forEach(o => o.remove()); num.remove(); add(); } }, 2700);
+        });
+        return e;
+      });
+      const next = () => { const e = list.find(o => !o.open); return e ? [e.p] : null; };
+      hint(next, n ? 3500 : 2200);
+    };
+    add(); farMiss(); tell('Tap the eggs');
+  }
+
+  /* 🐮 Farm: meet the animals, then hear a sound and find who made it. */
+  function farm(done){
+    stage.classList.add('meadow'); KG.scene('meadow');
+    const [a, b, c] = KG.shuffle(['🐮', '🐶', '🐱', '🦆', '🐑', '🐷', '🐤', '🐸']);
+    // Each animal is met alone first. After that it can be one of the choices.
+    const R = [{ of: [a], who: a }, { of: [b], who: b }, { of: [a, b], who: KG.pick([a, b]) }, { of: [c], who: c }, { of: [a, b, c], who: KG.pick([a, b, c]) }];
+    let n = 0, ask = null; dots(R.length);
+    const L = layout(), s = Math.min(300, L.s * 1.2, W() * .7);
+    const barn = el('t barn', L.x, L.y, svg('200 170', `<path d="M14 66L56 24h88l42 42v100H14z" fill="#d9443c"/><path d="M8 70L54 20h92l46 50" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><g stroke="#b8342d" stroke-width="2.5"><path d="M34 62v104M54 40v126M146 40v126M166 62v104"/></g><rect x="86" y="32" width="28" height="22" rx="4" fill="#5b3420" stroke="#fff" stroke-width="4"/><path d="M58 166V74h84v92z" fill="#4a2a1a" stroke="#fff" stroke-width="7"/><path d="M62 162h76v-10q-10 4-19-2-10 6-19 0-10 6-19 0-9 6-19 2z" fill="#f2c14e"/>`) + '<b class="ear">🔊</b>', s);
+    const call = () => { if(!barn.classList.contains('calls')) return; noise(R[n].who); barn.classList.remove('shake'); void barn.offsetWidth; barn.classList.add('shake'); };
+    const add = () => {
+      const r = R[n], list = KG.shuffle(r.of), solo = list.length === 1, word = SOUNDS[r.who][0];
+      barn.classList.add('calls');
+      if(solo) tell(NAMES[r.who], `Tap the ${NAMES[r.who].toLowerCase()}`); else { tell(word + '!', `Who says ${word}?`); later(() => { if(playing) call(); }, 1100); }
+      ask = choose(list.map(k => ({ html: k, k })), list.indexOf(r.who), e => {
+        barn.classList.remove('calls'); flyTo(e, L.x, L.y + s * .2, Math.min(1, s * .34 / L.pick)); cheer(n, L.x, L.y, `${NAMES[r.who]}: ${word}!`); later(() => noise(r.who), 450); n++;
+        later(() => { ask.clear(); if(n >= R.length){ playing = false; done(); } else add(); }, 2500);
+      }, it => { tell(`${NAMES[it.k]}: ${SOUNDS[it.k][0]}`); noise(it.k); }, solo);
+    };
+    barn.addEventListener('pointerdown', e => { e.stopPropagation(); if(playing) call(); });
+    add(); farMiss();
+  }
+
+  /* 🎨 Colors: a hungry color friend. Feed it something with the same color. */
+  function colors(done){
+    KG.scene('playroom');
+    const berries = svg('100 100', '<g fill="#3478f6" stroke="#1d4fb8" stroke-width="3"><circle cx="30" cy="62" r="25"/><circle cx="70" cy="62" r="25"/><circle cx="50" cy="32" r="25"/></g><g fill="#1d4fb8"><path d="M50 22l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1zM28 54l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1zM72 54l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g>');
+    const C = [['Red', '#ff3b30', [['🍎', 'Apple'], ['🍓', 'Strawberry']]], ['Yellow', '#ffcc00', [['🍌', 'Banana'], ['🍋', 'Lemon']]], ['Green', '#34b84f', [['🥦', 'Broccoli'], ['🥒', 'Cucumber']]],
+      ['Blue', '#3478f6', [[berries, 'Blueberries']]], ['Orange', '#ff9500', [['🍊', 'Orange'], ['🥕', 'Carrot']]], ['Purple', '#9b51e0', [['🍇', 'Grapes'], ['🍆', 'Eggplant']]]];
+    const need = 5, L = layout(); let n = 0; dots(need);
+    // The first play starts with red, yellow and blue. Colors that look alike are never shown together.
+    const order = plays('S7') ? KG.shuffle([0, 1, 2, 3, 4, 5]) : [0, 1, 3, 2, 5], alike = (x, y) => [x, y].includes(4) && (x < 2 || y < 2) || [x, y].includes(3) && [x, y].includes(5);
+    const add = () => {
+      const w = order[n], [name, col] = C[w], list = [w];
+      KG.shuffle([0, 1, 2, 3, 4, 5]).forEach(k => { if(list.length < howMany('S7', n) && !list.some(j => j === k || alike(j, k))) list.push(k); });
+      const f = el('t friend', L.x, L.y, svg('100 100', `<path d="M50 6c10-6 18 2 26 6 12 6 17 20 16 34 6 26-8 50-42 50S2 72 8 46C7 32 12 18 24 12 32 8 40 0 50 6z" fill="${col}"/><path d="M20 34q4-14 16-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/><circle cx="34" cy="40" r="11" fill="#fff"/><circle cx="66" cy="40" r="11" fill="#fff"/><circle cx="35" cy="43" r="5.5" fill="#1d1d1f"/><circle cx="65" cy="43" r="5.5" fill="#1d1d1f"/><ellipse class="mouth" cx="50" cy="69" rx="17" ry="12" fill="#5a1530"/><path class="mouth" d="M38 75q12-8 24 0-12 11-24 0z" fill="#ff8fa3"/>`), L.s);
+      const mix = KG.shuffle(list);
+      const ask = choose(mix.map(k => { const [html, nm] = KG.pick(C[k][2]); return { html, k, nm }; }), mix.indexOf(w), (e, it) => {
+        flyTo(e, L.x, L.y + L.s * .2, .25); later(() => { e.remove(); f.classList.add('munch'); [0, .16, .32].forEach(t => KG.tone(260, .08, 'square', .05, t, 160)); cheer(n, L.x, L.y, `${name}! ${it.nm}`); n++; }, 480);
+        later(() => { ask.clear(); f.remove(); if(n >= need){ playing = false; done(); } else add(); }, 2300);
+      }, it => tell(`${it.nm}: ${C[it.k][0].toLowerCase()}`), !n);
+      tell(name, `${name}! Find something ${name.toLowerCase()}`);
+    };
+    add(); farMiss();
+  }
+
+  /* 🔺 Shapes: drag the shape to its hole. Tapping the hole works too. */
+  function shapes(done){
+    KG.scene('table');
+    const SH = {
+      Circle: ['#ff5a5f', '<circle cx="50" cy="50" r="42"/>', 50], Square: ['#2f8fff', '<rect x="10" y="10" width="80" height="80" rx="9"/>', 50], Triangle: ['#34b84f', '<path d="M50 9L94 88H6z"/>', 64],
+      Star: ['#ffb800', '<path d="M50 5l13 29 32 3-24 21 7 32-28-17-28 17 7-32L5 37l32-3z"/>', 48], Heart: ['#ff6fb0', '<path d="M50 90C20 66 6 52 6 34a22 22 0 0144-7 22 22 0 0144 7c0 18-14 32-44 56z"/>', 40]
+    };
+    const need = 5, order = plays('S8') ? KG.shuffle(Object.keys(SH)) : Object.keys(SH), L = layout(); let n = 0, pc = null, holes = [], glow = null; dots(need);
+    const size = Math.min(170, W() * .28, H() * .29);
+    const add = () => {
+      const w = order[n], m = n ? howMany('S8', n) : 1, list = KG.shuffle([w].concat(KG.shuffle(order.filter(k => k !== w)).slice(0, m - 1)));
+      holes = list.map((k, i) => {
+        const h = el('t hole', rowX(i, m), L.y, svg('100 100', `<g stroke="rgba(0,0,0,.4)" stroke-width="4" stroke-linejoin="round" fill="rgba(60,30,8,.55)">${SH[k][1]}</g>`), size * 1.12); h.p = { x: rowX(i, m), y: L.y }; h.k = k; return h;
+      });
+      glow = el('glow', L.x, L.rowY, ''); glow.style.width = glow.style.height = size * 1.7 + 'px';
+      pc = el('t piece', L.x, L.rowY, svg('100 100', `<g fill="${SH[w][0]}" stroke="#fff" stroke-width="5" stroke-linejoin="round">${SH[w][1]}</g>${EYES(SH[w][2])}<path d="M42 ${SH[w][2] + 11}q8 8 16 0" fill="none" stroke="#1d1d1f" stroke-width="3.5" stroke-linecap="round"/>`), size);
+      Object.assign(pc, { p: { x: L.x, y: L.rowY }, home: { x: L.x, y: L.rowY }, k: w, held: false });
+      tell(w); hint(path, n ? 3500 : 2000);
+    };
+    const goal = () => holes.find(h => h.k === pc.k), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const path = () => pc && !pc.done ? [{ x: pc.p.x + 10, y: pc.p.y + 10 }, { x: goal().p.x + 10, y: goal().p.y + 10 }] : null;
+    const put = p => { pc.p = { x: Math.max(size * .4, Math.min(W() - size * .4, p.x)), y: Math.max(size * .4, Math.min(H() - size * .4, p.y)) }; pc.style.left = pc.p.x + 'px'; pc.style.top = pc.p.y + 'px'; };
+    const snap = () => {
+      const h = goal(), old = pc, all = holes; pc.done = true; pc.held = false; pc.classList.remove('held'); hint(null); glow.remove();
+      flyTo(pc, h.p.x, h.p.y, 1); KG.sfx('drop'); later(() => { cheer(n, h.p.x, h.p.y, old.k + '!'); old.classList.add('hop'); n++; }, 260);
+      later(() => { old.remove(); all.forEach(x => x.remove()); if(n >= need){ playing = false; done(); } else add(); }, 1900);
+    };
+    const noFit = h => { h.classList.remove('no'); void h.offsetWidth; h.classList.add('no'); KG.tone(330, .16, 'sine', .1, 0, 270); tell(h.k); showHint(1800); };
+    const home = () => { pc.classList.add('fly'); put(pc.home); };
+    const drop = () => {
+      if(!pc || !pc.held) return; pc.held = false; pc.classList.remove('held');
+      const h = holes.find(x => dist(x.p, pc.p) < size * .62);
+      if(h && h.k === pc.k) snap(); else if(h){ noFit(h); home(); } else showHint(1500);
+    };
+    let id = null, off = null, from = null, sticky = false;
+    on(stage, 'pointerdown', e => {
+      if(!playing || !pc || pc.done) return; const q = where(e);
+      if(pc.held && sticky && e.pointerId === id){ sticky = false; put({ x: q.x - off.x, y: q.y - off.y }); drop(); return; }
+      if(pc.held) return;
+      if(dist(q, pc.p) < size * .8){
+        id = e.pointerId; from = q; off = { x: q.x - pc.p.x, y: q.y - pc.p.y }; sticky = false; pc.held = true; pc.classList.remove('fly'); pc.classList.add('held'); clearTimeout(hintT); hideHand(); KG.sfx('tick'); say(pc.k); return;
+      }
+      const h = holes.find(x => dist(x.p, q) < size * .75);
+      if(h){ if(h.k === pc.k) snap(); else noFit(h); } else softMiss(q, 1200);
+    });
+    on(stage, 'pointermove', e => {
+      if(!playing || !pc || pc.done || !pc.held || e.pointerId !== id) return;
+      if(!sticky && !e.buttons) return drop();   // let go outside the window
+      const q = where(e); put({ x: q.x - off.x, y: q.y - off.y });
+      if(dist(goal().p, pc.p) < size * .4) snap();
+    });
+    const up = e => {
+      if(!pc || !pc.held || sticky || e.pointerId !== id) return;
+      // A quick mouse click picks the shape up: it follows the mouse until the next click.
+      if(e.type === 'pointerup' && e.pointerType === 'mouse' && dist(where(e), from) < 12){ sticky = true; showHint(3000); return; }
+      drop();
+    };
+    on(stage, 'pointerup', up); on(stage, 'pointercancel', up);
+    add();
+  }
+
+  /* 🐘 Big and small: who fits the door? */
+  function sizes(done){
+    stage.classList.add('meadow'); KG.scene('forest');
+    const need = 5, L = layout(), who = KG.shuffle(['🐻', '🐘', '🐰', '🐼', '🦁', '🐶', '🐱']); let n = 0; dots(need);
+    const S = Math.min(250, L.s * 1.08), big = Math.min(L.pick * 1.15, S * .6), SZ = { big, middle: big * .72, small: big * .5 };
+    const first = KG.shuffle(['big', 'small']), order = [first[0], first[1], KG.pick(first), 'middle', KG.pick(['big', 'small'])];
+    const add = () => {
+      const want = order[n], list = n < 3 ? ['big', 'small'] : ['big', 'middle', 'small'], dh = SZ[want] * 1.16 / S * 100, a = who[n];
+      const house = el('t house', L.x, L.y, svg('100 100', `<rect x="12" y="34" width="76" height="66" rx="3" fill="#ffe2a8"/><path d="M4 38L50 3l46 35z" fill="#7a5ae0" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="${22}" r="5" fill="#fff3c4" stroke="#fff" stroke-width="2"/><path d="M${50 - dh / 2} 100V${100 - dh * .55}a${dh / 2} ${dh / 2} 0 01${dh} 0V100z" fill="#5a3a22" stroke="#fff" stroke-width="2.4"/>`), S);
+      const mix = KG.shuffle(list), foot = L.y + S / 2;
+      const ask = choose(mix.map(k => ({ html: a, k, size: SZ[k], y: L.rowY + (big - SZ[k]) / 2 })), mix.indexOf(want), e => {
+        flyTo(e, L.x, foot - SZ[want] * .52, 1); KG.tone(want === 'big' ? 150 : want === 'small' ? 900 : 420, .35, 'triangle', .18, .4);
+        later(() => { cheer(n, L.x, foot - SZ[want] / 2, `${want[0].toUpperCase() + want.slice(1)} ${NAMES[a].toLowerCase()}!`); e.classList.add('hop'); n++; }, 480);
+        later(() => { ask.clear(); house.remove(); if(n >= need){ playing = false; done(); } else add(); }, 2400);
+      }, it => { tell(SZ[it.k] > SZ[want] ? 'Too big!' : 'Too small!'); KG.tone(SZ[it.k] > SZ[want] ? 140 : 950, .2, 'triangle', .12, .1); }, !n);
+      tell({ big: 'Big door', middle: 'Middle door', small: 'Small door' }[want], { big: 'A big door. Who is big?', middle: 'A middle door. Who is middle sized?', small: 'A small door. Who is small?' }[want]);
+    };
+    add(); farMiss();
+  }
+
+  /* 🔦 Shadows: find who made the shadow. */
+  function shadows(done){
+    KG.scene('stadium');
+    const pool = KG.shuffle(['🦒', '🐘', '🐢', '🦋', '🐙', '🐌', '🦆', '✈️', '⛵', '🚂', '🌳', '⭐', '🍄', '🦕']), need = 5, L = layout(); let n = 0; dots(need);
+    const add = () => {
+      const m = howMany('S10', n), w = pool[n], list = KG.shuffle([w].concat(KG.shuffle(pool.filter(k => k !== w)).slice(0, m - 1)));
+      const disc = el('disc', L.x, L.y, ''); disc.style.width = disc.style.height = L.s + 'px';
+      const sh = el('t shade', L.x, L.y, `<span>${w}</span>`, L.s * .58);
+      const ask = choose(list.map(k => ({ html: k, k })), list.indexOf(w), e => {
+        flyTo(e, L.x, L.y, L.s * .58 / L.pick);
+        later(() => { sh.remove(); cheer(n, L.x, L.y, NAMES[w] + '!'); later(() => noise(w), 700); e.classList.add('hop'); n++; }, 480);
+        later(() => { ask.clear(); disc.remove(); if(n >= need){ playing = false; done(); } else add(); }, 2300);
+      }, it => tell(NAMES[it.k]), !n);
+      tell('Who is it?', 'Whose shadow is this?');
+    };
+    add(); farMiss();
+  }
+
+  /* 🚀 Rocket: press and hold to fill it up. Count to 5, then blast off. Letting go is fine. */
+  function rocket(done){
+    KG.scene('planet');
+    const need = 3, who = KG.shuffle(['🐶', '🐱', '🐵', '🐻', '🐰', '🐼']), goals = KG.shuffle(['🌙', '⭐', '🌍']), top = H() < 420 ? 50 : 100;
+    const h = Math.min(330, H() - top - 40), w = h * .6, x = W() / 2, y = H() - h / 2 - 26; let n = 0, r = null, held = false, raf = 0, last = 0; dots(need);
+    const add = () => {
+      const g = el('sp goal', W() * .8, top + 40, goals[n], Math.min(90, W() * .17));
+      r = el('t rocket', x, y, svg('100 166', `<path class="fire" d="M34 134q16 52 32 0z" fill="#ffb400"/><path d="M24 92L4 128v14l24-10zM76 92l20 36v14l-24-10z" fill="#ff5a5f"/><path d="M50 2C76 26 80 66 76 134H24C20 66 24 26 50 2z" fill="#f4f6ff" stroke="rgba(0,0,0,.14)" stroke-width="2"/><path d="M50 2c12 11 19 24 23 38H27C31 26 38 13 50 2z" fill="#ff5a5f"/><circle cx="50" cy="62" r="18" fill="#bfe6ff" stroke="#8d97c9" stroke-width="4"/>${[0, 1, 2, 3, 4].map(k => `<rect class="cell" x="32" y="${124 - k * 8.6}" width="36" height="6.6" rx="3" fill="#ccd2ea"/>`).join('')}`) + `<b>${who[n]}</b>`, h);
+      r.fuel = 0; r.full = 0; r.style.width = w + 'px'; r.style.setProperty('--h', h + 'px'); r.goal = g;
+      tell('Press and hold', n ? 'Press and hold' : 'Press and hold the rocket'); hint(() => [{ x, y: y - h * .1 }], n ? 3500 : 2200);
+    };
+    const fill = v => {
+      if(!r || r.go) return; r.fuel = Math.min(5, r.fuel + v);
+      while(r.full < Math.floor(r.fuel + .001)){ r.querySelectorAll('.cell')[r.full].setAttribute('fill', ['#4c9cff', '#34c759', '#ffcc00', '#ff9500', '#ff3b30'][r.full]); r.full++; tell(COUNT[r.full]); KG.tone(300 + r.full * 90, .25, 'triangle', .16); }
+      if(r.full >= 5) blast();
+    };
+    const blast = () => {
+      const old = r; old.go = true; held = false; old.classList.remove('shake2'); hint(null);
+      later(() => { tell('Blast off!'); old.classList.add('up'); old.style.top = -h + 'px'; KG.tone(90, 1.4, 'sawtooth', .12, 0, 700); KG.tone(60, 1.2, 'square', .05, 0, 240); }, 700);
+      later(() => { const q = { x: W() * .8, y: top + 40 }; old.goal.classList.add('hop'); cheer(n, q.x, q.y); n++; }, 1700);
+      later(() => { old.goal.remove(); old.remove(); if(n >= need){ playing = false; done(); } else add(); }, 3000);
+    };
+    const loop = now => {
+      const dt = Math.min(50, now - last); last = now; if(held && playing) fill(dt / 620);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop); cleanup.push(() => cancelAnimationFrame(raf));
+    const near = q => Math.abs(q.x - x) < w * .5 + 25 && Math.abs(q.y - y) < h / 2 + 25;
+    on(stage, 'pointerdown', e => {
+      if(!playing || !r || r.go) return; const q = where(e); if(!near(q)) return softMiss(q, 1200);
+      held = true; r.classList.add('shake2'); clearTimeout(hintT); hideHand(); fill(.34);
+    });
+    const up = () => { if(held){ held = false; if(r && !r.go){ r.classList.remove('shake2'); showHint(2500); } } };
+    on(window, 'pointerup', up); on(window, 'pointercancel', up);
+    add();
+  }
+
+  /* 🎵 Music: five color bars. The star shows the next note of a real song, and any bar can be played. */
+  function music(done){
+    KG.scene('arcade');
+    const F = [523.25, 587.33, 659.25, 698.46, 783.99], COL = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#3478f6'];
+    // Notes: 0 C, 1 D, 2 E, 3 F, 4 G. All old songs that anyone may play.
+    const SONGS = KG.shuffle([
+      ['Mary had a little lamb', [2, 1, 0, 1, 2, 2, 2], [1, 1, 1, 1, 1, 1, 2]], ['Ode to Joy', [2, 2, 3, 4, 4, 3, 2, 1], [1, 1, 1, 1, 1, 1, 1, 1]],
+      ['Jingle bells', [2, 2, 2, 2, 2, 2, 2, 4, 0, 1, 2], [1, 1, 2, 1, 1, 2, 1, 1, 1.5, .5, 3]], ['When the saints', [0, 2, 3, 4, 0, 2, 3, 4], [1, 1, 1, 4, 1, 1, 1, 4]]
+    ]);
+    const songs = plays('S12') ? SONGS.slice(0, 3) : [['Hot cross buns', [2, 1, 0, 2, 1, 0], [1, 1, 2, 1, 1, 2]]].concat(SONGS.slice(0, 2));
+    let n = 0, at = 0, show = false; dots(songs.length);
+    const top = H() < 420 ? 60 : 130, bw = Math.min(130, (W() - 24) / 5 - 8), full = Math.min(400, H() - top - 20), mid = top + full / 2 + 5;
+    const xs = F.map((_, k) => W() / 2 + (k - 2) * (bw + 8));
+    const bars = F.map((f, k) => { const b = el('t bar', xs[k], mid, '<i></i><i></i>', 20); b.style.width = bw + 'px'; b.style.height = full * (1 - k * .1) + 'px'; b.style.background = COL[k]; return b; });
+    const star = el('sp note', xs[0], mid, '⭐', Math.min(76, bw * .9));
+    const ring = (k, long) => { KG.tone(F[k], long || .6, 'triangle', .24); KG.tone(F[k] * 2, .3, 'sine', .07); bars[k].classList.remove('hitbar'); void bars[k].offsetWidth; bars[k].classList.add('hitbar'); };
+    const aim = () => { star.style.left = xs[songs[n][1][at]] + 'px'; };
+    const begin = () => { at = 0; show = false; star.style.opacity = 1; aim(); tell(songs[n][0]); hint(() => [{ x: xs[songs[n][1][at]], y: mid + 20 }], n ? 4000 : 2200); };
+    const play = k => {
+      if(show) return ring(k); // jam along with the song
+      ring(k); if(k !== songs[n][1][at]) return showHint(1500);
+      const s = el('sp soft', xs[k], mid - 40, '✨', 44); later(() => s.remove(), 620); at++;
+      if(at < songs[n][1].length){ aim(); hint(hintFn, 4000); return; }
+      hint(null); show = true; star.style.opacity = 0; const [, notes, beats] = songs[n];
+      // The game plays the whole song back while the bars dance.
+      let t = 900; tell('You played it!'); notes.forEach((k2, j) => { later(() => ring(k2, .35 * beats[j]), t); t += 330 * beats[j]; });
+      later(() => { cheer(n, W() / 2, mid); n++; }, t);
+      later(() => { if(n >= songs.length){ playing = false; done(); } else begin(); }, t + 1200);
+    };
+    on(stage, 'pointerdown', e => {
+      if(!playing) return; const q = where(e), k = xs.findIndex(x => Math.abs(q.x - x) <= bw / 2 + 4);
+      if(k < 0 || q.y < top - 10) return softMiss(q, 1200); play(k);
+    });
+    begin();
+  }
+
+  /* 🛁 Bath: rub the mud off. */
+  function bath(done){
+    KG.scene('pond');
+    const need = 3, who = KG.shuffle(['🐷', '🐶', '🐘', '🐮', '🐵']), top = H() < 420 ? 50 : 105, s = Math.min(320, W() * .78, H() - top - 30), x = W() / 2, y = top + (H() - top) / 2; let n = 0, a = null, mud = [], last = null, bub = 0; dots(need);
+    const sponge = el('follower sponge', x + s * .6, y + s * .3, '🧽'); sponge.style.fontSize = '84px';
+    const SPOTS = [[-.24, -.16], [.22, -.2], [0, .02], [-.26, .16], [.26, .14], [.02, .3], [0, -.33]];
+    const add = () => {
+      a = el('t', x, y, who[n], s * .86);
+      mud = SPOTS.map(([dx, dy], k) => { const m = el('t mud', x + dx * s, y + dy * s, svg('100 100', '<path d="M50 6c16-4 24 10 34 18 14 12 14 30 4 42-8 14-20 28-38 26-20 4-36-8-42-24C0 52 8 36 18 26 28 14 36 8 50 6z" fill="#7a4e2b"/><path d="M34 30q8-8 18-6" fill="none" stroke="#a87548" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="60" r="7" fill="#603a1e"/>'), s * .27); m.style.transform += ` rotate(${k * 47}deg)`; m.p = { x: x + dx * s, y: y + dy * s }; m.left = 1; return m; });
+      tell(`Wash the ${NAMES[who[n]].toLowerCase()}`); hint(() => { const m = mud.find(o => o.left > 0); return m ? [{ x: m.p.x - 50, y: m.p.y - 10 }, { x: m.p.x + 50, y: m.p.y + 10 }, { x: m.p.x - 50, y: m.p.y + 20 }] : null; }, n ? 3000 : 2000);
+    };
+    const rub = (p, d) => {
+      if(a.clean) return; let any = false;
+      mud.forEach(m => {
+        if(m.left <= 0 || Math.hypot(p.x - m.p.x, p.y - m.p.y) > s * .2) return;
+        m.left -= d; any = true; m.style.opacity = Math.max(0, .25 + m.left * .75); if(m.left <= 0){ m.remove(); KG.sfx('pop'); }
+      });
+      if(any){
+        const t = performance.now(); if(t - bub > 90){ bub = t; const b = el('sp bubble', p.x + KG.rand(-30, 30), p.y, '', KG.rand(26, 46)); b.style.setProperty('--dx', KG.rand(-40, 40) + 'px'); b.style.setProperty('--dy', KG.rand(-120, -60) + 'px'); later(() => b.remove(), 820); KG.tone(KG.rand(700, 1100), .05, 'sine', .04); }
+        showHint(2500);
+      }
+      if(mud.every(m => m.left <= 0)){
+        a.clean = true; hint(null); cheer(n, x, y, 'All clean!'); a.classList.add('hop'); const w = who[n]; later(() => noise(w), 700); n++;
+        later(() => { a.remove(); if(n >= need){ playing = false; done(); } else add(); }, 2200);
+      }
+    };
+    const move = e => {
+      const p = where(e); sponge.style.left = p.x + 'px'; sponge.style.top = p.y + 'px'; if(!playing || !a) return;
+      if(e.type === 'pointerdown'){ last = p; return rub(p, .3); }
+      if(e.pointerType !== 'mouse' && !e.buttons){ last = null; return; }
+      if(last){ const d = Math.hypot(p.x - last.x, p.y - last.y); rub(p, Math.min(.3, d / (s * .75))); } last = p;
+    };
+    on(stage, 'pointermove', move); on(stage, 'pointerdown', move);
+    add();
+  }
+
+  /* 🌙 Good night: switch off each light. A calm one to finish on. */
+  function night(done){
+    stage.classList.add('meadow');
+    el('nightsky', 0, 0, Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 5) % 100}%;top:${(k * 53) % 62}%;animation-delay:${k % 5 * .5}s"></i>`).join(''));
+    const need = 6, who = KG.shuffle(['🐶', '🐱', '🐰', '🦊', '🐻', '🐼', '🐨', '🐵', '🐷']), top = H() < 420 ? 56 : 108, cols = W() > H() ? 3 : 2, rows = 6 / cols; let n = 0; dots(need);
+    const cell = Math.min(160, (W() - 60) / cols, (H() - top - 40) / (rows + .45)), bw = cell * cols + 28, bh = cell * rows + 24, y0 = H() - bh, x0 = W() / 2 - bw / 2;
+    const moon = el('sp moon', W() - Math.min(80, W() * .13), top + 30, '🌙', Math.min(100, W() * .18));
+    const b = el('building', W() / 2, y0, `<svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20L12 1h76l12 19z" fill="#7a4fd0"/></svg>`); b.style.width = bw + 'px'; b.style.height = bh + 'px'; b.style.setProperty('--roof', cell * .42 + 'px');
+    const wins = Array.from({ length: need }, (_, k) => {
+      const x = x0 + 14 + cell * (k % cols + .5), y = y0 + 12 + cell * (Math.floor(k / cols) + .5), e = el('t win', x, y, `<span>${who[k]}</span>`, cell * .56); e.style.width = e.style.height = cell * .86 + 'px'; e.p = { x, y };
+      e.addEventListener('pointerdown', ev => {
+        ev.stopPropagation(); if(!playing || e.off) return; e.off = true; e.classList.add('off'); clearTimeout(hintT); hideHand();
+        e.insertAdjacentHTML('beforeend', '<b>💤</b>'); KG.sfx('tick'); KG.tone(660 - n * 55, .5, 'sine', .16, .08); fillDot(n); tell(`Good night, ${NAMES[who[k]].toLowerCase()}`); n++;
+        if(n < need){ hint(next, 4000); return; }
+        hint(null); playing = false; moon.classList.add('hop');
+        // A little lullaby to end the day.
+        [392, 330, 392, 330, 294, 262].forEach((f, j) => KG.tone(f, .7, 'sine', .15, 1 + j * .42)); later(() => { if(cur === 14) tell('Good night, everyone'); }, 1700); later(done, 3800);
+      });
+      return e;
+    });
+    const next = () => { const e = wins.find(o => !o.off); return e ? [e.p] : null; };
+    tell('Good night', 'Time for bed. Turn off the lights'); hint(next); farMiss();
+  }
+
   function segDist(q, a, b){
     const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
     const t = L ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / L)) : 0;
     return Math.hypot(q.x - (a.x + t * dx), q.y - (a.y + t * dy));
   }
 
+  // One listener for the picture buttons, so they still work when a panel is drawn again.
+  stage.addEventListener('click', e => {
+    const b = e.target.closest('.scene-pick button'); if(b){ auto = false; KG.hidePanel(); start(+b.dataset.i); }
+    const s = e.target.closest('.stickers button');
+    if(s){ const k = s.dataset.s; s.classList.remove('new'); void s.offsetWidth; s.classList.add('new'); KG.sfx('pop'); say(NAMES[k]); later(() => noise(k), 500); document.querySelector('.kg-panel p').textContent = NAMES[k]; }
+  });
+  // Turning the phone or going full screen moves everything, so the activity starts fresh.
+  let size = { w: W(), h: H() }, sizeT = 0;
+  addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => {
+    if(Math.abs(W() - size.w) < 60 && Math.abs(H() - size.h) < 120) return;
+    size = { w: W(), h: H() };
+    if(KG.panelOpen()) stale = true; else if(cur >= 0) start(cur); else if(redo) redo();
+  }, 300); });
   stage.addEventListener('contextmenu', e => e.preventDefault());
   stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0; });
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);

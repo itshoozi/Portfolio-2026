@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .kg-note{position:absolute;top:3px;right:2px;font-style:normal;font-size:12px;font-weight:800;line-height:1;color:var(--blue)}
 .kg-btn:hover{background:rgba(0,0,0,.05);color:var(--text)}
 .kg-btn svg{width:20px;height:20px}
-@media (max-width:560px){.kg-title{display:none}.kg-chip{min-width:46px;padding:.2rem .45rem}.kg-back .kg-back-t{display:none}}
+@media (max-width:560px){.kg-title{display:none}.kg-chip{min-width:40px;padding:.2rem .3rem}.kg-chip b{white-space:nowrap;font-size:.86rem}.kg-back .kg-back-t{display:none}}
 
 #stage{position:relative;flex:1 1 auto;overflow:hidden;touch-action:none}
 
@@ -143,7 +143,7 @@ html.kg-dark #stage{background:radial-gradient(circle at 15% 10%,var(--glow1) 0,
 html.kg-dark body.kg-own-dark #stage{background:var(--night)!important}
 #kg-theme svg{width:19px;height:19px}
 @media (max-width:560px){.kg-bar{gap:.35rem}.kg-btn{width:34px;height:34px}.kg-btn svg{width:18px;height:18px}#kg-theme svg{width:17px;height:17px}}
-@media (max-width:420px){#kg-full{display:none}}
+@media (max-width:420px){#kg-full{display:none}.kg-bar{gap:.25rem}.kg-stats{gap:.2rem}}
 
 /* ---------- Illustrated scenes and shared play style (art.js draws the scenes) ---------- */
 @font-face{font-family:'Les Flos';src:url('../fonts/Les-Flos-Sans.woff2') format('woff2');font-weight:400 900;font-display:swap}

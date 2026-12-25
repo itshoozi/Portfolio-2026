@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:var(--bg)}
   #wrap{position:absolute;left:0;right:0;top:0;overflow:hidden;cursor:crosshair;touch-action:none}
@@ -18,7 +18,7 @@
   @keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-7px,2px) rotate(-.6deg)}75%{transform:translate(7px,-2px) rotate(.6deg)}}
   #bk{position:absolute;left:0;bottom:0;display:block;pointer-events:none}
   #ov{position:absolute;left:0;bottom:0;display:block;pointer-events:none;z-index:2}
-  .goalbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:9px;max-width:calc(100% - 20px);
+  .goalbar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100% - 20px);
     padding:8px 14px 8px 8px;border-radius:100px;background:rgba(255,255,255,.95);box-shadow:0 4px 18px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06);
     font-weight:600;font-size:.9rem;line-height:1.25;pointer-events:none;animation:gIn .4s var(--spring)}
   .goalbar[hidden]{display:none}
@@ -54,6 +54,35 @@
   .sw.need{animation:need 1s ease-in-out infinite}
   .sw.extra{opacity:.28}
   @keyframes need{50%{transform:scale(1.22);box-shadow:0 0 0 6px rgba(255,204,0,.55)}}
+  .tool.need{animation:need 1s ease-in-out infinite}
+  .tool[hidden]{display:none}
+  /* moving parts sit on top of the sand picture */
+  #mech{position:absolute;left:0;bottom:0;pointer-events:none;z-index:3}
+  .belt{position:absolute;border-radius:99px;background:repeating-linear-gradient(90deg,#5b6474 0 12px,#3f4756 12px 24px);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),0 4px 6px rgba(0,0,0,.25);
+    animation:belt .135s linear infinite;color:#fff;font-weight:800;font-size:.8rem;line-height:1;display:flex;align-items:center;justify-content:space-evenly;overflow:hidden}
+  .belt.back{animation-direction:reverse}
+  .belt i{font-style:normal;opacity:.85;text-shadow:0 1px 2px #000}
+  @keyframes belt{to{background-position:24px 0}}
+  .mbtn{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-width:58px;height:44px;padding:0 12px;border-radius:99px;background:#fff;color:#1d1d1f;font-weight:800;font-size:.85rem;
+    display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation}
+  .mbtn.on{background:#1f9d45;color:#fff}
+  .mbtn:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
+  .places{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:1rem}
+  .places button{min-height:64px;border-radius:18px;background:var(--bg);color:var(--text);font-weight:700;font-size:.95rem;padding:.4rem .6rem}
+  .places button span{display:block;font-size:1.4rem}
+  .places button.on{box-shadow:inset 0 0 0 3px var(--text)}
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:.5rem .4rem}
+  .shelf figure{margin:0;text-align:center;font-size:.72rem;font-weight:700;color:var(--text2);line-height:1.2}
+  .shelf svg,.onebottle svg{display:block;width:100%;height:78px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+  .shelf svg{border-bottom:7px solid #b87d48;margin-bottom:.3rem}
+  .shelf .soon svg{opacity:.35}
+  .onebottle svg{height:104px;margin-top:.8rem}
+  @media (prefers-reduced-motion:reduce){.belt,.sw.need,.tool.need{animation:none}.sw.need,.tool.need{box-shadow:0 0 0 5px #ffcc00}}
+  #stage .kg-toast{top:4.1rem;pointer-events:none}   /* under the goal, so both can be read */
+  #stage .kg-overlay.on ~ .kg-toast{top:.5rem}
+  @media (min-width:641px) and (max-width:1100px){.palette{gap:6px}.tool{padding:0 8px;font-size:.84rem;gap:5px}}
+  .kg-panel.wide{max-width:570px}
+  .kg-dark .goalbar b{color:#1d1d1f}
   .kg-dark .palette{background:rgba(24,28,60,.96);border-top-color:rgba(255,255,255,.1)}
   .kg-dark .sw.on::after{border-color:#fff}
   .kg-dark .tool.on{background:#eef0ff;color:#1d1d1f}
@@ -62,17 +91,17 @@
 </head>
 <body>
 <main id="stage" aria-label="Sand drawing area">
-  <div id="wrap"><canvas id="bk"></canvas><canvas id="cv"></canvas><canvas id="ov"></canvas><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
+  <div id="wrap"><canvas id="bk"></canvas><canvas id="cv"></canvas><canvas id="ov"></canvas><div id="mech"></div><div class="goalbar" id="goal" hidden></div><div class="ring" id="ring"></div></div>
   <div class="palette" id="pal" role="toolbar" aria-label="Sand colors and tools"></div>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('beach');
   const stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), cv = document.getElementById('cv');
   const pal = document.getElementById('pal'), ring = document.getElementById('ring');
-  const bk = document.getElementById('bk'), bg = bk.getContext('2d'), ov = document.getElementById('ov'), og = ov.getContext('2d'), goalEl = document.getElementById('goal');
+  const bk = document.getElementById('bk'), bg = bk.getContext('2d'), ov = document.getElementById('ov'), og = ov.getContext('2d'), goalEl = document.getElementById('goal'), mech = document.getElementById('mech');
   const g = cv.getContext('2d');
   const COLORS = [['Sand', '#e2c48d'], ['Red', '#ff3b30'], ['Orange', '#ff9500'], ['Yellow', '#ffcc00'], ['Green', '#34c759'], ['Blue', '#0071e3'], ['Purple', '#af52de'], ['Pink', '#ff2d55']];
   const RGB = COLORS.map(c => { const n = parseInt(c[1].slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; });
@@ -82,6 +111,7 @@
   let CELL = 4, gw = 0, gh = 0, img = null, px = null, wake = null, grains = 0;
   let wall = null, kd = null, roofAt = null, mask = null;   // wall: 1 for fixed level walls. kd: each grain's color (8 = rainbow). roofAt[x]: no pouring at or below this row. mask: which cup a cell is inside (1, 2, 3...)
   let color = 0, big = false, eraser = false, shaking = false, shakeMin = 0, shakeEnd = 0, raf = 0, dirty = false;
+  let LV = null, belts = [], tubes = [], hops = [], beat = 0, plank = false;   // LV: the level or play place on screen now
   const pointers = new Map();
 
   KG.mount({ title: 'Sand Drawing', game: 'sand', stats: [{ id: 'goal', label: 'Goal', value: '0%' }, { id: 'left', label: 'Sand', value: '∞' }], onRestart: intro });
@@ -97,7 +127,8 @@
     const f = n => { const k = (n + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
     return [f(0), f(8), f(4)];
   }
-  function baseColor(){ return color === 'rainbow' ? hsl((performance.now() / 14) % 360, .85, .58) : RGB[color]; }
+  const rainbowNow = () => hsl((performance.now() / 14) % 360, .85, .58);
+  function baseColor(){ return color === 'rainbow' ? rainbowNow() : RGB[color]; }
   function grain(rgb){
     const k = .86 + Math.random() * .22;   // tiny brightness changes make it look like real sand
     return pack(Math.min(255, rgb[0] * k) | 0, Math.min(255, rgb[1] * k) | 0, Math.min(255, rgb[2] * k) | 0);
@@ -111,7 +142,7 @@
     while((W / cs) * (H / cs) > MAX_CELLS) cs++;
     const nw = Math.max(1, Math.ceil(W / cs)), nh = Math.max(1, Math.ceil(H / cs));
     if(nw === gw && nh === gh && cs === CELL && px) return;
-    const old = px, ow = gw, oh = gh;
+    const old = px, oldWall = wall, ow = gw, oh = gh;
     CELL = cs; gw = nw; gh = nh;
     cv.width = gw; cv.height = gh;
     cv.style.width = gw * CELL + 'px'; cv.style.height = gh * CELL + 'px';
@@ -119,13 +150,14 @@
     wall = new Uint8Array(gw * gh); kd = new Uint8Array(gw * gh); roofAt = new Int16Array(gw).fill(32767); mask = new Uint8Array(gw * gh);
     bk.width = gw * CELL * DPR; bk.height = gh * CELL * DPR; bk.style.width = gw * CELL + 'px'; bk.style.height = gh * CELL + 'px';
     ov.width = gw * CELL * DPR; ov.height = gh * CELL * DPR; ov.style.width = gw * CELL + 'px'; ov.style.height = gh * CELL + 'px';
-    if(mode === 'level'){ build(); return; }
+    mech.style.width = gw * CELL + 'px'; mech.style.height = gh * CELL + 'px';
+    if(LV && !LV.empty){ build(); return; }
     if(old){
       // keep the drawing, sitting on the floor
       const w = Math.min(ow, gw);
       for(let y = 0; y < oh; y++){
         const ny = gh - oh + y; if(ny < 0) continue;
-        for(let x = 0; x < w; x++){ const v = old[y * ow + x]; if(v){ px[ny * gw + x] = v; grains++; } }
+        for(let x = 0; x < w; x++){ const v = old[y * ow + x]; if(v){ px[ny * gw + x] = v; if(oldWall[y * ow + x]){ wall[ny * gw + x] = 1; kd[ny * gw + x] = 255; } else grains++; } }
       }
     }
     wake.fill(1); dirty = true; kick();
@@ -144,7 +176,7 @@
       if(y >= roofAt[x]){ roofNote(); continue; }
       const i = y * gw + x;
       if(px[i]) continue;
-      if(mask[i] && !accepts(mask[i] - 1, kind)){ turnAway(mask[i] - 1); continue; }
+      if(mask[i]){ if(!accepts(mask[i] - 1, kind)){ turnAway(mask[i] - 1, kind); continue; } enter(mask[i] - 1, kind); }
       px[i] = grain(rgb); kd[i] = kind; grains++; used++; wake[x] = 1; dirty = true;
     }
   }
@@ -153,13 +185,26 @@
     const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(gh - 1, Math.ceil(cy + r));
     for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
       const dx = x - cx, dy = y - cy, i = y * gw + x;
-      if(dx * dx + dy * dy <= r2 && px[i] && !wall[i]){ px[i] = 0; grains--; dirty = true; }
+      if(dx * dx + dy * dy > r2 || !px[i] || (mask[i] && cups[mask[i] - 1] && cups[mask[i] - 1].show)) continue;
+      if(!wall[i]){ px[i] = 0; grains--; dirty = true; }
+      else if(isPlank(i)){ px[i] = 0; wall[i] = 0; dirty = true; }   // planks the kid drew can be wiped away, level walls can't
     }
     for(let x = x0; x <= x1; x++) mark(x);
+  }
+  // Free draw planks: solid wood you draw with the pointer. Level walls are see-through, planks are not.
+  const isPlank = i => wall[i] && px[i] >>> 24 === 255;
+  function drawPlank(cx, cy){
+    const r = Math.max(1.2, 5 / CELL);
+    for(let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) for(let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++){
+      if(x < 0 || x >= gw || y < 0 || y >= gh || Math.hypot(x - cx, y - cy) > r) continue;
+      const i = y * gw + x; if(wall[i]) continue;
+      if(px[i]) grains--; px[i] = grain([176, 116, 62]); wall[i] = 1; kd[i] = 255; mark(x); dirty = true;
+    }
   }
   // Sand pours faster the longer you hold.
   function rate(heldMs){ return .06 + Math.min(heldMs / 1000, 2) * .2; }
   function stampLine(x0, y0, x1, y1, heldMs){
+    if(plank && !eraser){ const m = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0))); for(let k = 0; k <= m; k++) drawPlank(x0 + (x1 - x0) * k / m, y0 + (y1 - y0) * k / m); return; }
     const r = radius(), d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / Math.max(1, r * .6));
     const rgb = baseColor(), per = Math.max(1, Math.ceil(Math.PI * r * r * rate(heldMs) * .4));
     for(let k = 1; k <= n; k++){
@@ -172,7 +217,7 @@
   // Only columns where something changed are looked at, so a quiet picture costs nothing.
   // Moves a grain from i to j. A cup only lets in the color it needs next, so no pour can spoil it.
   function go(i, j){
-    if(mask[j] && !mask[i] && !accepts(mask[j] - 1, kd[i])){ px[i] = 0; grains--; used--; turnAway(mask[j] - 1); return; }
+    if(mask[j] && !mask[i]){ if(!accepts(mask[j] - 1, kd[i])){ px[i] = 0; grains--; used--; turnAway(mask[j] - 1, kd[i]); return; } enter(mask[j] - 1, kd[i]); }
     px[j] = px[i]; kd[j] = kd[i]; px[i] = 0;
   }
   function step(){
@@ -198,7 +243,7 @@
         if(x - d >= 0 && x - d < w && !px[b - d]){ go(i, b - d); mark(x); mark(x - d); moved = true; continue; }
         // Inside a cone the sand runs flat by itself: a grain walks toward a dip a few steps away.
         const m = mask[i];
-        if(m && !cups[m - 1].flat){
+        if(m && cups[m - 1] && !cups[m - 1].flat){
           for(const e of [d, -d]){
             let hole = false;
             for(let q = 1; q <= 9; q++){ const j = i + e * q; if(x + e * q < 0 || x + e * q >= w || mask[j] !== m || px[j]) break; if(!px[j + w]){ hole = true; break; } }
@@ -210,11 +255,66 @@
     if(moved) dirty = true;
     return moved;
   }
+  /* ---------- moving parts ---------- */
+  // Belts carry the sand lying on them, pipes swallow it and let it out somewhere else, hoppers drop it when their door is open.
+  function machine(){
+    let moved = false; beat++;
+    if(beat % 3) belts.forEach(b => {
+      for(let h = 1; h <= 8; h++) for(let k = 0; k <= b.x1 - b.x0; k++){   // front end first, so the whole pile rides along
+        const x = b.dir > 0 ? b.x1 - k : b.x0 + k, i = (b.y - h) * gw + x, j = i + b.dir;
+        if(i < 0 || !px[i] || wall[i] || x + b.dir < 0 || x + b.dir >= gw || px[j]) continue;
+        go(i, j); mark(x); mark(x + b.dir); moved = true;
+      }
+    });
+    tubes.forEach(t => {
+      for(let x = t.mid - t.thr; x <= t.mid + t.thr; x++){
+        const i = t.y1 * gw + x; if(!px[i] || wall[i]) continue;
+        const ox = t.ox + KG.randInt(-t.thr, t.thr), j = t.oy * gw + ox; if(px[j]) continue;
+        go(i, j); mark(x); mark(ox); moved = true;
+      }
+    });
+    hops.forEach(h => {
+      if(!h.open || won) return;
+      for(let x = h.mid - h.half(h.y0); x <= h.mid + h.half(h.y0); x++){ const i = h.y0 * gw + x; if(px[i]) continue; spawn(i, h.kind); used++; mark(x); }
+      moved = true;
+    });
+    if(moved) dirty = true;
+    return moved;
+  }
+  function spawn(i, kind){ px[i] = grain(kind === 8 ? rainbowNow() : RGB[kind]); kd[i] = kind; grains++; }
+  function fillHop(h){ for(let y = h.y0; y <= h.y1; y++) for(let x = h.mid - h.half(y); x <= h.mid + h.half(y); x++){ const i = y * gw + x; if(!px[i]) spawn(i, h.kind); } }
+  function setDoor(h, open){
+    h.open = open; const gap = belts.length ? 0 : 1;   // over a belt only a thin stream falls, so a pile can't block the next door
+    for(let y = h.y1 + 1; y <= h.by; y++) for(let x = h.mid - h.thr; x <= h.mid + h.thr; x++){
+      const i = y * gw + x; if(open){ if(Math.abs(x - h.mid) <= gap){ wall[i] = 0; px[i] = 0; kd[i] = 0; } } else { if(px[i] && !wall[i]) grains--; setWall(x, y); } mark(x);
+    }
+    if(h.btn){ h.btn.textContent = open ? 'Close' : 'Open'; h.btn.classList.toggle('on', open); h.btn.setAttribute('aria-label', `${open ? 'Close' : 'Open'} the ${NAMES[h.kind]} door`); }
+    dirty = true; drawOverlay(); kick();
+  }
+  function flipBelt(b){ b.dir = -b.dir; b.el.classList.toggle('back', b.dir < 0); b.el.innerHTML = beltArrows(b); for(let x = b.x0; x <= b.x1; x++) mark(x); kick(); }
+  const beltArrows = b => `<i>${b.dir > 0 ? '›' : '‹'}</i>`.repeat(3);
+  function mbtn(text, x, y, fn){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mbtn'; b.textContent = text; b.style.left = x + 'px'; b.style.top = y + 'px';
+    b.onclick = () => { if(KG.panelOpen() || won || shaking) return; KG.sfx('drop'); fn(); }; mech.appendChild(b); return b;
+  }
+  // A mixing cone that has both colors swirls until every grain is the new color.
+  function stir(){
+    let busy = false;
+    cups.forEach((c, id) => {
+      if(!c.stir) return; busy = true; c.stir--;
+      for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){
+        const i = y * gw + x; if(mask[i] === id + 1 && px[i] && kd[i] !== c.make && (!c.stir || Math.random() < .07)){ px[i] = grain(RGB[c.make]); kd[i] = c.make; }
+      }
+      dirty = true;
+      if(!c.stir){ KG.sfx('good'); floatOver(c, `${cap(NAMES[c.make])}!`); drawOverlay(); }
+    });
+    return busy;
+  }
   function kick(){ if(!raf) raf = requestAnimationFrame(frame); }
   function frame(){
     raf = 0;
     const now = performance.now();
-    if(!shaking && pointers.size){
+    if(!shaking && pointers.size && (eraser || !plank)){
       const r = radius(), rgb = baseColor();
       pointers.forEach(p => {
         if(eraser) erase(p.x, p.y, r * 1.6);
@@ -224,6 +324,8 @@
     let moved = false;
     const steps = shaking ? 3 : 2;
     for(let s = 0; s < steps; s++) if(step()) moved = true;
+    if((belts.length || tubes.length || hops.length) && machine()) moved = true;
+    if(mode === 'level' && stir()) moved = true;
     if(dirty){ g.putImageData(img, 0, 0); dirty = false; }
     if(shaking && ((grains <= 0 && now > shakeMin) || now > shakeEnd)) endShake();
     if(mode === 'level' && !won && (++tick % 10 === 0 || !moved)) measure(!moved && !pointers.size);
@@ -232,9 +334,9 @@
 
   /* ---------- shake to clear ---------- */
   function shake(){
-    if(mode === 'level'){ KG.sfx('tick'); startLevel(lv); return; }
+    if(mode === 'level'){ KG.sfx('tick'); again(); return; }
     if(shaking) return;
-    if(grains <= 0){ KG.toast('Nothing to shake yet. Pour some sand!'); return; }
+    if(grains <= 0 || used <= 0){ KG.toast('Nothing to shake yet. Pour some sand!'); return; }
     shaking = true; shakeMin = performance.now() + 950; shakeEnd = performance.now() + 2600; pointers.clear();
     wake.fill(1);
     wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
@@ -242,15 +344,16 @@
     kick();
   }
   function endShake(){
-    shaking = false; px.fill(0); grains = 0; dirty = true;
+    shaking = false; for(let i = 0; i < px.length; i++) if(!wall[i]) px[i] = 0;   // wood and pipes stay
+    grains = used = 0; dirty = true; hops.forEach(fillHop);
     // Every finished picture counts toward the sand stars (1, 3 and 6 pictures).
     const made = KG.store.get('sand:made', 0) + 1; KG.store.set('sand:made', made);
     KG.stars('art', made >= 6 ? 3 : made >= 3 ? 2 : 1); KG.stars('art-more', made >= 25 ? 3 : made >= 15 ? 2 : made >= 10 ? 1 : 0);
     KG.xp(8, 'sand picture'); KG.badge('sand-art'); KG.track('sand', 1);
     wrap.classList.remove('shake');
-    KG.sfx('pop'); KG.toast('All clean! Draw something new ✨');
+    KG.sfx('pop'); KG.toast('All clean! Pour something new ✨');
   }
-  function clearAll(){ if(px){ px.fill(0); wall.fill(0); kd.fill(0); roofAt.fill(32767); mask.fill(0); grains = 0; dirty = true; wake.fill(1); kick(); } og.clearRect(0, 0, ov.width, ov.height); bg.clearRect(0, 0, bk.width, bk.height); }
+  function clearAll(){ if(px){ px.fill(0); wall.fill(0); kd.fill(0); roofAt.fill(32767); mask.fill(0); belts = []; tubes = []; hops = []; mech.innerHTML = ''; grains = 0; dirty = true; wake.fill(1); kick(); } og.clearRect(0, 0, ov.width, ov.height); bg.clearRect(0, 0, bk.width, bk.height); }
 
   /* ---------- pointer ---------- */
   function toGrid(e, r){ return { x: (e.clientX - r.left) / CELL, y: (e.clientY - r.top) / CELL }; }
@@ -260,13 +363,14 @@
     ring.style.display = 'block'; ring.style.width = ring.style.height = d + 'px';
     ring.style.borderStyle = eraser ? 'dashed' : 'solid';
     const gx = Math.floor((e.clientX - wr.left) / CELL), gy = (e.clientY - cv.getBoundingClientRect().top) / CELL;
-    ring.classList.toggle('no', !eraser && gx >= 0 && gx < gw && gy >= roofAt[gx]);
+    ring.classList.toggle('no', !eraser && LV && LV.noPour || !eraser && gx >= 0 && gx < gw && gy >= roofAt[gx]);
     ring.style.transform = `translate(${e.clientX - wr.left - d / 2}px,${e.clientY - wr.top - d / 2}px)`;
   }
   wrap.addEventListener('pointerdown', e => {
-    if(KG.panelOpen() || shaking || (mode === 'level' && won)) return;
+    if(KG.panelOpen() || shaking || (mode === 'level' && won) || e.target.closest('button')) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    if(LV && LV.noPour){ KG.toast('No pouring here. Tap Open on a door!'); return; }
     try{ wrap.setPointerCapture(e.pointerId); }catch(_){}
     const p = toGrid(e, cv.getBoundingClientRect());
     pointers.set(e.pointerId, { x: p.x, y: p.y, t0: performance.now() });
@@ -299,31 +403,39 @@
   const toolGroup = document.createElement('div'); toolGroup.className = 'group';
   const swatches = COLORS.map((c, i) => {
     const b = btn('sw', c[0] + ' sand'); b.style.background = c[1];
-    b.onclick = () => { color = i; eraser = false; ui(); KG.sfx('tick'); };
+    b.onclick = () => { color = i; eraser = plank = false; ui(); KG.sfx('tick'); };
     colorGroup.appendChild(b); return b;
   });
   const rainbow = btn('sw rainbow', 'Rainbow sand');
-  rainbow.onclick = () => { color = 'rainbow'; eraser = false; ui(); KG.sfx('tick'); };
+  rainbow.onclick = () => { color = 'rainbow'; eraser = plank = false; ui(); KG.sfx('tick'); };
   colorGroup.appendChild(rainbow);
   const sizeBtn = btn('tool', 'Brush size', '<i class="bdot"></i><span class="t"></span>');
   sizeBtn.onclick = () => { big = !big; ui(); KG.sfx('tick'); };
   const eraseBtn = btn('tool', 'Eraser', '<span class="ic">🧽</span><span class="t">Eraser</span>');
-  eraseBtn.onclick = () => { eraser = !eraser; ui(); KG.sfx('tick'); };
+  eraseBtn.onclick = () => { eraser = !eraser; plank = false; ui(); KG.sfx('tick'); };
   const shakeBtn = btn('tool', 'Shake to clear', '<span class="ic">🌀</span><span class="t">Shake</span>');
   shakeBtn.onclick = shake;
   const sep = document.createElement('div'); sep.className = 'sep';
-  toolGroup.append(sizeBtn, eraseBtn, shakeBtn);
+  // Free draw extras: a plank to draw with, places to pour in, and a cork for your own bottle.
+  const plankBtn = btn('tool', 'Draw wood planks', '<span class="ic">🪵</span><span class="t">Plank</span>');
+  plankBtn.onclick = () => { plank = !plank; eraser = false; ui(); KG.sfx('tick'); if(plank) KG.toast('Draw a plank. Then pour sand on it!'); };
+  const placeBtn = btn('tool', 'Pick a place', '<span class="ic">🗺️</span><span class="t">Places</span>');
+  placeBtn.onclick = places;
+  const corkBtn = btn('tool', 'Cork the bottle and keep it', '<span class="ic">🍾</span><span class="t">Cork it</span>');
+  corkBtn.onclick = corkIt;
+  toolGroup.append(sizeBtn, eraseBtn, plankBtn, placeBtn, corkBtn, shakeBtn);
   pal.append(colorGroup, sep, toolGroup);
 
   function ui(){
-    swatches.forEach((b, i) => b.classList.toggle('on', !eraser && color === i));
-    rainbow.classList.toggle('on', !eraser && color === 'rainbow');
+    swatches.forEach((b, i) => b.classList.toggle('on', !eraser && !plank && color === i));
+    rainbow.classList.toggle('on', !eraser && !plank && color === 'rainbow');
     eraseBtn.classList.toggle('on', eraser);
     eraseBtn.setAttribute('aria-pressed', eraser);
     const dot = sizeBtn.querySelector('.bdot'); dot.style.width = dot.style.height = (big ? 18 : 8) + 'px';
     sizeBtn.querySelector('.t').textContent = big ? 'Big' : 'Small';
     sizeBtn.setAttribute('aria-label', big ? 'Brush size: big' : 'Brush size: small');
     const lvl = mode === 'level';
+    plankBtn.hidden = placeBtn.hidden = lvl; corkBtn.hidden = lvl || !(LV && LV.cork); plankBtn.classList.toggle('on', plank && !eraser); plankBtn.setAttribute('aria-pressed', plank);
     shakeBtn.querySelector('.ic').textContent = lvl ? '↺' : '🌀'; shakeBtn.querySelector('.t').textContent = lvl ? 'Retry' : 'Shake';
     shakeBtn.setAttribute('aria-label', lvl ? 'Try this level again' : 'Shake to clear');
     statsEl.style.display = lvl ? '' : 'none'; coach();
@@ -340,6 +452,15 @@
   const R = 1, O = 2, Y = 3, G = 4, B = 5, PU = 6, PI = 7, S = 0;
   const cone = (x, w, h, b, fill, more) => Object.assign({ at: [x, w, h, b], fill, cone: true }, more);
   const glass = (x, w, h, b, fill, more) => Object.assign({ at: [x, w, h, b], fill }, more);
+  // mix: two colors that turn into color `make` (paint mixing). ask: the kid finds the two colors.
+  // jar(...) and the shapes 'bottle', 'flask', 'vase': the sand levels itself in them. hide: stripes shown as a question mark.
+  // show: a jar that is already filled this much. weigh: how full this jar must be. like: the same amount as the first jar, times this.
+  // belts: [start x, y, length, 1 = right or -1 = left, true = has a switch]. pipes: {in: [x, y], out: [x, y], bend: y of the flat part}.
+  // hoppers: [middle x, width, height, bottom y, color] with a door to tap. noPour: only the doors give sand.
+  const MIX = { [O]: [R, Y], [G]: [Y, B], [PU]: [R, B] };
+  const potion = (x, w, h, b, make, more) => cone(x, w, h, b, .75, Object.assign({ make, layers: MIX[make] }, more));
+  const jar = (x, w, h, b, more) => Object.assign({ at: [x, w, h, b], fill: .9, shape: 'jar' }, more);
+  const bottle = (x, w, h, b, layers, more) => Object.assign({ at: [x, w, h, b], fill: .62, shape: 'bottle', layers }, more);
   const LEVELS = [
     { name: 'First cone', say: 'Pour sand into the cone, up to the line', cups: [cone(50, 56, 56, 94, .7)] },
     { name: 'Tall cone', say: 'Fill the tall cone', cups: [cone(50, 38, 66, 94, .75)] },
@@ -362,22 +483,71 @@
     { name: 'Flat top', say: 'New: a glass! Fill every corner under the line', cups: [glass(50, 44, 30, 100, .5)] },
     { name: 'Two flat tops', say: 'Fill the corners of both glasses', cups: [glass(27, 34, 28, 100, .55), glass(73, 34, 28, 100, .55)] },
     { name: 'Flat stripes', say: 'Blue on the bottom, then sand. Move side to side!', cups: [glass(50, 44, 40, 100, .7, { layers: [B, S] })] },
-    { name: 'Sand master', say: 'Fill the corners, and don\u2019t run out of sand!', sand: 2.6, cups: [glass(50, 40, 34, 100, .6, { layers: [PU, PI] })] }
+    { name: 'Sand master', say: 'Fill the corners, and don\u2019t run out of sand!', sand: 2.6, cups: [glass(50, 40, 34, 100, .6, { layers: [PU, PI] })] },
+
+    { name: 'Orange magic', say: 'Red and yellow make orange. Pour both in!', tip: ['🎨', 'New: mixing cones', 'Some colors are made from two others, just like paint. Pour in both colors and watch them swirl into a new one.'], cups: [potion(50, 48, 50, 94, O)] },
+    { name: 'Lizard green', say: 'Yellow and blue make green', cups: [potion(50, 40, 56, 94, G)] },
+    { name: 'Grape purple', say: 'Red and blue make purple', roofs: [[62, 100, 38]], ramps: [[26, 30, 24, 1]], cups: [potion(60, 40, 34, 98, PU)] },
+    { name: 'Secret recipe', say: 'Make orange. Which two colors do you need?', tip: ['🤔', 'New: secret recipes', 'Now you find the two colors. Red, yellow and blue can make lots of others. A wrong guess is fine, you get a hint.'], cups: [potion(50, 48, 50, 94, O, { ask: true })] },
+    { name: 'Two potions', say: 'Make green in one cone and purple in the other', cups: [potion(27, 38, 46, 94, G, { ask: true }), potion(73, 38, 46, 94, PU, { ask: true })] },
+    { name: 'Paint kitchen', say: 'Mix all three: purple, orange and green', cups: [potion(18, 28, 40, 94, PU, { ask: true }), potion(50, 28, 40, 94, O, { ask: true }), potion(82, 28, 40, 94, G, { ask: true })] },
+
+    { name: 'Sand art bottle', say: 'Fill the bottle in stripes, from the bottom up', tip: ['🍾', 'New: sand art bottles', 'Pour one color at a time to make stripes. The sand makes itself flat. Finish this whole group and a bottle goes on your shelf!'], cups: [bottle(50, 48, 62, 97, [B, Y, B, Y])] },
+    { name: 'What comes next?', say: 'Red, yellow, red... what comes next?', tip: ['❓', 'New: hidden stripes', 'A stripe with a question mark is a secret. Look at the pattern below it to work out its color.'], cups: [bottle(50, 48, 62, 97, [R, Y, R, Y], { hide: [3] })] },
+    { name: 'Three in a row', say: 'Pink, green, blue, and again. Finish the pattern', cups: [bottle(50, 46, 64, 97, [PI, G, B, PI, G, B], { hide: [4, 5], shape: 'vase' })] },
+    { name: 'Mirror bottle', say: 'Mirror pattern: the top matches the bottom', cups: [bottle(50, 52, 62, 97, [PU, PI, Y, PI, PU], { hide: [3, 4], shape: 'flask' })] },
+    { name: 'Rainbow bottle', say: 'Rainbow order! Red goes on top. Find the missing two', cups: [bottle(50, 48, 64, 97, [PU, B, G, Y, O, R], { hide: [2, 4] })] },
+    { name: 'Two patterns', say: 'Finish the pattern in each bottle', cups: [bottle(26, 38, 56, 97, [O, B, O, B], { hide: [2, 3] }), bottle(74, 38, 56, 97, [G, G, PI, G, G, PI], { hide: [4, 5], shape: 'vase' })] },
+
+    { name: 'Half full', say: 'Fill the jar half way, then let go', tip: ['⚖️', 'New: measuring jars', 'Stop at the right amount. Let go and the sand settles. Too much? Scoop some out with the 🧽.'], cups: [jar(50, 40, 54, 97, { weigh: .5, guide: true })] },
+    { name: 'Same again', say: 'Put the same amount in the empty jar', cups: [jar(27, 32, 54, 97, { show: .75 }), jar(73, 32, 54, 97, { like: 1 })] },
+    { name: 'Tall half, short half', say: 'Fill both jars half way. Use the marks', cups: [jar(28, 28, 62, 97, { weigh: .5 }), jar(72, 36, 38, 97, { weigh: .5 })] },
+    { name: 'Twice as much', say: 'Put in two times as much sand as the blue jar', cups: [jar(27, 32, 54, 97, { show: .25, hint: 'Two quarters make one half' }), jar(73, 32, 54, 97, { like: 2 })] },
+    { name: 'Quarter steps', say: 'One quarter, one half, three quarters', cups: [jar(18, 25, 54, 97, { weigh: .25 }), jar(50, 25, 54, 97, { weigh: .5 }), jar(82, 25, 54, 97, { weigh: .75 })] },
+    { name: 'Same sand, new shape', say: 'Same amount of sand, but this jar is twice as wide', cups: [jar(22, 22, 58, 97, { show: .75, hint: 'Twice as wide, so half as high' }), jar(68, 44, 58, 97, { like: 1 })] },
+
+    { name: 'Moving belt', say: 'Pour on the belt. It carries the sand to the cone', tip: ['⚙️', 'New: sand machines', 'Belts, doors and pipes move the sand for you. Look where the sand will go before you pour.'], roofs: [[36, 100, 32]], belts: [[8, 50, 38, 1]], cups: [cone(57, 36, 32, 98, .75)] },
+    { name: 'Switch the belt', say: 'Blue goes left, yellow goes right. Tap Switch!', roofs: [[0, 40, 24], [60, 100, 24]], belts: [[33, 40, 34, -1, true]], cups: [cone(24, 32, 40, 97, .75, { color: B }), cone(76, 32, 40, 97, .75, { color: Y })] },
+    { name: 'Trapdoor', say: 'Tap Open to let the sand out', noPour: true, hoppers: [[50, 36, 28, 44, S]], cups: [cone(50, 40, 34, 98, .75)] },
+    { name: 'Two doors', say: 'Green first, then pink. Which door is first?', noPour: true, hoppers: [[20, 30, 26, 40, PI], [80, 30, 26, 40, G]], ramps: [[17, 44, 22, 1], [83, 44, 22, -1]], cups: [cone(50, 34, 28, 98, .8, { layers: [G, PI] })] },
+    { name: 'Magic pipe', say: 'Pour in the pipe. Where does it come out?', roofs: [[38, 100, 36]], pipes: [{ in: [18, 22], out: [64, 58], bend: 48 }], cups: [cone(64, 38, 30, 98, .75)] },
+    { name: 'Crossed pipes', say: 'Follow each pipe with your eyes, then pour', roofs: [[0, 100, 32]], pipes: [{ in: [24, 17], out: [75, 60], bend: 44 }, { in: [76, 17], out: [25, 60], bend: 53 }], cups: [cone(25, 34, 26, 98, .75, { color: R }), cone(75, 34, 26, 98, .75, { color: B })] },
+    { name: 'Pipe and belt', say: 'Into the pipe, along the belt. Save some sand!', sand: 3, roofs: [[32, 100, 34]], pipes: [{ in: [18, 20], out: [26, 44], bend: 37 }], belts: [[14, 55, 40, 1]], cups: [cone(64, 34, 28, 98, .75)] },
+    { name: 'Sand factory', say: 'Make green! Which two doors do you open?', noPour: true, hoppers: [[15, 20, 24, 40, R], [39, 20, 24, 40, B], [63, 20, 24, 40, Y]], belts: [[4, 49, 68, 1]], cups: [potion(81, 34, 34, 98, G, { ask: true })] }
   ];
-  const GROUPS = [{ name: 'Sand cones', from: 0, to: 6 }, { name: 'Colors and flavors', from: 6, to: 12 }, { name: 'Slides and awnings', from: 12, to: 18 }, { name: 'Flat-top challenge', from: 18, to: 22 }];
-  const NAMES = COLORS.map((c, i) => i ? c[0].toLowerCase() : 'plain');
+  const GROUPS = [{ name: 'Sand cones', from: 0, to: 6 }, { name: 'Colors and flavors', from: 6, to: 12 }, { name: 'Slides and awnings', from: 12, to: 18 }, { name: 'Flat-top challenge', from: 18, to: 22 },
+    { name: 'Color mixing', from: 22, to: 28 }, { name: 'Sand art bottles', from: 28, to: 34 }, { name: 'Measuring jars', from: 34, to: 40 }, { name: 'Sand machines', from: 40, to: 48 }];
+  // Finishing a whole group puts its bottle on the shelf. r: color numbers from the bottom up.
+  const PRIZES = [['flask', '000033300000'], ['bottle', '1112224445566'], ['vase', '222000222000'], ['jar', '55500077700066'], ['flask', '1112223334445'], ['bottle', '6655443322110'], ['jar', '5555500000'], ['vase', '1122334455667']];
+  // Places to play in free draw.
+  const SETS = [
+    { name: 'Empty beach', emoji: '🏖️', empty: true, cups: [] },
+    { name: 'Slides', emoji: '🛝', cups: [], ramps: [[14, 18, 28, 1], [74, 40, 28, -1], [30, 64, 24, 1]] },
+    { name: 'Peg board', emoji: '📍', cups: [], pegs: [20, 34, 48, 62, 76].flatMap((y, r) => Array.from({ length: 6 + r % 2 }, (_, k) => [(r % 2 ? 5 : 12.5) + k * 15, y])) },
+    { name: 'My bottle', emoji: '🍾', cork: true, cups: [{ at: [50, 56, 74, 98], fill: .62, shape: 'bottle', free: true }] },
+    { name: 'Machine room', emoji: '⚙️', cups: [{ at: [80, 32, 26, 98], fill: .7, shape: 'jar', free: true }], hoppers: [[50, 24, 22, 34, 8]], belts: [[36, 44, 30, 1, true]], pipes: [{ in: [28, 54], out: [50, 84], bend: 74 }] }
+  ];
+  const NAMES = COLORS.map((c, i) => i ? c[0].toLowerCase() : 'plain').concat('rainbow');
+  const cap = t => t[0].toUpperCase() + t.slice(1);
 
   // Walls are see-through cells that stop sand. The planks, cones and awnings are painted over them.
   function setWall(x, y){
     if(x < 0 || x >= gw || y < 0 || y >= gh) return;
     const i = y * gw + x; wall[i] = 1; px[i] = 0x01000000; kd[i] = 255; mask[i] = 0;
   }
-  let shapes = { ramps: [], roofs: [] };
+  let shapes = { ramps: [], roofs: [], pegs: [], loose: false };
+  // How wide each jar shape is at height t (0 = bottom, 1 = top), compared with its widest part.
+  const SHAPE = {
+    jar: () => 1,
+    bottle: t => t < .68 ? 1 : t < .84 ? 1 - (t - .68) / .16 * .45 : .55,
+    flask: t => t < .1 ? 1 : t < .8 ? 1 - (t - .1) / .7 * .52 : .48,
+    vase: t => .72 + .28 * Math.sin(Math.PI * (t * 1.5 - .1))
+  };
   function build(){
     clearAll(); won = false; outWarned = false; used = 0; lastPct = -1; fullSince = 0; ring.classList.remove('no');
-    const L = LEVELS[lv], U = Math.min(gw, gh), u = U / 100, ox = (gw - U) / 2, oy = gh - U;
+    const L = LV, U = Math.min(gw, gh), u = U / 100, ox = (gw - U) / 2, oy = gh - U;
     const X = v => Math.round(ox + v * u), Yc = v => Math.round(oy + v * u) - 1, T = Math.max(2, Math.round(U * .02));
-    shapes = { ramps: [], roofs: [], T };
+    shapes = { ramps: [], roofs: [], pegs: [], T, loose: !!(L.ramps || L.belts || L.pipes) };
     (L.roofs || []).forEach(([a, b, y]) => {
       const x0 = a <= 0 ? 0 : X(a), x1 = b >= 100 ? gw - 1 : X(b), yy = Yc(y); shapes.roofs.push({ x0, x1, y: yy });
       for(let x = x0; x <= x1; x++){ for(let t = 0; t < T; t++) setWall(x, yy + t); roofAt[x] = Math.min(roofAt[x], yy); }
@@ -386,75 +556,191 @@
       const sx = X(x0), sy = Yc(y0), n = Math.round(len * u); shapes.ramps.push({ x: sx, y: sy, n, dir });
       for(let k = 0; k <= n; k++) for(let t = 0; t <= T; t++) setWall(sx + k * dir, sy + k + t);
     });
+    (L.pegs || []).forEach(([x, y]) => {
+      const mx = X(x), my = Yc(y), r = Math.max(1.5, 1.6 * u); shapes.pegs.push({ x: mx, y: my, r });
+      for(let dy = -Math.ceil(r); dy <= r; dy++) for(let dx = -Math.ceil(r); dx <= r; dx++) if(Math.hypot(dx, dy) <= r) setWall(mx + dx, my + dy);
+    });
+    (L.belts || []).forEach(([x, y, len, dir, flip]) => {
+      const b = { x0: X(x), x1: X(x + len), y: Yc(y), dir }; belts.push(b);
+      for(let k = b.x0; k <= b.x1; k++) for(let t = 0; t <= T; t++) setWall(k, b.y + t);
+      const el = b.el = document.createElement('div'); el.className = 'belt' + (dir < 0 ? ' back' : ''); el.innerHTML = beltArrows(b); mech.appendChild(el);
+      el.style.cssText = `left:${b.x0 * CELL}px;top:${b.y * CELL}px;width:${(b.x1 - b.x0 + 1) * CELL}px;height:${Math.max(16, (T + 1) * CELL)}px`;
+      if(flip) mbtn('⇄ Switch', (b.x0 + b.x1 + 1) / 2 * CELL, (b.y + T + 1) * CELL + 10, () => flipBelt(b));
+    });
+    (L.pipes || []).forEach((p, k) => {
+      // A funnel on top, and an opening further down. The sand inside the pipe is hidden.
+      const mid = X(p.in[0]), y0 = Yc(p.in[1]), thr = Math.max(2, Math.round(1.8 * u)), hw = Math.round(9 * u), y1 = y0 + Math.round(9 * u);
+      const half = y => Math.round(thr + (hw - thr) * Math.max(0, y1 - 2 - y) / (y1 - 2 - y0));
+      for(let y = y0; y <= y1; y++) for(let t = 0; t <= T; t++){ setWall(mid - half(y) - 1 - t, y); setWall(mid + half(y) + 1 + t, y); }
+      for(let x = mid - thr - T; x <= mid + thr + T; x++) for(let t = 1; t <= T; t++) setWall(x, y1 + t);
+      tubes.push({ mid, y0, y1, thr, half, ox: X(p.out[0]), oy: Yc(p.out[1]), bend: Yc(p.bend), hue: ['#12a5a0', '#e8762d'][k % 2] });
+    });
+    (L.hoppers || []).forEach(([x, w, h, bottom, kind]) => {
+      const mid = X(x), by = Yc(bottom), top = Yc(bottom - h), y1 = by - T, thr = Math.max(2, Math.round(1.6 * u)), hw = w * u / 2;
+      const half = y => Math.round(Math.min(hw, thr + (hw - thr) * (y1 - y) / Math.max(1, (y1 - top) * .6)));
+      for(let y = top; y <= by; y++){ const k = half(Math.min(y, y1)); for(let t = 0; t < T; t++){ setWall(mid - k - 1 - t, y); setWall(mid + k + 1 + t, y); } if(y <= y1) for(let q = mid - k; q <= mid + k; q++) mask[y * gw + q] = 255; }
+      const o = { mid, by, top, y1, thr, half, kind, y0: top + Math.max(2, Math.round((y1 - top) * .14)), open: false }; hops.push(o); fillHop(o);
+      o.btn = mbtn('Open', (mid + .5) * CELL, (top + (by - top) * .4) * CELL - 22, () => setDoor(o, !o.open));
+      for(let t = y1 + 1; t <= by; t++) for(let q = mid - thr; q <= mid + thr; q++) setWall(q, t);
+      o.btn.setAttribute('aria-label', `Open the ${NAMES[kind]} door`);
+    });
     cups = L.cups.map((c, id) => {
-      const [cx, w, h, bottom] = c.at, mid = X(cx), by = Math.min(gh - 1, Yc(bottom)), top = Yc(bottom - h), hw = w * u / 2, tip = c.cone ? Math.max(1.5, hw * .1) : hw;
+      const [cx, w, h, bottom] = c.at, mid = X(cx), by = Math.min(gh - 1, Yc(bottom)), top = Yc(bottom - h), hw = w * u / 2, tip = c.cone ? Math.max(1.5, hw * .1) : hw, y1 = by - T;
       // Half of the inside width at row y: a cone gets narrower on the way down.
-      const half = y => Math.round(tip + (hw - tip) * (by - T - y) / Math.max(1, by - T - top));
+      const half = c.shape ? y => Math.max(2, Math.round(hw * SHAPE[c.shape]((y1 - y) / Math.max(1, y1 - top)))) : y => Math.round(tip + (hw - tip) * (y1 - y) / Math.max(1, y1 - top));
+      const smooth = c.shape && (y => Math.max(2, hw * SHAPE[c.shape]((y1 - y) / Math.max(1, y1 - top))));   // the same curve without the grid steps, for drawing
+      const side = c.shape ? T + 2 : T; let wide = 0;
       for(let y = top; y <= by; y++){
-        const k = half(Math.min(y, by - T));
-        for(let t = 0; t < T; t++){ setWall(mid - k - 1 - t, y); setWall(mid + k + 1 + t, y); }
-        for(let x = mid - k; x <= mid + k; x++) if(y > by - T) setWall(x, y); else if(x >= 0 && x < gw) mask[y * gw + x] = id + 1;
+        const k = half(Math.min(y, y1)); wide = Math.max(wide, k);
+        for(let t = 0; t < side; t++){ setWall(mid - k - 1 - t, y); setWall(mid + k + 1 + t, y); }
+        for(let x = mid - k; x <= mid + k; x++) if(y > y1) setWall(x, y); else if(x >= 0 && x < gw) mask[y * gw + x] = id + 1;
       }
-      // A cone has a wide lip that guides sand in.
-      if(c.cone){ const lip = Math.round(4 * u); for(let k = 1; k <= lip; k++) for(let t = 0; t <= T; t++){ setWall(mid - half(top) - 1 - k, top - k + t); setWall(mid + half(top) + 1 + k, top - k + t); } }
-      const y1 = by - T, line = Math.round(y1 - (y1 - top) * c.fill), bands = c.layers || [c.color === undefined ? -1 : c.color];
-      const rows = []; let need = 0; for(let y = y1; y >= line; y--){ need += 2 * half(y) + 1; rows.push(need); }
+      // A cone has a wide lip that guides sand in. Bottles have a smaller one.
+      if(!c.cone && !c.shape) ; else { const lip = Math.round((c.cone ? 4 : 2.5) * u); for(let k = 1; k <= lip; k++) for(let t = 0; t <= T; t++){ setWall(mid - half(top) - 1 - k, top - k + t); setWall(mid + half(top) + 1 + k, top - k + t); } }
+      const bands = c.layers || [c.color === undefined ? -1 : c.color], rowTo = f => Math.round(y1 - (y1 - top) * f);
+      const area = y => { let n = 0; for(let q = y1; q >= y; q--) n += 2 * half(q) + 1; return n; };
+      const full = area(rowTo(c.fill));
+      return { mid, half, smooth, top, y1, by, bands, def: c, make: c.make, ask: !!c.ask, know: [false, false], hide: new Set(c.hide || []), full, count: new Array(9).fill(0), band: 0, bandT: 0, wrong: 0, stir: 0,
+        flat: !c.cone && !c.shape, cone: !!c.cone, shape: c.shape, free: !!c.free, show: !!c.show, x0: mid - wide, x1: mid + wide, done: false, p: 0, under: 0, settles: 0, over: 0, low: 0, lastAny: -1, area, rowTo };
+    });
+    cups.forEach((c, id) => {
+      const d = c.def, measured = d.show || d.weigh || d.like, need = d.like ? cups[0].need * d.like : c.full * (d.show || d.weigh || 1);
+      // The line sits where that much sand comes to when it is flat.
+      c.line = c.rowTo(d.fill); if(measured){ c.line = c.y1; while(c.line > c.top && c.area(c.line) < need) c.line--; }
+      const total = c.area(c.line), rows = []; for(let y = c.y1; y >= c.line; y--) rows.push(c.area(y));
       // Where each stripe ends, so every stripe holds the same amount of sand.
-      const ends = bands.map((_, k) => { const i = rows.findIndex(v => v >= need * (k + 1) / bands.length); return y1 - (i < 0 ? rows.length - 1 : i); });
-      return { mid, half, top, y1, by, line, bands, ends, need: need * .94, got: bands.map(() => 0), band: 0, flat: !c.cone, cone: !!c.cone, x0: mid - half(top), x1: mid + half(top), done: false, p: 0, under: 0 };
+      c.ends = c.bands.map((_, k) => { const i = rows.findIndex(v => v >= total * (k + 1) / c.bands.length); return c.y1 - (i < 0 ? rows.length - 1 : i); });
+      c.weigh = !!(d.weigh || d.like); c.need = c.weigh ? need : measured ? total : total * .94; c.tol = c.full * .07; c.guide = !!d.guide;
+      if(d.show){ c.done = true; for(let y = c.line; y <= c.y1; y++) for(let x = c.mid - c.half(y); x <= c.mid + c.half(y); x++) spawn(y * gw + x, B); }
     });
     const need = cups.reduce((t, c) => t + c.need, 0);
-    budget = L.sand ? Math.round(need * L.sand) : 0;
+    budget = L.sand ? Math.round(need * L.sand * (1 + .2 * Math.min(3, fails[lv] || 0))) : 0;   // a bit more sand after each time it ran out
     wake.fill(1); dirty = true; kick();
-    goalEl.innerHTML = `<b>${lv + 1}</b><span>${L.say}</span>`; goalEl.hidden = false;
+    goalEl.innerHTML = `<b>${lv < 0 ? '📅' : lv + 1}</b><span>${L.say || ''}</span>`; goalEl.hidden = mode !== 'level';
     KG.stat('goal', '0%'); KG.stat('left', budget ? '100%' : '∞');
     drawBack(); drawOverlay(); coach();
   }
+  const fails = {};   // how many times the sand ran out on each level, this visit
+  const shareOf = c => c.need / c.bands.length;
+  // How much sand of its own color stripe k has. Colors can come back, so earlier stripes of the same color are taken off first.
+  const gotFor = (c, k) => { let n = c.count[c.bands[k]]; for(let q = 0; q < k; q++) if(c.bands[q] === c.bands[k]) n -= shareOf(c); return n; };
   // Does cup n want this color right now?
-  function accepts(n, kind){ const c = cups[n]; if(!c) return true; if(c.done) return false; const want = c.bands[c.band]; return want < 0 || want === kind; }
-  let awayT = 0;
-  function turnAway(n){
-    const t = performance.now(), c = cups[n]; if(!c || c.done || t - awayT < 2600) return; awayT = t;
-    KG.toast(`This one needs ${NAMES[c.bands[c.band]]} sand now`); KG.sfx('bad'); coach();
+  function accepts(n, kind){
+    const c = cups[n]; if(!c || c.free) return true; if(c.done) return false;
+    if(c.make !== undefined) return c.bands.includes(kind) && c.count[kind] < shareOf(c);
+    const want = c.bands[c.band]; if(want < 0) return true;
+    return want === kind && (c.band === c.bands.length - 1 || gotFor(c, c.band) < shareOf(c));
   }
-  // Point at the color to use next, and quiet the ones this level never needs.
+  function enter(n, kind){ const c = cups[n]; if(c) c.count[kind]++; }
+  let awayT = -1e4;
+  // A grain with the wrong color was sent away: say why, and give a bigger hint the second time.
+  function turnAway(n, kind){
+    const t = performance.now(), c = cups[n]; if(!c || t - awayT < 2600) return;
+    if(c.show){ awayT = t; KG.toast('That jar shows how much. Fill the empty one'); return; }
+    if(c.done) return;
+    if(c.make !== undefined){
+      const k = c.bands.indexOf(kind), goal = NAMES[c.make]; awayT = t;
+      if(k >= 0){ KG.toast(c.ask ? `That's enough ${NAMES[kind]}! What else makes ${goal}?` : `That's enough ${NAMES[kind]}! Now ${NAMES[c.bands[1 - k]]}`); return; }
+      c.wrong++;
+      if(kind === c.make) KG.toast(`Mix it yourself! Two colors make ${goal}`);
+      else if(c.ask && c.wrong < 2) KG.toast(`No ${NAMES[kind]} in ${goal}. Try another color`);
+      else { c.ask = false; KG.toast(`${cap(NAMES[c.bands[0]])} and ${NAMES[c.bands[1]]} make ${goal}`); drawOverlay(); }
+      KG.sfx('bad'); coach(); return;
+    }
+    if(kind === c.bands[c.band] || (c.bands[c.band - 1] === kind && t - c.bandT < 2600)) return;   // the last grains of a stripe that is already full
+    awayT = t; c.wrong++; KG.sfx('bad');
+    if(c.hide.has(c.band)){
+      if(c.wrong < 2) KG.toast(`Not ${NAMES[kind]}. Look at the stripes again`);
+      else { c.hide.delete(c.band); KG.toast(`It is ${NAMES[c.bands[c.band]]}!`); drawOverlay(); }
+    } else if(LV.noPour) KG.toast(`This cone needs ${NAMES[c.bands[c.band]]} now. Close this door`);
+    else KG.toast(`This one needs ${NAMES[c.bands[c.band]]} sand now`);
+    coach();
+  }
+  // Point at the color to use next, and quiet the ones this level never needs. Secret colors are not given away.
   function coach(){
-    const lvl = mode === 'level', next = lvl ? cups.filter(c => !c.done).map(c => c.bands[c.band]) : [], used2 = lvl ? cups.flatMap(c => c.bands) : [];
-    const any = !lvl || used2.includes(-1);
-    swatches.forEach((b, i) => { b.classList.toggle('need', !any && next.includes(i) && !next.includes(color)); b.classList.toggle('extra', !any && !used2.includes(i)); });
-    rainbow.classList.toggle('extra', !any);
+    const lvl = mode === 'level', todo = lvl ? cups.filter(c => !c.done) : [], mine = cups.filter(c => !c.show);
+    const next = todo.flatMap(c => c.make !== undefined ? (c.ask ? [] : c.bands.filter(b => c.count[b] < shareOf(c))) : c.hide.has(c.band) ? [] : [c.bands[c.band]]);
+    const secret = todo.some(c => c.ask || c.hide.has(c.band));
+    const used2 = lvl ? mine.flatMap(c => c.ask ? [R, Y, B] : c.bands) : [], none = !!(lvl && LV && LV.noPour), any = !lvl || used2.includes(-1);
+    swatches.forEach((b, i) => { b.classList.toggle('need', !none && !any && !secret && next.includes(i) && !next.includes(color)); b.classList.toggle('extra', none || (!any && !used2.includes(i))); });
+    rainbow.classList.toggle('extra', none || !any);
+    if(!todo.some(c => c.tooMuch)) eraseBtn.classList.remove('need');
+  }
+  const floatOver = (c, text) => KG.float((c.x0 + c.x1) / 2 * CELL, wrap.offsetTop + wrap.clientHeight - (gh - c.line + 4) * CELL, text, '#1f9d45');
+  // A measuring jar counts once the sand is still: close to the right amount is good enough.
+  function weighJar(c, any, settled){
+    const d = any - c.need;
+    if(settled && Math.abs(d) <= c.tol){ c.tooMuch = false; return 1; }
+    if(settled && any && any !== c.lastAny){
+      c.lastAny = any; c.tooMuch = d > 0; const hint = cups[0].def.hint;
+      if(d > 0){ c.over++; KG.toast(c.over > 1 && hint ? hint : 'A bit too much. Scoop some out with the 🧽'); eraseBtn.classList.add('need'); }
+      else { c.low++; if(eraser){ eraser = false; ui(); } KG.toast(c.low > 1 && hint ? hint : 'Good start. A bit more sand'); }
+      if(!c.guide && c.over + c.low >= 3){ c.guide = true; drawOverlay(); }
+    }
+    return Math.max(0, Math.min(.97, 1 - Math.abs(d) / c.need));
   }
   // How full each cup is. Each stripe needs its share of sand in its own color.
   function measure(settled){
-    let sum = 0, all = true;
+    let sum = 0, all = true, n = 0, easing = false;
     cups.forEach((c, id) => {
+      if(c.show || c.free) return; n++;
       if(!c.done){
-        c.got.fill(0); let any = 0, under = 0, cells = 0;
+        c.count.fill(0); let any = 0, under = 0, cells = 0, p = 0;
         for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){
           const i = y * gw + x; if(mask[i] !== id + 1) continue; if(y >= c.line) cells++;
-          if(px[i]){ any++; if(y >= c.line) under++; const k = c.bands.indexOf(kd[i]); if(k >= 0) c.got[k]++; }
+          if(px[i]){ any++; if(y >= c.line) under++; c.count[kd[i]]++; }
         }
-        if(c.bands[0] < 0) c.got[0] = any;
-        const share = c.need / c.bands.length; c.under = under / Math.max(1, cells);
-        while(c.band < c.bands.length - 1 && c.got[c.band] >= share){
-          c.band++; KG.sfx('good'); KG.toast(`Great! Now ${NAMES[c.bands[c.band]]} sand`); drawOverlay(); coach();
+        const share = shareOf(c), last = c.bands.length - 1; c.under = under / Math.max(1, cells);
+        if(c.weigh) p = weighJar(c, any, settled);
+        else if(c.make !== undefined){
+          c.bands.forEach((b, k) => { p += Math.min(1, c.count[b] / share) / 2; if(c.count[b] && !c.know[k]){ c.know[k] = true; if(c.know[1 - k]) c.ask = false; drawOverlay(); coach(); } });
+        } else if(c.bands[0] < 0) p = Math.min(1, any / share);
+        else {
+          const back = c.bands.findIndex((_, k) => k < c.band && gotFor(c, k) < share * .85);   // someone scooped out an older stripe
+          if(back >= 0){ c.band = back; drawOverlay(); coach(); }
+          if(c.hide.has(c.band) && gotFor(c, c.band) > share * .15){ c.hide.delete(c.band); drawOverlay(); }
+          while(c.band < last && gotFor(c, c.band) >= share){
+            c.band++; c.bandT = performance.now(); c.wrong = 0; KG.sfx('good'); KG.toast(c.hide.has(c.band) ? 'Great! What comes next?' : c.bands[c.band] === c.bands[c.band - 1] ? `Great! ${cap(NAMES[c.bands[c.band]])} again` : `Great! Now ${NAMES[c.bands[c.band]]} sand`); drawOverlay(); coach();
+          }
+          c.bands.forEach((_, k) => { p += (k < c.band ? 1 : k > c.band ? 0 : Math.max(0, Math.min(1, gotFor(c, k) / share))) / (last + 1); });
         }
-        let p = c.got.reduce((t, v) => t + Math.min(1, v / share), 0) / c.bands.length;
-        if(c.flat) p = Math.min(p, c.under / .94);   // a glass also needs its corners full
+        if(c.flat){
+          p = Math.min(p, c.under / .94);   // a glass also needs its corners full
+          if(p < .999 && any >= c.need * 1.04 && settled && any !== c.lastAny){
+            c.lastAny = any;
+            // Enough sand but it sits in a pile: first a tip, then the sand slides flat by itself.
+            if(++c.settles >= 2 || (budget && used >= budget)){ c.flat = false; c.eased = true; easing = true; KG.toast('A little help: the sand slides flat'); }
+            else KG.toast('Nearly! Pour into the empty corners');
+          }
+        }
+        if(c.eased) p = Math.min(1, any / c.need);
         c.p = Math.min(1, p);
-        if(c.p >= .999){ c.done = true; c.p = 1; KG.sfx('good'); KG.float((c.x0 + c.x1) / 2 * CELL, wrap.offsetTop + wrap.clientHeight - (gh - c.line + 4) * CELL, 'Full!', '#1f9d45'); coach(); drawOverlay(); }
+        if(c.p >= .999){
+          c.done = true; c.p = 1; KG.sfx('good');
+          if(c.make !== undefined){ c.stir = 55; KG.tone(300, .8, 'sine', .08, 0, 900); } else floatOver(c, c.weigh ? 'Just right!' : 'Full!');
+          if(c.weigh && eraser){ eraser = false; ui(); }
+          coach(); drawOverlay();
+        }
       }
       sum += c.p; if(!c.done) all = false;
     });
-    const pct = Math.floor(sum / cups.length * 100);
+    const pct = Math.floor(sum / Math.max(1, n) * 100);
     if(pct !== lastPct){ lastPct = pct; KG.stat('goal', pct + '%'); drawOverlay(); }
     if(budget) KG.stat('left', Math.max(0, Math.round((1 - used / budget) * 100)) + '%');
-    if(all){ levelDone(); return; }
+    if(easing){ wake.fill(1); kick(); return; }
+    if(all){ if(cups.some(c => c.stir)) kick(); else levelDone(); return; }
     if(settled && budget && used >= budget) outOfSandEnd();
   }
 
   /* ---------- painting the level ---------- */
   function shapeOf(c, up){ const s = CELL, k0 = c.half(up) + .5, k1 = c.half(c.y1) + .5, m = c.mid + .5; return [[(m - k0) * s, up * s], [(m + k0) * s, up * s], [(m + k1) * s, (c.y1 + 1) * s], [(m - k1) * s, (c.y1 + 1) * s]]; }
+  // The inside of a jar between two rows, following its curves.
+  function inside(c, ya, yb){
+    const s = CELL, m = c.mid + .5, L = [], Rt = [], stepY = c.cone === false && !c.shape || c.cone ? Math.max(1, yb - ya) : 2;
+    for(let y = ya; ; y = Math.min(yb, y + stepY)){ const k = ((c.smooth || c.half)(Math.min(y, c.y1)) + .5) * s; L.push([m * s - k, y * s]); Rt.push([m * s + k, y * s]); if(y >= yb) break; }
+    return [L, Rt];
+  }
+  const ringOf = ([L, Rt]) => L.concat(Rt.slice().reverse());
   function poly(g, pts){ g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
   // Behind the sand: stands, cone insides and the no-sand zone under each awning.
   function drawBack(){
@@ -467,6 +753,14 @@
       bg.strokeStyle = 'rgba(255,255,255,.2)'; bg.lineWidth = 9; for(let k = -H; k < w + H; k += 34){ bg.beginPath(); bg.moveTo(x + k, y); bg.lineTo(x + k - (H - y), H); bg.stroke(); }
       bg.restore();
     });
+    tubes.forEach(t => {
+      const x = (t.mid + .5) * s, ox = (t.ox + .5) * s, y0 = (t.y1 - 1) * s, ym = t.bend * s, y1 = t.oy * s - 2, w = (t.thr * 2 + 1) * s, r = Math.min(w * .9, Math.abs(ox - x) / 2);
+      const line = (lw, col) => { bg.lineWidth = lw; bg.strokeStyle = col; bg.stroke(); };
+      bg.lineJoin = 'round'; bg.lineCap = 'butt'; bg.beginPath(); bg.moveTo(x, y0); bg.arcTo(x, ym, ox, ym, r); bg.arcTo(ox, ym, ox, y1, r); bg.lineTo(ox, y1);
+      line(w + 12, 'rgba(0,0,0,.35)'); line(w + 8, t.hue); line(w * .5, 'rgba(255,255,255,.22)');
+      bg.fillStyle = 'rgba(0,0,0,.35)'; bg.fillRect(ox - w / 2 - 9, y1 - 12, w + 18, 13); bg.fillStyle = t.hue; bg.fillRect(ox - w / 2 - 7, y1 - 11, w + 14, 10);
+    });
+    hops.forEach(h => { poly(bg, ringOf(inside(h, h.top, h.y1))); bg.fillStyle = 'rgba(255,250,240,.85)'; bg.fill(); });
     cups.forEach(c => {
       const m = (c.mid + .5) * s, foot = (c.by + 1) * s;
       if(c.cone){ // a wooden stand from the floor up to the cone
@@ -474,12 +768,28 @@
         KG.tex.wood(bg, m - k - 12, y, k * 2 + 24, Math.max(8, T), 40, '#c98f58', '#b87d48');
         KG.tex.wood(bg, m - k - 8, y, 9, H - y, 40, '#b87d48', '#a56c3a'); KG.tex.wood(bg, m + k - 1, y, 9, H - y, 40, '#b87d48', '#a56c3a');
       } else if(H - foot > 8) KG.tex.wood(bg, m - 12, foot, 24, H - foot, 40, '#c98f58', '#b87d48');
-      poly(bg, shapeOf(c, c.top)); bg.fillStyle = c.cone ? 'rgba(255,240,214,.92)' : 'rgba(235,248,255,.82)'; bg.fill();
+      if(c.shape) poly(bg, ringOf(inside(c, c.top, c.y1 + 1))); else poly(bg, shapeOf(c, c.top));
+      bg.fillStyle = c.cone ? 'rgba(255,240,214,.92)' : 'rgba(235,248,255,.82)'; bg.fill();
     });
   }
   // In front of the sand: planks, waffle cones, glass, lines and labels.
   function drawFront(){
     const s = CELL, T = shapes.T * s;
+    shapes.pegs.forEach(p => {
+      const x = (p.x + .5) * s, y = (p.y + .5) * s, r = (p.r + .5) * s; og.beginPath(); og.arc(x, y, r, 0, 7); og.fillStyle = '#b87d48'; og.fill(); og.lineWidth = 2; og.strokeStyle = '#8a5a30'; og.stroke();
+      og.beginPath(); og.arc(x - r * .3, y - r * .3, r * .3, 0, 7); og.fillStyle = 'rgba(255,255,255,.55)'; og.fill();
+    });
+    tubes.forEach(t => {
+      const [L, Rt] = inside(t, t.y0, t.y1), th = Math.max(8, T + s);
+      [[L, -1], [Rt, 1]].forEach(([p, d]) => { poly(og, p.concat(p.slice().reverse().map(q => [q[0] + d * th, q[1]]))); og.fillStyle = t.hue; og.fill(); og.strokeStyle = 'rgba(0,0,0,.35)'; og.lineWidth = 1.5; og.stroke(); });
+      const x = (t.mid + .5) * s, w = (t.thr * 2 + 1) * s; og.fillStyle = t.hue; og.fillRect(x - w / 2 - th, t.y1 * s, w + th * 2, T + s);
+    });
+    hops.forEach(h => {
+      const [L, Rt] = inside(h, h.top, h.y1), th = Math.max(8, T);
+      [[L, -1], [Rt, 1]].forEach(([p, d]) => { const q = p.concat([[p[p.length - 1][0], (h.by + 1) * s]]); poly(og, q.concat(q.slice().reverse().map(v => [v[0] + d * th, v[1]]))); og.fillStyle = '#7b8798'; og.fill(); og.strokeStyle = '#4a5361'; og.lineWidth = 1.5; og.stroke(); });
+      const x = (h.mid + .5) * s, w = (h.thr * 2 + 1) * s; og.fillStyle = h.open ? '#1f9d45' : '#d63a30';
+      if(h.open){ og.fillRect(x - w / 2 - 5, (h.by + 1) * s, 5, w); og.fillRect(x + w / 2, (h.by + 1) * s, 5, w); } else og.fillRect(x - w / 2 - 4, (h.y1 + 1) * s, w + 8, T);
+    });
     shapes.ramps.forEach(o => {
       const len = o.n * s * Math.SQRT2; og.save(); og.translate((o.x + (o.dir < 0 ? 1 : 0)) * s, o.y * s); og.rotate(o.dir > 0 ? Math.PI / 4 : Math.PI * 3 / 4); if(o.dir < 0) og.scale(1, -1);
       const th = Math.max(9, T * .95); og.shadowColor = 'rgba(0,0,0,.3)'; og.shadowBlur = 6; og.shadowOffsetY = 4; og.fillStyle = '#8a5a30'; og.fillRect(-4, 0, len + 8, th); og.shadowColor = 'transparent';
@@ -491,15 +801,10 @@
       og.save(); og.shadowColor = 'rgba(0,0,0,.28)'; og.shadowBlur = 8; og.shadowOffsetY = 5;
       for(let k = 0; k < n; k++){ og.fillStyle = k % 2 ? '#fff' : '#ff5e57'; og.beginPath(); og.moveTo(x + k * a, y); og.lineTo(x + (k + 1) * a, y); og.lineTo(x + (k + 1) * a, y + drop); og.arc(x + (k + .5) * a, y + drop, a / 2, 0, Math.PI); og.closePath(); og.fill(); }
       og.restore(); og.fillStyle = '#8a5a30'; og.fillRect(x, y - 4, w, 7);
-      // A clear sign: no pouring under here.
-      const sx = x + Math.min(w - 74, Math.max(74, w * (o.x0 === 0 ? .3 : .74))), sy = Math.max(y + drop + a / 2 + 26, gh * CELL - 30);
-      og.font = '700 13px Geist,system-ui,sans-serif'; og.textBaseline = 'middle'; og.textAlign = 'left'; const label = 'No pouring here', tw = og.measureText(label).width;
-      og.fillStyle = '#fff'; og.beginPath(); og.roundRect(sx - tw / 2 - 22, sy - 15, tw + 42, 30, 15); og.fill();
-      og.strokeStyle = '#ff3b30'; og.lineWidth = 3; og.beginPath(); og.arc(sx - tw / 2 - 6, sy, 7.5, 0, 7); og.moveTo(sx - tw / 2 - 11, sy - 5); og.lineTo(sx - tw / 2 - 1, sy + 5); og.stroke();
-      og.fillStyle = '#c22a20'; og.fillText(label, sx - tw / 2 + 8, sy + 1);
     });
     cups.forEach(c => {
       const pts = shapeOf(c, c.top), t = Math.max(7, T);
+      if(c.shape){ glassJar(c, t); return; }
       if(!c.cone){
         og.strokeStyle = 'rgba(120,170,205,.95)'; og.lineWidth = t; og.lineJoin = 'round'; og.beginPath(); og.moveTo(pts[0][0] - t / 2, pts[0][1]); og.lineTo(pts[3][0] - t / 2, pts[3][1] + t / 2); og.lineTo(pts[2][0] + t / 2, pts[2][1] + t / 2); og.lineTo(pts[1][0] + t / 2, pts[1][1]); og.stroke();
         og.strokeStyle = 'rgba(255,255,255,.75)'; og.lineWidth = 3; og.beginPath(); og.moveTo(pts[0][0] - t * .65, pts[0][1] + 6); og.lineTo(pts[3][0] - t * .65, pts[3][1] - 8); og.stroke(); return;
@@ -515,32 +820,77 @@
       const lip = Math.round(4 * Math.min(gw, gh) / 100) * s; og.lineCap = 'round'; og.lineWidth = t; og.strokeStyle = '#d2934a';
       og.beginPath(); og.moveTo(pts[0][0] - lip, pts[0][1] - lip + t * .6); og.lineTo(pts[0][0] - t * .5, pts[0][1] + t * .3); og.moveTo(pts[1][0] + lip, pts[1][1] - lip + t * .6); og.lineTo(pts[1][0] + t * .5, pts[1][1] + t * .3); og.stroke(); og.lineCap = 'butt';
     });
+    shapes.roofs.forEach(o => {
+      // A clear sign hanging on the awning, so it never covers a cone.
+      const x = o.x0 * s, w = (o.x1 - o.x0 + 1) * s;
+      og.font = '700 13px Geist,system-ui,sans-serif'; og.textBaseline = 'middle'; og.textAlign = 'left';
+      const label = og.measureText('No pouring here').width + 42 <= w ? 'No pouring here' : 'No pouring', tw = og.measureText(label).width;
+      const sx = Math.max(tw / 2 + 26, Math.min(gw * s - tw / 2 - 24, x + w / 2)), sy = o.y * s + (T + 14) / 2 + 3;
+      og.save(); og.shadowColor = 'rgba(0,0,0,.25)'; og.shadowBlur = 5; og.shadowOffsetY = 2;
+      og.fillStyle = '#fff'; og.beginPath(); og.roundRect(sx - tw / 2 - 22, sy - 14, tw + 42, 28, 14); og.fill(); og.restore();
+      og.strokeStyle = '#ff3b30'; og.lineWidth = 3; og.beginPath(); og.arc(sx - tw / 2 - 6, sy, 7.5, 0, 7); og.moveTo(sx - tw / 2 - 11, sy - 5); og.lineTo(sx - tw / 2 - 1, sy + 5); og.stroke();
+      og.fillStyle = '#c22a20'; og.fillText(label, sx - tw / 2 + 8, sy + 1);
+    });
+  }
+  // Bottles and measuring jars: a glass outline that follows the shape, a shine, a rim, and a cork when a sand bottle is done.
+  function glassJar(c, t){
+    const s = CELL, [L, Rt] = inside(c, c.top, c.y1 + 1), rim = Math.round(2.5 * Math.min(gw, gh) / 100) * s, y0 = c.top * s, b = L.length - 1;
+    og.lineJoin = og.lineCap = 'round'; og.strokeStyle = 'rgba(120,170,205,.97)'; og.lineWidth = t; og.beginPath();
+    og.moveTo(L[0][0] - t / 2 - rim, y0 - rim); L.forEach(p => og.lineTo(p[0] - t / 2, p[1])); og.lineTo(L[b][0], L[b][1] + t / 2); og.lineTo(Rt[b][0], Rt[b][1] + t / 2);
+    Rt.slice().reverse().forEach(p => og.lineTo(p[0] + t / 2, p[1])); og.lineTo(Rt[0][0] + t / 2 + rim, y0 - rim); og.stroke();
+    og.strokeStyle = 'rgba(255,255,255,.75)'; og.lineWidth = 3; og.beginPath(); L.forEach((p, i) => { if(i > b * .12 && i < b * .9) og.lineTo(p[0] - t * .6, p[1]); }); og.stroke(); og.lineCap = 'butt';
+    if(c.done && c.shape !== 'jar'){ const w = c.half(c.top) * s * 1.7, x = (c.mid + .5) * s; KG.tex.wood(og, x - w / 2, y0 - 12, w, 22, 22, '#d9a86c', '#c18a4c'); og.strokeStyle = '#8a5a30'; og.lineWidth = 1.5; og.strokeRect(x - w / 2, y0 - 12, w, 22); }
   }
   function rgba(i, a){ const c = i < 0 ? [29, 29, 31] : RGB[i]; return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
   function drawOverlay(){
     og.setTransform(DPR, 0, 0, DPR, 0, 0); og.clearRect(0, 0, gw * CELL, gh * CELL);
-    if(mode !== 'level') return;
+    if(!LV) return;
     const s = CELL; drawFront();
+    const words = (text, x, y, size, col = '#1d1d1f') => { og.font = `800 ${size}px Geist,system-ui,sans-serif`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillStyle = col; og.fillText(text, x, y); };
+    const bubble = (x, y, w) => { og.fillStyle = 'rgba(255,255,255,.95)'; og.beginPath(); og.roundRect(x - w / 2, y - 18, w, 36, 18); og.fill(); };
     cups.forEach(c => {
-      const w = y => c.half(y) * s, m = (c.mid + .5) * s;
-      c.bands.forEach((want, k) => {
-        if(want < 0) return; const ya = c.ends[k], yb = k ? c.ends[k - 1] : c.y1 + 1;
-        og.beginPath(); og.moveTo(m - w(ya), ya * s); og.lineTo(m + w(ya), ya * s); og.lineTo(m + w(Math.min(yb, c.y1)), yb * s); og.lineTo(m - w(Math.min(yb, c.y1)), yb * s); og.closePath();
-        og.fillStyle = rgba(want, k === c.band && !c.done ? .22 : .1); og.fill();
-        if(k < c.bands.length - 1){ og.strokeStyle = rgba(want, .8); og.lineWidth = 2; og.setLineDash([4, 6]); og.beginPath(); og.moveTo(m - w(ya), ya * s); og.lineTo(m + w(ya), ya * s); og.stroke(); og.setLineDash([]); }
+      if(c.free) return;
+      const w = y => c.half(y) * s, m = (c.mid + .5) * s, secret = k => c.hide.has(k) && !c.done;
+      if(c.make === undefined) c.bands.forEach((want, k) => {
+        if(want < 0) return; const ya = c.ends[k], yb = k ? c.ends[k - 1] : c.y1 + 1, now = k === c.band && !c.done;
+        poly(og, ringOf(inside(c, ya, yb))); og.fillStyle = secret(k) ? 'rgba(90,95,130,.2)' : rgba(want, now ? .22 : .1); og.fill();
+        if(k < c.bands.length - 1){ og.strokeStyle = secret(k) ? 'rgba(90,95,130,.8)' : rgba(want, .8); og.lineWidth = 2; og.setLineDash([4, 6]); og.beginPath(); og.moveTo(m - w(ya), ya * s); og.lineTo(m + w(ya), ya * s); og.stroke(); og.setLineDash([]); }
+        if(secret(k)) words('?', m, (ya + yb) / 2 * s, Math.min(20, (yb - ya) * s * .8), '#4a4f7a');
       });
-      const L = w(c.line) + 4; og.lineWidth = 6; og.strokeStyle = '#fff'; og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke();
-      og.strokeStyle = c.done ? '#1f9d45' : '#1d1d1f'; og.lineWidth = 3; og.setLineDash(c.done ? [] : [8, 6]); og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke(); og.setLineDash([]);
-      const cy = c.top * s - 26;
-      if(c.done){ og.beginPath(); og.arc(m, cy, 17, 0, 7); og.fillStyle = '#1f9d45'; og.fill(); og.strokeStyle = '#fff'; og.lineWidth = 4; og.lineCap = og.lineJoin = 'round'; og.beginPath(); og.moveTo(m - 7, cy); og.lineTo(m - 2, cy + 6); og.lineTo(m + 8, cy - 6); og.stroke(); og.lineCap = 'butt'; return; }
+      if(c.make !== undefined && !c.done){ poly(og, ringOf(inside(c, c.line, c.y1 + 1))); og.fillStyle = rgba(c.make, .12); og.fill(); }
+      const measured = c.weigh || c.show;
+      if(measured) for(let q = 1; q <= 4; q++){   // marks for one quarter, one half, three quarters and full
+        const y = c.rowTo(c.def.fill * q / 4) * s, x = m - w(c.top), len = q % 2 ? 12 : 22; og.lineCap = 'round';
+        for(const [lw, col] of [[6, '#fff'], [3, '#1d1d1f']]){ og.lineWidth = lw; og.strokeStyle = col; og.beginPath(); og.moveTo(x + 2, y); og.lineTo(x + len, y); og.stroke(); } og.lineCap = 'butt';
+      }
+      if(!measured || c.guide || (c.done && !c.show)){
+        const L = w(c.line) + 4; og.lineWidth = 6; og.strokeStyle = '#fff'; og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke();
+        og.strokeStyle = c.done ? '#1f9d45' : '#1d1d1f'; og.lineWidth = 3; og.setLineDash(c.done ? [] : [8, 6]); og.beginPath(); og.moveTo(m - L, c.line * s); og.lineTo(m + L, c.line * s); og.stroke(); og.setLineDash([]);
+      }
+      const cy = c.top * s - (c.shape ? 34 : 26);
+      if(c.show){ bubble(m, cy, 92); words('This much', m, cy + 1, 14); return; }
+      if(c.done && !c.stir){ og.beginPath(); og.arc(m, cy, 17, 0, 7); og.fillStyle = '#1f9d45'; og.fill(); og.strokeStyle = '#fff'; og.lineWidth = 4; og.lineCap = og.lineJoin = 'round'; og.beginPath(); og.moveTo(m - 7, cy); og.lineTo(m - 2, cy + 6); og.lineTo(m + 8, cy - 6); og.stroke(); og.lineCap = 'butt'; return; }
+      if(c.weigh){
+        // What to measure: a tiny jar filled the right amount and the words, or how it compares with the first jar.
+        if(c.def.like){ const text = c.def.like > 1 ? 'Twice as much' : 'The same'; bubble(m, cy, text.length * 8 + 26); words(text, m, cy + 1, 14); return; }
+        const f = c.def.weigh; bubble(m, cy, 82); og.fillStyle = '#dbe9f3'; og.fillRect(m - 28, cy - 11, 18, 22); og.fillStyle = '#e0a93f'; og.fillRect(m - 28, cy + 11 - 22 * f, 18, 22 * f);
+        og.strokeStyle = '#1d1d1f'; og.lineWidth = 2; og.beginPath(); og.moveTo(m - 28, cy - 11); og.lineTo(m - 28, cy + 11); og.lineTo(m - 10, cy + 11); og.lineTo(m - 10, cy - 11); og.stroke();
+        words({ .25: '1/4', .5: '1/2', .75: '3/4' }[f], m + 14, cy + 1, 17); return;
+      }
+      const dot = (x, y, r, i, a = 1) => { og.beginPath(); og.arc(x, y, r, 0, 7); og.fillStyle = i < 0 ? '#c9cde0' : rgba(i, a); og.fill(); if(i < 0) words('?', x, y + 1, r * 1.5, '#2b3056'); };
+      const tick = (x, y) => { og.strokeStyle = '#fff'; og.lineWidth = 2.5; og.beginPath(); og.moveTo(x - 4, y); og.lineTo(x - 1, y + 3); og.lineTo(x + 4, y - 4); og.stroke(); };
+      if(c.make !== undefined){
+        bubble(m, cy, 118); const share = shareOf(c);
+        c.bands.forEach((b, k) => { const x = m - 42 + k * 38; dot(x, cy, 11, c.ask && !c.know[k] ? -1 : b); if(c.count[b] >= share) tick(x, cy); });
+        words('+', m - 23, cy, 16); words('=', m + 17, cy, 16); dot(m + 40, cy, 13, c.make); og.lineWidth = 2.5; og.strokeStyle = '#1d1d1f'; og.stroke(); return;
+      }
       // The colors to use, in order from left to right. The one to pour now is big, finished ones get a tick.
       if(c.bands[0] < 0) return;
-      const n = c.bands.length, gap = 32;
-      og.fillStyle = 'rgba(255,255,255,.94)'; og.beginPath(); og.roundRect(m - (n * gap) / 2 - 8, cy - 18, n * gap + 16, 36, 18); og.fill();
+      const n = c.bands.length, gap = n > 4 ? 26 : 32; bubble(m, cy, n * gap + 16);
       c.bands.forEach((want, k) => {
-        const x = m + (k - (n - 1) / 2) * gap; og.beginPath(); og.arc(x, cy, k === c.band ? 12 : 8, 0, 7); og.fillStyle = rgba(want, k > c.band ? .45 : 1); og.fill();
-        if(k === c.band){ og.lineWidth = 3; og.strokeStyle = '#1d1d1f'; og.stroke(); }
-        if(k < c.band){ og.strokeStyle = '#fff'; og.lineWidth = 2.5; og.beginPath(); og.moveTo(x - 4, cy); og.lineTo(x - 1, cy + 3); og.lineTo(x + 4, cy - 4); og.stroke(); }
+        const x = m + (k - (n - 1) / 2) * gap, r = k === c.band ? 12 : 8; dot(x, cy, r, secret(k) ? -1 : want, k > c.band ? .45 : 1);
+        if(k === c.band){ og.beginPath(); og.arc(x, cy, r, 0, 7); og.lineWidth = 3; og.strokeStyle = '#1d1d1f'; og.stroke(); }
+        if(k < c.band) tick(x, cy);
       });
     });
   }
@@ -552,67 +902,157 @@
   }
   function outOfSandEnd(){
     won = true; KG.sfx('bad');
-    const L = LEVELS[lv], pct = lastPct;
-    KG.panel({ emoji: '🏖️', wait: 700, title: 'Out of sand', text: `You got to ${pct}%. Pour right into the middle so less sand spills.`,
-      buttons: [{ label: 'Try again', onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const pct = lastPct, n = fails[lv] = (fails[lv] || 0) + 1;
+    const buttons = [{ label: 'Try again', onClick: again }];
+    // Nobody stays stuck: after two tries the next level opens up too.
+    if(n > 1 && lv >= 0 && lv < LEVELS.length - 1) buttons.push({ label: 'Skip this one', alt: true, onClick: () => { KG.unlock(lv + 1); startLevel(lv + 1); } });
+    buttons.push({ label: 'All levels', alt: true, onClick: chooser });
+    KG.panel({ emoji: '🏖️', wait: 700, title: 'Out of sand', text: `You got to ${pct}%. Pour right into the middle so less sand spills. You get a bit more sand this time.`, buttons });
   }
+  const again = () => lv < 0 ? daily() : startLevel(lv);
+  const groupOf = i => GROUPS.findIndex(o => i >= o.from && i < o.to);
+  const groupLeft = o => { let n = 0; for(let i = o.from; i < o.to; i++) if(!KG.getStars('L' + i)) n++; return n; };
   function levelDone(){
-    won = true; pointers.clear();
-    const L = LEVELS[lv];
-    let inside = 0;
-    cups.forEach(c => { for(let y = c.top; y <= c.y1; y++) for(let x = c.x0; x <= c.x1; x++){ const i = y * gw + x; if(px[i] && mask[i]) inside++; } });
-    const tidy = grains ? inside / grains : 1, left = budget ? 1 - used / budget : 0;
-    const n = budget ? (left >= .3 ? 3 : left >= .12 ? 2 : 1) : (tidy >= (shapes.ramps.length ? .45 : .7) ? 3 : tidy >= (shapes.ramps.length ? .25 : .45) ? 2 : 1);
+    won = true; pointers.clear(); hops.forEach(h => { if(h.open) setDoor(h, false); });
+    let inside = 0, all = 0;
+    for(let i = 0; i < px.length; i++){ if(!px[i] || wall[i] || mask[i] === 255) continue; const c = mask[i] && cups[mask[i] - 1]; if(c && c.show) continue; all++; if(c) inside++; }
+    const tidy = all ? inside / all : 1, left = budget ? 1 - used / budget : 0, loose = shapes.loose, wrong = cups.reduce((t, c) => t + c.wrong, 0);
+    const what = LV.cups[LV.cups.length - 1], word = (what.cone ? 'cone' : !what.shape ? 'glass' : what.shape === 'jar' ? 'jar' : 'bottle'), many = cups.filter(c => !c.show).length > 1;
+    const n = LV.noPour ? (wrong ? wrong < 3 ? 2 : 1 : 3) : budget ? (left >= .3 ? 3 : left >= .12 ? 2 : 1) : (tidy >= (loose ? .45 : .7) ? 3 : tidy >= (loose ? .25 : .45) ? 2 : 1);
+    const how = LV.noPour ? (wrong ? 'You worked out the doors.' : 'You opened just the right doors.') : budget ? `${Math.round(left * 100)}% of your sand left.` : `${Math.round(tidy * 100)}% of your sand went in the ${many ? word + (word === 'glass' ? 'es' : 's') : word}.`;
+    if(lv < 0){ dailyDone(); return; }
+    const mixed = cups.filter(c => c.make !== undefined).map(c => `${cap(NAMES[c.bands[0]])} and ${NAMES[c.bands[1]]} make ${NAMES[c.make]}.`).slice(0, 1).join('');
+    const fact = cups[0].def.hint ? cups[0].def.hint + '.' : mixed;
+    const o = GROUPS[groupOf(lv)], had = !groupLeft(o); delete fails[lv];
     KG.stars('L' + lv, n); KG.xp(15 + lv * 2, `sand level ${lv + 1}`); KG.track('sand', 1);
     KG.unlock(Math.min(lv + 1, LEVELS.length - 1));
-    const tip = n < 3 ? (budget ? ' Save more sand for 3 stars.' : ' Spill less for 3 stars.') : '';
-    const how = budget ? `${Math.round(left * 100)}% of your sand left.` : `${Math.round(tidy * 100)}% of your sand went in the cones and glasses.`.replace('cones and glasses', cups[0].cone ? (cups.length > 1 ? 'cones' : 'cone') : (cups.length > 1 ? 'glasses' : 'glass'));
+    const tip = n < 3 ? (LV.noPour ? ' Only open the doors you need for 3 stars.' : budget ? ' Save more sand for 3 stars.' : ' Spill less for 3 stars.') : '';
+    const togo = groupLeft(o), prize = !had && !togo, html = prize ? `<div class="onebottle">${bottleSVG(...PRIZES[groupOf(lv)])}</div>` : '';
+    const best = togo ? `${togo} more in ${o.name} to win its bottle` : '';
+    const text = [prize ? `You finished ${o.name}! Its bottle is on your shelf now.` : how + tip, fact].filter(Boolean).join(' ');
     if(lv === LEVELS.length - 1){
       KG.sfx('win'); KG.confetti(); KG.badge('sand-boss'); KG.xp(40, 'every sand level');
-      KG.panel({ emoji: '🏆', wait: 1200, title: 'Sand master!', text: `You finished all ${LEVELS.length} sand levels. ${how} Go back for 3 stars on every level.`,
-        buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Free draw', alt: true, onClick: free }] });
+      KG.panel({ emoji: '🏆', wait: 1200, title: 'Sand master!', text: `You finished the last sand level. ${text} There is a new bottle to fill every day.`, html, best,
+        buttons: [{ label: "Today's bottle", onClick: daily }, { label: 'My shelf', alt: true, onClick: shelf }, { label: 'All levels', alt: true, onClick: chooser }] });
       return;
     }
-    KG.sfx('win'); KG.confetti(40);
-    KG.panel({ emoji: '⭐'.repeat(n), wait: 900, title: `Level ${lv + 1} done!`, text: `${how}${tip} Next: ${LEVELS[lv + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(lv + 1) }, { label: 'Play again', alt: true, onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    KG.sfx('win'); KG.confetti(prize ? 120 : 40);
+    KG.panel({ emoji: '⭐'.repeat(n), wait: 900, title: `Level ${lv + 1} done!`, text: `${text} Next: ${LEVELS[lv + 1].name}.`, html, best,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(lv + 1) }, ...(prize ? [{ label: 'My shelf', alt: true, onClick: shelf }] : [{ label: 'Play again', alt: true, onClick: () => startLevel(lv) }, { label: 'All levels', alt: true, onClick: chooser }])] });
   }
-  function startLevel(i){
+  function begin(L, i){
     KG.hidePanel(); pointers.clear();
     if(shaking){ shaking = false; wrap.classList.remove('shake'); }
-    mode = 'level'; lv = i; eraser = false;
-    const want = LEVELS[i].cups.map(c => c.layers ? c.layers[0] : c.color).find(v => v !== undefined);
-    color = want === undefined ? 0 : want; build(); ui();
+    mode = 'level'; LV = L; lv = i; eraser = plank = false; eraseBtn.classList.remove('need');
+    const c = L.cups.find(q => !q.show), want = c.ask ? R : c.layers ? c.layers[0] : c.color;
+    color = want === undefined ? 0 : want; ui(); build();
+  }
+  function startLevel(i){
+    const L = LEVELS[i]; begin(L, i);
+    // The first time something new turns up, a short card says what it is.
+    const seen = KG.store.get('sand:tips', []);
+    if(L.tip && !seen.includes(i)){ KG.store.set('sand:tips', seen.concat(i)); KG.panel({ emoji: L.tip[0], title: L.tip[1], text: L.tip[2], wait: 400, buttons: [{ label: "Let's go", onClick: () => {} }] }); }
   }
   function chooser(){
     KG.levelMap({ emoji: '🏖️', title: 'Sand levels', levels: LEVELS, groups: GROUPS, onPick: startLevel,
-      buttons: [{ label: 'Free draw', alt: true, onClick: free }, { label: 'Back', alt: true, onClick: intro }] });
+      buttons: [{ label: 'My shelf', alt: true, onClick: shelf }, { label: 'Free draw', alt: true, onClick: () => free() }, { label: 'Back', alt: true, onClick: intro }] });
   }
-  function free(){
-    KG.hidePanel(); mode = 'free'; cups = []; budget = 0; won = false; goalEl.hidden = true;
-    clearAll(); color = 0; big = false; eraser = false; ui();
-    KG.toast(KG.isTouch ? 'Press and move your finger!' : 'Hold the button and move!');
+
+  /* ---------- the shelf: bottles from finished groups, daily bottles and your own ---------- */
+  const ROWS = 24;   // a kept bottle is ROWS color numbers from the bottom up, '-' where it is empty
+  function rowsOf(c){
+    let out = '';
+    for(let r = 0; r < ROWS; r++){
+      const ya = Math.round(c.y1 - (c.y1 - c.top) * (r + 1) / ROWS), yb = Math.round(c.y1 - (c.y1 - c.top) * r / ROWS), n = new Array(9).fill(0); let cells = 0, any = 0;
+      for(let y = ya + 1; y <= yb; y++) for(let x = c.mid - c.half(y); x <= c.mid + c.half(y); x++){ const i = y * gw + x; cells++; if(px[i] && !wall[i]){ any++; n[kd[i]]++; } }
+      out += any > cells * .4 ? n.indexOf(Math.max(...n)) : '-';
+    }
+    return out;
+  }
+  let svgId = 0;
+  function bottleSVG(shape, rows){
+    const f = SHAPE[shape] || SHAPE.bottle, id = 'sb' + (++svgId), L = [], Rt = [], Y = t => 86 - t * 74;
+    for(let t = 0; t <= 1.001; t += .04){ const k = 26 * f(t); L.push(`${(32 - k).toFixed(1)} ${Y(t).toFixed(1)}`); Rt.unshift(`${(32 + k).toFixed(1)} ${Y(t).toFixed(1)}`); }
+    const path = `M${L.join('L')}L${Rt.join('L')}Z`, neck = 26 * f(1);
+    const hue = (k, r) => { const c = k === 8 ? hsl(r * 15, .85, .58) : RGB[k]; return `rgb(${c.map(v => Math.round(v)).join(',')})`; };
+    return `<svg viewBox="0 0 64 92" aria-hidden="true"><clipPath id="${id}"><path d="${path}"/></clipPath><path d="${path}" fill="#ebf8ff"/><g clip-path="url(#${id})">${[...rows].map((ch, r) => ch === '-' ? '' : `<rect x="0" y="${(Y((r + 1) / ROWS)).toFixed(2)}" width="64" height="${(74 / ROWS + .4).toFixed(2)}" fill="${hue(+ch, r)}"/>`).join('')}<rect x="9" y="10" width="5" height="76" fill="#fff" opacity=".35"/></g><path d="${path}" fill="none" stroke="#78aacd" stroke-width="3.5" stroke-linejoin="round"/><rect x="${32 - neck * .85}" y="4" width="${neck * 1.7}" height="11" rx="2" fill="#c98f58" stroke="#8a5a30"/></svg>`;
+  }
+  // Keep a bottle: the newest 40 stay on the shelf. Returns how many were made so far.
+  function keep(shape, rows, day){
+    const list = KG.store.get('sand:shelf', []); list.unshift({ s: shape, r: rows, d: KG.today(), k: day ? 'day' : 'own' }); KG.store.set('sand:shelf', list.slice(0, 40));
+    const made = KG.store.get('sand:bottles', 0) + 1; KG.store.set('sand:bottles', made);
+    KG.stars('bottles', made >= 7 ? 3 : made >= 3 ? 2 : 1); if(made >= 7) KG.badge('sand-shelf'); KG.track('sand', 1);
+    return made;
+  }
+  const shortDay = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  function shelf(){
+    const list = KG.store.get('sand:shelf', []), won2 = GROUPS.map(o => !groupLeft(o));
+    const prizes = GROUPS.map((o, i) => `<figure class="${won2[i] ? '' : 'soon'}">${won2[i] ? bottleSVG(...PRIZES[i]) : bottleSVG(PRIZES[i][0], '')}${o.name}</figure>`).join('');
+    const mine = list.map(b => `<figure>${bottleSVG(b.s, b.r)}${b.k === 'day' ? shortDay(b.d) : 'Mine'}</figure>`).join('');
+    KG.panel({ title: 'My shelf', cls: 'kg-map-panel', wait: 300, text: `${won2.filter(Boolean).length} of ${GROUPS.length} group bottles, and ${list.length} you made.`,
+      html: `<div class="kg-map-wrap"><div class="kg-map-h">Finish a group of levels to fill its bottle</div><div class="shelf">${prizes}</div><div class="kg-map-h">Made by me</div>${mine ? `<div class="shelf">${mine}</div>` : '<p>Fill today\u2019s bottle, or pour your own and cork it.</p>'}</div>`,
+      buttons: [{ label: dailyGot() ? 'Make my own' : "Today's bottle", onClick: dailyGot() ? () => free(3) : daily }, { label: 'All levels', alt: true, onClick: chooser }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+
+  /* ---------- a new bottle every day, the same one for everybody ---------- */
+  const dailyGot = () => KG.store.get('sand:day', '') === KG.today();
+  function dailyLevel(day){
+    const rnd = KG.seeded('sand ' + day), pick = a => a[Math.floor(rnd() * a.length)], cols = [];
+    while(cols.length < 5){ const c = Math.floor(rnd() * 8); if(!cols.includes(c)) cols.push(c); }
+    const [a, b, c, d, e] = cols;
+    const [layers, hide, say] = pick([
+      [[a, b, a, b, a, b], [4, 5], 'the colors take turns'], [[a, b, c, a, b, c], [4, 5], 'three colors, then again'],
+      [[a, b, c, b, a], [3, 4], 'the top mirrors the bottom'], [[a, a, b, a, a, b], [4, 5], 'two, one, two, one'], [[a, b, c, d, e], [], 'five colors, bottom to top']
+    ]);
+    return { name: "Today's bottle", say: `Today's bottle: ${say}`, cups: [bottle(50, 50, 64, 97, layers, { hide, shape: pick(['bottle', 'vase', 'flask']) })] };
+  }
+  function daily(){ begin(dailyLevel(KG.today()), -1); }
+  function dailyDone(){
+    const c = cups[0], rows = rowsOf(c), first = !dailyGot(); let made = 0;
+    if(first){ KG.store.set('sand:day', KG.today()); made = keep(c.shape, rows, true); KG.xp(25, "today's bottle"); }
+    KG.sfx('win'); KG.confetti(first ? 100 : 40);
+    KG.panel({ title: first ? 'A new bottle!' : 'Nice pouring!', wait: 900, html: `<div class="onebottle">${bottleSVG(c.shape, rows)}</div>`, text: first ? `It is on your shelf now. You have made ${made}. Come back tomorrow for a new one.` : "Today's bottle is already on your shelf. There is a new one tomorrow.",
+      buttons: [{ label: 'My shelf', onClick: shelf }, { label: 'Make my own', alt: true, onClick: () => free(3) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+
+  /* ---------- free draw ---------- */
+  function free(k = 0){
+    KG.hidePanel(); pointers.clear(); mode = 'free'; LV = SETS[k]; lv = 0;
+    color = LV.cork ? R : 0; big = false; eraser = plank = false; eraseBtn.classList.remove('need'); ui(); build();
+    KG.toast(LV.cork ? 'Pour stripes, then cork it' : k ? 'Pour some sand and see what it does' : KG.isTouch ? 'Press and move your finger!' : 'Hold the button and move!');
+  }
+  function places(){
+    pointers.clear(); const mark2 = SETS.indexOf(LV);
+    KG.panel({ title: 'Pick a place', wait: 200, text: 'Your sand is cleared when you go somewhere new.', html: `<div class="places">${SETS.map((o, i) => `<button type="button" data-set="${i}"${i === mark2 ? ' class="on"' : ''}><span>${o.emoji}</span>${o.name}</button>`).join('')}</div>`,
+      buttons: [{ label: 'Keep pouring', alt: true, onClick: () => {} }, { label: 'My shelf', alt: true, onClick: shelf }] });
+    document.querySelectorAll('.places button').forEach(b => b.onclick = e => { e.stopPropagation(); KG.sfx('tick'); free(+b.dataset.set); });
+  }
+  function corkIt(){
+    if(KG.panelOpen() || shaking) return;
+    const c = cups[0], rows = c ? rowsOf(c) : ''; pointers.clear();
+    if(rows.replace(/-/g, '').length < 6){ KG.toast('Pour some more sand in the bottle first'); return; }
+    const made = keep(c.shape, rows, false); KG.xp(8, 'sand bottle'); KG.sfx('win'); KG.confetti(60);
+    KG.panel({ title: 'Your own bottle!', wait: 700, html: `<div class="onebottle">${bottleSVG(c.shape, rows)}</div>`, text: `It is on your shelf now. You have made ${made}.`,
+      buttons: [{ label: 'Make another', onClick: () => free(3) }, { label: 'My shelf', alt: true, onClick: shelf }] });
   }
 
   function intro(){
     pointers.clear();
     if(shaking){ shaking = false; wrap.classList.remove('shake'); }
-    mode = 'free'; cups = []; budget = 0; goalEl.hidden = true;
+    mode = 'free'; LV = null; cups = []; budget = 0; goalEl.hidden = true;
     clearAll();
-    color = 0; big = false; eraser = false; ui();
+    color = 0; big = false; eraser = plank = false; ui();
     const at = Math.min(KG.unlocked(), LEVELS.length - 1), total = LEVELS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-    KG.panel({ emoji: '🏖️', title: 'Sand Drawing', text: `Pour colorful sand and watch it fall and pile up. Draw anything you like, or try ${LEVELS.length} levels where you fill cones with sand.`,
-      how: [KG.isTouch ? 'Press your finger down and move it to pour sand.' : 'Hold the mouse button down and move to pour sand.',
-        'In levels, fill each cone up to the dashed line. The dots show which color to use.',
-        'Tap a color at the bottom to change it. 🌈 makes a rainbow!',
-        'Press Shake to clear your drawing, or Retry to start a level again.'],
-      buttons: [{ label: at ? `Levels: keep going at ${at + 1}` : 'Play levels', onClick: () => startLevel(at) }, { label: 'Free draw', alt: true, onClick: free }, { label: 'All levels', alt: true, onClick: chooser }],
+    KG.panel({ emoji: '🏖️', cls: 'wide', title: 'Sand Drawing', text: `Draw with falling sand, or play ${LEVELS.length} levels: fill cones, mix colors and run sand machines.`,
+      how: [KG.isTouch ? 'Press down and move to pour sand.' : 'Hold the mouse button and move to pour.',
+        'Tap a color to change it. In levels, the dots show which one to use.'],
+      buttons: [{ label: at ? `Levels: keep going at ${at + 1}` : 'Play levels', onClick: () => startLevel(at) }, { label: dailyGot() ? "Today's bottle ✓" : "Today's bottle", alt: true, onClick: daily }, { label: 'Free draw', alt: true, onClick: () => free() }, { label: 'All levels', alt: true, onClick: chooser }],
       best: `${total} of ${LEVELS.length * 3} level stars` });
   }
 
   if(window.ResizeObserver){ const ro = new ResizeObserver(resize); ro.observe(stage); ro.observe(pal); }
   addEventListener('resize', resize);
-  addEventListener('kg-theme', () => { if(mode === 'level') drawOverlay(); });
+  addEventListener('kg-theme', () => { if(LV) drawOverlay(); });
   ui(); resize();
   // A link ending in #lv=7 opens that level straight away, for trying one out.
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);

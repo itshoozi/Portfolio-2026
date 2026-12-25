@@ -283,26 +283,26 @@
      Every game reads and writes one record in localStorage, so XP, stars,
      badges and the daily streak carry over between all the games. */
   const GAMES = {
-    'easy-typing':      { name: 'Easy Typing', emoji: '⌨️', stars: 63 },
-    'mouse-clicking':   { name: 'Mouse Clicking', emoji: '🖱️', stars: 45 },
-    'drag-and-drop':    { name: 'Dragging and Dropping', emoji: '✋', stars: 36 },
-    'sand':             { name: 'Sand Drawing', emoji: '🏖️', stars: 72 },
-    'obstacle-avoider': { name: 'Obstacle Avoider', emoji: '🚙', stars: 6 },
-    'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 45 },
-    'bubble-popper':    { name: 'Bubble Popper', emoji: '🫧', stars: 81 },
-    'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 75 },
-    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 45 },
-    'train-tracks':     { name: 'Train Tracks', emoji: '🚂', stars: 45 },
-    'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 45 },
-    'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 45 },
-    'letter-road':      { name: 'Letter Road',     emoji: '🛣️', stars: 45 },
-    'mouse-practice':   { name: 'Mouse Practice',  emoji: '🕹️', stars: 54 },
-    'toddler-mouse': { name: 'Toddler Mouse',   emoji: '🧸', stars: 15 },
-    'robot-path':    { name: 'Robot Path',      emoji: '🤖', stars: 45 },
-    'shortcut-ninja': { name: 'Shortcut Ninja', emoji: '🥷', stars: 45 },
-    'folder-sorter': { name: 'Folder Sorter',   emoji: '🗂️', stars: 45 },
-    'scroll-diver':  { name: 'Scroll Diver',    emoji: '🤿', stars: 45 },
-    'bug-hunt':      { name: 'Bug Hunt',        emoji: '🐞', stars: 45 }
+    'easy-typing':      { name: 'Easy Typing', emoji: '⌨️', stars: 141 },
+    'mouse-clicking':   { name: 'Mouse Clicking', emoji: '🖱️', stars: 99 },
+    'drag-and-drop':    { name: 'Dragging and Dropping', emoji: '✋', stars: 108 },
+    'sand':             { name: 'Sand Drawing', emoji: '🏖️', stars: 153 },
+    'obstacle-avoider': { name: 'Obstacle Avoider', emoji: '🚙', stars: 96 },
+    'mouse-maze':       { name: 'Mouse Maze', emoji: '🐭', stars: 105 },
+    'bubble-popper':    { name: 'Bubble Popper', emoji: '🫧', stars: 165 },
+    'keyboard-jab':     { name: 'Keyboard Jab', emoji: '💥', stars: 171 },
+    'dragon-drop':      { name: 'Dragon Drop', emoji: '🐲', stars: 105 },
+    'train-tracks':     { name: 'Train Tracks', emoji: '🚂', stars: 120 },
+    'picture-puzzles':  { name: 'Picture Puzzles', emoji: '🧩', stars: 108 },
+    'typing-race':      { name: 'Typing Race',     emoji: '🏎️', stars: 120 },
+    'letter-road':      { name: 'Letter Road',     emoji: '🛣️', stars: 105 },
+    'mouse-practice':   { name: 'Mouse Practice',  emoji: '🕹️', stars: 114 },
+    'toddler-mouse': { name: 'Toddler Mouse',   emoji: '🧸', stars: 45 },
+    'robot-path':    { name: 'Robot Path',      emoji: '🤖', stars: 120 },
+    'shortcut-ninja': { name: 'Shortcut Ninja', emoji: '🥷', stars: 108 },
+    'folder-sorter': { name: 'Folder Sorter',   emoji: '🗂️', stars: 135 },
+    'scroll-diver':  { name: 'Scroll Diver',    emoji: '🤿', stars: 99 },
+    'bug-hunt':      { name: 'Bug Hunt',        emoji: '🐞', stars: 126 }
   };
   const RANKS = [
     ['Rookie', '🐣'], ['Explorer', '🧭'], ['Clicker', '🖱️'], ['Key Finder', '🔑'], ['Builder', '🧱'], ['Maker', '🛠️'],
@@ -323,30 +323,52 @@
     { id: 'shop-1',      emoji: '🛍️', name: 'First buy',       how: 'Buy something in the shop' },
     { id: 'rank-5',      emoji: '🧱', name: 'Builder',         how: 'Reach level 5' },
     { id: 'rank-10',     emoji: '🚀', name: 'Rocket',          how: 'Reach level 10' },
-    { id: 'typing-done', emoji: '⌨️', name: 'Typist',          how: 'Finish all 20 Easy Typing lessons' },
+    { id: 'typing-done', emoji: '⌨️', name: 'Typist',          how: 'Finish all 46 Easy Typing lessons' },
     { id: 'combo-25',    emoji: '⚡', name: 'On fire',          how: 'Get a 25 key combo in Easy Typing' },
-    { id: 'click-done',  emoji: '🎯', name: 'Sharp shooter',   how: 'Finish all 15 Mouse Clicking levels' },
-    { id: 'drag-done',   emoji: '✋', name: 'Sorter',           how: 'Finish all 12 drag levels' },
-    { id: 'dragon-done', emoji: '🐲', name: 'Dragon friend',    how: 'Finish all 15 Dragon Drop levels' },
-    { id: 'maze-done',   emoji: '🧀', name: 'Maze master',     how: 'Beat all 15 mazes' },
+    { id: 'click-done',  emoji: '🎯', name: 'Sharp shooter',   how: 'Finish all 33 Mouse Clicking levels' },
+    { id: 'drag-done',   emoji: '✋', name: 'Sorter',           how: 'Finish all 36 drag levels' },
+    { id: 'dragon-done', emoji: '🐲', name: 'Dragon friend',    how: 'Finish all 35 Dragon Drop levels' },
+    { id: 'maze-done',   emoji: '🧀', name: 'Maze master',     how: 'Beat all 35 mazes' },
     { id: 'sand-art',    emoji: '🏖️', name: 'Sand artist',     how: 'Pour sand and shake it' },
-    { id: 'sand-boss',   emoji: '⏳', name: 'Sand master',      how: 'Finish all 22 Sand Drawing levels' },
-    { id: 'drive-200',   emoji: '🚙', name: 'Road trip',        how: 'Score 200 in Obstacle Avoider' },
+    { id: 'sand-boss',   emoji: '⏳', name: 'Sand master',      how: 'Finish all 48 Sand Drawing levels' },
+    { id: 'drive-200',   emoji: '🚙', name: 'Road trip',        how: 'Score 200 in the endless drive' },
     { id: 'bubble-hard', emoji: '🫧', name: 'Bubble pro',       how: 'Score 60 on Hard in Bubble Popper' },
-    { id: 'bubble-boss', emoji: '🐳', name: 'Bubble champion',  how: 'Finish all 24 Bubble Popper levels' },
-    { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear every wave in Keyboard Jab' },
-    { id: 'jab-missions', emoji: '⌨️', name: 'Keyboard hero',  how: 'Finish all 24 Keyboard Jab missions' },
-    { id: 'train-done',  emoji: '🚂', name: 'Engineer',         how: 'Build all 15 Train Tracks' },
-    { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 15 Picture Puzzles' },
-    { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 15 Typing Races in the top 3' },
-    { id: 'road-done',   emoji: '🛣️', name: 'Road master',      how: 'Drive all 15 Letter Road levels' },
-    { id: 'practice-done', emoji: '🕹️', name: 'Mouse master',   how: 'Finish all 18 Mouse Practice levels' },
+    { id: 'bubble-boss', emoji: '🐳', name: 'Bubble champion',  how: 'Finish all 52 Bubble Popper levels' },
+    { id: 'jab-win',     emoji: '💥', name: 'Laser hero',       how: 'Clear all 5 waves in Keyboard Jab' },
+    { id: 'jab-missions', emoji: '⌨️', name: 'Keyboard hero',  how: 'Finish all 56 Keyboard Jab missions' },
+    { id: 'train-done',  emoji: '🚂', name: 'Engineer',         how: 'Finish all 40 Train Tracks levels' },
+    { id: 'puzzle-done', emoji: '🧩', name: 'Puzzle master',    how: 'Finish all 36 Picture Puzzles' },
+    { id: 'race-done',   emoji: '🏆', name: 'Grand prix',       how: 'Finish all 40 Typing Races in the top 3' },
+    { id: 'road-done',   emoji: '🛣️', name: 'Road master',      how: 'Drive all 35 Letter Road levels' },
+    { id: 'practice-done', emoji: '🕹️', name: 'Mouse master',   how: 'Finish all 38 Mouse Practice levels' },
     { id: 'toddler-stickers', emoji: '📒', name: 'Sticker book', how: 'Collect all 30 Toddler Mouse stickers' },
-    { id: 'robot-done',  emoji: '🤖', name: 'Robot coder',      how: 'Program all 15 Robot Path robots' },
-    { id: 'ninja-done',  emoji: '🥷', name: 'Shortcut ninja',   how: 'Finish all 15 Shortcut Ninja levels' },
-    { id: 'folder-done', emoji: '🗂️', name: 'Tidy desk',        how: 'Sort all 15 Folder Sorter desks' },
-    { id: 'diver-done',  emoji: '🤿', name: 'Deep sea explorer', how: 'Reach the bottom of all 15 Scroll Diver dives' },
-    { id: 'bug-done',    emoji: '🐞', name: 'Master debugger',  how: 'Fix every bug in all 15 Bug Hunt levels' }
+    { id: 'robot-done',  emoji: '🤖', name: 'Robot coder',      how: 'Program all 40 Robot Path robots' },
+    { id: 'ninja-done',  emoji: '🥷', name: 'Shortcut ninja',   how: 'Finish all 36 Shortcut Ninja levels' },
+    { id: 'folder-done', emoji: '🗂️', name: 'Tidy desk',        how: 'Finish all 45 Folder Sorter levels' },
+    { id: 'diver-done',  emoji: '🤿', name: 'Deep sea explorer', how: 'Finish all 33 Scroll Diver dives' },
+    { id: 'bug-done',    emoji: '🐞', name: 'Master debugger',  how: 'Finish all 42 Bug Hunt levels' },
+    { id: 'stars-400', emoji: '🏵️', name: 'Star legend', how: 'Earn 400 stars' },
+    { id: 'stars-800', emoji: '🌌', name: 'Star galaxy', how: 'Earn 800 stars' },
+    { id: 'typing-keys', emoji: '🔑', name: 'Key master', how: 'Make all 26 letters strong in Easy Typing' },
+    { id: 'typing-stamps', emoji: '💌', name: 'Pen pal', how: 'Collect 10 stamps in Easy Typing' },
+    { id: 'click-daily', emoji: '🏮', name: 'Daily clicker', how: "Play Today's mix on 7 days in Mouse Clicking" },
+    { id: 'drag-daily', emoji: '🎁', name: 'Daily sorter', how: 'Finish 5 daily mixes in Dragging and Dropping' },
+    { id: 'sand-shelf', emoji: '🍾', name: 'Bottle collector', how: 'Make 7 sand bottles' },
+    { id: 'avoider-done', emoji: '🎡', name: 'World driver', how: 'Finish all 30 trips in Obstacle Avoider' },
+    { id: 'maze-cheese', emoji: '🐁', name: 'Cheese collector', how: 'Find all 12 cheeses in Mouse Maze' },
+    { id: 'jab-gold', emoji: '🥇', name: 'Golden keyboard', how: 'Turn all 26 letters gold in Keyboard Jab' },
+    { id: 'jab-friends', emoji: '🐼', name: 'Good friend', how: "Make 7 friends in Keyboard Jab's daily mix" },
+    { id: 'dragon-babies', emoji: '🥚', name: 'Dragon family', how: 'Hatch all 14 baby dragons' },
+    { id: 'train-builder', emoji: '🛠️', name: 'Railway builder', how: 'Do all 6 ideas in My railway' },
+    { id: 'puzzle-wall', emoji: '🖼️', name: 'Picture wall', how: 'Collect all 36 pictures' },
+    { id: 'puzzle-daily', emoji: '🌞', name: 'Daily puzzler', how: 'Finish 7 daily puzzles' },
+    { id: 'road-album', emoji: '📖', name: 'Road album', how: 'Spell all 93 album words in Letter Road' },
+    { id: 'practice-daily', emoji: '🎀', name: "Pip's helper", how: 'Do the daily jobs on 7 days in Mouse Practice' },
+    { id: 'toddler-book', emoji: '📚', name: 'Full sticker book', how: 'Collect all 60 Toddler Mouse stickers' },
+    { id: 'toddler-done', emoji: '🧸', name: 'Toddler star', how: 'Play all 15 Toddler Mouse activities' },
+    { id: 'diver-album', emoji: '📒', name: 'Sea album', how: 'Photograph all 24 sea animals' },
+    { id: 'bug-jar', emoji: '🫙', name: 'Bug collector', how: 'Catch all 9 kinds of bug in Bug Hunt' },
+    { id: 'bug-gold', emoji: '🐛', name: 'Golden bug', how: "Fix all of today's bugs on 7 days" }
   ];
   const today = () => new Date().toLocaleDateString('en-CA');
   const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
@@ -385,7 +407,7 @@
       if(d.streak.n >= 3) want('streak-3');
       if(d.streak.n >= 7) want('streak-7');
       if(d.streak.n >= 14) want('streak-14');
-      const st = P.totalStars(d); [25, 60, 120, 200].forEach(n => { if(st >= n) want('stars-' + n); });
+      const st = P.totalStars(d); [25, 60, 120, 200, 400, 800].forEach(n => { if(st >= n) want('stars-' + n); });
       if((d.questsDone || 0) >= 1) want('quests-1');
       if((d.questsDone || 0) >= 20) want('quests-20');
       if((d.owned || []).length) want('shop-1');
@@ -416,7 +438,7 @@
     { id: 'moves',   ev: 'moves',   n: 30,  text: 'Do 30 mouse moves', game: 'mouse-practice' },
     { id: 'scenes',  ev: 'scenes',  n: 3,   text: 'Finish 3 toddler games', game: 'toddler-mouse' },
     { id: 'programs', ev: 'programs', n: 3, text: 'Program 3 robots', game: 'robot-path' },
-    { id: 'shortcuts', ev: 'shortcuts', n: 25, text: 'Slice 25 fruits with shortcuts', game: 'shortcut-ninja' },
+    { id: 'shortcuts', ev: 'shortcuts', n: 25, text: 'Use 25 shortcuts', game: 'shortcut-ninja' },
     { id: 'files', ev: 'files', n: 30, text: 'Sort 30 files into folders', game: 'folder-sorter' },
     { id: 'pearls', ev: 'pearls', n: 40, text: 'Collect 40 pearls', game: 'scroll-diver' },
     { id: 'bugs', ev: 'bugs', n: 4, text: 'Fix 4 bugs', game: 'bug-hunt' }
@@ -503,7 +525,16 @@
 
   /* ---------- level map: numbered tiles with stars and locks ---------- */
   const lvKey = () => 'lv:' + gameId;
-  KG.unlocked = () => store.get(lvKey(), 0);
+  // A level that already has stars never blocks the next one, so kids who finished a game
+  // before it grew can go straight on to its new levels.
+  KG.unlocked = () => { let i = store.get(lvKey(), 0); while(KG.getStars('L' + i)) i++; return i; };
+  // Random numbers that come out the same for the same text: KG.seeded(KG.today()) gives
+  // everyone the same daily challenge.
+  KG.today = () => today();
+  KG.seeded = function(text){
+    let s = [...String(text)].reduce((a, ch) => Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  };
   KG.unlock = i => { if(i > KG.unlocked()) store.set(lvKey(), i); };
   KG.levelMap = function(o){
     const open = Math.min(KG.unlocked(), o.levels.length - 1);

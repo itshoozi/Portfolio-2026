@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Scroll Diver — Free Scrolling Practice Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="A free game that teaches kids to scroll with a mouse wheel, trackpad, touch screen, scroll bar or keyboard. Scroll your little sub down to the treasure, grab pearls and stop before the jellyfish. 15 levels. No ads, no sign-up.">
+<meta name="description" content="A free game that teaches kids to scroll with a mouse wheel, trackpad, touch screen, scroll bar or keyboard. Scroll your little sub down to the treasure, grab pearls and stop before the jellyfish. Then meet 24 real sea animals at their real depths. 33 levels and a new dive every day. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/scroll-diver.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#bfe6ff;overflow:hidden}
   [hidden]{display:none!important}
@@ -82,6 +82,78 @@
   .fish:nth-child(even){animation-duration:13s;animation-delay:-5s}
   @keyframes swim{from{transform:translateX(70px) rotate(4deg)}to{transform:translateX(-70px) rotate(-4deg)}}
   .sand{background:radial-gradient(circle at 20% 40%,rgba(120,80,30,.2) 0 2px,transparent 3px) 0 0/34px 26px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.3) 0 2px,transparent 3px) 0 0/46px 32px,linear-gradient(#e6c98f,#c9a96a)}
+  /* Real dives: the water gets darker with real depth. */
+  #water.real{background:var(--wl)}
+  .kg-dark #water.real{background:var(--wd)}
+  .snow{position:absolute;left:0;right:0;pointer-events:none;opacity:.5;background:radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2.5px) 20px 30px/150px 190px,radial-gradient(circle,rgba(255,255,255,.5) 0 1px,transparent 2px) 90px 110px/210px 170px}
+  .school{position:absolute;width:120px;color:rgba(255,255,255,.35);pointer-events:none}
+  .zone{position:absolute;left:50%;transform:translate(-50%,-50%);width:min(320px,80%);text-align:center;color:#fff;font-weight:800;font-size:1.15rem;line-height:1.25;padding:10px 0;border-top:2px dashed rgba(255,255,255,.5);pointer-events:none}
+  .zone small{display:block;font-size:.78rem;font-weight:700;opacity:.8}
+  .ani{position:absolute;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .25s,scale .25s}
+  .ani svg{display:block;width:100%;height:auto;overflow:visible}
+  .ani .flip{transform:scaleX(-1)}
+  .ani .bobber{animation:hover 3.4s ease-in-out infinite}
+  @keyframes hover{50%{transform:translateY(7px) rotate(2deg)}}
+  .ani .tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#1d1d1f;border-radius:100px;padding:2px 10px;font-size:.74rem;font-weight:800;margin-top:2px}
+  .ani.hid{opacity:0;scale:.5}
+  .peek{position:absolute;transform:translate(-50%,-50%);font-size:34px;line-height:1;pointer-events:none;opacity:0;transition:opacity .25s}
+  .peek.on{opacity:.9}
+  .aim{position:absolute;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .2s;--c:#fff;
+    background:linear-gradient(var(--c),var(--c)) 0 0/22px 4px,linear-gradient(var(--c),var(--c)) 0 0/4px 22px,linear-gradient(var(--c),var(--c)) 100% 0/22px 4px,linear-gradient(var(--c),var(--c)) 100% 0/4px 22px,linear-gradient(var(--c),var(--c)) 0 100%/22px 4px,linear-gradient(var(--c),var(--c)) 0 100%/4px 22px,linear-gradient(var(--c),var(--c)) 100% 100%/22px 4px,linear-gradient(var(--c),var(--c)) 100% 100%/4px 22px;background-repeat:no-repeat}
+  .aim.on{opacity:1}
+  .house{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+  .house svg{display:block;width:100%;height:auto;overflow:visible}
+  .house b{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);background:#fffdf5;color:#23304f;border:3px solid #c98f4a;border-radius:10px;padding:1px 10px;font-size:1.5rem;font-weight:800;line-height:1.25;white-space:nowrap}
+  .house.shop b{font-size:1rem;padding:3px 9px;top:86%}
+  .house .g{position:absolute;left:0;right:0;top:41%;transform:translateY(-50%);font-size:44px;line-height:1}
+  .house .who{position:absolute;left:50%;top:71%;transform:translate(-50%,-50%);font-size:30px;line-height:1}
+  .house.done b{background:#d9f8df;border-color:#34a853}
+  .head{position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#ffd35c,#f7b52c);color:#4a3000;border-radius:14px;padding:9px 0;text-align:center;font-size:1.35rem;font-weight:800;box-shadow:0 5px 0 rgba(90,55,0,.35);pointer-events:none}
+  .lamp{position:absolute;left:0;right:0;height:0;border-top:3px solid #ffe88a;box-shadow:0 0 18px 3px rgba(255,232,138,.6);pointer-events:none}
+  .lamp b{position:absolute;left:50%;top:-52px;margin-left:58px;background:#ffe88a;color:#4a3a00;border-radius:100px;padding:3px 12px;font-size:.9rem;white-space:nowrap}
+  .chest{position:absolute;left:50%;width:86px;margin:-34px 0 0 56px;pointer-events:none;animation:chest .5s var(--spring)}
+  @keyframes chest{from{transform:translateY(40px) scale(.4);opacity:0}}
+  .hold{position:absolute;left:50%;width:84px;height:9px;margin:34px 0 0 -42px;border-radius:9px;background:rgba(0,20,50,.45);z-index:5;overflow:hidden;opacity:0;pointer-events:none}
+  .hold i{display:block;height:100%;width:0;background:#ffe14d;border-radius:9px}
+  .ping{position:absolute;left:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid #fff;z-index:4;pointer-events:none;opacity:0}
+  .ping.on{animation:ping .7s ease-out}
+  @keyframes ping{from{transform:scale(.4);opacity:.9}to{transform:scale(1.5);opacity:0}}
+  .flash{position:absolute;inset:0;background:#fff;z-index:7;pointer-events:none;opacity:0}
+  .flash.on{animation:flash .3s ease-out}
+  @keyframes flash{from{opacity:.55}}
+  .dark.wide{background:radial-gradient(circle at 50% var(--dy),transparent 150px,rgba(3,10,30,.93) 330px)}
+  .hud .chip{width:max-content}
+  .tipbox{width:max-content}
+  #fuelStars{font-size:.75rem;letter-spacing:-.05em}
+  .task{background:rgba(255,255,255,.92);border-radius:16px;padding:9px 12px;font-weight:700;font-size:.84rem;line-height:1.35;width:max-content;max-width:200px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+  .task small{display:block;color:var(--text3);font-size:.7rem;font-weight:700}
+  .task .big{font-size:1.3rem;font-weight:800;line-height:1.2}
+  .task .row{display:flex;align-items:center;gap:8px;margin-top:3px}
+  .task .row svg{width:36px;height:27px;flex:none;background:#2a86bd;border-radius:7px}
+  .task .row.ok{opacity:.55;text-decoration:line-through}
+  .task .bar{height:10px;border-radius:10px;background:rgba(0,0,0,.12);overflow:hidden;margin-top:5px;min-width:130px}
+  .task .bar i{display:block;height:100%;background:#34c759}
+  .task .heat{display:flex;gap:4px;margin-top:5px}
+  .task .heat i{width:24px;height:14px;border-radius:5px;background:rgba(0,0,0,.12)}
+  #finish{pointer-events:auto;background:#34c759;color:#06310f;border-radius:100px;padding:11px 18px;font-weight:800;font-size:.95rem;width:max-content;box-shadow:0 4px 0 #1f8f3d}
+  #fuelFill{background:#34c759}
+  .low #fuelFill{background:#ffb020}
+  #speedFill{background:#34c759;transition:none}
+  .low #speedFill{background:#ff5a5a}
+  .kg-dark .task{background:rgba(44,51,102,.94);color:var(--text)}
+  .kg-dark .task .bar,.kg-dark .task .heat i{background:rgba(255,255,255,.16)}
+  .newalb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+  .newalb div{width:86px;font-size:.7rem;font-weight:700;background:linear-gradient(#3a9bd1,#1c5f9e);color:#fff;border-radius:12px;padding:6px}
+  .newalb svg,.alb svg,.card svg{display:block;width:100%;height:auto}
+  .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:.5rem}
+  .alb{border-radius:14px;padding:8px 6px;color:#fff;font-size:.72rem;font-weight:700;line-height:1.2;display:flex;flex-direction:column;gap:4px;justify-content:space-between;min-height:104px}
+  .alb small{font-weight:600;opacity:.85}
+  .alb.no svg{filter:brightness(0);opacity:.35}
+  .card{border-radius:20px;padding:18px;margin:4px 0 14px;color:#fff}
+  .card svg{max-width:190px;margin:0 auto}
+  @media (max-width:560px){.task{max-width:176px;font-size:.8rem}.learn div{padding:7px 10px}}
+  @media (max-height:420px){.task small{display:none}.task .row{margin-top:1px}}
+  @media (prefers-reduced-motion:reduce){.flash.on,.ping.on{animation:none}}
   @media (prefers-reduced-motion:reduce){.fish{animation:none}}
 </style>
 </head>
@@ -90,16 +162,22 @@
   <div id="sea" tabindex="0" aria-label="The sea. Scroll down to dive."><div id="water"></div></div>
   <div class="dark" id="dark" hidden></div>
   <div class="sub" id="sub" hidden><div class="top"></div><div class="hull"></div><div class="win"></div><div class="prop"></div><div class="light"></div></div>
-  <div class="hud" id="hud" hidden><div class="chip" id="depth">0 m</div><div class="chip" id="airChip" hidden>Air <div class="airbar" id="airbar"><i id="airFill"></i></div></div></div>
+  <div class="hud" id="hud" hidden><div class="chip" id="depth">0 m</div><div class="chip" id="airChip" hidden>Air <div class="airbar" id="airbar"><i id="airFill"></i></div></div><div class="chip" id="fuelChip" hidden>Battery <span id="fuelStars"></span><div class="airbar" id="fuelBar"><i id="fuelFill"></i></div></div><div class="chip" id="speedChip" hidden>🐢 Speed 🐇 <div class="airbar" id="speedBar"><i id="speedFill"></i></div></div><div class="task" id="task" hidden></div><button id="finish" hidden>Finish dive</button></div>
+  <div class="ping" id="ping" hidden></div>
+  <div class="hold" id="hold" hidden><i id="holdFill"></i></div>
+  <div class="flash" id="flash"></div>
   <div class="tipbox" id="tip" hidden></div>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   const stage = document.getElementById('stage'), sea = document.getElementById('sea'), water = document.getElementById('water');
   const sub = document.getElementById('sub'), hud = document.getElementById('hud'), depthEl = document.getElementById('depth'), tip = document.getElementById('tip');
   const dark = document.getElementById('dark'), airChip = document.getElementById('airChip'), airbar = document.getElementById('airbar'), airFill = document.getElementById('airFill');
+  const $id = id => document.getElementById(id), task = $id('task'), finish = $id('finish'), ping = $id('ping'), holdEl = $id('hold'), holdFill = $id('holdFill'), flash = $id('flash');
+  const fuelChip = $id('fuelChip'), fuelBar = $id('fuelBar'), fuelFill = $id('fuelFill'), fuelStars = $id('fuelStars'), speedChip = $id('speedChip'), speedBar = $id('speedBar'), speedFill = $id('speedFill');
+  const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   // depth = how many screens tall the sea is. jellies = how many, speed = how fast they swim.
@@ -119,9 +197,31 @@
     { name: 'Night swim', depth: 8, pearls: 12, jellies: 6, speed: 1.3, dark: true },
     { name: 'Long dive', depth: 12, pearls: 18, jellies: 8, speed: 1.2, air: 60, bubbles: 4 },
     { name: 'Jelly pairs', depth: 8, pearls: 12, jellies: 8, speed: 1.3, pairs: true },
-    { name: 'Deepest trench', depth: 14, pearls: 20, jellies: 10, speed: 1.5, air: 75, bubbles: 5, dark: true, fetch: true }
+    { name: 'Deepest trench', depth: 14, pearls: 20, jellies: 10, speed: 1.5, air: 75, bubbles: 5, dark: true, fetch: true },
+    // Real dives. zones = screens for each ocean zone, full = zones whose animals you meet, list = animals to photograph.
+    // one = one at a time in order, clue = guess the animal, shy = hides from fast scrolling.
+    { name: 'Reef photos', mode: 'photo', zones: [4], full: [0], list: ['clown', 'turtle', 'whale'], pearls: 8, teach: 'photo' },
+    { name: 'Twilight zone', mode: 'photo', zones: [1.2, 5], full: [1], list: ['penguin', 'nautilus', 'squid'], pearls: 10, teach: 'twilight' },
+    { name: 'Shy friends', mode: 'photo', zones: [4], full: [0], shy: true, list: ['seahorse', 'dolphin', 'manta'], pearls: 8, teach: 'shy' },
+    { name: 'Follow the turtle', mode: 'follow', who: 'turtle', zones: [4.2], path: [20, 60, 40, 90, 65, 110, 10], pace: .17, pearls: 8, teach: 'follow' },
+    { name: 'Midnight zone', mode: 'photo', zones: [1, 1.2, 5], full: [2], dark: true, list: ['angler', 'yeti', 'dumbo'], pearls: 10, teach: 'midnight' },
+    { name: 'Up and down', mode: 'photo', zones: [3.6, 4.6], full: [0, 1], one: true, list: ['dolphin', 'clown', 'hatchet', 'whale'], pearls: 10, teach: 'updown' },
+    // Reef street. street = what is on the doors, mail = where the letters go.
+    { name: 'Reef street', mode: 'mail', street: 'num', doors: 20, mail: [6, 11, 17], pearls: 8, teach: 'street' },
+    { name: 'Mixed-up mail', mode: 'mail', street: 'num', doors: 40, mail: [24, 9, 33, 18], pearls: 12, teach: 'mixed' },
+    { name: 'A to Z', mode: 'mail', street: 'abc', mail: [['D', 'E', 'F'], ['L', 'M', 'N'], ['V', 'W', 'T'], ['G', 'H', 'I']], pearls: 10, teach: 'abc' },
+    { name: 'Name doors', mode: 'mail', street: 'names', mail: [['Gus', 'Fay', 'Hana'], ['Rosa', 'Quin', 'Tess'], ['Ben', 'Bo', 'Amy'], ['Mia', 'Moe', 'Max']], pearls: 10, teach: 'names' },
+    { name: 'Sea market', mode: 'mail', street: 'market', mail: [2, 0, 4, 3], pearls: 10, teach: 'market' },
+    { name: '100 doors', mode: 'mail', street: 'num', doors: 100, mail: [50, 90, 74], pearls: 20, teach: 'hundred' },
+    // Secrets of the deep.
+    { name: 'Sonar', mode: 'sonar', depth: 6, chests: 2, pearls: 8, teach: 'sonar' },
+    { name: 'Stop right there', mode: 'stop', zones: [3.5, 4, 4], stops: [100, 1000, 500, 3800], pearls: 12, teach: 'stop' },
+    { name: 'Whale ride', mode: 'follow', who: 'sperm', zones: [2, 4, 4], path: [50, 600, 350, 1100, 800, 1500, 1200, 20], pace: .36, pearls: 12, teach: 'whale' },
+    { name: 'Clue hunt', mode: 'photo', zones: [3.6, 4.6, 5], full: [0, 1, 2], one: true, clue: true, list: ['manta', 'vampire', 'gulper', 'penguin'], pearls: 14, teach: 'clue' },
+    { name: 'Jelly treasure', mode: 'sonar', depth: 9, chests: 3, jellies: 6, speed: 1.1, pearls: 12, teach: 'jellysonar' },
+    { name: 'Challenger Deep', mode: 'photo', zones: [1.4, 2, 3.6, 2.4, 3], show: ['dolphin', 'penguin', 'squid', 'sperm', 'yeti', 'dumbo', 'tripod', 'seapig', 'bigamph', 'snailfish', 'tiny'], one: true, home: true, list: ['dumbo', 'tiny', 'snailfish'], pearls: 20, teach: 'trench' }
   ];
-  const GROUPS = [{ name: 'Learn to dive', from: 0, to: 5 }, { name: 'Explorer', from: 5, to: 10 }, { name: 'Deep sea', from: 10, to: 15 }];
+  const GROUPS = [{ name: 'Learn to dive', from: 0, to: 5 }, { name: 'Explorer', from: 5, to: 10 }, { name: 'Deep sea', from: 10, to: 15 }, { name: 'Real ocean photos', from: 15, to: 21 }, { name: 'Reef street', from: 21, to: 27 }, { name: 'Secrets of the deep', from: 27, to: 33 }];
   const K = t => `<kbd>${t}</kbd>`;
   const TEACH = {
     jelly: { title: 'Watch out: jellyfish', text: 'Jellyfish swim side to side. Stop scrolling, wait for one to swim past, then keep going.', rows: [['🛑', 'Stop', 'Let go of the wheel or your finger'], ['➡️', 'Wait', 'Until the jellyfish swims away'], ['⬇️', 'Go', 'Scroll down again']] },
@@ -129,10 +229,89 @@
     air: { title: 'New: air tank', text: 'Your air goes down while you dive. Swim through air bubbles to fill it up, or go back up to the boat.', rows: [['🫧', 'Air bubbles', 'Fill up your tank'], ['⛵', 'The boat', 'Fills it all the way']] },
     fetch: { title: 'New: bring it back', text: 'Find the lost key on the sea floor, then scroll all the way back up to the boat.', rows: [['🗝️', 'Get the key', 'It\'s at the very bottom'], ['⛵', 'Back to the boat', `Scroll up, or press ${MAC ? K('fn') + ' + ' + K('←') : K('Home')}`]] },
     jump: { title: 'New: big jumps', text: 'Keys can scroll a whole screen at once. Click the sea first, then try them.', rows: [['⬇️', K('Space') + ' or ' + K(MAC ? 'fn ↓' : 'Page Down'), 'Down one screen'], ['⬆️', K('Shift') + ' + ' + K('Space'), 'Up one screen'], ['↕️', K('↓') + ' ' + K('↑'), 'A little at a time']] },
-    dark: { title: 'Dark water', text: 'Deep down it gets dark. Your light only shows what\'s close, so scroll slowly.' }
+    dark: { title: 'Dark water', text: 'Deep down it gets dark. Your light only shows what\'s close, so scroll slowly.' },
+    photo: { emoji: '📷', title: 'New: photo dive', text: 'Now you dive in the real ocean. Each animal is at a depth where it really lives.', rows: [['🔍', 'Find', 'Scroll until an animal is next to your sub'], ['✋', 'Hold still', 'The camera clicks by itself'], ['⭐', '3 stars', 'Take a photo of every animal']] },
+    twilight: { emoji: '🌆', title: 'The twilight zone', text: 'From 200 m to 1,000 m there is only a little sunlight. Some animals here make their own light.', rows: [['📏', 'Depth', 'The number at the top shows how deep you are'], ['⬆️', 'Went too far?', 'Just scroll back up a little']] },
+    shy: { emoji: '🫣', title: 'New: shy animals', text: 'These friends hide if you rush. Scroll slowly and they stay.', rows: [['🐢', 'Slow', 'Small scrolls, one at a time'], ['🫧', 'Too fast', 'They hide in bubbles. Stop, and they come back']] },
+    follow: { emoji: '🐢', title: 'New: follow a friend', text: 'Swim next to the turtle all the way. Match its speed.', rows: [['⬇️', 'It dives', 'Scroll down with it'], ['⬆️', 'It climbs', 'Scroll up with it'], ['💛', 'Too far away?', 'It stops and waits for you']] },
+    midnight: { emoji: '🔦', title: 'The midnight zone', text: 'Below 1,000 m no sunlight gets in. Your light only shows what\'s close, so scroll slowly and look around.' },
+    updown: { emoji: '↕️', title: 'New: up and down', text: 'Take the photos one at a time. The depth number tells you which way to go.', rows: [['⬇️', 'Bigger number', 'It lives deeper, so scroll down'], ['⬆️', 'Smaller number', 'It lives higher, so scroll up'], ['🔋', 'Battery', 'Scroll less to keep your stars']] },
+    street: { emoji: '✉️', title: 'New: Reef street', text: 'Bring each letter to the right door. Stop next to the door and hold still.', rows: [['⬇️', 'Door numbers', 'They get bigger as you go down'], ['💡', 'Wrong door?', 'That\'s fine. You get a hint'], ['🔋', 'Battery', 'Scroll less to keep your stars']] },
+    mixed: { emoji: '📬', title: 'Mixed-up mail', text: 'These letters are not in order. Look at the door next to you, then pick: up or down?' },
+    abc: { emoji: '🔤', title: 'New: A to Z', text: 'These doors are in ABC order, like the names in a phone or the words in a dictionary.', rows: [['⬆️', 'Earlier letters', 'Scroll up, toward A'], ['⬇️', 'Later letters', 'Scroll down, toward Z']] },
+    names: { emoji: '📖', title: 'Names in order', text: 'Lists of names go in ABC order too.', rows: [['1️⃣', 'First letter', 'Look at it first: Ben is above Gus'], ['2️⃣', 'Same first letter?', 'Look at the second: Max is above Mia']] },
+    market: { emoji: '🛒', title: 'New: sea market', text: 'Stores and web pages put things in groups. That makes them faster to find.', rows: [['🟨', 'Yellow signs', 'Read these first to find the right group'], ['🔍', 'Then look close', 'Find your thing under that sign']] },
+    hundred: { emoji: '💯', title: '100 doors', text: 'That\'s a long street! Make a big move to get close, then small moves to stop.', rows: KG.isTouch ? [['🫳', 'Big move', 'A long, quick swipe'], ['🤏', 'Small move', 'Drag slowly with your finger']] : [['🖱️', 'Big move', 'Drag the scroll bar, or press ' + K(MAC ? 'fn ↓' : 'Page Down')], ['🤏', 'Small move', 'Roll the wheel a little, or press ' + K('↓')]] },
+    sonar: { emoji: '📡', title: 'New: sonar', text: 'A treasure chest is hidden in the rocks. Your sonar gets hotter when you are close.', rows: [['🥶', 'Cold', 'Far away. Keep scrolling'], ['🥵', 'Hot', 'Very close. Go slowly'], ['🔁', 'Getting colder?', 'You went past it. Turn around'], ['✋', 'Here!', 'Hold still to open the chest']] },
+    stop: { emoji: '📏', title: 'New: stop right there', text: 'Watch the depth number and stop at the depth on your card. Hold still to put a light there. A little over or under is fine.' },
+    whale: { emoji: '🐋', title: 'Ride with a sperm whale', text: 'Sperm whales dive deep to hunt squid. This one is faster than the turtle. Stay close! If you get far away, it waits for you.' },
+    clue: { emoji: '🕵️', title: 'New: clue hunt', text: 'Read the clue and find the animal it is about. Hold still next to it to check. Wrong animal? You still get a photo, and you can try again.' },
+    jellysonar: { emoji: '🪼', title: 'Jelly treasure', text: 'Three hidden chests, and jellyfish on the way. Wait for each jellyfish to swim past, like before.' },
+    trench: { emoji: '🌏', title: 'Challenger Deep', text: 'This is the deepest known place in the sea, almost 11,000 m down. The tallest mountain on land, Mount Everest, would fit inside!', rows: [['📷', '3 photos', 'One at a time. Check the depth number'], ['⛵', 'Then go home', 'Scroll all the way back up to the boat']] }
   };
 
-  let prevY = 0, level = 0, L = null, items = [], jellies = [], hearts = 3, pearls = 0, air = 100, playing = false, last = 0, hurtUntil = 0, hasKey = false, done = false, bubT = 0, H = 0, WH = 0;
+  /* ---------- real animals ----------
+     d = a depth in meters where this animal really lives, w = size on screen, c = clue, f = a true fact. */
+  const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + r * .2}" cy="${y}" r="${r * .62}" fill="#1c2340"/><circle cx="${x + r * .4}" cy="${y - r * .28}" r="${r * .22}" fill="#fff"/>`;
+  const smile = (x, y, s = 5) => `<path d="M${x - s} ${y}q${s} ${s} ${s * 2} 0" fill="none" stroke="#1c2340" stroke-width="2.2" stroke-linecap="round"/>`;
+  const line = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fill = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const dots = (list, r, c) => list.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+  const oval = (x, y, a, b, c, more = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${more}/>`;
+  const shrimp = (c, c2) => line('M84 34Q104 22 114 30M84 36Q106 32 116 44', c2, 2) + line('M40 62l-6 14M50 64l-3 15M60 64l1 15M70 60l6 14M80 54l9 10', c2, 3) + oval(24, 58, 9, 6, c2) + [[32, 50, 12, 11], [42, 43, 14, 14], [54, 39, 15, 16], [67, 38, 15, 15], [80, 42, 13, 12]].map(([x, y, a, b], i) => oval(x, y, a, b, i % 2 ? c : c2, 'stroke="rgba(90,50,40,.25)" stroke-width="1.5"')).join('') + eye(86, 40, 4.5) + smile(87, 48, 3);
+  const ANIMALS = [
+    { id: 'clown', name: 'Clownfish', d: 12, w: 100, c: 'I\'m orange with white stripes.', f: 'It lives safely between the stinging arms of a sea anemone.',
+      art: fill('M32 45L8 26Q15 45 8 64Z', '#ff8a2b') + fill('M44 26Q60 6 80 27Z', '#f26a10') + fill('M48 64Q58 82 74 64Z', '#f26a10') + oval(62, 45, 38, 23, '#ff7a1a') + '<g fill="#fff" stroke="#2b2b3a" stroke-width="2"><path d="M72 23Q64 45 72 67L82 64Q76 45 82 26Z"/><path d="M46 25Q40 45 46 65L55 68Q50 45 55 22Z"/><path d="M29 34Q27 45 29 56L35 60Q32 45 35 30Z"/></g>' + eye(89, 40) + smile(92, 50, 4) },
+    { id: 'seahorse', name: 'Seahorse', d: 40, w: 96, c: 'I swim standing up, and I have a curly tail.', f: 'Seahorse dads carry the babies in a pouch on their belly.',
+      art: line('M64 46Q82 60 68 72Q54 84 46 74Q42 66 50 65', '#e8962a', 8) + fill('M56 30Q38 36 52 52Z', '#ffd98a') + oval(66, 40, 14, 19, '#f7b03c') + line('M58 34q9 5 19 1M57 41q10 5 21 1M58 48q9 5 18 1', '#d9861f', 2) + line('M74 20H94', '#f7b03c', 8) + line('M58 9l-3 -6M65 7l0 -6M72 9l4 -5', '#e8962a', 4) + oval(66, 18, 13, 11, '#f7b03c') + eye(69, 16, 4.5) },
+    { id: 'turtle', name: 'Green turtle', d: 70, w: 120, c: 'I have a shell and four flippers.', f: 'It holds its breath to dive, then swims up to breathe air.',
+      art: fill('M30 52Q12 72 8 62Q12 48 26 44Z', '#79bf69') + oval(56, 55, 29, 11, '#f3e2a5') + oval(98, 41, 12, 10, '#8ccf7a') + oval(55, 41, 35, 21, '#3f8f5a') + '<g fill="#62b276" stroke="#2c6e43" stroke-width="2"><path d="M46 28h18l7 12-7 13H46l-7-13Z"/><path d="M43 27L30 27 23 40l13 0ZM67 27l12 1 8 12H74ZM36 43H23l8 10 12 1ZM74 43h13l-8 10-12 1Z" opacity=".8"/></g>' + fill('M72 54Q86 86 66 84Q54 72 56 56Z', '#79bf69') + eye(101, 38, 4) + smile(103, 46, 3.5) },
+    { id: 'dolphin', name: 'Dolphin', d: 105, w: 130, c: 'I\'m gray and smiley, and I click to find my food.', f: 'A dolphin is a mammal like you. It breathes air through a hole on top of its head.',
+      art: fill('M16 52Q0 42 0 30Q14 34 24 46Z', '#6b86a6') + fill('M16 50Q2 62 2 72Q16 68 26 54Z', '#6b86a6') + fill('M60 29Q58 10 44 8Q50 20 44 32Z', '#6b86a6') + fill('M12 50Q34 22 70 25Q92 27 99 41L114 46Q114 52 99 53Q70 66 38 58Q24 55 12 50Z', '#86a2c0') + fill('M34 56Q64 54 99 53Q72 67 44 60Z', '#e4edf5') + fill('M68 55Q64 76 50 76Q54 64 56 55Z', '#6b86a6') + eye(89, 41, 3.6) + smile(103, 48, 5) },
+    { id: 'manta', name: 'Manta ray', d: 140, w: 150, c: 'I\'m flat and wide, and I flap like a bird.', f: 'This giant eats some of the tiniest food in the sea, called plankton.',
+      art: line('M60 70Q56 82 64 89', '#2a3a60', 3) + fill('M50 26Q42 12 46 5Q56 10 57 26ZM70 26Q78 12 74 5Q64 10 63 26Z', '#2a3a60') + fill('M60 20Q92 22 118 54Q94 50 78 63Q70 73 60 73Q50 73 42 63Q26 50 2 54Q28 22 60 20Z', '#3c5080') + fill('M42 30Q28 34 18 45Q34 42 44 38ZM78 30Q92 34 102 45Q86 42 76 38Z', '#dfe7f5') + eye(47, 32, 4) + eye(73, 32, 4) + smile(60, 42, 7) + line('M54 54h12M55 60h10', '#2a3a60', 2) },
+    { id: 'whale', name: 'Blue whale', d: 175, w: 200, c: 'I\'m the biggest animal of all.', f: 'It is the biggest animal we know of. It can grow longer than two buses!',
+      art: fill('M14 44Q-2 34 0 20Q14 24 24 38Z', '#3f6fa6') + fill('M14 44Q0 52 2 64Q16 60 24 46Z', '#3f6fa6') + fill('M8 44Q24 28 62 26Q106 24 116 44Q108 64 72 66Q32 62 8 44Z', '#5b90c8') + fill('M115 46Q92 52 62 52Q56 60 62 65L72 66Q106 64 115 46Z', '#cfe2f1') + line('M70 56Q90 57 108 53M72 61Q88 61 102 58', '#9dbdd8', 2) + dots([[40, 38], [52, 34], [66, 34], [34, 44], [58, 42], [78, 32]], 2, '#86b2dd') + fill('M64 58Q62 78 48 78Q50 66 54 57Z', '#3f6fa6') + eye(95, 43, 3.4) + line('M100 48Q108 49 115 45', '#1c2340', 1.8) },
+    { id: 'penguin', name: 'Emperor penguin', d: 270, w: 100, c: 'I\'m a bird that can\'t fly, but I can dive.', f: 'It dives deeper than any other bird, more than 500 m down.',
+      art: '<g transform="rotate(38 60 45)">' + fill('M42 34Q22 54 32 66Q44 58 46 48Z', '#1d2643') + fill('M48 76l-6 12h12ZM70 76l6 12H64Z', '#f0a03a') + oval(60, 50, 22, 32, '#2b3557') + oval(63, 55, 15, 25, '#fff') + '<circle cx="60" cy="18" r="14" fill="#2b3557"/>' + oval(66, 27, 9, 6, '#ffd05a') + fill('M71 13L90 18L71 22Z', '#f0a03a') + eye(65, 15, 4) + fill('M76 36Q94 54 84 68Q74 58 73 48Z', '#1d2643') + '</g>' },
+    { id: 'nautilus', name: 'Nautilus', d: 370, w: 110, c: 'I live in a round, stripy shell.', f: 'Its shell has little rooms inside that help it float.',
+      art: line('M80 52Q98 46 112 52M82 57Q100 56 114 64M80 62Q96 66 108 76M76 66Q88 74 94 84', '#f0b48a', 4.5) + '<circle cx="50" cy="44" r="33" fill="#fff4e2"/>' + '<g fill="#c4552f"><path d="M22 27Q34 26 42 40Q30 36 18 38ZM36 14Q48 20 50 36Q42 24 28 21ZM56 12Q64 24 58 38Q56 24 46 11ZM74 22Q74 34 64 42Q68 30 64 14Z"/></g>' + line('M50 44Q58 38 60 46Q58 56 47 54Q36 48 42 38Q52 28 66 36Q74 44 72 58', '#d9b48c', 2.5) + fill('M68 36Q86 38 86 52Q84 66 68 72Q60 60 68 36Z', '#c4552f') + eye(76, 53, 5) },
+    { id: 'lantern', name: 'Lanternfish', d: 480, w: 96, c: 'I\'m a small fish with rows of little lights.', f: 'At night it swims up near the top to eat. By day it hides down here.',
+      art: fill('M30 45L8 28Q18 45 8 62Z', '#4d6196') + fill('M50 32Q58 16 72 31Z', '#4d6196') + fill('M52 58Q58 72 68 59Z', '#4d6196') + oval(62, 45, 36, 16, '#6d83bd') + fill('M28 47Q62 54 97 47Q90 61 62 61Q38 60 28 47Z', '#aebde0') + dots([[38, 53], [47, 56], [56, 57.5], [65, 57.5], [74, 56], [83, 53]], 2.6, '#a8fbff') + dots([[42, 43], [54, 44], [66, 44]], 2.2, '#a8fbff') + eye(85, 41, 7) + smile(92, 52, 3) },
+    { id: 'hatchet', name: 'Hatchetfish', d: 590, w: 96, c: 'I\'m thin and silver, shaped like a little ax.', f: 'Lights on its belly hide its shadow from animals below.',
+      art: fill('M38 40L12 26Q20 42 12 58L38 48Z', '#93a7c2') + fill('M98 40Q92 18 70 18Q50 22 34 42Q46 48 48 66Q58 78 70 74Q92 66 98 40Z', '#cfdcea') + fill('M98 40Q92 18 70 18Q50 22 34 42Q66 30 98 40Z', '#7188aa') + line('M55 46v14M64 46v18M73 46v16', '#aebfd4', 2) + '<g fill="#8df0ff"><rect x="51" y="66" width="5" height="9" rx="2.5"/><rect x="60" y="68" width="5" height="9" rx="2.5"/><rect x="69" y="67" width="5" height="9" rx="2.5"/><rect x="78" y="62" width="5" height="9" rx="2.5"/></g>' + eye(83, 34, 8) + smile(90, 50, 3.5) },
+    { id: 'barreleye', name: 'Barreleye', d: 700, w: 104, c: 'My head is see-through, and my eyes look up.', f: 'The top of its head is clear. Its green eyes look up through it.',
+      art: fill('M20 52L4 38Q10 52 4 68Z', '#5a5270') + fill('M40 66Q48 82 62 66Z', '#5a5270') + fill('M34 38Q42 26 54 36Z', '#5a5270') + oval(54, 52, 38, 17, '#6d6485') + fill('M58 44Q62 18 86 20Q112 24 110 50Q100 62 78 60Q60 58 58 44Z', '#7f7699') + '<path d="M60 44Q64 20 86 21Q108 25 108 46Q86 52 60 44Z" fill="#c9f1ff" opacity=".75"/>' + '<g fill="#3fbf74"><rect x="73" y="31" width="12" height="17" rx="5"/><rect x="88" y="31" width="12" height="17" rx="5"/></g>' + oval(79, 32, 6, 4, '#a8ffcb') + oval(94, 32, 6, 4, '#a8ffcb') + dots([[104, 52]], 1.8, '#1c2340') + smile(102, 56, 4) },
+    { id: 'vampire', name: 'Vampire squid', d: 810, w: 108, c: 'I look like I\'m wearing a dark red cape.', f: 'Its name sounds scary, but it just eats soft bits that drift down.',
+      art: fill('M42 20Q22 6 20 20Q24 32 40 30ZM78 20Q98 6 100 20Q96 32 80 30Z', '#b23a4c') + fill('M60 6Q84 8 84 34Q98 54 104 80L90 70L81 84L70 72L60 86L50 72L39 84L30 70L16 80Q22 54 36 34Q36 8 60 6Z', '#8f2a3c') + fill('M42 54Q60 64 78 54Q82 62 86 70L81 78L70 66L60 80L50 66L39 78L34 70Z', '#6d1c2c') + '<circle cx="47" cy="36" r="8.5" fill="#bfe6ff"/><circle cx="73" cy="36" r="8.5" fill="#bfe6ff"/>' + eye(47, 36, 6) + eye(73, 36, 6) + smile(60, 47, 5) },
+    { id: 'squid', name: 'Giant squid', d: 920, w: 180, c: 'I have huge eyes and two extra long tentacles.', f: 'Its eyes are about as big as dinner plates.',
+      art: line('M78 40Q96 26 116 32M78 50Q98 66 117 58', '#c9503c', 2.5) + oval(114, 32, 5, 3, '#e8745e') + oval(114, 58.5, 5, 3, '#e8745e') + line('M80 42Q92 38 104 41M81 45Q94 45 106 46M80 48Q92 50 104 51M79 51Q88 56 98 56', '#e8745e', 4) + fill('M6 45Q14 20 34 34L34 56Q14 70 6 45Z', '#c9503c') + fill('M8 45Q22 31 66 32V58Q22 59 8 45Z', '#e8745e') + line('M24 41h26M28 49h22', '#f49b88', 2) + oval(72, 45, 12, 13, '#e8745e') + eye(73, 44, 8.5) },
+    { id: 'sperm', name: 'Sperm whale', d: 1150, w: 190, c: 'I\'m a whale with a big square head.', f: 'It can hold its breath for about an hour to hunt squid.',
+      art: fill('M14 44Q-2 32 2 18Q16 24 24 40Z', '#596178') + fill('M14 44Q0 54 4 68Q18 60 24 46Z', '#596178') + fill('M108 60Q92 72 64 62Z', '#aab2c6') + fill('M8 43Q30 32 50 27Q80 18 106 21Q117 24 117 42Q117 58 106 60L76 63Q36 62 8 43Z', '#77819a') + line('M34 40q8 3 14 0M42 48q8 3 14 0M58 38q6 3 12 0', '#626c85', 2) + fill('M66 58Q66 74 54 76Q54 64 56 58Z', '#596178') + eye(80, 50, 3.4) + line('M88 60Q100 61 110 57', '#1c2340', 1.8) },
+    { id: 'angler', name: 'Anglerfish', d: 1550, w: 108, c: 'I carry a little light on my head.', f: 'Only the females have the light. It makes food come close.',
+      art: fill('M24 50L4 34Q12 50 4 68Z', '#5d4a72') + fill('M40 74Q46 88 58 76Z', '#5d4a72') + line('M56 24Q66 2 92 12', '#7a6592', 3.5) + '<circle cx="95" cy="14" r="14" fill="#fff2a0" opacity=".3"/><circle cx="95" cy="14" r="7" fill="#fff6b8"/>' + oval(54, 50, 34, 29, '#6f5a88') + dots([[36, 36], [30, 52], [42, 62], [48, 30]], 2.5, '#8a74a6') + fill('M56 54Q76 54 89 42Q96 62 76 72Q60 72 56 54Z', '#2a1c3c') + '<path d="M62 55l3 7 4-8ZM73 53l3 7 3-9ZM66 70l3-6 3 7ZM77 70l2-6 4 3Z" fill="#fff"/>' + fill('M36 54Q22 62 32 70Q42 66 44 58Z', '#5d4a72') + eye(66, 38, 6.5) },
+    { id: 'gulper', name: 'Gulper eel', d: 1900, w: 120, c: 'I\'m a long eel with a giant mouth.', f: 'Its mouth can open very wide, like a big scoop.',
+      art: line('M72 40Q44 32 34 52Q26 74 6 60', '#5a4f7a', 8) + dots([[6, 60]], 5, '#ff9fc0') + fill('M66 38Q76 84 114 54Q100 44 72 40Z', '#7a6ca0') + fill('M70 40Q90 38 113 53Q92 60 76 52Z', '#2a1c3c') + fill('M60 36Q84 12 116 26Q100 42 72 46Z', '#5a4f7a') + line('M76 58Q84 68 98 64', '#9385b8', 2) + eye(101, 25, 4) },
+    { id: 'yeti', name: 'Yeti crab', d: 2250, w: 110, c: 'I\'m white, and my arms are fuzzy.', f: 'It lives by hot springs on the sea floor. Its arms are covered in fuzz.',
+      art: line('M46 54L24 62L16 78M50 60L34 72L30 86M74 54L96 62L104 78M70 60L86 72L90 86', '#e5dcc3', 5) + line('M46 42Q26 38 20 18M74 42Q94 38 100 18', '#e9cf8a', 17) + line('M46 42Q26 38 20 18M74 42Q94 38 100 18', '#fbf6e6', 8) + '<g fill="none" stroke="#fff6d8" stroke-width="17" stroke-dasharray="1.5 3.5"><path d="M46 42Q26 38 20 18M74 42Q94 38 100 18"/></g>' + fill('M20 20Q6 14 12 2Q18 6 19 10Q22 4 28 2Q32 14 20 20ZM100 20Q114 14 108 2Q102 6 101 10Q98 4 92 2Q88 14 100 20Z', '#fbf6e6') + oval(60, 48, 21, 16, '#fbf6e6') + line('M49 45q4 -4 7 0M64 45q4 -4 7 0', '#1c2340', 2.2) + smile(60, 52, 4) },
+    { id: 'tube', name: 'Giant tube worm', d: 2600, w: 104, c: 'I\'m a tall white tube with a red top.', f: 'It has no mouth. Tiny helpers inside its body make its food.',
+      art: [[34, 40, -8], [60, 28, 0], [86, 44, 9]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} 80)">` + oval(x, y - 12, 9, 15, '#e0393e') + line(`M${x} ${y - 24}V${y}M${x - 5} ${y - 18}V${y - 2}M${x + 5} ${y - 18}V${y - 2}`, '#ff8080', 1.8) + `<rect x="${x - 7}" y="${y}" width="14" height="${86 - y}" rx="5" fill="#f4f1e8"/>` + line(`M${x - 6} ${y + 14}h12M${x - 6} ${y + 28}h12`, '#d5cfbd', 2) + '</g>').join('') + fill('M10 90Q20 74 40 80Q62 72 80 80Q102 74 112 90Z', '#5b5566') },
+    { id: 'dumbo', name: 'Dumbo octopus', d: 3400, w: 104, c: 'My fins look like big ears.', f: 'It swims by flapping the fins that look like ears.',
+      art: fill('M40 32Q12 4 6 24Q10 46 38 46ZM80 32Q108 4 114 24Q110 46 82 46Z', '#f08d74') + fill('M60 12Q86 14 85 44Q94 64 84 78Q76 66 70 80Q62 68 56 80Q48 68 42 79Q30 72 35 44Q34 14 60 12Z', '#f9ad95') + oval(46, 53, 5, 3.4, '#f58a86') + oval(74, 53, 5, 3.4, '#f58a86') + eye(49, 42, 6) + eye(71, 42, 6) + smile(60, 51, 5) },
+    { id: 'tripod', name: 'Tripod fish', d: 4350, w: 110, c: 'I stand up on three long fins.', f: 'It stands on the sea floor and waits for food to float by.',
+      art: line('M74 34L92 86M68 35L64 86M32 30L12 86', '#a7b4c9', 3) + line('M66 22Q52 2 34 4M70 22Q60 4 46 1M72 22Q68 8 60 2', '#a7b4c9', 2) + fill('M36 29L16 14Q22 28 20 40Z', '#8593ad') + oval(66, 29, 34, 10, '#9fadc6') + fill('M34 31Q66 40 99 31Q90 40 66 40Q44 39 34 31Z', '#d5deeb') + eye(88, 27, 4) + smile(94, 33, 3) + line('M4 88H116', '#8d7a5e', 4) },
+    { id: 'seapig', name: 'Sea pig', d: 5000, w: 108, c: 'I\'m pink and round, and I walk on the mud.', f: 'It is not a pig at all. It is a sea cucumber that walks on tiny feet.',
+      art: line('M44 32Q34 14 24 16M56 28Q52 8 42 8M70 28Q76 8 86 10M82 32Q94 16 104 20', '#f7a8bb', 5) + line('M36 62V80M50 66V84M64 66V84M78 64V82', '#ee93aa', 9) + oval(60, 48, 38, 22, '#fbbccb') + oval(52, 39, 20, 7, '#fdd6df') + line('M94 56l10 4M93 61l8 8M88 64l4 9', '#ee93aa', 5) + smile(86, 48, 5) + oval(76, 50, 4.5, 3, '#f58aa4') + line('M4 88H116', '#8d7a5e', 4) },
+    { id: 'bigamph', name: 'Giant amphipod', d: 6500, w: 116, c: 'I look like a really big shrimp.', f: 'Most of its cousins are as small as a bean. This one can be as long as a ruler.', art: shrimp('#fff1df', '#f2b98a') },
+    { id: 'snailfish', name: 'Snailfish', d: 7800, w: 110, c: 'I\'m a soft, pale pink fish from the deep trenches.', f: 'Snailfish live deeper than any other fish we have filmed.',
+      art: fill('M102 44Q102 24 80 24Q58 26 6 46Q58 66 80 64Q102 64 102 44Z', '#fbd0d6') + fill('M70 26Q40 24 14 43Q40 38 70 36Z', '#fde6e9') + oval(74, 52, 13, 7, '#f39aa9', 'opacity=".7"') + fill('M74 44Q56 48 58 62Q70 60 80 52Z', '#fde6e9') + eye(90, 39, 4) + smile(94, 49, 4) },
+    { id: 'tiny', name: 'Trench amphipods', d: 10900, w: 104, c: 'We\'re tiny, and we live at the very bottom.', f: 'They live in the deepest place in the sea. They can even eat bits of old wood.',
+      art: [[2, 2, .5], [56, 14, .52], [20, 44, .5]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})">${shrimp('#fff', '#f6c9b4')}</g>`).join('') }
+  ];
+  const ANI = id => ANIMALS.find(a => a.id === id);
+  const pic = a => `<svg viewBox="0 0 120 90" aria-hidden="true">${a.art}</svg>`;
+
+  let prevY = 0, level = 0, L = null, items = [], jellies = [], hearts = 3, pearls = 0, air = 100, playing = false, last = 0, hurtUntil = 0, hasKey = false, done = false, bubT = 0, H = 0, WH = 0, S = null, daily = false, tilt = 0;
 
   KG.mount({ title: 'Scroll Diver', game: 'scroll-diver',
     stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'hearts', label: 'Hearts', value: '❤️❤️❤️' }, { id: 'pearls', label: 'Pearls', value: 0 }], onRestart: intro });
@@ -144,7 +323,7 @@
   function el(cls, html, parent){ const d = document.createElement('div'); d.className = cls; if(html) d.innerHTML = html; (parent || water).appendChild(d); return d; }
 
   // Painted scenery: sun and clouds up top, rocky walls with coral on both sides, and an old shipwreck near the floor.
-  function cliffs(w, top, floor){
+  function cliffs(w, top, floor, coral, wreck){
     const n = KG.dark(), r = KG.tex.hash, f = v => v.toFixed(0), side = Math.min(170, w * .15), end = floor + 60; let o = '';
     o += `<circle cx="${f(w * .82)}" cy="${f(top * .42)}" r="${f(top * .2)}" fill="${n ? '#e8eaff' : '#ffd84d'}"/>`;
     [[.12, .4], [.36, .22], [.64, .62]].forEach(([x, y]) => { x *= w; y *= top; const s = top * .1; o += `<g fill="${n ? '#4a5396' : '#fff'}" opacity=".9"><circle cx="${f(x)}" cy="${f(y)}" r="${f(s)}"/><circle cx="${f(x + s * 1.3)}" cy="${f(y - s * .6)}" r="${f(s * 1.35)}"/><circle cx="${f(x + s * 2.7)}" cy="${f(y)}" r="${f(s)}"/><rect x="${f(x)}" y="${f(y)}" width="${f(s * 2.7)}" height="${f(s)}"/></g>`; });
@@ -152,32 +331,37 @@
       const X = v => q ? w - v : v; let p = `M${X(-9)} ${f(top + 70)}`, at = [];
       for(let y = top + 90, i = 0; y < end; y += 75, i++){ const v = side * m * (.32 + r(i, k * 10 + q) * .62) * Math.min(1, (y - top) / 420 + .25); p += ` L${f(X(v))} ${f(y)} L${f(X(v * .84))} ${f(y + 40)}`; at.push([X(v), y]); }
       o += `<path d="${p} L${X(-9)} ${f(end)}Z" fill="#041c3d" opacity="${a}" stroke="#041c3d" stroke-width="16" stroke-linejoin="round"/>`;
-      if(k === 2) at.forEach(([x, y], i) => { const c = ['#ff7f9f', '#ffb347', '#b58cff', '#4fd6b0'][i % 4], s = 8 + r(i, q) * 9; if(r(i, q + 5) > .3) o += `<g stroke="${c}" stroke-width="${f(s * .55)}" stroke-linecap="round" opacity=".85"><path d="M${f(x)} ${f(y - 4)}v${f(-s * 2.2)}M${f(x)} ${f(y - s)}l${f(-s)} ${f(-s * 1.1)}M${f(x)} ${f(y - s * .8)}l${f(s)} ${f(-s * 1.3)}" fill="none"/></g>`; });
+      if(k === 2) at.forEach(([x, y], i) => { const c = ['#ff7f9f', '#ffb347', '#b58cff', '#4fd6b0'][i % 4], s = 8 + r(i, q) * 9; if(y < coral && r(i, q + 5) > .3) o += `<g stroke="${c}" stroke-width="${f(s * .55)}" stroke-linecap="round" opacity=".85"><path d="M${f(x)} ${f(y - 4)}v${f(-s * 2.2)}M${f(x)} ${f(y - s)}l${f(-s)} ${f(-s * 1.1)}M${f(x)} ${f(y - s * .8)}l${f(s)} ${f(-s * 1.3)}" fill="none"/></g>`; });
     }));
     const x = w * .2, y = floor + 30; // the shipwreck
-    o += `<g transform="translate(${f(x)} ${f(y)}) rotate(-9) scale(${Math.min(1, w / 760).toFixed(2)})"><path d="M-125 -62 L118 -62 Q104 14 62 22 L-78 22 Q-112 6 -125 -62Z" fill="#6d4a35"/><path d="M-119 -40H112M-110 -17H102M-96 6H84" stroke="#4e3324" stroke-width="4"/><rect x="-12" y="-176" width="11" height="116" fill="#5a3c2a"/><path d="M0 -168 Q52 -140 44 -92 L26 -100 L16 -84 L0 -92Z" fill="#d9cdb4" opacity=".75"/><g fill="#1d2c45" stroke="#c9a46a" stroke-width="4"><circle cx="-66" cy="-30" r="11"/><circle cx="-14" cy="-30" r="11"/><circle cx="38" cy="-30" r="11"/></g></g>`;
+    if(wreck) o += `<g transform="translate(${f(x)} ${f(y)}) rotate(-9) scale(${Math.min(1, w / 760).toFixed(2)})"><path d="M-125 -62 L118 -62 Q104 14 62 22 L-78 22 Q-112 6 -125 -62Z" fill="#6d4a35"/><path d="M-119 -40H112M-110 -17H102M-96 6H84" stroke="#4e3324" stroke-width="4"/><rect x="-12" y="-176" width="11" height="116" fill="#5a3c2a"/><path d="M0 -168 Q52 -140 44 -92 L26 -100 L16 -84 L0 -92Z" fill="#d9cdb4" opacity=".75"/><g fill="#1d2c45" stroke="#c9a46a" stroke-width="4"><circle cx="-66" cy="-30" r="11"/><circle cx="-14" cy="-30" r="11"/><circle cx="38" cy="-30" r="11"/></g></g>`;
     return `<svg width="100%" height="100%" aria-hidden="true">${o}</svg>`;
   }
 
   // Build the sea: sky and boat on top, pearls down the middle, jellyfish in between, treasure on the floor.
   function build(){
     water.innerHTML = ''; items = []; jellies = [];
-    H = sea.clientHeight; WH = Math.round(H * L.depth);
+    H = sea.clientHeight;
+    const rows = S && S.rows ? S.rows.length : 0;
+    WH = Math.round(L.zones ? H * (SKY + L.zones.reduce((a, b) => a + b, 0) + .55) + 20 : rows ? H * (SKY + .2 + .55) + 90 + rows * GAP + 20 : H * L.depth);
+    const tall = WH / H;
+    water.classList.toggle('real', !!L.zones); if(L.zones) zoneColors();
     water.style.height = WH + 'px'; water.style.setProperty('--sky', (H * SKY) + 'px');
     // The sub sits at 45% of the screen, so the deepest it can go is the bottom minus 55% of a screen.
     const top = H * SKY, floor = WH - H * .55 - 20;
-    el('cliffs', cliffs(water.clientWidth || 800, top, floor));
+    el('cliffs', cliffs(water.clientWidth || 800, top, floor, L.zones ? yOf(200) : WH, !L.zones));
     el('wave').style.top = (top - 7) + 'px';
     el('boat', '⛵').style.top = top + 'px';
     for(let i = 0; i < 4; i++){ const r = el('ray'); r.style.left = (10 + i * 25) + '%'; r.style.transform = `rotate(${KG.rand(-18, 18)}deg)`; }
-    for(let m = 1; m < L.depth * 2; m++){ const y = top + (floor - top) * m / (L.depth * 2); el('mark', `${Math.round((y - top) / H * 10)} m`).style.top = y + 'px'; }
+    if(L.zones) L.zones.forEach((z, i) => { const a = BOUNDS[i], b = BOUNDS[i + 1], st = [25, 100, 500, 500, 1000][i] * (z < 1.6 && i < 3 ? 2 : 1); for(let d = a + st; d <= b; d += st) if(z > .9) el('mark', meters(d)).style.top = yOf(d) + 'px'; });
+    else if(!rows) for(let m = 1; m < L.depth * 2; m++){ const y = top + (floor - top) * m / (L.depth * 2); el('mark', `${Math.round((y - top) / H * 10)} m`).style.top = y + 'px'; }
     const sandH = WH - floor - 34; el('sand').style.height = sandH + 'px';
     ['🌿', '🪸', '🌿', '🐚', '🌿', '🪸'].forEach((e, i) => { const w = el('weed', e); w.style.left = (6 + i * 17 + KG.rand(-3, 3)) + '%'; w.style.bottom = (sandH - 14) + 'px'; w.style.animationDelay = (-i * .5) + 's'; });
     // Fish swim around just for fun.
-    for(let i = 0; i < L.depth * 2; i++){ const f = el('fish', KG.pick(['🐠', '🐟', '🐡', '🦀', '🐙'])); f.style.left = KG.rand(4, 90) + '%'; f.style.top = KG.rand(top + H * .3, floor - 40) + 'px'; }
+    if(!L.zones) for(let i = 0; i < tall * 2; i++){ const f = el('fish', KG.pick(['🐠', '🐟', '🐡', '🦑', '🐙'])); f.style.left = (rows ? KG.rand(6, 28) : KG.rand(4, 90)) + '%'; f.style.top = KG.rand(top + H * .3, floor - 40) + 'px'; }
     // The goal on the sea floor.
-    const goal = el('goal', L.fetch ? '🗝️' : '💎'); goal.style.top = (floor - 10) + 'px';
-    items.push({ kind: 'goal', y: floor - 10, el: goal });
+    if(!S){ const goal = el('goal', L.fetch ? '🗝️' : '💎'); goal.style.top = (floor - 10) + 'px';
+    items.push({ kind: 'goal', y: floor - 10, el: goal }); }
     // Pearls, evenly down the middle, with a little wiggle.
     const start = top + H * .35, span = floor - 120 - start;
     for(let i = 0; i < L.pearls; i++){
@@ -200,6 +384,7 @@
       if(L.pairs) jellies.push(Object.assign(mk(0), { mirror: jellies[jellies.length - 1] }));
     }
     placeJellies(0);
+    if(S) buildQuest(top, floor);
   }
   // A jellyfish swims from side to side across the screen.
   function jellyX(j, t){
@@ -208,6 +393,245 @@
     return w / 2 + amp * Math.sin(t * j.speed + j.phase);
   }
   function placeJellies(t){ jellies.forEach(j => { j.x = jellyX(j, t); j.el.style.left = j.x + 'px'; }); }
+
+  /* ---------- real ocean depths ----------
+     Each zone gets some screens of sea. Deep zones are squeezed to fit, but the depth number is always right. */
+  const BOUNDS = [0, 200, 1000, 4000, 6000, 10935];
+  const ZONES = [['Sunlight zone', '0 to 200 m'], ['Twilight zone', '200 to 1,000 m'], ['Midnight zone', '1,000 to 4,000 m'], ['The abyss', '4,000 to 6,000 m'], ['The trenches', 'Deeper than 6,000 m']];
+  const meters = d => Math.round(d).toLocaleString('en-US') + ' m';
+  function yOf(d){ let y = H * SKY; L.zones.forEach((z, i) => { const a = BOUNDS[i], b = BOUNDS[i + 1]; y += z * H * Math.max(0, Math.min(1, (d - a) / (b - a))); }); return y; }
+  function dOf(y){ let s = (y - H * SKY) / H; if(s <= 0) return 0; for(let i = 0; i < L.zones.length; i++){ if(s <= L.zones[i]) return BOUNDS[i] + (BOUNDS[i + 1] - BOUNDS[i]) * s / L.zones[i]; s -= L.zones[i]; } return BOUNDS[L.zones.length]; }
+  function zoneColors(){
+    const at = L.zones.map((z, i) => yOf(BOUNDS[i + 1]) / WH * 100), sky = 'var(--sky)';
+    const mk = (a, b, cs) => `linear-gradient(${a} 0,${b} ${sky},${cs[0]} calc(${sky} + 1px),${at.map((p, i) => `${cs[i + 1]} ${p.toFixed(1)}%`).join(',')})`;
+    water.style.setProperty('--wl', mk('#bfe6ff', '#d9f1ff', ['#5cc6ee', '#2583c2', '#0f4482', '#08244f', '#051736', '#030d22']));
+    water.style.setProperty('--wd', mk('#1a2150', '#2b3270', ['#1f5a8f', '#174a80', '#0c3263', '#071d42', '#04122c', '#020a1c']));
+  }
+
+  /* ---------- quests: photos, mail, sonar, stops and rides ----------
+     S holds everything about the current quest. Holding the scroll still is the "click". */
+  const ALBUM = 'scroll-diver:album', DAILY = 'scroll-diver:daily';
+  const album = () => KG.store.get(ALBUM, {});
+  const NAMES = 'Ada Amy Ben Bo Cleo Dot Eli Fay Gus Hana Ivy Jax Kai Lulu Max Mia Moe Nia Omar Pip Quin Rosa Sam Sid Tess Uma Vic Wes Yara Zoe'.split(' ');
+  const MARKET = [
+    ['Fruit', [['🍎', 'Apple'], ['🍌', 'Banana'], ['🍇', 'Grapes'], ['🍓', 'Strawberry'], ['🍋', 'Lemon']]],
+    ['Clothes', [['👕', 'Shirt'], ['🧦', 'Socks'], ['🧤', 'Gloves'], ['👖', 'Jeans'], ['🧢', 'Cap']]],
+    ['Toys', [['🧸', 'Teddy'], ['🪁', 'Kite'], ['🎲', 'Dice'], ['🪀', 'Yo-yo'], ['🧩', 'Puzzle']]],
+    ['Music', [['🎺', 'Trumpet'], ['🥁', 'Drum'], ['🎸', 'Guitar'], ['🎻', 'Violin'], ['🎹', 'Piano']]],
+    ['School', [['✏️', 'Pencil'], ['📏', 'Ruler'], ['📚', 'Books'], ['🎒', 'Backpack'], ['✂️', 'Scissors']]]
+  ];
+  const STOPS = { 100: 'That is about as long as a soccer field.', 500: 'Emperor penguins can dive this deep on one breath.', 1000: 'No sunlight ever gets down here.', 3800: 'The famous ship Titanic lies about this deep.' };
+  const GAP = 150; // space between doors: wider than one click of a mouse wheel, so every door can be reached
+  const NEAR = 64; // how close counts as "next to it"
+  function rowsOf(){
+    if(L.street === 'num') return Array.from({ length: L.doors }, (_, i) => ({ label: String(i + 1) }));
+    if(L.street === 'abc') return [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => ({ label: c }));
+    if(L.street === 'names') return NAMES.map(n => ({ label: n }));
+    return MARKET.flatMap(([name, list]) => [{ head: name }, ...list.map(([e, w]) => ({ label: w, emoji: e, group: name }))]);
+  }
+  function newQuest(){
+    S = { mode: L.mode, step: 0, still: 0, seen: {}, spots: [], travel: 0, spd: 0, miss: 0, hintT: 0, fresh: [], hid: {}, hinted: false, heat: 0, beep: 0 };
+    if(S.mode === 'photo') S.targets = L.list.slice();
+    if(S.mode === 'stop') S.targets = L.stops.slice();
+    if(S.mode === 'mail'){
+      S.rows = rowsOf();
+      // The letters change a little each time you play.
+      S.targets = L.mail.map(m => L.fixed ? String(m) : L.street === 'num' ? String(Math.max(2, Math.min(L.doors, m + KG.randInt(-2, 2)))) : L.street === 'market' ? KG.pick(MARKET[m][1])[1] : KG.pick(m));
+    }
+    if(S.mode === 'sonar'){
+      // Chests sit in the gaps between jellyfish, never two in a row close together.
+      const rnd = L.rnd || Math.random, slots = L.jellies || 6, used = []; let was = -1;
+      for(let i = 0; i < L.chests; i++){ let free = []; for(let k = 0; k < slots; k++) if(!used.includes(k) && Math.abs(k - was) > 1) free.push(k); if(!free.length) free = [...Array(slots).keys()].filter(k => !used.includes(k)); was = free[Math.floor(rnd() * free.length)]; used.push(was); }
+      S.targets = used;
+    }
+    if(S.mode === 'follow'){ S.leg = 0; S.m = 0; S.rest = 0; S.v = 0; S.far = 0; S.near = false; S.targets = [L.who]; }
+  }
+  const chestSVG = '<svg viewBox="0 0 90 70" aria-hidden="true"><path d="M8 34Q8 10 45 10Q82 10 82 34Z" fill="#a8652f"/><path d="M14 34Q24 22 45 24Q66 22 76 34Z" fill="#ffd84d"/><circle cx="30" cy="30" r="7" fill="#ffe98a"/><circle cx="48" cy="27" r="7" fill="#fff0ac"/><circle cx="63" cy="31" r="6" fill="#ffe98a"/><rect x="8" y="34" width="74" height="30" rx="5" fill="#8a4f22"/><path d="M8 44H82M24 34V64M66 34V64" stroke="#e2b64f" stroke-width="4"/><rect x="39" y="38" width="12" height="14" rx="3" fill="#ffd84d"/></svg>';
+  const houseSVG = i => { const c = ['#ff8f7a', '#ffc45c', '#9d8cf0', '#5cc9a7'][i % 4], d = ['#d9634f', '#d99a2b', '#7263c4', '#359a7c'][i % 4];
+    return `<svg viewBox="0 0 130 130" aria-hidden="true"><ellipse cx="65" cy="122" rx="62" ry="10" fill="#0b2c52" opacity=".55"/><path d="M12 120Q4 56 38 28Q65 4 92 28Q126 56 118 120Z" fill="${c}"/><path d="M38 28Q30 70 34 120H46Q42 68 52 18ZM92 28Q100 70 96 120H84Q88 68 78 18Z" fill="${d}" opacity=".45"/><path d="M44 120V88Q44 72 65 72Q86 72 86 88V120Z" fill="#17345c"/><circle cx="20" cy="112" r="6" fill="#fff" opacity=".5"/><circle cx="108" cy="104" r="5" fill="#fff" opacity=".5"/></svg>`; };
+  const shopSVG = i => { const c = ['#ff7f7f', '#5fb4f0', '#8fd07a', '#ffb04d', '#c69af2'][i % 5];
+    return `<svg viewBox="0 0 130 130" aria-hidden="true"><rect x="12" y="28" width="106" height="92" rx="8" fill="#8a5a36"/><rect x="20" y="36" width="90" height="56" rx="6" fill="#17456f"/><path d="M6 12H124L118 34Q110 42 102 34Q94 42 84 34Q75 42 65 34Q55 42 46 34Q36 42 28 34Q20 42 12 34Z" fill="${c}"/><path d="M28 12V34Q36 42 46 34V12ZM65 12V34Q75 42 84 34V12ZM102 12V34Q110 42 118 34L124 12Z" fill="#fff" opacity=".55"/></svg>`; };
+  // Puts the quest things into a freshly built sea. Also used after the window changes size.
+  function buildQuest(top, floor){
+    const w = water.clientWidth || 800;
+    S.spots = []; S.aim = null; S.aimAt = null;
+    if(L.zones){
+      L.zones.forEach((z, i) => { if(z >= .9){ const e = el('zone', `${ZONES[i][0]}<small>${ZONES[i][1]}</small>`); e.style.top = (i ? yOf(BOUNDS[i]) : top + H * .13) + 'px'; if(!i){ e.style.left = '78%'; e.style.width = '36%'; } } });
+      if(L.zones.length > 1){ const s = el('snow'); s.style.top = yOf(200) + 'px'; s.style.bottom = (WH - floor) + 'px'; }
+      for(let i = 0; i < 4; i++){ const s = el('school', '<svg viewBox="0 0 120 60">' + [[10, 20], [40, 10], [38, 34], [70, 22], [92, 40]].map(([x, y]) => `<path fill="currentColor" d="M${x} ${y}q9 -8 18 0l6 -5v10l-6 -5q-9 8 -18 0Z"/>`).join('') + '</svg>'); s.style.left = (i % 2 ? KG.rand(72, 86) : KG.rand(2, 14)) + '%'; s.style.top = (top + L.zones[0] * H * (i + .6) / 4.4) + 'px'; }
+    }
+    if(S.mode === 'photo' || S.mode === 'follow'){ S.aim = el('aim'); }
+    if(S.mode === 'photo'){
+      const list = ANIMALS.filter(a => L.show ? L.show.includes(a.id) : L.full.some(z => a.d >= BOUNDS[z] && a.d < BOUNDS[z + 1]));
+      list.forEach((a, i) => {
+        const p = makeAnimal(a, i % 2 ? 1 : -1, w); p.y = yOf(a.d); p.el.style.top = p.y + 'px';
+        p.peek = el('peek', '🫧'); p.peek.style.top = p.y + 'px'; p.peek.style.left = p.x + 'px';
+        S.spots.push(p); if(S.seen[a.id]) tagAnimal(p);
+      });
+    }
+    if(S.mode === 'follow'){ const p = makeAnimal(ANI(L.who), 1, w); p.el.querySelector('.flip').style.transform = 'none'; S.spots.push(p); placeRide(); }
+    if(S.mode === 'mail'){
+      const size = Math.min(130, w / 2 - 58), x = w / 2 + 52 + size / 2, first = top + H * .2 + 90; let k = 0;
+      S.rows.forEach((r, i) => {
+        const y = first + i * GAP;
+        if(r.head){ const h = el('head', r.head); h.style.cssText = `left:${x}px;top:${y + 18}px;width:${size}px`; return; }
+        const h = el('house' + (r.emoji ? ' shop' : ''), (r.emoji ? shopSVG(MARKET.findIndex(m => m[0] === r.group)) + `<span class="g">${r.emoji}</span>` : houseSVG(k)) + `<b>${r.label}</b>`);
+        h.style.cssText = `left:${x}px;top:${y}px;width:${size}px`; k++;
+        const p = { id: r.label, y, x, el: h, group: r.group, at: i }; S.spots.push(p); if(S.seen[r.label]) openDoor(p);
+      });
+    }
+    if(S.mode === 'stop') S.targets.forEach((d, i) => { const p = { id: d, y: yOf(d) }; S.spots.push(p); if(i < S.step) putLamp(p); });
+    if(S.mode === 'sonar'){
+      const start = top + H * .75, span = floor - 120 - start, n = L.jellies || 6;
+      S.targets.forEach((k, i) => { const p = { id: i, y: L.jellies ? start + span * k / n + (k ? 0 : -H * .12) : start + span * (k + .5) / n }; S.spots.push(p); if(i < S.step) putChest(p); });
+    }
+  }
+  function makeAnimal(a, side, w){
+    const size = Math.min(a.w, w / 2 - 58), x = w / 2 + side * (size / 2 + 50), e = el('ani', `<div class="bobber"><div class="${side > 0 ? 'flip' : ''}">${pic(a)}</div></div>`);
+    e.style.left = x + 'px'; e.style.width = size + 'px';
+    return { id: a.id, a, x, size, el: e };
+  }
+  const tagAnimal = p => { if(!p.el.querySelector('.tag')) el('tag', `✓ ${p.a.name}`, p.el); };
+  function openDoor(p){ p.el.classList.add('done'); if(p.group) p.el.querySelector('b').textContent = '✓ ' + p.id; else { const s = el('who', ['🐙', '🐠', '🦀', '🐡', '🦐', '🐢'][p.at % 6], p.el); s.setAttribute('aria-hidden', 'true'); } }
+  function putLamp(p){ el('lamp', `<b>💡 ${meters(p.id)}</b>`).style.top = p.y + 'px'; }
+  function putChest(p){ el('chest', chestSVG).style.top = p.y + 'px'; }
+  function placeRide(){ const p = S.spots[0], i = S.leg, a = yOf(L.path[i]), b = yOf(L.path[Math.min(i + 1, L.path.length - 1)]); p.y = a + Math.sign(b - a) * S.m * H; p.el.style.top = p.y + 'px'; }
+
+  // The battery: how far you scroll. The shortest way is measured first, and there's plenty left over for looking around.
+  function chargeBattery(){
+    const stops = S.mode === 'photo' ? S.targets.map(id => S.spots.find(p => p.id === id).y) : S.mode === 'mail' ? S.targets.map(id => S.spots.find(p => p.id === id).y) : S.spots.map(p => p.y);
+    let at = worldY(), way = 0; stops.forEach(y => { way += Math.abs(y - at); at = y; }); if(L.home) way += at - worldY();
+    way /= H; S.b3 = way * 1.7 + 1.5 + (L.clue || S.mode === 'sonar' ? WH / H * .7 : 0); S.b2 = S.b3 * 1.7 + 2;
+  }
+  const allStars = () => S.spots.every(p => S.seen[p.id]);
+  function starsNow(){
+    if(!S) return hearts;
+    if(S.mode === 'photo' && !L.one) return allStars() ? 3 : 2;
+    if(S.b3) return S.travel <= S.b3 ? 3 : S.travel <= S.b2 ? 2 : 1;
+    return Math.max(1, hearts);
+  }
+  let cardHTML = '';
+  function card(html){ if(html === cardHTML) return; cardHTML = html; task.innerHTML = html; }
+  const dirTo = y => y > worldY() ? '⬇️' : '⬆️';
+  function drawCard(){
+    const n = S.targets.length, k = S.step, of = `${Math.min(k + 1, n)} of ${n}`, t = S.targets[k];
+    if(S.mode === 'photo' && !L.one) card(`<small>${k >= n ? `Friends: ${Object.keys(S.seen).length} of ${S.spots.length}` : 'Take a photo of'}</small>` + S.targets.map(id => { const a = ANI(id); return `<div class="row${S.seen[id] ? ' ok' : ''}">${pic(a)}<span>${S.seen[id] ? '✓ ' : ''}${a.name}</span></div>`; }).join(''));
+    else if(S.mode === 'photo' && k >= n) card('<small>All photos done</small><span class="big">⛵ Back up to the boat</span>');
+    else if(S.mode === 'photo' && L.clue) card(`<small>Clue ${of}</small>"${ANI(t).c}"${S.helped ? `<br><span style="color:var(--blue)">Look near ${meters(ANI(t).d)}</span>` : ''}`);
+    else if(S.mode === 'photo') card(`<small>Photo ${of}</small><div class="row">${pic(ANI(t))}<span>${ANI(t).name}<br>${meters(ANI(t).d)}</span></div>`);
+    else if(S.mode === 'mail'){ const r = S.rows.find(x => x.label === t); card(`<small>${r && r.emoji ? 'Find' : 'Letter'} ${of}</small><span class="big">${r && r.emoji ? r.emoji + ' ' + t : L.street === 'names' ? '✉️ For ' + t : '✉️ Door ' + t}</span>${r && r.group && !k ? `<br>Look under ${r.group}` : ''}`); }
+    else if(S.mode === 'stop') card(`<small>Stop ${of}</small><span class="big">📏 ${meters(t)}</span>`);
+    else if(S.mode === 'sonar') card(`<small>Chest ${of}</small><span class="big">${['', '🥶 Cold', '❄️ Cool', '🙂 Warm', '🥵 Hot', '✋ Here!'][S.heat] || '📡'}</span><div class="heat">${[1, 2, 3, 4, 5].map(i => `<i${i <= S.heat ? ` style="background:${['#5ab4ff', '#58d0d8', '#ffd84d', '#ff9a3d', '#ff5a5a'][S.heat - 1]}"` : ''}></i>`).join('')}</div>`);
+    else if(S.mode === 'follow'){ const p = S.spots[0]; card(`<small>${S.near ? 'Stay close' : 'Go to your friend'}</small><span class="big">${S.near ? '💛 Together' : dirTo(p.y) + ' ' + p.a.name}</span><div class="bar"><i style="width:${S.pct || 0}%"></i></div>`); }
+  }
+  function drawStats(){
+    if(S.mode === 'photo' && !L.one) KG.stat('hearts', `${Object.keys(S.seen).length}/${S.spots.length}`);
+    else if(S.b3) { KG.stat('hearts', starsNow() + '/3'); fuelStars.textContent = '⭐'.repeat(starsNow()); }
+  }
+  const cheer = text => KG.float(sea.clientWidth / 2, subY() - 62, text, '#fff');
+  function snap(p){
+    const a = p.a, had = album(), isNew = !had[a.id];
+    S.seen[a.id] = 1; tagAnimal(p); flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+    KG.tone(1500, .05, 'square', .05); KG.tone(900, .07, 'square', .05, .08);
+    if(isNew){ had[a.id] = KG.today(); KG.store.set(ALBUM, had); S.fresh.push(a); KG.xp(5, 'new animal'); if(ANIMALS.every(x => had[x.id])) KG.badge('diver-album'); }
+    cheer(isNew ? '📒 New in your album!' : '📷 Nice photo!');
+    const want = S.targets[S.step];
+    if(L.one){
+      if(S.step >= S.targets.length) return say(p);
+      if(want === a.id) return nextStep(`<b>${a.name}</b>, ${meters(a.d)}. ${a.f}`);
+      S.miss++; if(S.miss >= 2) S.helped = true;
+      return setTip(L.clue ? `This is a ${a.name.toLowerCase()}. Nice photo, but read the clue again.` : `<b>${a.name}</b>, ${meters(a.d)}. ${a.f}`);
+    }
+    S.step = S.targets.filter(id => S.seen[id]).length;
+    if(allStars()){ say(p); return win(); }
+    if(S.step === S.targets.length && !S.told){ S.told = true; finish.hidden = false; KG.sfx('good'); setTip(`<b>${a.name}</b>, ${meters(a.d)}. ${a.f}<br>Your list is done! Find every animal for 3 stars, or finish the dive.`); }
+    else say(p);
+  }
+  function say(p){ setTip(`<b>${p.a.name}</b>, ${meters(p.a.d)}. ${p.a.f}`); }
+  function nextStep(tipText){
+    S.step++; S.miss = 0; S.hintT = 0; S.helped = false; S.hinted = true; KG.sfx('good');
+    if(S.step >= S.targets.length){ if(L.home){ setTip(tipText + `<br>Now go all the way up to the boat!${KG.isTouch || MAC ? '' : ' Try ' + K('Home')}`); return; } S.last = tipText; return win(); }
+    setTip(tipText);
+  }
+  // The first tip of each quest says what to do.
+  const MOVE = KG.isTouch ? 'Swipe up to dive.' : 'Scroll down to dive.';
+  function startTip(){
+    const t = S.targets[0];
+    if(S.mode === 'photo') return L.shy ? `${MOVE} Go slowly, so nobody hides.` : L.clue ? `${MOVE} Find the animal from the clue and hold still.` : `${MOVE} Stop next to an animal and hold still.`;
+    if(S.mode === 'mail') return `${MOVE} Find ${L.street === 'num' ? 'door ' + t : L.street === 'abc' ? 'the ' + t + ' door' : L.street === 'names' ? t + '\'s door' : 'the ' + t.toLowerCase()}, stop there and hold still.`;
+    if(S.mode === 'stop') return `${MOVE} Stop when the depth says about ${meters(t)}.`;
+    if(S.mode === 'sonar') return `${MOVE} Watch the sonar get hotter.`;
+    return `${MOVE} Go next to the ${ANI(L.who).name.toLowerCase()} and stay close.`;
+  }
+  // Helpful words when a kid stops next to the wrong door.
+  function doorHint(p){
+    const t = S.targets[S.step], q = S.spots.find(x => x.id === t), down = q.at > p.at, go = down ? 'down ⬇️' : 'up ⬆️';
+    if(L.street === 'num') return `This is door ${p.id}. Door ${t} is ${Math.abs(t - p.id) > 12 ? 'a long way ' : ''}${go}`;
+    if(L.street === 'abc') return `This is ${p.id}. In the alphabet, ${t} comes ${down ? 'after' : 'before'} ${p.id}. Go ${go}`;
+    if(L.street === 'names') return t[0] === p.id[0] ? `Close! ${t} and ${p.id} both start with ${t[0]}. Look at the second letter. Go ${go}` : `This is ${p.id}. ${t[0]} comes ${down ? 'after' : 'before'} ${p.id[0]}. Go ${go}`;
+    return p.group === q.group ? `Right group! The ${t.toLowerCase()} is a bit ${go}` : `This part is ${p.group}. Look for the ${q.group} sign. Go ${go}`;
+  }
+  function questFrame(moved, dt, wy, now){
+    const m = Math.abs(moved);
+    S.travel += m / H; S.spd += (m / dt - S.spd) * Math.min(1, dt * 2.2);
+    if(m < 1.5) S.still += dt; else { S.still = 0; S.hinted = false; }
+    const reach = S.mode === 'mail' ? GAP / 2 : NEAR; // on a street there is always a door next to you
+    let near = null; S.spots.forEach(p => { const d = Math.abs(p.y - wy); if((S.travel > .02 || !L.one || p.id === S.targets[S.step]) && d <= reach && (!near || d < Math.abs(near.y - wy))) near = p; });
+    const t = S.targets[S.step]; let hold = 0, need = .7;
+
+    if(S.mode === 'photo'){
+      if(L.shy){
+        const max = Math.max(420, H * .9), fast = S.spd > max;
+        speedFill.style.width = Math.min(100, S.spd / max * 70) + '%'; speedBar.classList.toggle('low', fast);
+        S.spots.forEach(p => {
+          if(S.seen[p.id]) return;
+          if(fast && !S.hid[p.id] && Math.abs(p.y - wy) < H * .8){ S.hid[p.id] = 1; p.el.classList.add('hid'); p.peek.classList.add('on'); if(now - (S.warn || 0) > 3500){ S.warn = now; KG.sfx('pop'); KG.toast('Too fast! It hid. Stop and wait'); } }
+          if(S.hid[p.id] && S.still > .9){ delete S.hid[p.id]; p.el.classList.remove('hid'); p.peek.classList.remove('on'); KG.tone(700, .1, 'sine', .06, 0, 1000); }
+        });
+      }
+      if(near && (S.hid[near.id] || S.seen[near.id])){ if(L.one && near.id === t && S.still > .6 && !S.hinted) { S.hinted = true; return nextStep(`<b>${near.a.name}</b> again! ${near.a.f}`); } near = null; }
+      if(near){ hold = S.still / need; if(hold >= 1) snap(near); }
+      if(L.clue && S.step < S.targets.length){ S.hintT += dt; if(S.hintT > 45) S.helped = true; }
+      if(L.home && S.step >= S.targets.length && sea.scrollTop < 8) return win();
+    }
+    if(S.mode === 'mail' && near){
+      if(near.id === t){ hold = S.still / need; if(hold >= 1){ S.seen[t] = 1; openDoor(near); cheer(near.group ? '✓ Found it!' : '✉️ Thank you!'); nextStep(near.group ? `You found the ${t.toLowerCase()} under ${near.group}.` : L.street === 'names' ? `${t} got the letter.` : `Door ${t} got the letter.`); } }
+      else if(S.still > 1.1 && !S.hinted){ S.hinted = true; S.miss++; setTip(doorHint(near)); }
+    }
+    if(S.mode === 'stop'){
+      const p = S.spots[S.step], ok = Math.abs(p.y - wy) <= NEAR; need = .9;
+      if(ok){ hold = S.still / need; if(hold >= 1){ putLamp(p); nextStep(`<b>${meters(t)}.</b> ${STOPS[t]}`); } }
+      else if(S.still > 1.2 && !S.hinted && wy > H * .6){ S.hinted = true; setTip(`You are at ${depthText(wy)}. ${meters(t)} is ${p.y > wy ? 'deeper. Go down ⬇️' : 'higher. Go up ⬆️'}`); }
+    }
+    if(S.mode === 'sonar'){
+      const p = S.spots[S.step], d = Math.abs(p.y - wy); need = .8;
+      S.heat = d <= NEAR ? 5 : d < H * .7 ? 4 : d < H * 1.6 ? 3 : d < H * 3 ? 2 : 1;
+      S.beep -= dt; if(S.beep <= 0){ S.beep = [0, 1.7, 1.2, .8, .5, .3][S.heat]; KG.tone([0, 380, 480, 620, 820, 1100][S.heat], .08, 'sine', .05); ping.style.borderColor = ['', '#5ab4ff', '#58d0d8', '#ffd84d', '#ff9a3d', '#ff5a5a'][S.heat]; ping.classList.remove('on'); void ping.offsetWidth; ping.classList.add('on'); }
+      if(S.heat === 5){ hold = S.still / need; if(hold >= 1){ putChest(p); S.beep = 1; cheer('💰 Treasure!'); nextStep(S.step + 1 < S.targets.length ? 'You found a chest! The sonar is looking for the next one.' : 'You found every chest!'); } }
+    }
+    if(S.mode === 'follow'){
+      const p = S.spots[0], close = Math.abs(p.y - wy) < Math.max(H * .24, 110), legs = L.path.slice(1).map((d, i) => Math.abs(yOf(d) - yOf(L.path[i])) / H), all = legs.reduce((a, b) => a + b, 0);
+      if(close){
+        S.near = true; S.met = true; S.far = 0;
+        if(S.rest > 0) S.rest -= dt;
+        S.v += ((S.rest > 0 ? 0 : L.pace) - S.v) * Math.min(1, dt * 3); S.m += S.v * dt;
+        if(S.m >= legs[S.leg]){ if(S.leg >= legs.length - 1){ S.pct = 100; drawCard(); return win(); } S.leg++; S.m = 0; S.v = 0; S.rest = .9; }
+      } else {
+        S.v = 0; S.near = false;
+        if(S.met){ S.far += dt; if(S.far > .8){ S.met = false; if(hearts > 1) hearts--; KG.stat('hearts', '❤️'.repeat(hearts)); KG.sfx('pop'); KG.toast('Too far! Your friend waits for you'); } }
+      }
+      const up = S.leg < legs.length && L.path[S.leg + 1] < L.path[S.leg];
+      placeRide(); p.el.firstChild.style.rotate = S.rest > 0 ? '0deg' : up ? '-14deg' : '14deg';
+      S.pct = Math.round((legs.slice(0, S.leg).reduce((a, b) => a + b, 0) + S.m) / all * 100);
+    }
+    if(!playing) return;
+    const w = Math.min(1, Math.max(0, hold)); holdEl.style.opacity = w > .08 ? 1 : 0; holdFill.style.width = w * 100 + '%';
+    if(S.aim){ const q = S.mode === 'follow' ? null : near; S.aim.classList.toggle('on', !!q); if(q && S.aimAt !== q.id){ S.aimAt = q.id; S.aim.style.cssText = `left:${q.x}px;top:${q.y}px;width:${q.size + 14}px;height:${q.size * .75 + 18}px`; } }
+    if(S.b3){ fuelFill.style.width = Math.max(4, 100 - S.travel / S.b2 * 100) + '%'; fuelBar.classList.toggle('low', S.travel > S.b3); }
+    drawCard(); drawStats();
+  }
+  // The number on the depth meter. Deep down it counts in bigger steps.
+  const depthText = y => { const d = dOf(y); return meters(d < 200 ? d : d > 10925 ? d : Math.round(d / 10) * 10); };
 
   function puff(){
     const b = document.createElement('div'); b.className = 'bub';
@@ -221,10 +645,11 @@
     if(KG.panelOpen()) return requestAnimationFrame(frame);
     const t = now / 1000, wy = worldY(), cx = sea.clientWidth / 2, top = H * SKY;
     placeJellies(t);
-    depthEl.textContent = `${Math.max(0, Math.round((wy - top) / H * 10))} m${hasKey ? ' · 🗝️' : ''}`;
+    depthEl.textContent = L.zones ? depthText(wy) : `${Math.max(0, Math.round((wy - top) / H * 10))} m${hasKey ? ' · 🗝️' : ''}`;
     if(now - bubT > 500 && wy > top){ bubT = now; puff(); }
     // Pick up what the sub swims through, even after a big jump.
-    const lo = Math.min(prevY, wy), hi = Math.max(prevY, wy); prevY = wy;
+    const lo = Math.min(prevY, wy), hi = Math.max(prevY, wy), moved = wy - prevY; prevY = wy;
+    if(!CALM){ tilt += (Math.max(-14, Math.min(14, moved * 1.1)) - tilt) * .14; sub.style.transform = `rotate(${tilt.toFixed(1)}deg)`; }
     for(const it of items){
       const pad = it.kind === 'goal' ? 60 : 30;
       if(it.got || it.y < lo - pad || it.y > hi + pad) continue;
@@ -241,6 +666,8 @@
     if(now > hurtUntil) for(const j of jellies){
       if(Math.abs(j.y + 10 - wy) < 40 && Math.abs(j.x - cx) < 52){ sting(); break; }
     }
+    if(!playing) return;
+    if(S){ questFrame(moved, dt, wy, now); if(!playing) return; }
     // Air goes down under water and fills back up at the boat.
     if(L.air){
       if(sea.scrollTop < 8) air = Math.min(100, air + dt * 40);
@@ -272,53 +699,111 @@
     if(!T) return go(i);
     hide();
     const html = T.rows ? `<div class="learn">${T.rows.map(r => `<div><span class="e">${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span></div>`).join('')}</div>` : '';
-    KG.panel({ emoji: '🤿', title: T.title, text: T.text, html, buttons: [{ label: `Play level ${i + 1}`, onClick: () => go(i) }] });
+    KG.panel({ emoji: T.emoji || '🤿', title: T.title, text: T.text, html, buttons: [{ label: `Play level ${i + 1}`, onClick: () => go(i) }] });
   }
-  function go(i){
-    level = i; L = LEVELS[i]; hearts = 3; pearls = 0; air = 100; hasKey = false; done = false; hurtUntil = 0;
-    KG.stat('level', i + 1); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
+  function go(i, special){
+    daily = !!special; level = i; L = special || LEVELS[i]; S = null; if(L.mode) newQuest(); hearts = 3; pearls = 0; air = 100; hasKey = false; done = false; hurtUntil = 0;
+    KG.stat('level', daily ? '📅' : i + 1); label('Hearts'); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
     sea.scrollTop = 0; build(); sea.scrollTop = 0;
-    sub.hidden = false; sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px'; hud.hidden = false; airChip.hidden = !L.air; airFill.style.width = '100%'; airbar.classList.remove('low');
-    dark.hidden = !L.dark; if(L.dark) dark.style.setProperty('--dy', subY() + 'px');
+    sub.hidden = false; sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px'; hud.hidden = false; depthEl.hidden = !!(S && S.rows); airChip.hidden = !L.air; airFill.style.width = '100%'; airbar.classList.remove('low');
+    if(S){
+      if(S.mode !== 'follow' && !L.jellies && !(S.mode === 'photo' && !L.one)) chargeBattery();
+      label(S.b3 ? 'Stars' : S.mode === 'photo' ? 'Photos' : 'Hearts'); drawStats(); cardHTML = ''; drawCard();
+      ping.style.top = holdEl.style.top = subY() + 'px'; [ping, holdEl].forEach(e => e.style.left = (sea.clientWidth / 2) + 'px'); ping.classList.remove('on'); holdEl.style.opacity = 0;
+    }
+    fuelBar.classList.remove('low'); task.hidden = !S; fuelChip.hidden = !(S && S.b3); speedChip.hidden = !L.shy; ping.hidden = !(S && S.mode === 'sonar'); holdEl.hidden = !S; finish.hidden = true;
+    dark.hidden = !L.dark; dark.classList.toggle('wide', !!L.mode); if(L.dark) dark.style.setProperty('--dy', subY() + 'px');
     const how = KG.isTouch ? 'Swipe up on the screen to dive down' : `Scroll down with the mouse wheel or trackpad${L.teach === 'bar' ? ', or drag the scroll bar on the right' : L.teach === 'jump' ? ', or press ' + K('Space') : ''}`;
-    setTip(L.tip || `Level ${i + 1}: ${L.name}. ${how}.`);
+    setTip(L.tip || `${daily ? 'Daily dive' : `Level ${i + 1}`}: ${L.name}. ${S ? startTip() : how + '.'}`);
     sea.focus({ preventScroll: true }); prevY = worldY();
     playing = true; last = performance.now(); requestAnimationFrame(frame);
   }
-  function hide(){ playing = false; sub.hidden = true; hud.hidden = true; dark.hidden = true; setTip(''); water.innerHTML = ''; water.style.height = '100%'; }
+  const label = text => { $id('kg-hearts').nextElementSibling.textContent = text; };
+  function hide(){ playing = false; [task, fuelChip, speedChip, ping, holdEl, finish].forEach(e => e.hidden = true); sub.hidden = true; hud.hidden = true; dark.hidden = true; setTip(''); water.innerHTML = ''; water.className = ''; water.style.height = '100%'; }
   function win(){
     if(done) return; done = true; playing = false;
-    const stars = hearts, all = pearls === L.pearls;
+    const stars = starsNow(), all = pearls === L.pearls;
+    finish.hidden = true; holdEl.hidden = true; if(S) drawStats();
     KG.sfx('win'); KG.confetti(60);
-    KG.stars('L' + level, stars); KG.xp(14 + level * 3 + (all ? 5 : 0), `dive ${level + 1}`); KG.unlock(Math.min(level + 1, LEVELS.length - 1));
+    if(daily) return wonDaily();
+    KG.stars('L' + level, stars); KG.xp(14 + Math.min(level, 20) * 3 + (all ? 5 : 0), `dive ${level + 1}`); KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     if(level === LEVELS.length - 1){
-      KG.badge('diver-done'); KG.xp(40, 'deepest trench');
-      KG.panel({ emoji: '🤿', wait: 900, title: 'Deep sea explorer!', text: `${'⭐'.repeat(stars)}<br>You reached the deepest trench and made it home. You can scroll anything now!`, buttons: [{ label: 'All levels', onClick: chooser }] });
+      KG.badge('diver-done'); KG.xp(40, 'deepest place');
+      KG.panel({ emoji: '🤿', wait: 900, title: 'Deep sea explorer!', text: `${'⭐'.repeat(stars)}<br>You went to the deepest place in the sea and came home. You can scroll anything now! There is a new daily dive every day.`, html: freshHTML(), buttons: [{ label: 'My sea album', onClick: () => showAlbum(intro) }, { label: 'Daily dive', alt: true, onClick: goDaily }, { label: 'All levels', alt: true, onClick: chooser }] });
       return;
     }
-    const why = stars < 3 ? ' Dive without a sting for 3 stars.' : ' No stings!';
-    KG.panel({ emoji: L.fetch ? '🗝️' : '💎', wait: 800, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>You found ${pearls} of ${L.pearls} pearls.${why}`,
+    const why = S ? questWhy(stars) : `You found ${pearls} of ${L.pearls} pearls.${stars < 3 ? ' Dive without a sting for 3 stars.' : ' No stings!'}`;
+    KG.panel({ emoji: S ? QUEST_EMOJI[S.mode] : L.fetch ? '🗝️' : '💎', html: S ? freshHTML() : '', wait: 800, title: `Level ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>${why}`,
       buttons: [{ label: 'Next level', onClick: () => teach(level + 1) }, { label: 'Try for more stars', alt: true, onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  const QUEST_EMOJI = { photo: '📷', mail: '📬', sonar: '💰', stop: '📏', follow: '💛' };
+  // New animals for the album, shown on the win panel.
+  const freshHTML = () => S && S.fresh.length ? `<div class="newalb">${S.fresh.slice(-4).map(a => `<div>${pic(a)}${a.name}</div>`).join('')}</div>` : '';
+  function questWhy(stars){
+    const more = S.fresh.length ? ` ${S.fresh.length} new in your album.` : '';
+    if(S.mode === 'photo' && !L.one) return `You took ${Object.keys(S.seen).length} of ${S.spots.length} photos.${stars < 3 ? ' Find every animal for 3 stars.' : ' You found every animal!'}${more}`;
+    if(S.mode === 'follow') return stars < 3 ? 'You made it together! Stay close the whole way for 3 stars.' : L.who === 'turtle' ? 'You stayed together! Turtles come up to breathe air.' : 'You stayed together! Whales come up to breathe air.';
+    if(!S.b3) return stars < 3 ? 'You found every chest! No stings for 3 stars.' : 'You found every chest, and no stings!';
+    return `${S.last || 'You got home safely!'}${stars < 3 ? ' Scroll a shorter way to save battery for 3 stars.' : ' Lots of battery left!'}${more}`;
+  }
+
+  /* ---------- daily dive: the same for everyone, new each day ---------- */
+  const dailyDone = () => KG.store.get(DAILY, {}).day === KG.today();
+  function dailyLevel(){
+    const r = KG.seeded('scroll-diver ' + KG.today()), kind = Math.floor(r() * 3), any = n => Math.floor(r() * n);
+    if(kind === 0){ const left = ANIMALS.map(a => a.id), list = []; while(list.length < 3) list.push(left.splice(any(left.length), 1)[0]); return { name: 'Clues', mode: 'photo', zones: [3.6, 4.6, 5, 2.2, 3], full: [0, 1, 2, 3, 4], one: true, clue: true, list, pearls: 14 }; }
+    if(kind === 1){ const mail = []; while(mail.length < 4){ const n = 2 + any(59); if(mail.every(m => Math.abs(m - n) > 5)) mail.push(n); } return { name: 'Mail', mode: 'mail', street: 'num', doors: 60, mail, fixed: true, pearls: 14 }; }
+    return { name: 'Treasure', mode: 'sonar', depth: 9, chests: 3, rnd: r, pearls: 12 };
+  }
+  function goDaily(){
+    const D = dailyLevel(); hide();
+    KG.panel({ emoji: '📅', title: 'Daily dive', text: { photo: 'Today: find 3 animals from their clues, anywhere in the whole sea.', mail: 'Today: bring 4 letters to a street with 60 doors.', sonar: 'Today: find 3 hidden treasure chests with your sonar.' }[D.mode] + ' Everyone gets the same dive today. Tomorrow it changes.',
+      best: `Daily dives done: ${KG.store.get(DAILY, {}).n || 0}`, buttons: [{ label: 'Dive', onClick: () => go(0, D) }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  function wonDaily(){
+    const was = KG.store.get(DAILY, {}), first = !dailyDone(), n = (was.n || 0) + (first ? 1 : 0);
+    if(first){ KG.store.set(DAILY, { day: KG.today(), n }); KG.xp(40, 'daily dive'); }
+    KG.panel({ emoji: '📅', wait: 800, title: 'Daily dive done!', text: `${'⭐'.repeat(starsNow())}<br>${first ? 'Come back tomorrow for a new one.' : 'You already did today\'s dive. Nice practice!'} You have done ${n} daily dive${n === 1 ? '' : 's'}.`, html: freshHTML(),
+      buttons: [{ label: 'Done', onClick: intro }, { label: 'My sea album', alt: true, onClick: () => showAlbum(intro) }] });
+  }
+
+  /* ---------- sea album ---------- */
+  const TINT = ['linear-gradient(#5cc6ee,#2583c2)', 'linear-gradient(#2f86c0,#15508f)', 'linear-gradient(#23598f,#12325f)', 'linear-gradient(#26467a,#142a52)', 'linear-gradient(#2a3a6c,#131f45)'];
+  const zoneAt = d => BOUNDS.findIndex((b, i) => d < BOUNDS[i + 1]);
+  const homeOf = a => LEVELS.findIndex(x => x.mode === 'photo' && (x.show ? x.show.includes(a.id) : x.full.includes(zoneAt(a.d))));
+  function showAlbum(back){
+    hide(); const had = album(), n = ANIMALS.filter(a => had[a.id]).length;
+    KG.panel({ emoji: '📒', title: 'My sea album', cls: 'kg-map-panel', wait: 300, text: `${n} of ${ANIMALS.length} animals. ${n === ANIMALS.length ? 'You found them all!' : 'Take photos on your dives to fill it. Tap one to read about it.'}`,
+      html: `<div class="kg-map-wrap">${ZONES.map((z, i) => `<div class="kg-map-h">${z[0]}, ${z[1].replace('Deeper', 'deeper')}</div><div class="album">${ANIMALS.filter(a => zoneAt(a.d) === i).map(a => `<button class="alb${had[a.id] ? '' : ' no'}" data-id="${a.id}" style="background:${TINT[i]}">${pic(a)}<span>${had[a.id] ? a.name : '?'}<br><small>${meters(a.d)}</small></span></button>`).join('')}</div>`).join('')}</div>`,
+      buttons: [{ label: 'Back', alt: true, onClick: back }] });
+    document.querySelectorAll('.alb').forEach(b => b.onclick = e => {
+      e.stopPropagation(); const a = ANI(b.dataset.id);
+      if(!had[a.id]){ KG.toast(`Look near ${meters(a.d)} in level ${homeOf(a) + 1}`); KG.sfx('tick'); return; }
+      KG.sfx('pop');
+      KG.panel({ title: a.name, text: a.f, wait: 300, html: `<div class="card" style="background:${TINT[zoneAt(a.d)]};margin-top:14px">${pic(a)}<b>${ZONES[zoneAt(a.d)][0]}, ${meters(a.d)}</b></div>`, buttons: [{ label: 'Back to album', onClick: () => showAlbum(back) }] });
+    });
   }
   function lose(title, text){
     if(done) return; done = true; playing = false; KG.sfx('lose');
-    KG.panel({ emoji: '🪸', wait: 800, title, text, buttons: [{ label: 'Try again', onClick: () => go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    KG.panel({ emoji: '🪸', wait: 800, title, text, buttons: [{ label: 'Try again', onClick: () => daily ? goDaily() : go(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
+  finish.onclick = win;
   function chooser(){ hide(); KG.levelMap({ emoji: '🤿', title: 'Dive levels', levels: LEVELS, groups: GROUPS, onPick: teach, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
   function intro(){
-    hide(); KG.stat('level', 1); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
+    hide(); label('Hearts'); KG.stat('level', 1); KG.stat('hearts', '❤️❤️❤️'); KG.stat('pearls', 0);
     const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '🤿', title: 'Scroll Diver', text: `Scroll your little sub down to the treasure on the sea floor. Grab pearls on the way, and stop before the jellyfish! ${LEVELS.length} levels.`,
+    KG.panel({ emoji: '🤿', title: 'Scroll Diver', text: `Scroll your little sub down to the treasure. Grab pearls, and stop before the jellyfish! Later you meet real sea animals. ${LEVELS.length} levels.`,
       how: KG.isTouch
-        ? ['Swipe up on the screen to dive down.', 'Swipe down to go back up.', 'Stop when a jellyfish is near.', 'No stings for 3 stars.']
-        : ['Roll the mouse wheel, or slide two fingers on the trackpad.', 'You can also drag the scroll bar or use the arrow keys.', 'Stop when a jellyfish is near.', 'No stings for 3 stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => teach(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+        ? ['Swipe up on the screen to dive down.', 'Swipe down to go back up.', 'Stop when a jellyfish is near. No stings for 3 stars.']
+        : ['Roll the mouse wheel, or slide two fingers on the trackpad.', 'Or drag the scroll bar, or use the arrow keys.', 'Stop when a jellyfish is near. No stings for 3 stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => teach(at) }, { label: 'All levels', alt: true, onClick: chooser }, { label: `Daily dive${dailyDone() ? ' ✓' : ''}`, alt: true, onClick: goDaily }, { label: `Sea album ${Object.keys(album()).length}/${ANIMALS.length}`, alt: true, onClick: () => showAlbum(intro) }] });
   }
   addEventListener('resize', () => {
     if(!playing) return;
     // Keep the sub at the same spot in the sea when the window changes size.
-    const frac = worldY() / WH; build(); sea.scrollTop = frac * WH - subY(); prevY = worldY(); sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px';
-    items.forEach(it => { if((it.y < worldY() - 30 && it.kind !== 'goal') || (it.kind === 'goal' && hasKey)){ it.got = true; it.el.remove(); } });
+    const frac = worldY() / WH, was = items.map(it => !!it.got); hurtUntil = performance.now() + 1200; build(); sea.scrollTop = frac * WH - subY(); prevY = worldY(); sub.style.top = subY() + 'px'; sub.style.left = (sea.clientWidth / 2) + 'px';
+    [ping, holdEl].forEach(e => { e.style.top = subY() + 'px'; e.style.left = (sea.clientWidth / 2) + 'px'; });
+    items.forEach((it, i) => { if(was[i]){ it.got = true; it.el.remove(); } });
   });
   intro();
 })();

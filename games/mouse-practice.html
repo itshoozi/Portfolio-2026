@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mouse Practice — Free Kids Game | Jeremy Pringle</title>
-<meta name="description" content="A free mouse skills workout for kids: hover, click, double-click, right-click, press and hold, drag and scroll. 18 levels, no ads, no sign-up.">
+<meta name="description" content="A free mouse skills workout for kids: hover, click, double-click, right-click, press and hold, drag and scroll, then menus, sliders, windows and drawing. 38 levels, no ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/mouse-practice.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:radial-gradient(circle at 80% 12%,#efe8ff 0,transparent 45%),radial-gradient(circle at 12% 88%,#e6f7ee 0,transparent 45%),var(--bg)}
-  .lvl-name{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;white-space:nowrap}
+  .lvl-name{position:absolute;left:50%;top:10px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;white-space:nowrap}
   .ask{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:.5rem;
     background:#fff;border:1px solid var(--border);border-radius:100px;padding:.5rem 1rem .5rem .55rem;font-weight:700;font-size:1rem;
     box-shadow:0 6px 18px rgba(0,0,0,.06);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
@@ -94,11 +94,174 @@
   .kg-dark .dot{color:#eef0ff;border-color:#8c7bff}
   .kg-dark .progress{background:rgba(38,42,96,.9)}
   @media(max-width:560px){.ask{white-space:normal;width:max-content;font-size:.85rem;border-radius:22px;line-height:1.25}}
+
+  /* ---------- Pip's computer: a window that holds one job, drawn to look like a real screen ---------- */
+  .app{--paper:#fffaf0;--ink:#2b2f55;--line:#e6dcc8;--soft:#f3ead8;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--paper);color:var(--ink);
+    border:4px solid #fff;border-radius:22px;box-shadow:0 10px 0 rgba(0,0,0,.16),0 22px 44px rgba(0,0,0,.26);animation-name:appIn;z-index:2;font-weight:700}
+  @keyframes appIn{from{transform:translate(-50%,-50%) scale(calc(var(--k,1)*.85));opacity:0}to{transform:translate(-50%,-50%) scale(var(--k,1));opacity:1}}
+  .pc.app.done{animation:appOut .28s ease-in forwards}
+  @keyframes appOut{from{transform:translate(-50%,-50%) scale(var(--k,1))}to{transform:translate(-50%,-62%) scale(calc(var(--k,1)*.9));opacity:0}}
+  .app .bar{flex:0 0 38px;display:flex;align-items:center;gap:.45rem;padding:0 .8rem;border-radius:17px 17px 0 0;color:#fff;font-family:'Les Flos','Geist',sans-serif;font-size:1.05rem;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.1) 0 14px,transparent 14px 28px),linear-gradient(#7a6bea,#5b4bcb);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .app .bar i{font-style:normal}
+  .app .body{position:relative;flex:1 1 auto;border-radius:0 0 17px 17px;overflow:hidden;
+    background-image:radial-gradient(rgba(120,90,40,.13) 1.2px,transparent 1.4px);background-size:16px 16px}
+  .app .body.desk{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.35) 0 9%,transparent 10%),radial-gradient(circle at 78% 66%,rgba(255,255,255,.28) 0 13%,transparent 14%),repeating-linear-gradient(45deg,rgba(255,255,255,.12) 0 12px,transparent 12px 24px),#8fd0e8}
+  .app svg.pip{display:block;pointer-events:none}
+  .app .mid{position:absolute;transform:translate(-50%,-50%)}
+  .app .big{font-size:1.02rem;padding:.55rem .8rem;line-height:1.3;text-align:center}
+  .app .ok{border-radius:100px;background:#1f9d4d;color:#fff;font-weight:800;font-size:1rem;min-height:42px;padding:0 1.5rem;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+  .app .ok:hover{filter:brightness(1.07)}
+  .app .foot{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:.5rem}
+  .app .wob{animation:wob .35s}
+  @keyframes wob{25%{translate:-6px 0}75%{translate:6px 0}}
+  .app .yay{animation:yay .5s var(--spring)}
+  @keyframes yay{40%{scale:1.25}}
+
+  .win{position:absolute;display:flex;flex-direction:column;background:#fff;color:#2b2f55;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.28),0 0 0 2px rgba(60,50,120,.25);overflow:hidden;animation:winIn .3s var(--spring)}
+  @keyframes winIn{from{scale:.7;opacity:0}}
+  .win.bye{transition:scale .18s,opacity .18s;scale:.6;opacity:0;pointer-events:none}
+  .win .wbar{flex:0 0 40px;display:flex;align-items:center;justify-content:space-between;padding-left:.7rem;background:var(--wc,#ffb84d);color:#3a2a10;font-size:.85rem;font-weight:800;white-space:nowrap;touch-action:none}
+  .win .x{width:44px;height:40px;background:#e0443a;color:#fff;font-weight:800;font-size:1.05rem;border-radius:0 14px 0 12px}
+  .win .x:hover{background:#c52f26}
+  .win .wbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;text-align:center;line-height:1.2;padding:.2rem .4rem}
+  .win .wbody em{font-style:normal;font-size:2.3rem;line-height:1.15}
+  .win.drag .wbar{cursor:grab}
+  .win.held{box-shadow:0 18px 34px rgba(0,0,0,.34),0 0 0 3px #5b4bcb}
+  .find2{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;font-size:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+  .find2.got{pointer-events:none;transition:all .35s var(--ease);opacity:0;translate:0 -40px;scale:1.5}
+
+  .menus{display:flex;background:var(--soft);border-bottom:2px solid var(--line);position:relative;z-index:3}
+  .menus button,.drop button,.sub button{display:flex;align-items:center;gap:.45rem;min-height:42px;padding:0 .85rem;font-weight:700;font-size:.98rem;color:var(--ink);white-space:nowrap;text-align:left}
+  .menus button.on,.menus button:hover,.drop button:hover,.sub button:hover,.sub button.on{background:#5b4bcb;color:#fff}
+  .drop,.sub{position:absolute;background:var(--paper);border:2px solid var(--line);border-radius:0 0 14px 14px;box-shadow:0 12px 24px rgba(0,0,0,.25);z-index:4;overflow:hidden}
+  .drop button,.sub button{width:100%}
+  .drop .dh{padding:.35rem .85rem;font-size:.78rem;opacity:.75;border-bottom:2px solid var(--line)}
+  .sub{border-radius:12px}
+  .sub button{padding:0 .5rem 0 .6rem;font-size:.92rem;gap:.35rem}
+  .sub button u{text-decoration:none;margin-left:auto;opacity:.7}
+
+  .ticks{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding:0 12px}
+  .tick{display:flex;align-items:center;gap:.5rem;min-height:42px;padding:0 .4rem;border-radius:12px;color:var(--ink);font-weight:700;font-size:.95rem;text-align:left}
+  .tick:hover{background:var(--soft)}
+  .tick s{flex:0 0 26px;height:26px;border-radius:7px;border:3px solid #7b74b8;background:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.05rem;line-height:1}
+  .tick.on s{background:#1f9d4d;border-color:#1f9d4d}
+  .tick.on s::before{content:'✓'}
+  .radios{position:absolute;right:8px;display:flex;flex-direction:column;gap:4px}
+  .radios div{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:3px}
+  .radios button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;color:var(--ink);font-size:.76rem;font-weight:700;border-radius:11px}
+  .radios button:hover{background:rgba(120,100,200,.16)}
+  .radios s{width:24px;height:24px;border-radius:50%;border:3px solid #7b74b8;background:#fff;position:relative}
+  .radios .on s::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#5b4bcb}
+
+  .slider{position:absolute;left:14px;right:14px;height:44px;display:flex;align-items:center;gap:10px}
+  .slider b{flex:0 0 44px;font-size:.9rem}
+  .slider .tr{position:relative;flex:1;height:44px;cursor:pointer;touch-action:none}
+  .slider .tr::before{content:'';position:absolute;left:0;right:0;top:17px;height:10px;border-radius:10px;background:linear-gradient(90deg,#8c7bff,#5b4bcb) 0/var(--v) 100% no-repeat,var(--line)}
+  .slider .kn{position:absolute;left:var(--v);top:4px;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#fff;border:4px solid #5b4bcb;box-shadow:0 4px 8px rgba(0,0,0,.25);cursor:grab}
+  .slider.good .kn{border-color:#1f9d4d;background:#d9f7e3}
+  .app svg.full{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .goal{fill:none;stroke:#7b74b8;stroke-width:3;stroke-dasharray:7 6;transition:stroke .15s}
+  .good .goal{stroke:#1f9d4d;stroke-width:5}
+  .frame{position:absolute;touch-action:none}
+  .frame svg{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;box-shadow:0 6px 14px rgba(0,0,0,.25);outline:3px solid #5b4bcb}
+  .frame.mv{cursor:move}
+  .frame .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:flex;align-items:center;justify-content:center;touch-action:none}
+  .frame .h::before{content:'';width:20px;height:20px;border-radius:6px;background:#fff;border:4px solid #5b4bcb;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+  .want{position:absolute;border:4px dashed #7b74b8;border-radius:10px;pointer-events:none;transition:border-color .15s;z-index:2}
+  .want.good{border:5px solid #1f9d4d}
+
+  .pots{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:center;gap:6px}
+  .pots button{flex:0 1 66px;height:56px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:.74rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid transparent}
+  .pots button::before{content:'';width:34px;height:26px;border-radius:6px 6px 10px 10px;background:var(--c);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18)}
+  .pots .on{border-color:#5b4bcb;transform:translateY(-4px)}
+  .pic{position:absolute}
+  .pic [data-p]{cursor:pointer;stroke:#3b3560;stroke-width:3;stroke-linejoin:round;transition:fill .2s}
+  .copy{position:absolute;text-align:center;font-size:.76rem;background:#fff;color:#2b2f55;border-radius:12px;padding:4px;box-shadow:0 4px 10px rgba(0,0,0,.18);rotate:3deg;pointer-events:none}
+  .copy svg{display:block}
+  .items{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+  .items span{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;font-size:29px;line-height:42px;text-align:center;border-radius:12px;pointer-events:none}
+  .items span.on{background:rgba(91,75,203,.25);box-shadow:0 0 0 3px #5b4bcb}
+  .items i{position:absolute;border:2px solid #5b4bcb;background:rgba(91,75,203,.16);pointer-events:none}
+
+  .text{position:absolute;left:0;right:0;padding:0 18px;font-size:1.65rem;line-height:1.75;font-weight:600;text-align:center;cursor:text;touch-action:none}
+  .text span{padding:.12em 0;border-radius:4px}
+  .text span.on{background:#ffd84d;color:#2b2f55}
+  .tools{display:flex;gap:6px;justify-content:center;padding:6px;background:var(--soft);border-bottom:2px solid var(--line)}
+  .tools button{min-height:40px;padding:0 .8rem;border-radius:10px;background:var(--paper);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:.95rem}
+  .tools button:hover{border-color:#5b4bcb}
+  .thing2{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;font-size:60px;line-height:84px;text-align:center;border-radius:20px;cursor:context-menu;touch-action:none;transition:scale .3s var(--spring),opacity .3s;filter:drop-shadow(0 6px 5px rgba(0,0,0,.22))}
+  .thing2.sel{background:rgba(255,255,255,.5)}
+  .thing2.press{scale:.88}
+  .thing2.spin{animation:spin2 .7s var(--ease)}
+  @keyframes spin2{to{rotate:360deg}}
+
+  .list{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:auto}
+  .list button{display:flex;align-items:center;gap:.8rem;width:100%;min-height:48px;padding:0 1rem;border-bottom:2px solid var(--line);color:var(--ink);font-weight:700;font-size:1.05rem;text-align:left}
+  .list button:hover{background:var(--soft)}
+  .list button i{font-style:normal;width:30px;height:30px;border-radius:9px;background:#5b4bcb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+  .row2{position:absolute;left:46px;right:14px;height:42px;display:flex;align-items:center;gap:.7rem;padding:0 .8rem;border-radius:13px;background:#fff;color:#2b2f55;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:grab;touch-action:none;transition:top .18s var(--ease);font-size:1.02rem}
+  .row2 u{margin-left:auto;text-decoration:none;opacity:.45;letter-spacing:-2px}
+  .row2.held{z-index:3;transition:none;box-shadow:0 12px 24px rgba(0,0,0,.3),0 0 0 3px #5b4bcb;cursor:grabbing}
+  .slot2{position:absolute;left:12px;width:26px;height:42px;line-height:42px;text-align:center;font-weight:800;opacity:.7}
+
+  .mapview{position:absolute;inset:0;cursor:grab;touch-action:none;background:#7cc7e8;overflow:hidden}
+  .mapview .land{position:absolute;left:0;top:0;transform-origin:0 0;width:100%;height:100%}
+  .mapview .land svg{width:100%;height:100%;display:block}
+  .mapview .pin{position:absolute;width:0;height:0;pointer-events:none}
+  .mapview .pin b{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:#fff;color:#5b4bcb;border:3px solid #5b4bcb;display:flex;align-items:center;justify-content:center;font-size:1rem}
+  .mapview .pin em{position:absolute;left:-40px;width:80px;top:-32px;text-align:center;font-style:normal;font-size:42px;line-height:48px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+  .mapview .pin small{position:absolute;left:-45px;width:90px;top:20px;text-align:center;font-weight:800;font-size:.78rem;color:#2b2f55;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff}
+  .zoomer{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+  .zoomer button{width:46px;height:46px;border-radius:14px;background:#fff;color:#2b2f55;font-size:1.6rem;font-weight:800;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  .zoomer button:disabled{opacity:.45}
+
+  /* A pretend pointer that shows the move when it is new, or when somebody gets stuck. */
+  .ghost{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:14}
+  .ghost .arrow{position:absolute;left:-3px;top:-2px;width:34px;height:40px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+  .ghost .hand{position:absolute;left:-19px;top:-4px;font-size:38px;line-height:1;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+  .ghost b{position:absolute;left:26px;top:34px;background:#2b2f55;color:#fff;font-size:.85rem;font-weight:800;border-radius:100px;padding:.25rem .7rem;white-space:nowrap;box-shadow:0 0 0 2px #fff}
+  .ghost.flip b{left:auto;right:10px}
+  .ghost u{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:4px solid #ff9500;opacity:0}
+
+  /* Pip's room */
+  .roomwrap{position:absolute;inset:0;transform:none;animation:none;display:block;touch-action:none}
+  .roomwrap .pipstand{position:absolute;left:50%;bottom:104px;width:110px;margin-left:-55px;pointer-events:none}
+  .rt{position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;font-size:58px;line-height:72px;text-align:center;cursor:grab;touch-action:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
+  .rt.sel{z-index:4;outline:3px dashed #5b4bcb;outline-offset:2px;border-radius:12px;background:rgba(255,255,255,.35)}
+  .rtool{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#fff;color:#2b2f55;border:3px solid #5b4bcb;display:flex;align-items:center;justify-content:center;font-weight:800;z-index:6;touch-action:none;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+  .tray{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;height:80px;padding:0 8px;border-radius:24px;background:#fffaf0;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.16),0 14px 30px rgba(0,0,0,.25);max-width:calc(100% - 12px);z-index:5}
+  .tray .ti{width:56px;height:60px;font-size:38px;line-height:60px;text-align:center;border-radius:14px;background:#f3ead8;cursor:grab;touch-action:none;flex:0 1 56px}
+  .tray .ti.no{opacity:.35;font-size:24px;cursor:default}
+  .tray button{min-width:34px;height:60px;font-size:1.3rem;font-weight:800;color:#5b4bcb;border-radius:12px;flex:0 0 auto}
+  .tray button.ok2{background:#1f9d4d;color:#fff;font-size:.95rem;padding:0 .8rem}
+  .pipface svg{height:84px;width:auto;display:block;margin:0 auto}
+  .kg-panel.mp-intro{padding:1.1rem 1.5rem 1.2rem}
+  .mp-intro .kg-emoji{margin-bottom:.3rem}
+  .mp-intro .kg-how{margin-top:.7rem;padding:.6rem .9rem}
+  .mp-intro .kg-choices{margin-top:.9rem}
+  .mp-intro .kg-go{min-height:48px}
+  .mp-intro .kg-go.alt{padding:0 1.1rem;font-size:.98rem}
+
+  .kg-dark .app{--paper:#262c56;--ink:#eef0ff;--line:#454d8c;--soft:#323a70;border-color:#4a5296}
+  .kg-dark .app .body{background-image:radial-gradient(rgba(255,255,255,.07) 1.2px,transparent 1.4px)}
+  .kg-dark .app .body.desk{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.08) 0 9%,transparent 10%),radial-gradient(circle at 78% 66%,rgba(255,255,255,.06) 0 13%,transparent 14%),repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 12px,transparent 12px 24px),#2d5a86}
+  .kg-dark .win,.kg-dark .row2,.kg-dark .zoomer button{background:#f4f1ff}
+  .kg-dark .goal{stroke:#b9b2ff}
+  .kg-dark .good .goal{stroke:#3fd47a}
+  .kg-dark .want{border-color:#b9b2ff}
+  .kg-dark .want.good{border-color:#3fd47a}
+  .kg-dark .progress i.on{background:var(--green)}
+  .kg-dark .tray{background:#262c56;border-color:#4a5296}
+  .kg-dark .tray .ti{background:#323a70}
+  .kg-dark .tray button{color:#cfc9ff}
+  .kg-dark .tray button.ok2{color:#fff}
+  @media(max-width:560px){.text{font-size:1.4rem;padding:0 10px}.menus button{padding:0 .65rem;font-size:.92rem}.tray .ti{flex-basis:48px;font-size:32px}}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl-name" id="lvlName"></div><div class="ask" id="ask" hidden></div><div class="progress" id="progress"></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -140,74 +303,123 @@
     { name: 'Tiny box', tip: 'A smaller box this time. Drop the ball right inside.', tasks: ['drag', 'match'], size: [60, 70], box: 100 },
     { name: 'Scroll and double-click', tip: 'Find the star, then double-click it.', tasks: ['scroll'], dbl: true, n: 5 },
     { name: 'Speed round', tip: 'Everything, a little faster. Try to finish in under a minute!', tasks: ['hover', 'click', 'dbl', 'right', 'hold', 'drag', 'pick'], size: [85, 100], box: 120, par: 60, n: 10 },
-    { name: 'Mouse master', tip: 'The final test: small pieces and every move you know.', tasks: ['hover', 'click', 'dbl', 'right', 'hold', 'drag', 'match', 'pick', 'scroll', 'trail'], size: [65, 80], box: 110, dots: 6, dotR: 22, n: 12 }
+    { name: 'Mouse master', tip: 'The final test: small pieces and every move you know.', tasks: ['hover', 'click', 'dbl', 'right', 'hold', 'drag', 'match', 'pick', 'scroll', 'trail'], size: [65, 80], box: 110, dots: 6, dotR: 22, n: 12 },
+    // From here on every level is a job on Pip's computer. "why" and "how" go on the card shown the first time.
+    { name: 'Close the windows', tasks: ['popups'], n: 5, why: 'Pip the mouse got a computer! It has too many windows open.', how: ['A small ✕ in the corner closes a window.', 'A window you did not open? Close it, or ask a grown-up.'] },
+    { name: 'Open a menu', tasks: ['menu'], n: 5, why: 'Menus keep things tidy by hiding them until you need them.', how: [T ? 'Tap a word at the top to open its menu.' : 'Click a word at the top to open its menu.', 'Then pick one thing from the list.'] },
+    { name: 'Check the boxes', tasks: ['ticks'], n: 5, why: 'Pip is packing a bag. Square boxes let you pick as many things as you like.', how: ['Press a box to check it. Press again to take the check away.', 'Press Done when it matches the list.'] },
+    { name: 'Only one', tasks: ['radio'], n: 5, why: 'Help Pip get dressed. With round buttons you can pick only one in each row.', how: ['Pick a new one and the old one turns off by itself.', 'Press Done when Pip looks right.'] },
+    { name: 'Move the windows', tasks: ['movewin'], n: 5, why: 'Pip smells cheese. It is hiding behind a window!', how: ['Hold the bar at the top of the window and drag it away.', T ? 'Then tap the cheese.' : 'Then click the cheese.'] },
+    { name: "Pip's busy morning", tip: 'Everything from Pip\'s computer, all mixed up.', tasks: ['popups', 'menu', 'ticks', 'radio', 'movewin'], n: 7, hard: 3 },
+    { name: 'Slide it', tasks: ['slider'], n: 5, why: 'Welcome to the picture studio! Sliders change things a little at a time.', how: ['Drag the round knob and watch the picture change.', 'Let go when the dotted line turns green.'] },
+    { name: 'Stretch it', tasks: ['stretch'], n: 5, why: 'Pictures have corners you can pull to make them bigger or smaller.', how: ['Hold a white corner and drag it.', 'Let go when the dotted box turns green.'] },
+    { name: 'Draw the line', tasks: ['trace'], n: 5, why: 'Drawing on a screen means holding and moving at the same time.', how: ['Start on the green dot. Keep holding while you draw.', 'Slow is good. If you slip, carry on from the green dot.'] },
+    { name: 'Paint it', tasks: ['paint'], n: 5, why: 'In a paint program you pick a color first, then use it.', how: ['Pick a color at the bottom.', 'Fill each white part so it looks like the small picture.'] },
+    { name: 'Grab a group', tasks: ['lasso'], n: 5, why: 'You can pick many things in one go by dragging a box around them.', how: ['Press in an empty corner, just outside the group.', 'Drag across to the other corner, then let go.'] },
+    { name: 'Studio mix', tip: 'All your studio tools in one level.', tasks: ['slider', 'stretch', 'trace', 'paint', 'lasso'], n: 7, hard: 3 },
+    { name: 'Highlight words', tasks: ['words'], n: 5, why: 'Pip is writing to Grandma. Drag across words to highlight them, and then you can change them.', how: ['Press just before the first word and keep holding.', 'Drag to the end of the last word, then let go.'] },
+    { name: 'Secret menus', tasks: ['rmenu'], n: 5, why: T ? 'Many things on a screen have their own menu. Press and hold to see it.' : 'Many things on a computer have their own menu. The right mouse button opens it.', how: [T ? 'Press and hold a toy until its menu opens.' : 'Right-click a toy to open its menu.', 'Then pick what to do with it.'] },
+    { name: 'A long list', tasks: ['azlist'], n: 5, why: 'This animal book goes from A to Z, so you can guess where to look.', how: [T ? 'Swipe up or down to move through the list.' : 'Roll the mouse wheel, or drag the bar on the side.', 'A is at the top. Z is at the bottom.'] },
+    { name: 'Put them in order', tasks: ['reorder'], n: 5, why: 'Rows in a list can often be dragged up and down.', how: ['Hold a row and drag it to its place.', 'The other rows move out of the way.'] },
+    { name: 'Menus in menus', tasks: ['submenu'], n: 5, why: 'Pip is going on a trip. A small arrow ▸ means there is another menu inside.', how: [T ? 'Tap a row to open the next menu.' : 'Point at a row to open the next menu.', T ? 'Tap the animal or thing at the end.' : 'Move sideways into it, then click at the end.'] },
+    { name: 'Zoom the map', tasks: ['map'], n: 5, why: 'A map on a screen can show the whole world, or one tiny house.', how: ['Press + to zoom in and see what each ? is.', 'Drag the map to look around.'] },
+    { name: "Pip's big day", tip: 'All the big jobs, mixed up.', tasks: ['words', 'rmenu', 'azlist', 'reorder', 'submenu', 'map'], n: 8, hard: 3 },
+    { name: 'Computer hero', tip: 'The last one: every job Pip has, at its trickiest.', tasks: ['popups', 'menu', 'ticks', 'radio', 'movewin', 'slider', 'stretch', 'trace', 'paint', 'lasso', 'words', 'rmenu', 'azlist', 'reorder', 'submenu', 'map'], n: 12, hard: 4 }
   ];
-  const GROUPS = [{ name: 'Warm up', from: 0, to: 6 }, { name: 'New moves', from: 6, to: 12 }, { name: 'Pro', from: 12, to: 18 }];
+  const GROUPS = [{ name: 'Warm up', from: 0, to: 6 }, { name: 'New moves', from: 6, to: 12 }, { name: 'Pro', from: 12, to: 18 }, { name: "Pip's computer", from: 18, to: 24, scene: 'playroom' }, { name: 'Picture studio', from: 24, to: 30, scene: 'table' }, { name: 'Big jobs', from: 30, to: 38, scene: 'balloons' }];
 
   let level = 0, done = 0, misses = 0, per = 8, playing = false, startT = 0, task = null, raf = 0, pointer = null, lastKind = '';
+  let cur = LEVELS[0], daily = false, later = 0, redo = false; // cur is the level (or the daily jobs) being played
   let runStart = 0, runMiss = 0, pausedAt = 0;
 
   KG.mount({ title: 'Mouse Practice', game: 'mouse-practice',
     stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'miss', label: 'Misses', value: 0 }, { id: 'time', label: 'Time', value: '0s' }],
-    onRestart: intro, onPause: () => { if(playing){ playing = false; pausedAt = performance.now(); } }, onResume: () => { if(pausedAt){ startT += performance.now() - pausedAt; pausedAt = 0; playing = true; } } });
+    onRestart: intro, onPause: () => { if(playing){ playing = false; pausedAt = performance.now(); } }, onResume: () => { if(pausedAt){ startT += performance.now() - pausedAt; pausedAt = 0; playing = true; lastAct = performance.now(); if(redo){ redo = false; run(lastKind); } else if(!task && done < per) next(); } } });
   setInterval(() => { if(playing) KG.stat('time', Math.round((performance.now() - startT) / 1000) + 's'); }, 500);
 
   function setProgress(){ document.getElementById('progress').innerHTML = Array.from({ length: per }, (_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join(''); }
-  function setAsk(icon, text){ askEl.hidden = false; askEl.innerHTML = `<i>${icon}</i>${text}`; askEl.classList.remove('pop'); void askEl.offsetWidth; askEl.classList.add('pop'); }
+  function setAsk(icon, text){ askEl.hidden = false; askEl.innerHTML = `<i>${icon}</i><span>${text}</span>`; askEl.classList.remove('pop'); void askEl.offsetWidth; askEl.classList.add('pop'); }
   function W(){ return stage.clientWidth; } function H(){ return stage.clientHeight; }
   function spot(s, avoid){
     // A free place for a piece of size s, away from the card at the top and the dots at the bottom.
     const pad = s / 2 + 14, top = 110 + s / 2, bot = H() - s / 2 - 44;
-    let x, y, n = 0;
-    do { x = KG.rand(pad, W() - pad); y = KG.rand(top, Math.max(top, bot)); n++; }
-    while((avoid || []).some(o => Math.hypot(x - o.x, y - o.y) < (s + o.s) / 2 + 30) && n < 60);
-    return { x, y };
+    let best = null;
+    for(let n = 0; n < 60; n++){ // the first free place, or the emptiest one on a small screen
+      const x = KG.rand(pad, W() - pad), y = KG.rand(top, Math.max(top, bot)), gap = Math.min(30, ...(avoid || []).map(o => Math.hypot(x - o.x, y - o.y) - (s + o.s) / 2));
+      if(!best || gap > best.gap) best = { x, y, gap };
+      if(gap >= 30) break;
+    }
+    return { x: best.x, y: best.y };
   }
   function miss(x, y, why){
     misses++; runMiss++; KG.stat('miss', misses); KG.sfx('bad');
-    if(why) KG.float(x, y, why);
+    if(why) KG.float(x, y, why, KG.col('#c22f27', '#ff9d95'));
+    if(task && (task.bad = (task.bad || 0) + 1) % 2 === 0) hintSoon(900); // two slips on the same job: show how
   }
   function piece(cls, x, y, html){
     const el = document.createElement('div'); el.className = 'pc ' + cls; el.style.left = x + 'px'; el.style.top = y + 'px';
     if(html) el.innerHTML = html; stage.appendChild(el); return el;
   }
-  function clear(){ cancelAnimationFrame(raf); stage.querySelectorAll('.pc,svg.trail').forEach(e => e.remove()); task = null; }
+  function clear(){ cancelAnimationFrame(raf); clearTimeout(later); noGhost(); stage.querySelectorAll('.pc,svg.trail').forEach(e => e.remove()); task = null; }
 
   function intro(){
-    stop();
+    stop(); KG.scene('arcade');
     const at = Math.min(KG.unlocked(), LEVELS.length - 1), best = KG.getBest('practice-time');
-    KG.panel({ emoji: '🕹️', title: 'Mouse Practice', text: `A workout for every mouse move: hovering, clicking, double-clicking, right-clicking, holding, dragging and scrolling. ${LEVELS.length} levels.`,
-      how: ['Read the card at the top. It says which move to make.', T ? 'On a phone, "right-click" is a long press.' : 'Some levels use the right mouse button and the scroll wheel.', 'Fewer misses earn more stars.'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }],
-      best: best ? `Best time for all levels: ${best}s` : '' });
+    KG.panel({ emoji: `<div class="pipface">${pip({ hat: '#4c9cff' })}</div>`, title: 'Mouse Practice', cls: 'mp-intro', text: `Learn every mouse move, then help Pip with real computer jobs. ${LEVELS.length} levels.`,
+      how: ['The card at the top says which move to make.', 'Stuck? Wait a moment and a pointer shows you.', 'Fewer misses earn more stars.'],
+      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }, { label: dayLog().day === KG.today() ? 'Daily jobs ✓' : 'Daily jobs', alt: true, onClick: startDaily }, { label: "Pip's room", alt: true, onClick: room }],
+      best: best ? `Best time for levels 1 to 18: ${best}s` : '' });
   }
   function chooser(){ KG.levelMap({ emoji: '🕹️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: i => { runStart = 0; startLevel(i); }, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
 
   function startLevel(i){
-    clear(); level = i; done = 0; misses = 0; playing = true; pausedAt = 0; lastKind = '';
-    const L = LEVELS[i]; per = L.n || 8;
+    clear(); level = i; done = 0; misses = 0; playing = true; pausedAt = 0; lastKind = ''; daily = false;
+    const L = cur = LEVELS[i]; per = L.n || 8; delete bags['mix' + i];
     if(i === 0){ runStart = performance.now(); runMiss = 0; }
     startT = performance.now();
     KG.stat('level', i + 1); KG.stat('miss', 0); KG.stat('time', '0s');
     document.getElementById('lvlName').textContent = `Level ${i + 1}: ${L.name}`;
-    setProgress(); KG.toast(L.tip);
-    setTimeout(() => { if(playing && level === i && !task) next(); }, 250);
+    document.getElementById('progress').style.display = ''; askEl.hidden = true;
+    KG.scene(GROUPS.find(g => i < g.to).scene || 'arcade'); setProgress();
+    if(L.why && !KG.getStars('L' + i)){ // a new skill gets a short card first
+      playing = false;
+      KG.panel({ emoji: `<div class="pipface">${pip({ hat: WCOL[i % 5] })}</div>`, title: L.name, text: L.why, how: L.how, wait: 350, buttons: [{ label: "Let's go", onClick: () => { playing = true; startT = performance.now(); next(); } }] });
+      return;
+    }
+    KG.toast(L.tip || L.how[0]);
+    later = setTimeout(() => { if(playing && !task) next(); }, 250);
+  }
+  // Six jobs for today, from the moves this kid has already reached. The list is the same all day.
+  function startDaily(){
+    clear(); const open = Math.min(KG.unlocked(), LEVELS.length - 1), rnd = KG.seeded('mouse-practice ' + KG.today()), pool = [...new Set(LEVELS.slice(0, Math.max(6, open + 1)).flatMap(L => L.tasks))], list = [];
+    while(list.length < 6){ const left = pool.filter(k => !list.includes(k)), from = left.length ? left : pool.filter(k => k !== list[list.length - 1]); list.push(from[Math.floor(rnd() * from.length)]); }
+    level = 10; done = misses = 0; playing = true; pausedAt = 0; lastKind = ''; daily = true; runStart = 0; per = 6;
+    cur = { name: 'Daily jobs', list, tasks: list, size: [90, 110], box: 130, dots: 6, hard: 2 };
+    startT = performance.now(); KG.stat('level', '📅'); KG.stat('miss', 0); KG.stat('time', '0s'); document.getElementById('lvlName').textContent = 'Daily jobs';
+    document.getElementById('progress').style.display = ''; KG.scene('garden'); setProgress(); KG.toast(dayLog().day === KG.today() ? 'Six jobs, one more time' : 'Six jobs today, then a gift for Pip');
+    later = setTimeout(() => { if(playing && !task) next(); }, 250);
   }
   function next(){
-    clear();
-    const L = LEVELS[level];
+    const L = cur;
+    if(daily){ run(L.list[done]); return; }
+    if(L.hard !== undefined){ let k = draw('mix' + level, L.tasks); if(k === lastKind) k = draw('mix' + level, L.tasks); run(k); return; } // every job gets a turn
     let kinds = L.tasks.slice();
     if(kinds.length > 1) kinds = kinds.filter(k => k !== lastKind); // never the same move twice in a row in a mix
-    const kind = KG.pick(kinds); lastKind = kind;
-    ({ hover, click: button, dbl: button, right: button, hold: button, drag, match: drag, scroll, trail, pick })[kind](kind, L);
+    run(KG.pick(kinds));
+  }
+  function run(kind){
+    clear(); lastKind = kind; lastAct = performance.now(); sizeWas = [W(), H()];
+    ({ hover, click: button, dbl: button, right: button, hold: button, drag, match: drag, scroll, trail, pick, ...JOBS })[kind](kind, cur);
+    const seen = KG.store.get('mouse-practice-seen', {});
+    if(!seen[kind]){ seen[kind] = 1; KG.store.set('mouse-practice-seen', seen); hintSoon(1100); } // brand new move: the pretend pointer goes first
   }
   function taskDone(x, y){
     if(!task) return;
     const t = task; task = null; done++; setProgress();
     KG.sfx('pop'); KG.float(x, y, '+1'); KG.track('moves', 1);
     (t.els || []).forEach(e => e.classList.add('done'));
-    if(done >= per){ setTimeout(levelDone, 350); return; }
-    setTimeout(() => { if(playing) next(); }, 380);
+    if(done >= per){ later = setTimeout(levelDone, 350); return; }
+    later = setTimeout(() => { if(playing) next(); }, 380);
   }
 
   /* ---------- hover: keep the pointer on the light until it fills ---------- */
@@ -215,7 +427,7 @@
     const s = KG.rand(L.size[0], L.size[1]), p = spot(s);
     const el = piece('bulb', p.x, p.y, `<div class="fill"></div><span>💡</span>`);
     el.style.width = el.style.height = el.style.fontSize = s + 'px';
-    task = { kind, x: p.x, y: p.y, s, els: [el], held: 0, last: performance.now() };
+    task = { kind, x: p.x, y: p.y, s, els: [el], held: 0, last: performance.now(), hint: () => ({ type: 'hover', x: p.x, y: p.y }) };
     setAsk(...ASK.hover);
     const loop = now => {
       if(!task || task.kind !== 'hover') return;
@@ -236,7 +448,7 @@
     const el = piece('btn', p.x, p.y, `<b>${KG.pick(FACES)}</b><small>${word}</small>${kind === 'hold' || (kind === 'right' && T) ? '<div class="ring"></div>' : ''}`);
     el.style.width = s * 1.2 + 'px'; el.style.height = s + 'px'; el.style.fontSize = Math.max(12, s / 7) + 'px';
     el.style.background = kind === 'right' ? '#5e5ce6' : KG.pick(COLORS);
-    task = { kind, x: p.x, y: p.y, s, els: [el], taps: 0, lastTap: 0 };
+    task = { kind, x: p.x, y: p.y, s, els: [el], taps: 0, lastTap: 0, hint: () => ({ type: kind === 'right' && T ? 'hold' : kind, x: p.x, y: p.y }) };
     setAsk(...ASK[kind]);
     const me = task, need = kind === 'hold' ? HOLD_MS : RIGHT_HOLD_MS;
     let holdStart = 0, holdRaf = 0;
@@ -293,7 +505,7 @@
     });
     const color = KG.pick(pal), bp = spot(s, boxes.map(b => ({ x: b.x, y: b.y, s: b.s + 60 })));
     const ball = piece('ball', bp.x, bp.y, KG.pick(FACES)); ball.style.setProperty('--s', s + 'px'); ball.style.background = color;
-    task = { kind, x: bp.x, y: bp.y, s, els: [ball, ...boxes.map(b => b.el)] };
+    task = { kind, x: bp.x, y: bp.y, s, els: [ball, ...boxes.map(b => b.el)], hint: () => ({ type: 'drag', pts: [{ x: me.x, y: me.y }, boxes.find(b => b.c === color)] }) };
     setAsk(...ASK[kind]);
     const me = task; let grab = null;
     const boxAt = (x, y) => boxes.find(b => Math.abs(x - b.x) < b.s / 2 && Math.abs(y - b.y) < b.s / 2);
@@ -335,6 +547,7 @@
     setAsk(...ASK.scroll);
     if(L.dbl) setTimeout(() => { if(task && task.kind === 'scroll') setAsk('✌️', T ? 'Find the star, then tap it twice' : 'Find the star, then double-click it'); }, 10);
     const me = task, star = inner.querySelector('.find');
+    me.hint = () => { const p = ctr(star), dy = p.y - ctr(el).y; return Math.abs(dy) < el.clientHeight / 2 - 60 ? { type: L.dbl ? 'dbl' : 'click', ...p } : { type: 'scroll', x: cx, y: cy, dy }; };
     el.addEventListener('pointerdown', e => e.stopPropagation());
     star.addEventListener('pointerdown', e => {
       e.stopPropagation(); if(task !== me || !playing || e.button > 0) return;
@@ -356,7 +569,7 @@
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'trail'); stage.appendChild(svg);
     const dots = pts.map((p, k) => { const el = piece('dot', p.x, p.y, k + 1); el.style.width = el.style.height = r * 2 + 'px'; return el; });
     dots[0].classList.add('next');
-    task = { kind, x: pts[0].x, y: pts[0].y, s: r * 2, els: dots, at: 0 };
+    task = { kind, x: pts[0].x, y: pts[0].y, s: r * 2, els: dots, at: 0, hint: () => ({ type: 'hover', ...pts[Math.min(me.at, n - 1)] }) };
     setAsk(...ASK.trail);
     const me = task;
     const loop = () => {
@@ -392,7 +605,7 @@
       items.push({ el, x: p.x, y: p.y, s, name: `${co[0]} ${sh}` });
     }
     const goal = KG.pick(items);
-    task = { kind, x: goal.x, y: goal.y, s: goal.s, els: items.map(i => i.el) };
+    task = { kind, x: goal.x, y: goal.y, s: goal.s, els: items.map(i => i.el), hint: () => ({ type: 'click', x: goal.x, y: goal.y }) };
     setAsk('🔎', `${T ? 'Tap' : 'Click'} the ${goal.name}`);
     const me = task;
     items.forEach(it => it.el.addEventListener('pointerdown', e => {
@@ -402,12 +615,566 @@
     }));
   }
 
+  /* ================================================================
+     Pip's computer: jobs that look and work like real screens.
+     Each job builds a window with app(), calls begin(), and gives a hint()
+     that says which single move comes next. The pretend pointer shows it.
+     ================================================================ */
+  function pip(o = {}){
+    const hat = o.hat ? `<path d="M28 34 Q30 4 60 4 Q90 4 92 34 Q60 24 28 34Z" fill="${o.hat}" stroke="#3b3560" stroke-width="3" stroke-linejoin="round"/><path d="M70 30 Q98 24 112 38 Q92 42 70 36Z" fill="${o.hat}" stroke="#3b3560" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="5" r="4" fill="#fff" stroke="#3b3560" stroke-width="2"/>` : '';
+    const scarf = o.scarf ? `<path d="M34 84 Q60 100 86 84 L88 95 Q60 110 32 95Z" fill="${o.scarf}" stroke="#3b3560" stroke-width="3" stroke-linejoin="round"/><path d="M72 97 L84 94 L88 120 L76 122Z" fill="${o.scarf}" stroke="#3b3560" stroke-width="3" stroke-linejoin="round"/>` : '';
+    return `<svg class="pip" viewBox="-4 -2 132 138" aria-hidden="true"><path d="M84 122 C124 130 128 98 112 88" fill="none" stroke="#f3a6bb" stroke-width="6" stroke-linecap="round"/>
+      <g stroke="#3b3560" stroke-width="3"><ellipse cx="60" cy="105" rx="29" ry="26" fill="#aab6d6"/><ellipse cx="60" cy="111" rx="17" ry="17" fill="#eef2ff" stroke="none"/><ellipse cx="46" cy="130" rx="11" ry="5" fill="#f3a6bb"/><ellipse cx="74" cy="130" rx="11" ry="5" fill="#f3a6bb"/>
+      <circle cx="26" cy="32" r="21" fill="#aab6d6"/><circle cx="26" cy="32" r="12" fill="#ffc2d2" stroke="none"/><circle cx="94" cy="32" r="21" fill="#aab6d6"/><circle cx="94" cy="32" r="12" fill="#ffc2d2" stroke="none"/><ellipse cx="60" cy="57" rx="37" ry="31" fill="#bcc6e2"/></g>
+      <circle cx="46" cy="53" r="6" fill="#2b2f55"/><circle cx="74" cy="53" r="6" fill="#2b2f55"/><circle cx="48" cy="51" r="2.200" fill="#fff"/><circle cx="76" cy="51" r="2.200" fill="#fff"/><ellipse cx="36" cy="66" rx="6" ry="4" fill="#ffb0c4" opacity=".8"/><ellipse cx="84" cy="66" rx="6" ry="4" fill="#ffb0c4" opacity=".8"/>
+      <path d="M52 71 Q60 80 68 71" fill="#fff" stroke="#3b3560" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="60" cy="65" rx="5" ry="4" fill="#e0607e"/><path d="M28 62 L10 58 M28 69 L11 73 M92 62 L110 58 M92 69 L109 73" stroke="#3b3560" stroke-width="1.800" stroke-linecap="round"/>${scarf}${hat}
+      ${o.hold ? `<text x="100" y="122" font-size="38" text-anchor="middle">${o.hold}</text>` : ''}</svg>`;
+  }
+  const bags = {};
+  // Draws from a shuffled bag, so the same picture or word does not come back until the others had a turn.
+  function draw(key, arr){ let b = bags[key]; if(!b || !b.length) b = bags[key] = KG.shuffle(arr.map((_, i) => i)); return arr[b.pop()]; }
+  const hard = () => cur.hard !== undefined ? cur.hard : done; // how tricky this job is, 0 to 5
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const live = me => task === me && playing && !me.over;
+  function tag(cls, parent, html){ const el = document.createElement('div'); el.className = cls; if(html) el.innerHTML = html; parent.appendChild(el); return el; }
+
+  function app(title, icon, big){
+    const top = 112, room = Math.max(120, H() - top - 46), w = Math.min(big || 540, Math.max(320, W() - 20)), h = Math.min(384, Math.max(290, room));
+    const el = piece('app', W() / 2, top + room / 2, `<div class="bar"><i>${icon}</i>${title}</div><div class="body"></div>`), k = Math.min(1, (W() - 12) / w, room / h);
+    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.setProperty('--k', k);
+    const body = el.querySelector('.body');
+    return { el, body, k, w: body.clientWidth, h: body.clientHeight,
+      loc(e){ const r = body.getBoundingClientRect(); return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; },
+      st(x, y){ const r = body.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left + x * k, y: r.top - s.top + y * k }; } };
+  }
+  const ctr = el => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 }; };
+  function begin(kind, a, hint){ task = { kind, app: a, x: W() / 2, y: H() / 2, s: 200, els: [a.el], hint }; return task; }
+  // Leaves the finished job on screen for a moment, then moves on.
+  function win(me, el){
+    if(me.over) return; me.over = true; KG.sfx('good'); const p = el ? ctr(el) : { x: W() / 2, y: H() / 2 };
+    if(el && el.classList) el.classList.add('yay');
+    setTimeout(() => { if(task === me) taskDone(p.x, p.y - 30); }, 750);
+  }
+  const oops = (el, why) => { const p = ctr(el); miss(clamp(p.x, 80, W() - 80), Math.max(120, p.y - 14), why); el.classList.remove('wob'); void el.offsetWidth; el.classList.add('wob'); };
+  const say = (el, text) => { const p = ctr(el); KG.float(clamp(p.x, 80, W() - 80), Math.max(120, p.y - 20), text, KG.col('#3f2fae', '#ffe08a')); };
+  function press(el, me, fn){ el.addEventListener('pointerdown', e => { if(e.button > 0 || !live(me)) return; e.preventDefault(); fn(e); }); }
+  // Press, move and let go on one element. down() may return false to say no.
+  function grip(el, me, down, move, up){
+    let on = false;
+    el.addEventListener('pointerdown', e => { if(e.button > 0 || on || !live(me) || down(e) === false) return; on = true; e.stopPropagation(); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { if(on && live(me)) move(e); });
+    const end = e => { if(!on) return; on = false; if(live(me)) up(e); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
+
+  /* ---------- close the windows with their X ---------- */
+  const POPS = [['🧀', 'Cheese news', 'It is still yummy'], ['🎈', 'Balloon', 'Hello from up here!'], ['🐌', 'Snail mail', 'It took a while'], ['🌧️', 'Weather', 'Splashy puddles later'], ['🎵', 'Music', 'La la la'], ['🍪', 'Cookies', 'All gone. Crumbs left'], ['🐸', 'Frog says', 'Ribbit!'], ['🧦', 'Lost sock', 'Found under the bed']];
+  const WCOL = ['#ffb84d', '#8fd98f', '#ff9db8', '#9ecbff', '#d3b4ff'];
+  function popups(kind){
+    const a = app("Pip's computer", '🖥️'), n = [1, 2, 2, 3, 4, 5][Math.min(5, hard())]; a.body.classList.add('desk');
+    const home = tag('mid', a.body, pip()); home.style.cssText = `left:50%;top:50%;width:${Math.min(190, a.h * .7)}px`;
+    let top = 5; const open = [], w = Math.min(230, a.w * .6), h = Math.min(160, a.h * .6);
+    const me = begin(kind, a, () => { const t = open.slice().sort((p, q) => q.style.zIndex - p.style.zIndex)[0]; return { type: 'click', ...ctr(t.querySelector('.x')) }; });
+    for(let i = 0; i < n; i++){
+      const P = draw('pop', POPS), el = tag('win', a.body, `<div class="wbar">${P[1]}<button class="x" aria-label="Close">✕</button></div><div class="wbody"><em>${P[0]}</em>${P[2]}</div>`);
+      el.style.cssText = `width:${w}px;height:${h}px;left:${n === 1 ? (a.w - w) / 2 : KG.rand(6, a.w - w - 6)}px;top:${n === 1 ? (a.h - h) / 2 : KG.rand(6, a.h - h - 6)}px;z-index:${++top};--wc:${WCOL[i % 5]}`;
+      open.push(el);
+      press(el, me, e => {
+        if(!e.target.closest('.x')){ el.style.zIndex = ++top; say(el, 'Look for the ✕'); return; } // a click brings a window to the front, as on a real computer
+        open.splice(open.indexOf(el), 1); el.classList.add('bye'); setTimeout(() => el.remove(), 220); KG.sfx('pop');
+        if(!open.length) win(me, home);
+      });
+    }
+    setAsk('✕', n === 1 ? 'Close the window with its ✕' : `Close all ${n} windows. Find Pip!`);
+  }
+
+  /* ---------- open a menu, then pick from it ---------- */
+  const MENUS = [
+    { t: 'Snack bar', e: '🍽️', m: { Food: ['🧀 cheese', '🍕 pizza', '🥕 carrot', '🍞 bread'], Drinks: ['🥛 milk', '🧃 juice', '💧 water', '🍵 tea'], Fruit: ['🍎 apple', '🍌 banana', '🍇 grapes', '🍓 strawberry'] } },
+    { t: 'Sticker shop', e: '🎟️', m: { Sky: ['🌞 sun', '🌙 moon', '⭐ star', '🌈 rainbow'], Sea: ['🐟 fish', '🦀 crab', '🐳 whale', '🐙 octopus'], Farm: ['🐮 cow', '🐷 pig', '🐔 hen', '🐴 horse'] } }
+  ];
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  function menu(kind){
+    const M = draw('menu', MENUS), a = app(M.t, M.e), names = Object.keys(M.m), goalM = KG.pick(names), goal = KG.pick(M.m[goalM]), [em, word] = goal.split(' ');
+    const bar = tag('menus', a.body, names.map(n => `<button>${n} ▾</button>`).join('')), btns = [...bar.children];
+    const who = tag('mid', a.body, pip()); who.style.cssText = `left:auto;right:14px;transform:none;bottom:4px;width:${Math.min(170, a.h * .55)}px`;
+    let drop = null, openI = -1;
+    const shut = () => { if(drop) drop.remove(); drop = null; openI = -1; btns.forEach(b => b.classList.remove('on')); };
+    const me = begin(kind, a, () => { const g = names.indexOf(goalM); return { type: 'click', ...ctr(openI === g ? drop.children[M.m[goalM].indexOf(goal)] : btns[g]) }; });
+    btns.forEach((b, i) => press(b, me, () => {
+      const was = openI; shut(); KG.sfx('tick'); if(was === i) return;
+      openI = i; b.classList.add('on');
+      drop = tag('drop', a.body, M.m[names[i]].map(t => `<button>${t.split(' ')[0]} ${cap(t.split(' ')[1])}</button>`).join(''));
+      drop.style.left = b.offsetLeft + 'px'; drop.style.top = bar.offsetHeight + 'px';
+      [...drop.children].forEach((d, j) => press(d, me, () => {
+        const t = M.m[names[i]][j]; if(t !== goal){ oops(d, `That is the ${t.split(' ')[1]}`); return; }
+        shut(); const got = tag('mid', a.body, em); got.style.cssText = `left:${a.w * .34}px;top:${a.h * .62}px;font-size:92px;line-height:1.1`; win(me, got);
+      }));
+    }));
+    a.body.addEventListener('pointerdown', e => { if(live(me) && !e.target.closest('button')) shut(); });
+    setAsk(em, hard() < 3 ? `Open ${goalM}, then pick the ${word}` : `Find the ${word} for Pip. Which menu is it in?`);
+  }
+
+  /* ---------- check boxes: as many as the list says ---------- */
+  const PACK = ['🗺️ map', '🍎 apple', '🧢 cap', '🔦 flashlight', '🧦 socks', '📷 camera', '🥪 sandwich', '☂️ umbrella', '🧸 teddy', '💧 water', '📕 book', '🎒 bag'];
+  function ticks(kind){
+    const a = app('Packing list', '🎒'), items = KG.shuffle(PACK).slice(0, 6), n = [1, 2, 2, 3, 3, 3][Math.min(5, hard())], need = new Set(items.slice(0, n)), show = KG.shuffle(items), on = new Set();
+    if(hard() >= 3){ on.add(items[4]); if(hard() >= 4) on.add(items[0]); } // some boxes start with the wrong tick
+    const name = t => t.split(' ')[1];
+    tag('big', a.body, `Pip needs: ${items.slice(0, n).map(t => hard() < 3 ? t : name(t)).join(', ')}`);
+    const grid = tag('ticks', a.body, show.map(t => `<button class="tick${on.has(t) ? ' on' : ''}" role="checkbox"><s></s>${t}</button>`).join('')), foot = tag('foot', a.body, '<button class="ok">Done</button>'), rows = [...grid.children]; grid.style.rowGap = clamp((a.h - 236) / 3, 4, 18) + 'px';
+    const wrong = () => show.findIndex(t => need.has(t) !== on.has(t));
+    const me = begin(kind, a, () => { const w = wrong(); return { type: 'click', ...ctr(w >= 0 ? rows[w].firstChild : foot.firstChild) }; });
+    rows.forEach((r, i) => press(r, me, () => { const t = show[i]; on.has(t) ? on.delete(t) : on.add(t); r.classList.toggle('on', on.has(t)); KG.sfx(on.has(t) ? 'drop' : 'tick'); }));
+    press(foot.firstChild, me, () => { const w = wrong(); if(w < 0) win(me, foot.firstChild); else oops(rows[w], need.has(show[w]) ? `Pip needs the ${name(show[w])}` : `Not on the list: ${name(show[w])}`); });
+    setAsk('☑️', hard() < 3 ? `${T ? 'Tap' : 'Click'} the boxes on Pip's list, then Done` : 'Some checks are wrong. Fix them, then Done');
+  }
+
+  /* ---------- round buttons: only one in each row ---------- */
+  const DRESS = [
+    { k: 'hat', n: 'hat', o: [['red', '#ff5a52'], ['blue', '#2f86ff'], ['yellow', '#ffcc33']] },
+    { k: 'scarf', n: 'scarf', o: [['green', '#2fb65a'], ['orange', '#ff9500'], ['purple', '#9b5de0']] },
+    { k: 'hold', n: '', o: [['balloon', '🎈'], ['flower', '🌼'], ['star', '⭐']] }
+  ];
+  const DOT = { red: '🔴', blue: '🔵', yellow: '🟡', green: '🟢', orange: '🟠', purple: '🟣' };
+  function radio(kind){
+    const a = app('Dress up', '🧣'), n = [1, 2, 2, 3, 3, 3][Math.min(5, hard())], rows = n === 1 ? [KG.pick(DRESS)] : DRESS.slice(0, n), goal = rows.map(() => KG.randInt(0, 2)), now = rows.map((r, i) => (goal[i] + KG.randInt(1, 2)) % 3), pw = Math.min(180, a.w * .34);
+    tag('big', a.body, `Pip wants: ${rows.map((r, i) => `${r.n ? DOT[r.o[goal[i]][0]] + ' ' : 'a '}${r.o[goal[i]][0]}${r.n ? ' ' + r.n : ''}`).join(', ')}`);
+    const who = tag('mid', a.body), foot = tag('foot', a.body, '<button class="ok">Done</button>'), box = tag('radios', a.body, rows.map(r => `<div role="radiogroup">${r.o.map(o => `<button role="radio"><s></s>${DOT[o[0]] || o[1]} ${o[0]}</button>`).join('')}</div>`).join(''));
+    who.style.cssText = `left:${pw / 2 + 6}px;top:${a.h * .5}px;width:${pw}px`; box.style.left = pw + 16 + 'px'; box.style.top = (a.h - 58 + 40 - rows.length * 58) / 2 + 'px';
+    const paint = () => { const o = {}; rows.forEach((r, i) => { o[r.k] = r.o[now[i]][1]; [...box.children[i].children].forEach((b, j) => b.classList.toggle('on', j === now[i])); }); who.innerHTML = pip(o); };
+    paint();
+    const wrong = () => rows.findIndex((r, i) => now[i] !== goal[i]);
+    const me = begin(kind, a, () => { const w = wrong(); return { type: 'click', ...ctr(w >= 0 ? box.children[w].children[goal[w]] : foot.firstChild) }; });
+    rows.forEach((r, i) => [...box.children[i].children].forEach((b, j) => press(b, me, () => { now[i] = j; paint(); KG.sfx('drop'); })));
+    press(foot.firstChild, me, () => { const w = wrong(); if(w < 0) win(me, who); else oops(box.children[w], `Pip wants ${rows[w].n ? 'the ' : 'a '}${rows[w].o[goal[w]][0]}${rows[w].n ? ' ' + rows[w].n : ''}`); });
+    setAsk('🔘', 'Pick what Pip wants, then Done');
+  }
+
+  /* ---------- move windows by the bar at the top ---------- */
+  function movewin(kind){
+    const a = app("Pip's computer", '🖥️'), n = hard() < 2 ? 1 : 2, w = Math.min(230, a.w * .46), h = Math.min(170, a.h * .56), wins = [], finds = []; a.body.classList.add('desk');
+    for(let i = 0; i < n; i++){
+      const half = a.w / n, x = clamp(half * i + KG.rand(0, half - w), 4, a.w - w - 4), y = KG.rand(6, a.h - h - 6);
+      const f = tag('find2', a.body, '🧀'); f.x = x + w / 2 + KG.rand(-20, 20); f.y = y + h / 2 + 14; f.style.left = f.x + 'px'; f.style.top = f.y + 'px'; finds.push(f);
+      const P = draw('pop', POPS), el = tag('win drag', a.body, `<div class="wbar" style="padding-left:.7rem">${P[1]}<span style="padding:0 .7rem;opacity:.6">⠿</span></div><div class="wbody"><em>${P[0]}</em>${P[2]}</div>`);
+      el.x = x; el.y = y; el.style.cssText = `width:${w}px;height:${h}px;left:${x}px;top:${y}px;z-index:${6 + i};--wc:${WCOL[(i + done) % 5]}`; wins.push(el);
+    }
+    let top = 9; const covers = (x, y, f) => f.x > x - 26 && f.x < x + w + 26 && f.y > y - 26 && f.y < y + h + 26;
+    const me = begin(kind, a, () => {
+      const left = finds.filter(f => !f.got), free = left.find(f => !wins.some(q => covers(q.x, q.y, f)));
+      if(free) return { type: 'click', ...a.st(free.x, free.y) };
+      const q = wins.slice().sort((p, r) => r.style.zIndex - p.style.zIndex).find(p => left.some(f => covers(p.x, p.y, f)));
+      let best = null;
+      for(let x = -w * .4; x <= a.w - w * .6; x += 14) for(let y = 0; y <= a.h - 44; y += 14) if(!left.some(f => covers(x, y, f))){ const d = Math.hypot(x - q.x, y - q.y) + (wins.some(o => o !== q && Math.abs(o.x - x) < w && o.y > y - 44 && o.y < y + h) ? 500 : 0); if(!best || d < best.d) best = { x, y, d }; }
+      if(!best) return null;
+      const s = stage.getBoundingClientRect(), f = [.5, .3, .7, .15, .85].find(f => { const p = a.st(q.x + w * f, q.y + 20), hit = document.elementFromPoint(p.x + s.left, p.y + s.top); return hit && hit.closest('.win') === q; });
+      if(f === undefined){ const o = wins.find(x => x !== q); return { type: 'drag', pts: [a.st(o.x + w / 2, o.y + 20), a.st(o.x + w / 2, o.y > a.h / 2 ? 20 : a.h - 20)] }; } // its bar is under the other window: move that one
+      return { type: 'drag', pts: [a.st(q.x + w * f, q.y + 20), a.st(best.x + w * f, best.y + 20)] };
+    });
+    wins.forEach(el => {
+      let g = null; el.addEventListener('pointerdown', e => { if(!live(me) || e.button > 0) return; el.style.zIndex = ++top; if(!e.target.closest('.wbar')) say(el, 'Hold the bar at the top'); });
+      const bar = el.querySelector('.wbar');
+      grip(bar, me, e => { el.style.zIndex = ++top; const p = a.loc(e); g = { x: p.x - el.x, y: p.y - el.y }; el.classList.add('held'); KG.sfx('tick'); },
+        e => { const p = a.loc(e); el.x = clamp(p.x - g.x, -w * .4, a.w - w * .6); el.y = clamp(p.y - g.y, 0, a.h - 40); el.style.left = el.x + 'px'; el.style.top = el.y + 'px'; },
+        () => { el.classList.remove('held'); KG.sfx('drop'); });
+      bar.addEventListener('pointerup', () => el.classList.remove('held'));
+    });
+    finds.forEach(f => press(f, me, () => { if(f.got) return; f.got = true; f.classList.add('got'); KG.sfx('pop'); if(finds.every(x => x.got)) win(me); }));
+    setAsk('🧀', n === 1 ? 'Drag the window by its top bar. What is behind it?' : 'Move the windows and get 2 pieces of cheese');
+  }
+
+  /* ---------- sliders ---------- */
+  const CRAFT = [
+    '<path d="M0 -42 Q22 -16 18 22 H-18 Q-22 -16 0 -42Z" F0/><path d="M-18 4 L-34 30 L-16 22Z M18 4 L34 30 L16 22Z" F1/><circle cx="0" cy="-8" r="8" F2/><path d="M-9 24 L0 42 L9 24Z" F3/>',
+    '<path d="M0 -42 C30 -42 38 -10 12 16 H-12 C-38 -10 -30 -42 0 -42Z" F0/><path d="M0 -42 C12 -30 12 0 5 16 H-5 C-12 0 -12 -30 0 -42Z" F1/><rect x="-10" y="26" width="20" height="16" rx="4" F3/><path d="M-10 16 L-8 26 M10 16 L8 26" F1/>',
+    '<path d="M-40 0 Q-14 -34 20 0 Q-14 34 -40 0Z" F0/><path d="M16 0 L40 -22 L36 0 L40 22Z" F1/><path d="M-14 -4 Q0 6 -12 14Z" F3/><circle cx="-24" cy="-5" r="4" F2/>'
+  ];
+  const CFILL = ['#ff6b6b', '#4c9cff', '#ffffff', '#ffb52e'];
+  const SL = { size: ['Size', 'Bigger', 'Smaller'], turn: ['Turn', 'Turn it more', 'Turn it back'], lift: ['Up', 'Higher', 'Lower'] };
+  function slider(kind){
+    const a = app('Picture studio', '🎨'), ks = hard() < 3 ? [draw('sl', ['size', 'turn', 'lift'])] : KG.shuffle(['size', 'turn', 'lift']).slice(0, 2), art = draw('craft', CRAFT), tol = hard() < 2 ? 8 : 6, sh = a.h - ks.length * 48 - 8;
+    const v = { size: 45, turn: 50, lift: 50 }, goal = Object.assign({}, v);
+    ks.forEach(k => { const lo = Math.random() < .5; v[k] = lo ? KG.randInt(8, 18) : KG.randInt(82, 92); goal[k] = lo ? KG.randInt(48, 82) : KG.randInt(18, 52); });
+    const tf = q => `translate(${a.w / 2} ${sh / 2 - (q.lift - 50) / 50 * (sh / 2 - 34)}) rotate(${(q.turn - 50) * 1.8}) scale(${(.45 + q.size / 100 * 1.25) * Math.min(1.25, sh / 150)})`;
+    a.body.insertAdjacentHTML('beforeend', `<svg class="full"><g class="me" stroke="#3b3560" stroke-width="3" stroke-linejoin="round">${art.replace(/F(\d)/g, (_, d) => `fill="${CFILL[d]}"`)}</g><g class="goal" transform="${tf(goal)}">${art.replace(/F\d/g, 'vector-effect="non-scaling-stroke"')}</g></svg>`);
+    const svg = a.body.querySelector('svg'), pic = svg.querySelector('.me'), good = k => Math.abs(v[k] - goal[k]) <= tol;
+    const bars = ks.map((k, i) => { const b = tag('slider', a.body, `<b>${SL[k][0]}</b><div class="tr"><div class="kn"></div></div>`); b.style.bottom = 4 + (ks.length - 1 - i) * 48 + 'px'; return b; });
+    const show = () => { pic.setAttribute('transform', tf(v)); bars.forEach((b, i) => { b.style.setProperty('--v', v[ks[i]] + '%'); b.classList.toggle('good', good(ks[i])); }); svg.classList.toggle('good', ks.every(good)); };
+    show();
+    const at = (i, val) => { const r = bars[i].querySelector('.tr').getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: r.left - s.left + r.width * val / 100, y: r.top - s.top + r.height / 2 }; };
+    const me = begin(kind, a, () => { const i = ks.findIndex(k => !good(k)); return i < 0 ? { type: 'click', ...at(0, v[ks[0]]) } : { type: 'drag', pts: [at(i, v[ks[i]]), at(i, goal[ks[i]])] }; });
+    ks.forEach((k, i) => {
+      const tr = bars[i].querySelector('.tr'), set = e => { const r = tr.getBoundingClientRect(); v[k] = clamp((e.clientX - r.left) / r.width * 100, 0, 100); show(); };
+      grip(tr, me, e => { set(e); KG.sfx('tick'); }, set, () => { if(ks.every(good)) win(me); else if(good(k)) KG.sfx('drop'); else oops(bars[i], SL[k][v[k] < goal[k] ? 1 : 2]); });
+    });
+    setAsk('🎚️', ks.length === 1 ? 'Slide until it fits the dotted line. Let go on green' : 'Two sliders now. Make both circles green');
+  }
+
+  /* ---------- stretch a picture by its corners ---------- */
+  const VIEWS = [
+    '<rect width="100" height="70" fill="#ffc48a"/><circle cx="68" cy="34" r="13" fill="#fff3c4"/><path d="M0 52 Q26 24 50 48 T100 42 V70 H0Z" fill="#7a5cc0"/><path d="M0 62 Q40 48 100 60 V70 H0Z" fill="#4a3a92"/>',
+    '<rect width="100" height="70" fill="#a7e0ff"/><circle cx="22" cy="18" r="9" fill="#ffd84d"/><path d="M0 46 Q50 30 100 46 V70 H0Z" fill="#6cc46a"/><path d="M58 44 V26 H78 V44Z" fill="#fff"/><path d="M54 28 L68 14 L82 28Z" fill="#ff6b6b"/>',
+    '<rect width="100" height="70" fill="#2b3f8c"/><path d="M0 50 Q25 42 50 50 T100 50 V70 H0Z" fill="#1c9ab8"/><path d="M30 46 H70 L62 58 H38Z" fill="#ff8a4d"/><path d="M50 14 V44 L70 42Z" fill="#fff"/><circle cx="20" cy="16" r="6" fill="#fff6c9"/>'
+  ];
+  function stretch(kind){
+    const a = app('Picture studio', '🖼️'), lv = hard() < 2 ? 0 : hard() < 3 ? 1 : 2, tol = 13, m = 26, tw = KG.rand(a.w * .34, a.w * .6), th = KG.rand(a.h * .36, a.h * .62);
+    const t = { l: KG.rand(m, a.w - tw - m), t: KG.rand(m, a.h - th - m) }; t.r = t.l + tw; t.b = t.t + th;
+    const q = Object.assign({}, t), sw = tw > a.w * .46 ? .55 : 1.3, shh = th > a.h * .48 ? .55 : 1.3;
+    if(lv === 0){ q.r = clamp(q.l + tw * sw, q.l + 54, a.w - 12); q.b = clamp(q.t + th * shh, q.t + 54, a.h - 12); }
+    else if(lv === 1){ q.l = clamp(q.r - tw * sw, 12, q.r - 54); q.t = clamp(q.b - th * shh, 12, q.b - 54); }
+    else { const w = Math.max(70, tw * .6), h = Math.max(64, th * .6), rx = t.l > a.w / 2 - tw / 2; q.l = rx ? 14 : a.w - w - 14; q.r = q.l + w; q.t = t.t > a.h / 2 - th / 2 ? 14 : a.h - h - 14; q.b = q.t + h; }
+    if(lv < 2 && Math.abs(q.r - t.r) + Math.abs(q.b - t.b) + Math.abs(q.l - t.l) + Math.abs(q.t - t.t) < 50){ if(lv) q.l = q.r - Math.max(54, tw * .5); else q.r = q.l + Math.max(54, tw * .5); }
+    const want = tag('want', a.body), fr = tag('frame' + (lv === 2 ? ' mv' : ''), a.body, `<svg viewBox="0 0 100 70" preserveAspectRatio="none">${draw('view', VIEWS)}</svg>`), HS = lv === 0 ? ['rb'] : lv === 1 ? ['lt'] : ['lt', 'rb', 'rt', 'lb'];
+    want.style.cssText = `left:${t.l}px;top:${t.t}px;width:${tw}px;height:${th}px`;
+    const hs = HS.map(h => { const el = tag('h', fr); el.style.cssText = `left:${h[0] === 'l' ? 0 : 100}%;top:${h[1] === 't' ? 0 : 100}%;cursor:${h === 'lt' || h === 'rb' ? 'nwse' : 'nesw'}-resize`; return el; });
+    const err = () => Math.max(...['l', 't', 'r', 'b'].map(s => Math.abs(q[s] - t[s]))), sum = () => ['l', 't', 'r', 'b'].reduce((n, s) => n + Math.abs(q[s] - t[s]), 0);
+    const show = () => { fr.style.cssText = `left:${q.l}px;top:${q.t}px;width:${q.r - q.l}px;height:${q.b - q.t}px`; want.classList.toggle('good', err() <= tol); };
+    show();
+    const me = begin(kind, a, () => {
+      const cx = (q.l + q.r) / 2, cy = (q.t + q.b) / 2, dx = t.l - q.l, dy = t.t - q.t;
+      if(lv === 2 && Math.abs(dx) + Math.abs(dy) > 5 && q.r - q.l <= tw + 2 && q.b - q.t <= th + 2) return { type: 'drag', pts: [a.st(cx, cy), a.st(cx + dx, cy + dy)] }; // move it first, then pull a corner
+      const h = HS.find(h => Math.abs(q[h[0]] - t[h[0]]) > 3 || Math.abs(q[h[1]] - t[h[1]]) > 3) || HS[0]; return { type: 'drag', pts: [a.st(q[h[0]], q[h[1]]), a.st(t[h[0]], t[h[1]])] }; });
+    let g = null, was = 0;
+    const up = () => { if(err() <= tol){ Object.assign(q, t); show(); win(me, want); } else if(sum() > was - 6) oops(want, 'Match the dotted box'); else { KG.sfx('drop'); say(want, 'Closer!'); } };
+    hs.forEach((el, i) => { const [hx, hy] = HS[i];
+      grip(el, me, e => { const p = a.loc(e); g = { x: p.x - q[hx], y: p.y - q[hy] }; was = sum(); KG.sfx('tick'); }, e => {
+        const p = a.loc(e), x = p.x - g.x, y = p.y - g.y;
+        q[hx] = hx === 'l' ? clamp(x, 0, q.r - 50) : clamp(x, q.l + 50, a.w); q[hy] = hy === 't' ? clamp(y, 0, q.b - 50) : clamp(y, q.t + 50, a.h); show();
+      }, up); });
+    if(lv === 2) grip(fr, me, e => { const p = a.loc(e); g = { x: p.x - q.l, y: p.y - q.t }; was = sum(); KG.sfx('tick'); }, e => {
+      const p = a.loc(e), w = q.r - q.l, h = q.b - q.t; q.l = clamp(p.x - g.x, 0, a.w - w); q.t = clamp(p.y - g.y, 0, a.h - h); q.r = q.l + w; q.b = q.t + h; show(); }, up);
+    setAsk('↘️', lv < 2 ? 'Pull the white corner until it fills the dotted box' : 'Drag the middle to move it. Pull corners to stretch it');
+  }
+
+  /* ---------- draw along a line ---------- */
+  const PI2 = Math.PI * 2, poly = pts => t => { let len = 0; const L = pts.slice(1).map((p, i) => { const d = Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]); len += d; return d; }); let d = t * len; for(let i = 0; i < L.length; i++){ if(d <= L[i] || i === L.length - 1){ const f = Math.min(1, d / L[i]); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; } d -= L[i]; } };
+  const LINES = [
+    [['a road', '🚗', t => [t, .5]], ['a hill', '⛰️', t => [t, .9 - .8 * Math.sin(t * Math.PI)]]],
+    [['a wave', '🌊', t => [t, .5 - .42 * Math.sin(t * PI2)]], ['a zigzag', '⚡', poly([[0, .95], [.25, .05], [.5, .95], [.75, .05], [1, .95]])]],
+    [['a ball', '⚽', t => [.5 + .5 * Math.sin(t * PI2 * .985), .5 - .5 * Math.cos(t * PI2 * .985)], 1], ['a house', '🏠', poly([[.03, .98], [.03, .42], [.5, 0], [.97, .42], [.97, .98], [.1, .98]]), 1]],
+    [['a heart', '❤️', t => { const u = t * PI2 * .985; return [.5 + .5 * Math.pow(Math.sin(u), 3), .42 - (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) / 30]; }, 1], ['a fish', '🐟', poly([[0, .5], [.2, .16], [.46, .1], [.72, .42], [1, .12], [1, .88], [.72, .58], [.46, .9], [.2, .84], [.03, .56]]), 1.3]],
+    [['a star', '⭐', poly(Array.from({ length: 11 }, (_, i) => { const r = i % 2 ? .21 : .52, u = i * Math.PI / 5; return i === 10 ? [.47, .05] : [.5 + r * Math.sin(u), .52 - r * Math.cos(u)]; })), 1], ['a snail shell', '🐌', t => { const u = t * PI2 * 2.1, r = .5 - .4 * t; return [.5 + r * Math.cos(u), .5 + r * Math.sin(u)]; }, 1]]
+  ];
+  function trace(kind){
+    const a = app('Drawing pad', '✏️'), [name, em, fn, ratio] = draw('ln' + Math.min(4, hard()), LINES[Math.min(4, hard())]), R = hard() < 2 ? 30 : 25, N = 90;
+    const ph = Math.min(a.h - 70, 270), pw = ratio ? Math.min(a.w - 90, ph * ratio) : Math.min(a.w - 80, 400), hh = ratio ? ph : ph * .7;
+    const pts = Array.from({ length: N + 1 }, (_, i) => { const p = fn(i / N); return { x: (a.w - pw) / 2 + p[0] * pw, y: (a.h - hh) / 2 + p[1] * hh }; });
+    const str = (from, to) => pts.slice(from, to + 1).map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('');
+    a.body.insertAdjacentHTML('beforeend', `<svg class="full" style="cursor:crosshair;touch-action:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${str(0, N)}" stroke="${KG.col('#e3d6f7', '#454d8c')}" stroke-width="26"/><path d="${str(0, N)}" stroke="#8c7bff" stroke-width="3" stroke-dasharray="2 10"/><path class="ink" stroke="${KG.pick(COLORS)}" stroke-width="13"/>
+      <circle class="end" cx="${pts[N].x}" cy="${pts[N].y}" r="9" fill="#fff" stroke="#e0443a" stroke-width="5"/><g class="pen"><circle r="15" fill="#1f9d4d" stroke="#fff" stroke-width="4"/><path d="M-4 -6 L4 0 L-4 6" stroke="#fff" stroke-width="4"/></g></svg>`);
+    const svg = a.body.querySelector('svg'), ink = svg.querySelector('.ink'), pen = svg.querySelector('.pen'); let at = 0, last = null, off = false;
+    const show = () => { ink.setAttribute('d', at ? str(0, at) : ''); const p = pts[at], q = pts[Math.min(N, at + 3)]; if(q !== p) pen.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`); }; // the arrow says which way to go
+    show();
+    const me = begin(kind, a, () => ({ type: 'drag', pts: pts.slice(at).filter((_, i, l) => i % 4 === 0 || i === l.length - 1).map(p => a.st(p.x, p.y)) }));
+    grip(svg, me, e => {
+      const p = a.loc(e); if(Math.hypot(p.x - pts[at].x, p.y - pts[at].y) > 40){ say(svg, 'Start on the green dot'); return false; }
+      last = p; off = false; KG.sfx('tick');
+    }, e => {
+      if(off || !last) return; const p = a.loc(e), d = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(d / 7));
+      for(let i = 1; i <= n; i++){
+        const x = last.x + (p.x - last.x) * i / n, y = last.y + (p.y - last.y) * i / n;
+        let step = 0; while(at < N && step++ < 5 && Math.hypot(x - pts[at + 1].x, y - pts[at + 1].y) < R * .8) at++;
+        if(at >= N){ show(); pen.remove(); svg.querySelector('.end').remove(); const got = tag('mid', a.body, em); got.style.cssText = 'left:50%;top:50%;font-size:84px;line-height:1.1'; win(me, got); return; }
+        if(Math.hypot(x - pts[at].x, y - pts[at].y) > R * 1.7){ off = true; show(); miss(me.x, me.y - 40, 'Off the line. Back to the green dot'); return; }
+      }
+      last = p; show();
+    }, () => { if(!off && at < N) say(svg, 'Keep going from the green dot'); });
+    setAsk('✏️', `Hold ${T ? 'your finger down' : 'the button down'} and draw ${name} from the green dot`);
+  }
+
+  /* ---------- pick a color, then paint ---------- */
+  const POTS = [['red', '#ff5a52'], ['blue', '#3d8bff'], ['yellow', '#ffd02e'], ['green', '#3dbb5e'], ['purple', '#a566e8']];
+  const PICS = [ // each part: name, shape, and a point that is surely inside it
+    ['house', [['wall', '<path d="M45 74 H155 V146 H45Z"/>', 62, 128], ['roof', '<path d="M30 76 L100 24 L170 76Z"/>', 100, 54], ['door', '<path d="M86 146 V104 Q100 92 114 104 V146Z"/>', 100, 124], ['sun', '<circle cx="24" cy="26" r="16"/>', 24, 26]]],
+    ['fish', [['tail', '<path d="M128 80 L176 42 L168 80 L176 118Z"/>', 156, 80], ['body', '<path d="M20 80 Q70 14 138 80 Q70 146 20 80Z"/>', 100, 80], ['fin', '<path d="M66 82 Q92 92 72 112 Q56 100 66 82Z"/>', 71, 98]], '<circle cx="48" cy="72" r="6" fill="#2b2f55"/>'],
+    ['rocket', [['fins', '<path d="M76 92 L46 132 L76 122Z M124 92 L154 132 L124 122Z"/>', 66, 116], ['body', '<path d="M76 56 H124 V128 H76Z"/>', 100, 114], ['nose', '<path d="M76 58 Q84 20 100 10 Q116 20 124 58Z"/>', 100, 40], ['window', '<circle cx="100" cy="82" r="15"/>', 100, 82]]],
+    ['boat', [['hull', '<path d="M34 108 H166 L146 144 H54Z"/>', 100, 126], ['sail', '<path d="M104 100 V22 L160 100Z"/>', 122, 82], ['flag', '<path d="M92 14 L58 26 L92 40Z"/>', 82, 27]], '<path d="M98 108 V12" stroke-width="6"/>'],
+    ['flower', [['pot', '<path d="M68 118 H132 L124 152 H76Z"/>', 100, 136], ['petals', '<path d="M100 60 C70 20 60 60 74 62 C40 60 50 98 78 80 C66 112 100 116 100 84 C104 116 138 110 122 80 C152 96 160 58 126 62 C142 28 108 20 100 60Z"/>', 64, 76], ['middle', '<circle cx="100" cy="68" r="14"/>', 100, 68]], '<path d="M100 98 V118" stroke="#2f8a48" stroke-width="7"/>'],
+    ['ice cream', [['cone', '<path d="M66 88 H134 L100 154Z"/>', 100, 112], ['bottom scoop', '<path d="M60 90 Q56 54 100 54 Q144 54 140 90Z"/>', 100, 76], ['top scoop', '<path d="M70 58 Q68 22 100 22 Q132 22 130 58Z"/>', 100, 44], ['cherry', '<circle cx="100" cy="15" r="10"/>', 100, 15]]]
+  ];
+  function paint(kind){
+    const a = app('Paint box', '🎨'), [name, parts, extra] = draw('pic', PICS), cs = KG.shuffle(POTS).slice(0, parts.length), todo = new Set(KG.shuffle(parts.map((_, i) => i)).slice(0, hard() < 1 ? 1 : hard() < 2 ? 2 : 4));
+    const bh = a.h - 76, small = Math.min(118, a.w * .3), bw = Math.min(a.w - small - 26, bh * 1.25), svg = (w, full) => `<svg viewBox="0 0 200 160" width="${w}" height="${w * .8}" stroke="#3b3560" stroke-width="3">${parts.map((p, i) => `<g data-p="${i}" fill="${full || !todo.has(i) ? cs[i][1] : '#fff'}" stroke-width="3" stroke-linejoin="round">${p[1]}</g>`).join('')}<g pointer-events="none" fill="none">${extra || ''}</g></svg>`;
+    const pic = tag('pic', a.body, svg(bw)), copy = tag('copy', a.body, svg(small - 8, true) + 'Copy me'), pots = tag('pots', a.body, POTS.map(p => `<button style="--c:${p[1]}">${p[0]}</button>`).join('')), els = [...pic.querySelectorAll('[data-p]')];
+    const px = Math.max(8, (a.w - small - 12 - bw) / 2), py = Math.max(4, (bh - bw * .8) / 2); pic.style.left = px + 'px'; pic.style.top = py + 'px'; copy.style.right = '10px'; copy.style.top = '12px'; copy.style.width = small + 'px';
+    let sel = -1;
+    const me = begin(kind, a, () => { const i = [...todo][0], c = POTS.indexOf(cs[i]); return sel === c ? { type: 'click', ...a.st(px + parts[i][2] / 200 * bw, py + parts[i][3] / 160 * bw * .8) } : { type: 'click', ...ctr(pots.children[c]) }; });
+    [...pots.children].forEach((b, i) => press(b, me, () => { sel = i; [...pots.children].forEach(x => x.classList.toggle('on', x === b)); KG.sfx('tick'); }));
+    els.forEach((el, i) => press(el, me, () => {
+      if(!todo.has(i)){ say(el, 'That part is done'); return; }
+      if(sel < 0){ say(el, 'Pick a color first'); return; }
+      if(POTS[sel] !== cs[i]){ const p = ctr(el); miss(clamp(p.x, 90, W() - 90), p.y - 10, `The ${parts[i][0]}: ${cs[i][0]}`); return; }
+      el.setAttribute('fill', cs[i][1]); todo.delete(i); KG.sfx('pop'); if(!todo.size) win(me, pic);
+    }));
+    setAsk('🎨', `Pick a color, then ${T ? 'tap' : 'click'} the white part. Copy the small ${name}`);
+  }
+
+  /* ---------- drag a box around a group ---------- */
+  const HERD = [['⭐', '☁️', 'stars'], ['🐟', '🦀', 'fish'], ['🍓', '🍃', 'strawberries'], ['🐤', '🥚', 'chicks'], ['🌼', '🍄', 'flowers']];
+  function lasso(kind){
+    const a = app("Pip's computer", '🖱️'), [yes, no, word] = draw('herd', HERD), n = [2, 3, 3, 4, 5, 6][Math.min(5, hard())], bad = [1, 2, 3, 4, 5, 5][Math.min(5, hard())];
+    const rw = Math.min(a.w - 96, Math.max(120, a.w * .36)), rh = a.h * .42, rx = KG.rand(42, a.w - rw - 42), ry = KG.rand(42, a.h - rh - 42), items = [];
+    const far = (x, y, d) => items.every(i => Math.hypot(i.x - x, i.y - y) > d);
+    for(let t = 0; items.length < n && t < 900; t++){ const x = KG.rand(rx, rx + rw), y = KG.rand(ry, ry + rh); if(far(x, y, t < 600 ? 46 : 34)) items.push({ x, y, ok: true }); }
+    const good = items.length;
+    for(let t = 0; items.length < good + bad && t < 500; t++){ const x = KG.rand(24, a.w - 24), y = KG.rand(24, a.h - 24), dx = Math.max(rx - x, 0, x - rx - rw), dy = Math.max(ry - y, 0, y - ry - rh); if(Math.max(dx, dy) > 48 && far(x, y, 44)) items.push({ x, y }); }
+    const area = tag('items', a.body); items.forEach(i => { i.el = document.createElement('span'); i.el.textContent = i.ok ? yes : no; i.el.style.left = i.x + 'px'; i.el.style.top = i.y + 'px'; area.appendChild(i.el); });
+    const xs = items.slice(0, good).map(i => i.x), ys = items.slice(0, good).map(i => i.y);
+    const me = begin(kind, a, () => ({ type: 'drag', pts: [a.st(Math.min(...xs) - 26, Math.min(...ys) - 26), a.st(Math.max(...xs) + 26, Math.max(...ys) + 26)] }));
+    let s = null, box = null;
+    grip(area, me, e => { s = a.loc(e); box = document.createElement('i'); area.appendChild(box); KG.sfx('tick'); }, e => {
+      const p = a.loc(e), l = Math.min(p.x, s.x), t = Math.min(p.y, s.y), r = Math.max(p.x, s.x), b = Math.max(p.y, s.y);
+      box.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px`; items.forEach(i => { i.on = i.x > l && i.x < r && i.y > t && i.y < b; i.el.classList.toggle('on', i.on); });
+    }, () => {
+      const got = items.filter(i => i.on), wrong = got.filter(i => !i.ok).length; box.remove();
+      if(got.length === good && !wrong){ win(me); return; }
+      items.forEach(i => { i.on = false; i.el.classList.remove('on'); });
+      if(!got.length) say(area, 'Press in a corner, then drag across'); else { KG.sfx('bad'); oops(area, wrong ? `Oh, a ${no} got in` : 'Some were left out'); }
+    });
+    setAsk('🔲', `Drag a box around the ${good} ${word}`);
+  }
+
+  /* ---------- highlight words ---------- */
+  const LETTERS = [
+    ['Pip has a big red hat.', 'big'], ['The moon is round tonight.', 'moon'], ['My snail won the race today!', 'won the race'], ['I like warm soup and soft bread.', 'warm soup'], ['We saw a frog jump over a green log.', 'a green log.'],
+    ['The train leaves at ten in the morning.', 'in the morning.'], ['Rain makes the garden grow tall.', 'garden grow'], ['Grandma sent a box of lemon cookies.', 'lemon cookies.'], ['There is a tiny door behind the clock.', 'tiny door']
+  ];
+  const INK = [['Bold', 'font-weight:900;text-shadow:.6px 0 currentColor'], ['Pink', `color:${KG.col('#e0267d', '#ff8cc0')}`], ['Big', 'font-size:1.35em']];
+  function words(kind){
+    const h = hard(), a = app('Letter to Grandma', '💌'), [text, want] = h < 1 ? draw('w1', LETTERS.slice(0, 2)) : draw('w2', LETTERS.slice(2)), ws = text.split(' '), n = want.split(' ').length, from = ws.findIndex((_, i) => ws.slice(i, i + n).join(' ') === want), style = h >= 2 ? KG.pick(INK) : null, plain = want.replace('.', '');
+    if(style) tag('tools', a.body, INK.map(k => `<button><span style="${k[1].replace('font-size:1.35em', 'font-size:1.15em')}">${k[0]}</span></button>`).join(''));
+    const box = tag('text', a.body, ws.map(w => `<span>${w}</span>`).join(' ')), sp = [...box.children]; box.style.top = (style ? 54 : 0) + (a.h - (style ? 54 : 0) - box.offsetHeight) / 2 - 8 + 'px';
+    // Which gap between words is nearest? Half a word is enough to catch it.
+    const gap = e => { let best = null; sp.forEach((s, i) => { const r = s.getBoundingClientRect(), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), d = dy * 20 + dx; if(!best || d < best.d) best = { d, g: e.clientX < r.left + r.width / 2 ? i : i + 1 }; }); return best.g; };
+    let s = 0, sel = [0, 0]; const show = () => sp.forEach((w, i) => w.classList.toggle('on', i >= sel[0] && i < sel[1])), right = () => sel[0] === from && sel[1] === from + n;
+    const edge = (el, end) => { const r = el.getBoundingClientRect(), t = stage.getBoundingClientRect(); return { x: (end ? r.right - 2 : r.left + 2) - t.left, y: r.top - t.top + r.height / 2 }; };
+    const me = begin(kind, a, () => right() && style ? { type: 'click', ...ctr(a.body.querySelector('.tools').children[INK.indexOf(style)]) } : { type: 'drag', pts: [edge(sp[from]), edge(sp[from + n - 1], true)] });
+    const end = () => { if(style){ sp.slice(from, from + n).forEach(w => w.style.cssText = style[1]); sel = [0, 0]; show(); } win(me, sp[from]); };
+    grip(box, me, e => { s = gap(e); sel = [s, s]; show(); }, e => { const g = gap(e); sel = [Math.min(s, g), Math.max(s, g)]; show(); }, () => {
+      if(right()){ if(style){ KG.sfx('drop'); say(sp[from], `Now press ${style[0]}`); } else end(); return; }
+      if(sel[0] === sel[1]){ say(box, 'Hold and drag across the words'); return; }
+      oops(box, sel[0] <= from && sel[1] >= from + n ? 'A bit too much' : `Only: ${plain}`); sel = [0, 0]; show();
+    });
+    if(style) [...a.body.querySelector('.tools').children].forEach((b, i) => press(b, me, () => { if(!right()) say(b, 'Highlight the words first'); else if(INK[i] !== style) oops(b, `That is ${INK[i][0]}`); else end(); }));
+    setAsk('🖍️', `Drag across the words <span style="background:#ffd84d;color:#2b2f55;border-radius:6px;padding:0 .3em">${plain}</span>${style ? ` then press ${style[0]}` : ''}`);
+  }
+
+  /* ---------- right-click opens a menu ---------- */
+  const TOYS = ['🎈 balloon', '🪁 kite', '🧸 teddy', '⚽ ball', '🚗 car', '🎁 present', '🐸 frog', '🌵 cactus'];
+  const DEEDS = ['🔍 Make bigger', '🌀 Spin', '👯 Copy', '🗑️ Throw away'];
+  function rmenu(kind){
+    const a = app("Pip's computer", '🖥️'), n = hard() < 1 ? 1 : hard() < 3 ? 2 : 3, toys = KG.shuffle(TOYS).slice(0, n), goal = KG.pick(toys), deed = draw('deed', DEEDS), word = t => t.split(' ')[1]; a.body.classList.add('desk');
+    let menuEl = null, on = null, timer = 0;
+    const shut = () => { if(menuEl) menuEl.remove(); menuEl = null; on = null; els.forEach(e => e.classList.remove('sel')); };
+    const els = toys.map((t, i) => { const el = tag('thing2', a.body, t.split(' ')[0]); el.style.left = a.w * (i + .5) / n + 'px'; el.style.top = a.h * (n === 1 ? .32 : [.3, .62, .34][i]) + 'px'; return el; });
+    const me = begin(kind, a, () => on === goal ? { type: 'click', ...ctr(menuEl.children[1 + DEEDS.indexOf(deed)]) } : { type: T ? 'hold' : 'right', ...ctr(els[toys.indexOf(goal)]) });
+    const show = (i, e) => {
+      if(on === toys[i]) return; shut(); on = toys[i]; els[i].classList.add('sel'); KG.sfx('drop'); const p = a.loc(e);
+      menuEl = tag('drop', a.body, `<div class="dh">${cap(word(on))}</div>` + DEEDS.map(d => `<button>${d}</button>`).join('')); menuEl.style.borderRadius = '14px';
+      menuEl.style.left = clamp(p.x + 8, 4, a.w - menuEl.offsetWidth - 4) + 'px'; menuEl.style.top = clamp(p.y + 4, 4, a.h - menuEl.offsetHeight - 4) + 'px';
+      const who = on, born = performance.now();
+      [...menuEl.children].slice(1).forEach((b, j) => press(b, me, () => {
+        if(performance.now() - born < 250) return;
+        if(who !== goal){ oops(b, `This is the ${word(who)}'s menu`); shut(); return; }
+        if(DEEDS[j] !== deed){ oops(b, `Pick ${deed.slice(deed.indexOf(' ') + 1)}`); return; }
+        const el = els[i]; shut();
+        if(j === 0) el.style.scale = 1.6; else if(j === 1) el.classList.add('spin'); else if(j === 3){ el.style.scale = 0; el.style.opacity = 0; }
+        else { const c = tag('thing2', a.body, el.textContent); c.style.left = clamp(el.offsetLeft + 42 + 62, 42, a.w - 42) + 'px'; c.style.top = clamp(el.offsetTop + 42 + 46, 42, a.h - 42) + 'px'; }
+        win(me, j === 1 || j === 3 ? null : el);
+      }));
+    };
+    els.forEach((el, i) => {
+      let down = null; const stop = () => { clearTimeout(timer); el.classList.remove('press'); down = null; };
+      el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); if(live(me)){ stop(); show(i, e); } });
+      el.addEventListener('pointerdown', e => {
+        if(!live(me) || e.button > 0) return;
+        if(e.pointerType === 'mouse' && !T){ oops(el, 'Use the RIGHT button'); return; }
+        down = e; el.classList.add('press'); clearTimeout(timer); timer = setTimeout(() => { if(live(me) && down){ el.classList.remove('press'); show(i, down); down = null; } }, 480);
+      });
+      el.addEventListener('pointerup', () => { if(down && live(me)) say(el, 'Keep holding'); stop(); }); el.addEventListener('pointercancel', stop); el.addEventListener('pointerleave', stop);
+    });
+    a.body.addEventListener('pointerdown', e => { if(live(me) && !e.target.closest('.drop,.thing2')) shut(); });
+    setAsk('👉', `${T ? 'Press and hold' : 'Right-click'} the ${word(goal)}, then pick ${deed.slice(deed.indexOf(' ') + 1)}`);
+  }
+
+  /* ---------- a long A to Z list ---------- */
+  const ZOO = ['🐜 Ant', '🐻 Bear', '🐝 Bee', '🐱 Cat', '🦀 Crab', '🐶 Dog', '🦆 Duck', '🐘 Elephant', '🐸 Frog', '🦒 Giraffe', '🐐 Goat', '🦔 Hedgehog', '🐴 Horse', '🦘 Kangaroo', '🐨 Koala', '🦁 Lion', '🐵 Monkey', '🐙 Octopus', '🦉 Owl', '🐼 Panda', '🐧 Penguin', '🐰 Rabbit', '🐑 Sheep', '🐍 Snake', '🐯 Tiger', '🐢 Turtle', '🐳 Whale', '🦓 Zebra'];
+  function azlist(kind){
+    const a = app('Animal book', '📖', 400), list = tag('list', a.body, ZOO.map(z => { const [e, w] = z.split(' '); return `<button><i>${w[0]}</i>${e} ${w}</button>`; }).join('')), rows = [...list.children], rh = rows[1].offsetTop - rows[0].offsetTop, seen = Math.ceil(a.h / rh);
+    const start = hard() < 2 ? 0 : KG.randInt(9, 14); list.scrollTop = start * rh;
+    let g; do { g = KG.randInt(hard() < 1 ? 7 : 0, hard() < 1 ? 13 : ZOO.length - 1); } while(g >= start - 2 && g <= start + seen + 1);
+    const word = i => ZOO[i].split(' ')[1];
+    const me = begin(kind, a, () => { const y = rows[g].offsetTop - list.scrollTop; return y < 0 || y > a.h - rh ? { type: 'scroll', ...a.st(a.w / 2, a.h / 2), dy: y - a.h / 2 + rh / 2 } : { type: 'click', ...a.st(a.w / 2, y + rh / 2) }; });
+    // "click", not pointerdown: a finger that lands on a row may only want to scroll.
+    rows.forEach((r, i) => r.addEventListener('click', () => { if(!live(me)) return; if(i === g) win(me, r); else oops(r, `${word(g)} is ${g > i ? 'further down' : 'further up'}`); }));
+    setAsk(ZOO[g].split(' ')[0], hard() < 2 ? `Scroll the list and find ${word(g)}` : `Find ${word(g)}. Is ${word(g)[0]} further up or down?`);
+  }
+
+  /* ---------- drag rows into order ---------- */
+  const ORDER = [
+    ['Smallest number on top', ['3', '8', '12', '20', '45'], '🔢'], ['A B C order, A on top', ['🍎 Apple', '⚽ Ball', '🐱 Cat', '🐶 Dog', '🥚 Egg'], '🔤'], ['Smallest animal on top', ['🐜 Ant', '🐭 Mouse', '🐱 Cat', '🐴 Horse', '🐳 Whale'], '🐜'],
+    ['What comes first in the day?', ['🥱 Wake up', '🥣 Breakfast', '🥪 Lunch', '🍝 Dinner', '😴 Go to sleep'], '⏰'], ['How does a hen grow? First on top', ['🥚 Egg', '🐣 Hatching', '🐥 Chick', '🐔 Hen'], '🐔'], ['Slowest on top, fastest last', ['🐌 Snail', '🚶 Walking', '🚲 Bicycle', '🚆 Train', '🚀 Rocket'], '🚀']
+  ];
+  function reorder(kind){
+    const [title, all, icon] = draw('ord', ORDER), n = Math.min(all.length, hard() < 1 ? 3 : hard() < 3 ? 4 : 5), a = app('Sort it', '📋', 420);
+    const ids = KG.shuffle(all.map((_, i) => i)).slice(0, n).sort((p, q) => p - q), sorted = ids.map((_, i) => i);
+    const bad = o => { let c = 0; o.forEach((v, i) => o.slice(i + 1).forEach(w => { if(w < v) c++; })); return c; }; // pairs in the wrong order
+    let ord; do ord = KG.shuffle(sorted); while(bad(ord) < (n > 3 ? 2 : 1));
+    const rh = Math.min(52, (a.h - 12) / n), y0 = (a.h - rh * n) / 2; sorted.forEach(i => { const s = tag('slot2', a.body, i + 1); s.style.top = y0 + i * rh + (rh - 42) / 2 + 'px'; });
+    const rows = sorted.map(i => tag('row2', a.body, `${all[ids[i]]}<u>≡</u>`)), top = i => y0 + i * rh + (rh - 42) / 2, lay = skip => ord.forEach((v, i) => { if(v !== skip) rows[v].style.top = top(i) + 'px'; }); lay();
+    const me = begin(kind, a, () => { const i = ord.findIndex((v, k) => v !== k); return { type: 'drag', pts: [a.st(a.w / 2, top(ord.indexOf(i)) + 21), a.st(a.w / 2, top(i) + 21)] }; });
+    rows.forEach((r, v) => { let g = 0, was = 0;
+      r.addEventListener('pointerup', () => r.classList.remove('held'));
+      grip(r, me, e => { g = a.loc(e).y - top(ord.indexOf(v)); was = bad(ord); r.classList.add('held'); KG.sfx('tick'); }, e => {
+        const y = a.loc(e).y - g; r.style.top = clamp(y, 0, a.h - 42) + 'px'; const i = clamp(Math.round((y - top(0)) / rh), 0, n - 1);
+        if(ord[i] !== v){ ord.splice(ord.indexOf(v), 1); ord.splice(i, 0, v); lay(v); KG.sfx('tick'); }
+      }, () => { r.classList.remove('held'); lay(); const b = bad(ord); if(!b) win(me, rows[0]); else if(b > was) oops(r, 'Other way?'); else if(b < was){ KG.sfx('drop'); say(r, 'Better!'); } });
+    });
+    setAsk(icon, title);
+  }
+
+  /* ---------- menus inside menus ---------- */
+  const TRIP = { '🌱 Land': { '🚜 Farm': ['🐮 Cow', '🐷 Pig', '🐔 Hen'], '🌴 Jungle': ['🐯 Tiger', '🐵 Monkey', '🦜 Parrot'] }, '🌊 Sea': { '🏖️ Beach': ['🦀 Crab', '🐚 Shell', '🐢 Turtle'], '🐋 Deep': ['🐳 Whale', '🐙 Octopus', '🦑 Squid'] }, '☁️ Sky': { '🌞 Day': ['🌈 Rainbow', '🦅 Eagle', '🎈 Balloon'], '🌙 Night': ['⭐ Star', '🦉 Owl', '🦇 Bat'] } };
+  function submenu(kind){
+    const a = app("Pip's trip", '🧭'), w = t => t.split(' ')[1], A = Object.keys(TRIP), g0 = KG.pick(A), g1 = KG.pick(Object.keys(TRIP[g0])), g2 = KG.pick(TRIP[g0][g1]), cw = Math.min(150, (a.w - 16) / 3), rh = 46, cols = [], path = []; a.body.classList.add('desk');
+    const who = tag('mid', a.body, pip()); who.style.cssText = `left:${Math.min(90, cw * .7)}px;bottom:2px;top:auto;transform:translateX(-50%);width:${Math.min(130, a.h - 3 * rh - 24)}px`;
+    let timer = 0;
+    const opts = d => d === 0 ? A : d === 1 ? Object.keys(TRIP[path[0]]) : TRIP[path[0]][path[1]];
+    const col = d => {
+      while(cols.length > d) cols.pop().remove(); path.length = d;
+      const list = opts(d), el = tag('sub', a.body, list.map(t => `<button>${t}${d < 2 ? '<u>▸</u>' : ''}</button>`).join('')); el.style.width = cw + 'px'; el.style.left = 8 + d * cw + 'px'; cols.push(el);
+      el.style.top = '8px';
+      if(d){ const p = cols[d - 1], i = [...p.children].findIndex(b => b.classList.contains('on')); el.style.top = clamp(p.offsetTop + i * (p.children[0].offsetHeight), 8, a.h - el.offsetHeight - 6) + 'px'; }
+      [...el.children].forEach((b, i) => {
+        const go = () => { if(!live(me) || path[d] === list[i] && cols.length > d + 1) return; [...el.children].forEach(x => x.classList.toggle('on', x === b)); while(cols.length > d + 1) cols.pop().remove(); path.length = d; path[d] = list[i]; KG.sfx('tick'); col(d + 1); };
+        if(d < 2){
+          b.addEventListener('pointerenter', e => { if(e.pointerType !== 'mouse') return; clearTimeout(timer); timer = setTimeout(go, 170); }); // a short wait, so cutting a corner is fine
+          b.addEventListener('pointerleave', () => clearTimeout(timer)); press(b, me, () => { clearTimeout(timer); go(); });
+        } else press(b, me, () => { clearTimeout(timer); if(list[i] !== g2){ oops(b, `That is the ${w(list[i]).toLowerCase()}`); return; } while(cols.length > 1) cols.pop().remove(); const got = tag('mid', a.body, g2.split(' ')[0]); got.style.cssText = `left:${a.w * .66}px;top:50%;font-size:100px;line-height:1.1`; win(me, got); });
+      });
+    };
+    const me = begin(kind, a, () => { const goal = [g0, g1, g2]; let d = 0; while(d < 2 && path[d] === goal[d]) d++; return { type: d < 2 && !T ? 'hover' : 'click', ...ctr(cols[d].children[opts(d).indexOf(goal[d])]) }; });
+    col(0);
+    setAsk('🧭', hard() < 3 ? `Go to ${w(g0)}, then ${w(g1)}, then ${w(g2)}` : `Find the ${w(g2).toLowerCase()} for Pip. Where does it live?`);
+  }
+
+  /* ---------- zoom in and pull the map around ---------- */
+  const PLACES = ['🏰 castle', '⛺ tent', '🌋 volcano', '🏠 house', '🎡 big wheel', '⛲ fountain', '🗿 statue', '🎪 circus'];
+  function map(kind){
+    const a = app("Pip's map", '🗺️'), view = tag('mapview', a.body), Z = [1, 1.7, 2.7], spots = KG.shuffle([[.17, .24], [.44, .17], [.8, .22], [.24, .72], [.53, .56], [.83, .7]]), names = KG.shuffle(PLACES).slice(0, 6), g = 0, nm = i => names[i].slice(names[i].indexOf(' ') + 1);
+    const land = tag('land', view, `<svg viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M6 14 Q14 2 30 6 T58 4 Q64 16 54 22 Q38 30 22 26 Q4 28 6 14Z M68 8 Q82 2 94 12 Q98 26 84 26 Q66 26 68 8Z M8 46 Q20 36 36 42 Q50 26 66 34 Q74 46 60 50 Q42 52 38 62 Q20 68 10 60 Q4 54 8 46Z M70 46 Q84 36 96 46 Q98 62 84 64 Q66 62 70 46Z" fill="#8fd07a" stroke="#f6e2a8" stroke-width="2.200"/>
+      <g fill="#5fae58">${Array.from({ length: 26 }, (_, i) => { const p = spots[i % 6], r = 3 + (i * 7 % 5), u = i * 2.4; return `<circle cx="${(p[0] * 100 + Math.cos(u) * r * 1.6).toFixed(1)}" cy="${(p[1] * 70 + Math.sin(u) * r).toFixed(1)}" r="1"/>`; }).join('')}</g><g stroke="#fff" stroke-width=".5" fill="none" opacity=".7"><path d="M60 26 q2 -2 4 0 t4 0 M42 56 q2 -2 4 0 t4 0 M54 62 q2 -2 4 0 t4 0 M2 34 q2 -2 4 0 t4 0 M88 32 q2 -2 4 0 t4 0"/></g></svg>`);
+    const pins = names.map(n => tag('pin', view)), zb = tag('zoomer', view, '<button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button>');
+    let zi = 0, ox = 0, oy = 0; const xy = i => ({ x: ox + spots[i][0] * a.w * Z[zi], y: oy + spots[i][1] * a.h * Z[zi] });
+    const show = redraw => {
+      ox = clamp(ox, a.w - a.w * Z[zi], 0); oy = clamp(oy, a.h - a.h * Z[zi], 0); land.style.transform = `translate(${ox}px,${oy}px) scale(${Z[zi]})`;
+      pins.forEach((p, i) => { const q = xy(i); p.style.left = q.x + 'px'; p.style.top = q.y + 'px'; if(redraw) p.innerHTML = zi === 2 ? `<em>${names[i].split(' ')[0]}</em><small>${nm(i)}</small>` : '<b>?</b>'; }); zb.children[0].disabled = zi === 2; zb.children[1].disabled = zi === 0;
+    };
+    const zoom = (d, cx = a.w / 2, cy = a.h / 2) => { const n = clamp(zi + d, 0, 2); if(n === zi) return; const f = Z[n] / Z[zi]; ox = cx - (cx - ox) * f; oy = cy - (cy - oy) * f; zi = n; KG.sfx('drop'); show(true); };
+    show(true);
+    const me = begin(kind, a, () => {
+      if(zi < 2) return { type: 'click', ...ctr(zb.children[0]) };
+      const q = xy(g), out = q.x < 40 || q.x > a.w - 70 || q.y < 40 || q.y > a.h - 36; if(!out) return { type: 'click', ...a.st(q.x, q.y) };
+      const dx = clamp(a.w / 2 - q.x, -a.w * .7, a.w * .7), dy = clamp(a.h / 2 - q.y, -a.h * .7, a.h * .7), x = clamp(a.w / 2 - dx / 2, 20, a.w - 80), y = clamp(a.h / 2 - dy / 2, 20, a.h - 20);
+      return { type: 'drag', pts: [a.st(x, y), a.st(clamp(x + dx, 6, a.w - 6), clamp(y + dy, 6, a.h - 6))] };
+    });
+    press(zb.children[0], me, () => zoom(1)); press(zb.children[1], me, () => zoom(-1)); let s = null, wheel = 0;
+    zb.addEventListener('pointerdown', e => e.stopPropagation());
+    view.addEventListener('wheel', e => { e.preventDefault(); if(!live(me) || performance.now() - wheel < 260) return; wheel = performance.now(); const p = a.loc(e); zoom(e.deltaY < 0 ? 1 : -1, p.x, p.y); }, { passive: false });
+    grip(view, me, e => { const p = a.loc(e); s = { x: p.x, y: p.y, ox, oy, far: 0 }; }, e => { const p = a.loc(e); s.far = Math.max(s.far, Math.hypot(p.x - s.x, p.y - s.y)); if(s.far > 7){ ox = s.ox + p.x - s.x; oy = s.oy + p.y - s.y; show(); } }, () => {
+      if(s.far > 7){ if(zi === 0) say(view, 'Zoom in first, then pull the map'); return; }
+      const i = names.findIndex((_, i) => { const q = xy(i); return Math.hypot(q.x - s.x, q.y - s.y) < 34; }); if(i < 0) return;
+      if(zi < 2){ say(pins[i], 'Zoom in to see it'); return; }
+      if(i === g) win(me, pins[i]); else oops(pins[i], `That is the ${nm(i)}`);
+    });
+    setAsk(names[g].split(' ')[0], `Find the ${nm(g)}. Zoom in with +, then drag the map`);
+  }
+  const JOBS = { popups, menu, ticks, radio, movewin, slider, stretch, trace, paint, lasso, words, rmenu, azlist, reorder, submenu, map };
+
+  /* ---------- the pretend pointer ---------- */
+  let ghost = null, ghostT = 0, lastAct = 0, held = false;
+  const GSAY = { click: T ? 'Tap' : 'Click', dbl: T ? 'Tap twice' : 'Click twice', right: 'Right button', hold: 'Press and hold', hover: T ? 'Slide here' : 'Just point here', drag: 'Hold and drag' };
+  function noGhost(){ clearTimeout(ghostT); if(ghost) ghost.remove(); ghost = null; }
+  function hintSoon(ms){ clearTimeout(ghostT); const me = task; ghostT = setTimeout(() => { if(task === me && !held) showHint(); }, ms); }
+  function showHint(){
+    noGhost(); lastAct = performance.now(); if(!task || !task.hint || !playing || task.over) return;
+    const h = task.hint(); if(!h) return;
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, end = h.pts ? h.pts[h.pts.length - 1] : h, from = h.pts ? h.pts[0] : { x: clamp(h.x + 90, 10, W() - 30), y: clamp(h.y + 80, 10, H() - 30) };
+    ghost = document.createElement('div'); ghost.className = 'ghost' + (Math.max(from.x, end.x) > W() - 150 ? ' flip' : '');
+    ghost.innerHTML = `<u></u>${T ? '<span class="hand">👆</span>' : '<svg class="arrow" viewBox="0 0 34 40"><path d="M3 2 V31 L10.500 24.500 L15.500 36 L21 33.500 L16 22.500 H26Z" fill="#fff" stroke="#2b2f55" stroke-width="2.500" stroke-linejoin="round"/></svg>'}<b>${h.type === 'scroll' ? (h.dy > 0 ? (T ? 'Swipe up' : 'Scroll down ↓') : (T ? 'Swipe down' : 'Scroll up ↑')) : GSAY[h.type]}</b>`;
+    stage.appendChild(ghost); const mine = ghost, at = p => `translate(${p.x}px,${p.y}px)`, ring = mine.querySelector('u');
+    if(calm || !mine.animate){ mine.style.transform = at(h.pts ? h.pts[0] : h); ring.style.opacity = 1; ghostT = setTimeout(noGhost, 3200); return; }
+    const path = h.type === 'scroll' ? [h, { x: h.x, y: h.y + 40 * (h.dy > 0 ? 1 : -1) * (T ? -1 : 1) }, h] : h.pts || [from, h], ms = h.pts ? clamp(700 + h.pts.length * 55, 1000, 2600) : 900;
+    let n = 0; const pulse = () => ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 450, iterations: h.type === 'dbl' ? 2 : 1 });
+    const run = () => { if(ghost !== mine) return; if(h.pts) pulse(); mine.style.transform = at(path[0]);
+      const an = mine.animate(path.map(p => ({ transform: at(p) })), { duration: ms, easing: h.pts ? 'linear' : 'ease-in-out', fill: 'forwards' });
+      an.onfinish = () => { if(ghost !== mine) return; if(h.type !== 'hover' && h.type !== 'scroll') pulse(); ghostT = setTimeout(() => { if(++n < 2) run(); else noGhost(); }, 750); }; };
+    run();
+  }
+  stage.addEventListener('pointerdown', () => { held = true; lastAct = performance.now(); noGhost(); }, true);
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { held = false; lastAct = performance.now(); }, true));
+  stage.addEventListener('wheel', () => { lastAct = performance.now(); }, { passive: true });
+  // Nothing happening for a while? Show the next move.
+  setInterval(() => { if(playing && task && !held && !ghost && !KG.panelOpen() && performance.now() - lastAct > 9000) showHint(); }, 700);
+  // A turned phone or a new window size: lay the same kind of job out again so nothing is off the edge.
+  let sizeT = 0, sizeWas = [0, 0];
+  addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => {
+    if(!task || Math.abs(W() - sizeWas[0]) + Math.abs(H() - sizeWas[1]) < 40) return; const k = task.kind; if(playing) run(k); else redo = true; }, 250); });
+
+  /* ---------- things for Pip's room ---------- */
+  const THINGS = [['🌵', 'cactus', 2], ['🖼️', 'picture', 5], ['🧸', 'teddy bear', 8], ['🕰️', 'clock', 11], ['🪁', 'kite', 14], ['🏆', 'cup', 17],
+    ['🛋️', 'sofa', 18], ['🧀', 'cheese', 19], ['🎒', 'backpack', 20], ['🧣', 'scarf', 21], ['📦', 'box', 22], ['🛏️', 'bed', 23], ['🎈', 'balloon', 24], ['📺', 'TV', 25], ['✏️', 'giant pencil', 26], ['🎨', 'paint set', 27], ['⭐', 'star', 28], ['🎸', 'guitar', 29],
+    ['📚', 'pile of books', 30], ['🎁', 'present', 31], ['🦄', 'toy unicorn', 32], ['🚂', 'toy train', 33], ['🧭', 'compass', 34], ['⛺', 'tent', 35], ['🚀', 'toy rocket', 36], ['👑', 'crown', 37]];
+  const GIFTS = [['🐠', 'pet fish'], ['⚽', 'ball'], ['🥁', 'drum'], ['🧩', 'puzzle'], ['🛹', 'skateboard'], ['🔭', 'telescope'], ['🎹', 'piano'], ['🌻', 'sunflower'], ['🛸', 'toy spaceship'], ['🐌', 'pet snail'], ['🎺', 'trumpet'], ['🧁', 'cupcake'], ['🌍', 'globe'], ['🦖', 'toy dinosaur']];
+  const dayLog = () => KG.store.get('mouse-practice-daily', { day: '', n: 0 });
+  const mine = () => THINGS.filter(t => KG.getStars('L' + t[2])).map(t => ({ id: 'l' + t[2], e: t[0], n: t[1] })).concat(GIFTS.slice(0, dayLog().n).map((t, i) => ({ id: 'd' + i, e: t[0], n: t[1] })));
+  function room(){
+    stop(); KG.scene('playroom'); document.getElementById('lvlName').textContent = "Pip's room"; document.getElementById('progress').style.display = 'none';
+    const all = mine(), KEY = 'mouse-practice-room', put = KG.store.get(KEY, {}), save = () => KG.store.set(KEY, put), wrap = piece('roomwrap', 0, 0, `<div class="pipstand">${pip({ hat: '#ff5a52' })}</div><div class="tray"></div>`), tray = wrap.querySelector('.tray'), per = W() < 560 ? 3 : 6;
+    wrap.style.left = wrap.style.top = '0'; setAsk('🏠', all.length ? `Drag things into the room. ${T ? 'Tap' : 'Click'} one to change it` : 'Finish level 3 to win the first thing for Pip');
+    const els = {}; let page = 0, sel = null, tools = [];
+    const pos = el => { const p = put[el.id2]; el.style.left = p[0] * W() + 'px'; el.style.top = p[1] * H() + 'px'; el.style.scale = `${p[3] ? -p[2] : p[2]} ${p[2]}`; };
+    const pick = id => {
+      tools.forEach(t => t.remove()); tools = []; if(sel && els[sel]) els[sel].classList.remove('sel'); sel = id; if(!id) return;
+      const el = els[id]; el.classList.add('sel');
+      const place = () => { const p = put[id], r = Math.max(30, 36 * p[2]) + 10, x = p[0] * W(), y = p[1] * H(); [[r, r], [-r, r], [r, -r]].forEach((d, i) => { if(tools[i]){ tools[i].style.left = clamp(x + d[0], 22, W() - 22) + 'px'; tools[i].style.top = clamp(y + d[1], 22, H() - 22) + 'px'; } }); };
+      tools = ['⤡', '⇄', '✕'].map((t, i) => { const b = tag('rtool', wrap, t); b.title = ['Size', 'Turn around', 'Put away'][i]; return b; }); place(); el.place = place;
+      own(tools[0], () => {}, (x, y) => { const p = put[id]; p[2] = clamp((Math.max(Math.abs(x - p[0] * W()), Math.abs(y - p[1] * H())) - 10) / 36, .6, 3); pos(el); place(); }, save);
+      tools[1].onpointerdown = e => { e.stopPropagation(); put[id][3] = put[id][3] ? 0 : 1; pos(el); save(); KG.sfx('tick'); };
+      tools[2].onpointerdown = e => { e.stopPropagation(); delete put[id]; el.remove(); delete els[id]; save(); pick(null); fill(); KG.sfx('pop'); };
+    };
+    function own(el, down, move, up){ let on = false; el.addEventListener('pointerdown', e => { if(e.button > 0) return; e.stopPropagation(); on = true; el.setPointerCapture(e.pointerId); const r = stage.getBoundingClientRect(); down(e.clientX - r.left, e.clientY - r.top); });
+      el.addEventListener('pointermove', e => { if(!on) return; const r = stage.getBoundingClientRect(); move(e.clientX - r.left, e.clientY - r.top); }); const end = () => { if(on){ on = false; up(); } }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+    const thing = t => {
+      const el = tag('rt', wrap, t.e); el.id2 = t.id; els[t.id] = el; pos(el); let g = null;
+      own(el, (x, y) => { pick(t.id); g = [x - put[t.id][0] * W(), y - put[t.id][1] * H()]; KG.sfx('tick'); }, (x, y) => { put[t.id][0] = clamp((x - g[0]) / W(), .04, .96); put[t.id][1] = clamp((y - g[1]) / H(), .16, (H() - 118) / H()); pos(el); el.place && el.place(); }, () => { save(); KG.sfx('drop'); });
+      return el;
+    };
+    function fill(){
+      const left = all.filter(t => !put[t.id]), pages = Math.max(1, Math.ceil(left.length / per)); page = clamp(page, 0, pages - 1); tray.innerHTML = '';
+      const btn = (t, fn, cls) => { const b = document.createElement('button'); b.innerHTML = t; b.className = cls || ''; b.onclick = fn; tray.appendChild(b); };
+      if(pages > 1) btn('‹', () => { page = (page + pages - 1) % pages; fill(); });
+      const now = left.slice(page * per, page * per + per); now.forEach(t => {
+        const s = tag('ti', tray, t.e); s.title = t.n; let el = null, from = null;
+        // Pull it straight out of the tray, or just click it and it lands in the middle.
+        own(s, (x, y) => { from = [x, y]; }, (x, y) => { if(!el){ if(Math.hypot(x - from[0], y - from[1]) < 9) return; put[t.id] = [.5, .5, 1, 0]; el = thing(t); s.style.opacity = .25; } put[t.id][0] = clamp(x / W(), .04, .96); put[t.id][1] = clamp(y / H(), .16, (H() - 118) / H()); pos(el); },
+          () => { if(!el){ put[t.id] = [KG.rand(.3, .7), KG.rand(.4, .55), 1, 0]; el = thing(t); } save(); fill(); pick(t.id); KG.sfx('drop'); KG.float(put[t.id][0] * W(), put[t.id][1] * H() - 44, cap(t.n) + '!', KG.col('#3f2fae', '#ffe08a')); });
+      });
+      for(let i = now.length; i < Math.min(per, 3); i++) tag('ti no', tray, all.length < THINGS.length + GIFTS.length ? '🔒' : '');
+      if(pages > 1) btn('›', () => { page = (page + 1) % pages; fill(); });
+      btn('Done', intro, 'ok2');
+    }
+    all.filter(t => put[t.id]).forEach(thing); fill();
+    wrap.addEventListener('pointerdown', () => pick(null));
+  }
+
   /* ---------- the pointer, for hover and dots ---------- */
   const where = e => { const r = stage.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; };
   stage.addEventListener('pointermove', where);
   stage.addEventListener('pointerdown', e => {
     where(e);
-    if(!playing || KG.panelOpen() || !task) return;
+    if(!playing || KG.panelOpen() || !task || task.app) return;
     // A click on empty space is a miss, except while hovering or tracing, where clicks don't matter.
     if(task.kind === 'hover' || task.kind === 'trail' || e.target.closest('.pc')) return;
     const d = document.createElement('div'); d.className = 'ripple'; d.style.left = pointer.x + 'px'; d.style.top = pointer.y + 'px';
@@ -420,29 +1187,43 @@
 
   function levelDone(){
     playing = false; pausedAt = 0; clear(); askEl.hidden = true;
-    const L = LEVELS[level], secs = Math.round((performance.now() - startT) / 1000);
-    let n = misses <= 1 ? 3 : misses <= 4 ? 2 : 1;
+    if(daily){ dailyDone(); return; }
+    const L = LEVELS[level], free = L.par || level < 18 ? 1 : 2, secs = Math.round((performance.now() - startT) / 1000);
+    let n = misses <= free ? 3 : misses <= free + 3 ? 2 : 1;
     if(L.par && secs > L.par) n = Math.max(1, n - 1);
     const stars = '⭐'.repeat(n), b = KG.best('mp-L' + level, secs, false);
-    KG.stars('L' + level, n); KG.xp(20 + level * 2 + per, `level ${level + 1}`);
+    const gift = KG.stars('L' + level, n) ? null : THINGS.find(t => t[2] === level);
+    KG.xp(20 + level * 2 + per, `level ${level + 1}`);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     if(level === LEVELS.length - 1){ finish(); return; }
-    KG.sfx('good');
+    let extra = gift ? ` You won a ${gift[0]} ${gift[1]} for Pip's room!` : '';
+    if(level === 17 && runStart){ // the old finish line: the time for the first 18 levels in one go
+      const t = Math.round((performance.now() - runStart) / 1000), r = KG.best('practice-time', t, false); extra += ` Levels 1 to 18 took ${t} seconds.${r.isNew ? ' Your best yet!' : ''}`;
+    }
+    const world = GROUPS.find(g => g.to === level + 1);
+    if(world){ KG.sfx('win'); KG.confetti(); } else KG.sfx('good');
     const tipMore = n < 3 ? (L.par && secs > L.par ? ` Finish in ${L.par}s with few misses for 3 stars.` : ` Miss fewer for ${n + 1} stars.`) : '';
-    KG.panel({ emoji: stars, wait: 1000, title: `Level ${level + 1} done!`,
-      text: `${secs} seconds, ${misses} ${misses === 1 ? 'miss' : 'misses'}.${b.isNew ? ' New best time!' : ''}${tipMore} Next up: ${LEVELS[level + 1].name.toLowerCase()}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    KG.panel({ emoji: stars, wait: 1000, title: world ? `${world.name}: all done!` : `Level ${level + 1} done!`,
+      text: `${secs} seconds, ${misses} ${misses === 1 ? 'miss' : 'misses'}.${b.isNew ? ' New best time!' : ''}${extra}${tipMore} Next up: ${LEVELS[level + 1].name.toLowerCase().replace('pip', 'Pip')}.`,
+      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, gift ? { label: "Pip's room", alt: true, onClick: room } : { label: 'All levels', alt: true, onClick: chooser }] });
+  }
+  function dailyDone(){
+    const log = dayLog(), first = log.day !== KG.today(), gift = first ? GIFTS[log.n] : null, secs = Math.round((performance.now() - startT) / 1000); daily = false;
+    if(first){ log.day = KG.today(); log.n++; KG.store.set('mouse-practice-daily', log); KG.xp(40, 'daily jobs'); if(log.n >= 7) KG.badge('practice-daily'); }
+    KG.sfx('win'); KG.confetti();
+    KG.panel({ emoji: gift ? gift[0] : '📅', wait: 1000, title: 'Daily jobs done!',
+      text: `${gift ? `A ${gift[1]} for Pip's room! ` : ''}Six jobs in ${secs} seconds. ${log.n} ${log.n === 1 ? 'day' : 'days'} of daily jobs so far. New jobs tomorrow.`,
+      buttons: [{ label: "Pip's room", onClick: room }, { label: 'Keep going', alt: true, onClick: intro }] });
   }
   function finish(){
-    const full = runStart > 0, secs = Math.round((performance.now() - runStart) / 1000);
-    const b = full ? KG.best('practice-time', secs, false) : { isNew: false, best: KG.getBest('practice-time') };
     KG.sfx('win'); KG.confetti(); KG.badge('practice-done'); KG.xp(50, 'every level');
-    KG.panel({ emoji: '🏆', wait: 1500, title: `Mouse master! All ${LEVELS.length} done`,
-      text: `${full ? `All levels in ${secs} seconds with ${runMiss} misses.` : 'You can hover, click, double-click, right-click, hold, drag and scroll.'}${b.isNew ? ' That\'s a new best time!' : ''} Go back for 3 stars on every level.`,
-      buttons: [{ label: 'All levels', onClick: chooser }, { label: 'Start from level 1', alt: true, onClick: () => startLevel(0) }],
-      best: b.best !== null && b.best !== undefined ? `Best time: ${b.best}s` : '' });
+    const best = KG.getBest('practice-time');
+    KG.panel({ emoji: `<div class="pipface">${pip({ hat: '#ffcc33', scarf: '#9b5de0', hold: '🏆' })}</div>`, wait: 1500, title: `Computer hero! All ${LEVELS.length} done`,
+      text: 'You can use menus, sliders, windows, lists and maps, just like on a real computer. The 👑 crown is for Pip\'s room. Come back for new daily jobs, or get 3 stars on every level.',
+      buttons: [{ label: "Pip's room", onClick: room }, { label: 'All levels', alt: true, onClick: chooser }],
+      best: best ? `Best time for levels 1 to 18: ${best}s` : '' });
   }
-  function stop(){ playing = false; clear(); askEl.hidden = true; document.getElementById('lvlName').textContent = ''; done = 0; setProgress(); }
+  function stop(){ playing = false; clear(); askEl.hidden = true; daily = false; pausedAt = 0; redo = false; document.getElementById('lvlName').textContent = ''; document.getElementById('progress').style.display = 'none'; }
   // A link ending in #lv=7 opens that level straight away, for trying one out.
   const jump = +((location.hash.match(/lv=(\d+)/) || [])[1] || 0);
   if(jump >= 1 && jump <= LEVELS.length) startLevel(jump - 1); else intro();

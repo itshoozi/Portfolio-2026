@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Obstacle Avoider — Free Kids Arrow Keys Game | Jeremy Pringle</title>
-<meta name="description" content="A free arrow keys game for young kids. Steer a little car around rocks and cones and collect stars. Works with a keyboard or a touch screen. No ads, no sign-up.">
+<meta name="description" content="A free arrow keys game for young kids. Drive 30 trips, learn real road signs, stop for ducks and collect postcards. Works with a keyboard or a touch screen. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/obstacle-avoider.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#cdeac0;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -35,6 +35,65 @@
   .ctl-row button{flex:1 1 0;min-width:88px;padding:.55rem .5rem;border-radius:14px;background:var(--bg);font-weight:700;font-size:.85rem;border:2px solid transparent}
   .ctl-row button span{display:block;font-size:1.2rem;margin-bottom:.1rem}
   .ctl-row button.on{border-color:var(--blue);background:#e8f2ff;color:var(--blue)}
+  /* Trips: the goal bar, Pip's speech bubble and the brake */
+  #hud{position:absolute;left:50%;top:.5rem;transform:translateX(-50%);width:min(440px,calc(100% - 1rem));z-index:6;display:none;pointer-events:none;
+    background:#fff;border-radius:18px;padding:.4rem .75rem .5rem;box-shadow:0 4px 14px rgba(0,0,0,.16);color:#1d1d1f}
+  #stage.trip #hud{display:block}
+  .hud-goal{display:flex;align-items:center;justify-content:center;gap:.35rem .7rem;min-height:36px;font-weight:700;font-size:1.05rem;line-height:1.15;text-align:center;flex-wrap:wrap}
+  .hud-goal span{white-space:nowrap}
+  .hud-goal span.ok{opacity:.45}
+  .hud-goal big{font-size:1.35rem;vertical-align:-.12em}
+  .hud-goal img{width:46px;height:46px;vertical-align:middle}
+  .hud-goal .next{outline:3px solid #ff9500;border-radius:10px;padding:0 .15rem}
+  .hud-goal .did{opacity:.3}
+  .hud-goal.new{animation:hudNew .4s var(--spring)}
+  @keyframes hudNew{0%{transform:scale(.9)}60%{transform:scale(1.06)}}
+  .hud-road{position:relative;height:8px;margin:.3rem 1.3rem .15rem .4rem;border-radius:8px;background:repeating-linear-gradient(90deg,#b9bfc8 0 10px,#d4d8de 10px 16px)}
+  .hud-road i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#34c759;width:0}
+  .hud-road b{position:absolute;top:50%;left:0;font-size:1.05rem;line-height:1;transform:translate(-50%,-56%) scaleX(-1);font-weight:400}
+  .hud-road em{position:absolute;right:-1.5rem;top:50%;font-size:1.15rem;line-height:1;transform:translateY(-54%);font-style:normal}
+  .hud-batt{display:inline-block;width:86px;height:16px;border-radius:6px;border:2px solid #515154;padding:1px;vertical-align:-.15em}
+  .hud-batt i{display:block;height:100%;border-radius:3px;background:#34c759}
+  .hud-batt.low i{background:#ff3b30}
+  #pip{position:absolute;left:50%;top:5.4rem;z-index:7;display:flex;align-items:center;gap:.45rem;max-width:min(420px,calc(100% - 1rem));width:max-content;
+    background:#fff6d6;color:#3b2b00;font-weight:700;font-size:1rem;line-height:1.25;padding:.35rem .9rem .35rem .4rem;border-radius:20px;box-shadow:0 5px 16px rgba(0,0,0,.2);
+    pointer-events:none;opacity:0;transform:translate(-50%,-8px);transition:opacity .2s,transform .2s var(--spring)}
+  #pip.on{opacity:1;transform:translate(-50%,0)}
+  #pip span{font-size:1.7rem;line-height:1}
+  #stage.trip .kg-toast{top:5.6rem}
+  #kg-hearts{white-space:nowrap}
+  @media (max-width:560px){#kg-hearts{font-size:.8rem;line-height:1.5}}
+  @media (max-width:420px){.kg-chip{min-width:40px;padding:.2rem .3rem}.kg-stats{gap:.25rem}#kg-hearts{font-size:.72rem;line-height:1.65}}
+  .brake{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));width:104px;height:84px;margin-left:-52px;border-radius:22px;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:.05rem;z-index:6;background:#ff3b30;color:#fff;font-weight:800;font-size:1.1rem;box-shadow:0 7px 0 #b3211a,0 12px 24px rgba(0,0,0,.22);touch-action:none;transition:transform .08s,box-shadow .08s}
+  .brake small{font-size:.72rem;font-weight:700;opacity:.95}
+  #stage.playing.brakes .brake{display:flex}
+  .brake.on{transform:translateY(5px);box-shadow:0 2px 0 #b3211a}
+  .brake.soon{animation:askBrake .7s ease-in-out infinite}
+  @keyframes askBrake{50%{background:#ff8a00;transform:scale(1.07)}}
+  body.touch .brake small{display:none}
+  @media (max-width:420px){body.ctl-letters .pad{width:84px;height:88px}}
+  @media (max-height:520px){.brake{height:62px;width:96px;margin-left:-48px;bottom:max(10px,env(safe-area-inset-bottom))}}
+  html.kg-dark #hud{background:#252b52;color:#eef0ff}
+  html.kg-dark .hud-batt{border-color:#c4c8ee}
+  html.kg-dark #pip{background:#3b3a6b;color:#fff3cf}
+  @media (max-height:700px){.kg-panel{padding:1.1rem 1.4rem}.kg-emoji{font-size:2.3rem;margin-bottom:.3rem}.kg-choices{margin-top:.8rem}.kg-panel .kg-how{margin-top:.7rem;padding:.6rem .9rem}.post{max-width:min(240px,34vh)}}
+  /* Signs in the trip card, and the postcards */
+  .signs{display:grid;gap:.45rem;margin-top:.9rem;text-align:left}
+  .signs.two{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem}
+  .signs div{display:flex;align-items:center;gap:.6rem;background:var(--bg);border-radius:14px;padding:.35rem .7rem .35rem .4rem;font-size:.88rem;line-height:1.3;color:var(--text2)}
+  .signs img{width:52px;height:52px;flex:0 0 auto}
+  .signs.two img{width:36px;height:36px}
+  .signs b{display:block;color:var(--text)}
+  .post{display:block;width:100%;max-width:300px;margin:.8rem auto .5rem;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:rotate(-1.5deg)}
+  .post.gold{box-shadow:0 0 0 4px #f5b800,0 6px 18px rgba(0,0,0,.25)}
+  .kg-panel .fact{background:#fff6d6;color:#3b2b00;border-radius:14px;padding:.45rem .8rem;margin-top:.7rem;font-size:.92rem;line-height:1.35;font-weight:600}
+  html.kg-dark .kg-panel .fact{background:#3b3a6b;color:#fff3cf}
+  .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:max-content;gap:.6rem;margin-top:.9rem;padding:.3rem;max-height:52vh;overflow-y:auto;touch-action:pan-y}
+  .album button{border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.2);background:var(--bg);font-size:1.3rem;font-weight:800;color:var(--text3)}
+  .album button.gold{box-shadow:0 0 0 3px #f5b800}
+  .album button:disabled{cursor:default;overflow:visible;aspect-ratio:3/2;box-shadow:inset 0 0 0 2px var(--border)}
+  .album img{display:block;width:100%;height:auto;aspect-ratio:3/2}
   @media (max-height:520px){.pad{width:64px;height:64px;bottom:max(10px,env(safe-area-inset-bottom))}.pad svg{width:30px;height:30px}}
   /* Dark mode */
   html.kg-dark body.ctl-letters .pad{background:var(--card);box-shadow:0 6px 0 rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.3)}
@@ -47,8 +106,11 @@
   <canvas id="cv"></canvas>
   <div class="pad l" id="padL" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><b id="keyL"></b></div>
   <div class="pad r" id="padR" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><b id="keyR"></b></div>
+  <div id="hud" aria-live="polite"><div class="hud-goal" id="hudGoal"></div><div class="hud-road"><i id="hudBar"></i><b id="hudCar">🚗</b><em id="hudTo"></em></div></div>
+  <div id="pip"><span>🐶</span><p id="pipText"></p></div>
+  <button class="brake" id="brake" tabindex="-1" aria-label="Brake">Brake<small>Space bar</small></button>
 </main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -94,14 +156,15 @@
   let lane = 1, carX = 0, tilt = 0, hearts = 3, inv = 0, score = 0, stars = 0, dist = 0, speed = .3;
   let nextRow = 0, lastDouble = false, nextMilestone = 100, shake = 0, wiggle = 0, endT = 0;
   let items = [], bits = [];
+  let T = null, brake = false, pipT = 0;   // the trip being driven, or null on the endless road
   const decor = Array.from({ length: 28 }, (_, i) => ({
     side: i % 2 ? 1 : -1, xf: Math.random(), yf: Math.random(),
     kind: Math.random() < .3 ? 'tree' : Math.random() < .5 ? 'flower' : 'tuft',
     col: KG.pick(['#ff6b8a', '#ffd23f', '#ffffff', '#c58bff'])
   }));
 
-  const heartText = () => '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(3 - Math.max(0, hearts));
-  KG.mount({ title: 'Obstacle Avoider', game: 'obstacle-avoider', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'stars', label: 'Stars', value: 0 }, { id: 'hearts', label: 'Hearts', value: heartText() }], onRestart: intro });
+  const heartText = () => T && T.max > 3 ? `❤️ ${Math.max(0, hearts)}/${T.max}` : '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(3 - Math.max(0, hearts));
+  KG.mount({ title: 'Obstacle Avoider', game: 'obstacle-avoider', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'stars', label: 'Stars', value: 0 }, { id: 'hearts', label: 'Hearts', value: heartText() }], onRestart: () => T && state !== 'card' ? brief(T.i) : intro() });
 
   const laneX = i => roadX + laneW * (i + .5);
 
@@ -115,7 +178,7 @@
     roadW = Math.min(W - 24, 480, Math.max(280, H * .8));
     roadX = (W - roadW) / 2; laneW = roadW / 3;
     carW = Math.min(laneW * .5, 60, H * .1); carH = carW * 1.6;
-    const bottom = (TOUCH || ctl === 'letters') ? (H <= 520 ? 84 : 124) : Math.max(28, H * .06);
+    const bottom = (TOUCH || ctl === 'letters' || T && T.brakes) ? (H <= 520 ? 84 : 124) : Math.max(28, H * .06);
     carY = Math.max(H * .55, H - bottom - carH / 2);
     objS = Math.min(laneW * .62, 68, H * .12);
     carX = laneX(lane);
@@ -126,7 +189,8 @@
     raf = requestAnimationFrame(frame);
     const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
     lastT = t;
-    if(state === 'play') update(dt); else if(state === 'ending') updateEnding(dt);
+    if(state === 'play'){ if(T) updateTrip(dt); else update(dt); } else if(state === 'ending') updateEnding(dt); else if(state === 'arrive') updateArrive(dt);
+    if(!raf) return; // the trip just ended and drew its last picture
     draw();
   }
   function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
@@ -164,11 +228,11 @@
     endT += dt; speed *= Math.exp(-dt * 3); dist += speed * dt;
     items.forEach(it => { it.yf += speed * dt; it.t += dt; });
     moveCar(dt); updateBits(dt);
-    if(endT > .9) showGameOver();
+    if(endT > .9){ if(T) tripLost(); else showGameOver(); }
   }
-  function moveCar(dt){
+  function moveCar(dt, grip = 16){
     const tx = laneX(lane);
-    carX += (tx - carX) * (1 - Math.exp(-dt * 16));
+    carX += (tx - carX) * (1 - Math.exp(-dt * grip));
     wiggle = Math.max(0, wiggle - dt);
     shake = Math.max(0, shake - dt);
     tilt = Math.max(-1, Math.min(1, (tx - carX) / laneW)) * .32 + Math.sin(wiggle * 50) * wiggle * .6;
@@ -211,6 +275,357 @@
     KG.toast(KG.pick(['Bump! Keep going!', 'Oops! You\'ve got this.', 'That\'s okay, keep driving!']));
   }
 
+  /* ---------- trips: the data ----------
+     Each trip has a road written as letters, one letter for each thing that comes along:
+       .  nothing            r  one lane blocked      R  two lanes blocked     L  long blocked side lane    W  two long blocked lanes
+       i  a thing to collect I  the same, with a bump d  with a wrong thing    D  with both
+       g  pick the right lane (boards)    X  lane lights    N  do not enter    A  keep left or keep right
+       S  stop sign   T  red light   G  green light   U  someone crossing      Q  train          P  someone to pick up
+       C  crab        B  snowball    Z  ice           V  battery charge        c  slow truck
+     If something is still missing at the end, the road goes on until it is found. */
+  const PATHS = {
+    places: [['🏖️', 'Beach'], ['🚜', 'Farm'], ['🏫', 'School'], ['🌲', 'Woods'], ['🏪', 'Shop'], ['🏰', 'Castle'], ['🦁', 'Zoo'], ['⛵', 'Lake'], ['🏠', 'Home']],
+    words: [['Ship', 'Shop', 'Chip'], ['Lake', 'Cake', 'Rake'], ['Moon', 'Noon', 'Mood'], ['Hill', 'Hall', 'Hat'], ['Boat', 'Goat', 'Coat'], ['Bear', 'Pear', 'Bean'], ['King', 'Ring', 'Wing'], ['Star', 'Stop', 'Step']],
+    twins: [[12, 21, 15], [16, 61, 19], [14, 41, 44], [23, 32, 33], [17, 71, 11]],
+    help: [['We need gas', 'gas'], ['Someone feels sick', 'hospital'], ['Pip is hungry', 'food'], ['We want to park', 'parking'], ['Time to sleep', 'bed']],
+    cones: [['🍓', '🍋'], ['🍫', '🍓', '🥝'], ['🍋', '🍒', '🍫']]
+  };
+  const SCOOP = { '🍓': '#ff9fb8', '🍋': '#ffe36b', '🍫': '#a8714b', '🥝': '#a9d86b', '🍒': '#ff7a7a' };
+  // Real road signs, in the American style. [name, what it means, short meaning for the quiz]
+  const SIGNS = {
+    stop: ['Stop', 'Stop all the way. Look both ways. Then go.', ['✋', 'Stop']],
+    light: ['Traffic light ahead', 'Red means stop. Green means go.', ['🚦', 'Light']],
+    walk: ['People crossing', 'People walk across here. Wait for them.', ['🚶', 'People']],
+    school: ['School crossing', 'Children cross here. Slow down and wait.', ['🎒', 'School']],
+    duck: ['Animals crossing', 'Ducks may walk across the road.', ['🦆', 'Ducks']],
+    deer: ['Deer crossing', 'Deer may run across the road.', ['🦌', 'Deer']],
+    dne: ['Do not enter', 'Cars may not go in here.', ['🚫', 'Keep out']],
+    right: ['Keep right', 'Drive past on the right side of the sign.', ['👉', 'Right']],
+    left: ['Keep left', 'Drive past on the left side of the sign.', ['👈', 'Left']],
+    train: ['Train tracks', 'A road and a train track cross here.', ['🚂', 'Train']],
+    hospital: ['Hospital', 'White H on blue: a hospital is near.', ['🏥', 'Hospital']],
+    parking: ['Parking', 'P means you can park here.', ['🚗', 'Parking']],
+    gas: ['Gas', 'You can fill up the car here.', ['⛽', 'Gas']],
+    food: ['Food', 'A fork and knife: you can eat here.', ['🍔', 'Food']],
+    bed: ['Hotel', 'A bed: you can sleep here.', ['😴', 'Hotel']],
+    slip: ['Slippery road', 'The road can be slippery when it is wet or icy.', ['💦', 'Slippery']],
+    work: ['Road work', 'Orange means workers are fixing the road.', ['👷', 'Work']],
+    yield: ['Yield', 'Slow down and let the others go first.', ['🤝', 'Wait turn']],
+    laneX: ['Red X', 'This lane is closed. Do not drive here.'],
+    laneGo: ['Green arrow', 'This lane is open.']
+  };
+  const WORLDS = [{ name: '🌼 First roads', from: 0, to: 5 }, { name: '🏘️ Little town', from: 5, to: 10 }, { name: '🏖️ Sandy coast', from: 10, to: 15 },
+    { name: '🌃 Night city', from: 15, to: 20 }, { name: '❄️ Snow mountain', from: 20, to: 25 }, { name: '🍁 The big rally', from: 25, to: 30 }];
+  // at: which scenery. need: things to collect. goal: which kind of thing to count. to: the place at the end and its postcard fact.
+  const LEVELS = [
+    { name: 'First drive', at: 0, speed: .24, road: 'ii.irii.riri.i', need: { '⭐': 7 }, to: ['🐄', 'Sunny farm'], fact: 'Cows like to stay close to their favorite cow friends.',
+      say: 'Pip the dog wants to see the cows. Pick up 7 stars on the way.', how: ['Go around the rocks. You have 3 hearts.'] },
+    { name: 'Rocky road', at: 0, speed: .27, road: 'r.rrr.rrRr.rrRrr', to: ['🦆', 'Duck pond'], fact: 'Duck feathers are oily, so water rolls right off them.',
+      say: 'The road to the pond is bumpy. Steer around the rocks.', how: ['One lane is always open. Look far ahead to find it.', 'The hearts you have left are your stars.'] },
+    { name: 'Apple picking', at: 0, speed: .28, road: 'iIrIiRIrIiRI', need: { '🍎': 7 }, to: ['🥧', 'Pie bakery'], fact: 'Apples float in water because about a quarter of an apple is air.',
+      say: 'The baker needs 7 apples for a pie.', how: ['Drive over the 🍎.', 'Missed one? The road goes on until you have them all.'] },
+    { name: 'Picnic list', at: 0, speed: .28, road: 'dirdDrddrDdr', need: { '🍎': 2, '🧀': 3, '🍌': 3 }, skip: ['🧦', '🎩', '🧸'], to: ['🧺', 'Picnic hill'], fact: 'An ant can carry things many times heavier than itself.',
+      say: 'Get only the food on the list at the top.', how: ['Take 🍎 🧀 🍌.', 'Leave the 🧦 🎩 🧸. We cannot eat those!'] },
+    { name: 'Which way?', at: 0, speed: .28, road: 'grg.grgrgg', goal: 'gate', gate: 'places', to: ['🏘️', 'Little town'], fact: 'On most maps, north is at the top.',
+      say: 'The top bar tells you where to go. Find that place on the green signs.', how: ['Move to the lane under the right sign.'] },
+
+    { name: 'Stop and look', at: 3, speed: .26, road: '.S.r.S.rr.S.r.S', goal: 'stop', to: ['📚', 'Library'], fact: 'A stop sign has 8 sides, so drivers can tell what it is even from the back.',
+      say: 'Something new: your car has a brake!', signs: ['stop'], how: ['@brake', 'Stop before the white line. Go when Pip says it is clear.'] },
+    { name: 'Red and green', at: 3, speed: .28, road: 'T.r.G.rT.rG.T.r.T', goal: 'stop', to: ['🧸', 'Toy shop'], fact: 'When a traffic light stands up tall, red is at the top and green is at the bottom.',
+      say: 'Watch the lights. Only brake for red.', signs: ['light'], how: ['@brake', '🔴 Stop and wait. 🟢 Drive on.'] },
+    { name: 'Duck crossing', at: 3, speed: .28, road: '.Ur.rUr.K.rr.UrK', goal: 'stop', to: ['⛲', 'Town park'], fact: 'Ducklings follow their mother in a line soon after they hatch.',
+      say: 'Ducks and children are out for a walk. Let them cross.', signs: ['duck', 'school'], how: ['@brake', 'Wait until everyone is across.'] },
+    { name: 'Follow the arrow', at: 3, speed: .28, road: 'A.rN.ArA.NrA.N.A', goal: 'sign', to: ['🕰️', 'Clock square'], fact: 'The big hand of a clock goes all the way around once every hour.',
+      say: 'These signs tell you which side to drive on.', signs: ['right', 'left', 'dne'] },
+    { name: 'Taxi driver', at: 3, speed: .3, road: '.P.rr.P.S.rP.r.rP', goal: 'rider', top: '🚕', who: ['🐻', '🐰', '🐸', '🐼', '🦊', '🐨'], to: ['🚉', 'Train station'], fact: 'Taxi is short for taximeter, the machine that adds up the price.',
+      say: 'You are the taxi today! Pick up 4 friends.', how: ['@brake', 'Stop inside the blue box next to a friend.', 'Drove past? Another one is waiting.'] },
+
+    { name: 'Crab walk', at: 1, speed: .3, road: 'iCiCrICiC.IiCrI', need: { '🐚': 7 }, to: ['🦀', 'Rock pools'], fact: 'Most crabs walk sideways because of the way their legs bend.',
+      say: 'Pick up 7 shells. Mind the crabs!', how: ['Crabs walk from side to side between two lanes.', 'The third lane is always free.'] },
+    { name: 'Mail van', at: 1, speed: .3, road: 'grgCgrggCrgg', goal: 'gate', gate: 'numbers', top: '📦', to: ['📮', 'Post office'], fact: 'The first sticky postage stamp was the Penny Black, made in Britain in 1840.',
+      say: 'Bring each parcel to the right house number.', how: ['Read the whole number. 12 and 21 are not the same!'] },
+    { name: 'Ice cream van', at: 1, speed: .3, road: 'gg.rggg.Crggg', goal: 'gate', gate: 'scoops', top: '🍦', to: ['🍨', 'Ice cream hut'], fact: 'Vanilla flavor comes from the seed pods of an orchid, a kind of flower.',
+      say: 'Make 3 ice creams. The order of the scoops matters!', how: ['Start with the scoop on the left. The orange box shows the next one.'] },
+    { name: 'High tide', at: 1, speed: .32, road: 'LrLrCLrLrRLrCrLLr', tide: true, to: ['🏰', 'Sandcastle bay'], fact: 'The tide goes up and down mostly because the Moon pulls on the sea.',
+      say: 'The sea is coming over the road. Stay on the dry part.', how: ['Waves cover one side of the road for a while.', 'Move over early.'] },
+    { name: 'Ferry run', at: 1, speed: .32, road: 'P.CrS.LrP.CrUrP.LrTP', goal: 'rider', who: ['🐧', '🐬', '🐢', '🦜', '🐙'], cross: ['🐢', '🐢', '🐢'], to: ['⛴️', 'Ferry harbor'], fact: 'Big steel ships float because they push so much water out of the way.',
+      say: 'Take 4 friends to the ferry. Everything from the coast is on this road.', how: ['@brake', 'Turtles are slow. Give them time.'] },
+
+    { name: 'Lights on', at: 4, night: true, speed: .3, road: 'irIrIiRIrIrIi', need: { '⭐': 8 }, to: ['🔭', 'Star hill'], fact: 'The Sun is a star too. It is the closest star to us.',
+      say: 'It is dark. Your headlights show the road in front of you.', how: ['Keep your eyes at the end of the light.', 'Pick up 8 stars.'] },
+    { name: 'Here comes the train', at: 4, night: true, speed: .32, road: 'rQrIr.QIrRrQrI.QI', need: { '⭐': 4 }, goal: 'stop', to: ['🚂', 'Night train'], fact: 'A long, heavy train can need more than a mile to stop. That is why cars wait.',
+      say: 'The road goes over train tracks.', signs: ['train'], how: ['@brake', 'Red lights flash? Wait until the train is gone.'] },
+    { name: 'Word signs', at: 4, night: true, speed: .3, road: 'grgr.grggrgrg', goal: 'gate', gate: 'words', to: ['🦉', 'Owl tower'], fact: 'Owls can turn their heads so far that they can look behind them.',
+      say: 'These signs have only words. Look at every letter.', how: ['Boat, Goat and Coat look a lot alike!'] },
+    { name: 'Electric car', at: 4, night: true, speed: .34, road: 'VrrVRrVrrRVrrVRrrV', battery: 13, to: ['🔌', 'Power plant'], fact: 'Electric cars are not new. People drove them more than 100 years ago.',
+      say: 'Your car runs on a battery. Pick up ⚡ to charge it.', how: ['Watch the battery at the top.', 'Empty? The car goes slowly until the next ⚡.'] },
+    { name: 'Helping signs', at: 4, night: true, speed: .3, road: 'gr.grgRg.grrgg', goal: 'gate', gate: 'help', to: ['🏥', 'City hospital'], fact: 'Blue signs with white pictures show places that help drivers.',
+      say: 'What do we need? Find the blue sign for it.', signs: ['hospital', 'food', 'gas', 'parking', 'bed'] },
+
+    { name: 'Ice road', at: 2, speed: .32, road: 'ZrIrZIrRZrIrZIRrZrI', need: { '⛸️': 5 }, to: ['⛸️', 'Ice rink'], fact: 'Ice floats because it is lighter than the same amount of water.',
+      say: 'On blue ice the car slides over slowly. Steer early!', signs: ['slip'], how: ['Find 5 lost skates.'] },
+    { name: 'Snowball hill', at: 2, speed: .32, road: 'rBrB.rBBrIrBrBIrBB', need: { '🧤': 2 }, to: ['🎿', 'Ski hut'], fact: 'Snow crystals grow with six sides or six arms.',
+      say: 'Snowballs roll down the hill. They are faster than rocks!', how: ['Find 2 lost gloves 🧤.', 'See a snowball? Change lanes right away.'] },
+    { name: 'Snow plow', at: 2, speed: .34, road: 'iIiIriIiIrIiIiIi', need: { pile: 12 }, plow: true, to: ['🏔️', 'Mountain village'], fact: 'Salt on the road helps because salty water does not freeze as easily.',
+      say: 'Today you drive a snow plow. Push 12 piles of snow away!', how: ['Drive INTO the snow piles.', 'Go around the snowmen ⛄. Someone made those.'] },
+    { name: 'In the fog', at: 2, fog: true, speed: .32, road: 'XrX.rXrXX.rXrX', goal: 'sign', to: ['🚡', 'Cable car'], fact: 'Fog is a cloud that touches the ground.',
+      say: 'You cannot see far. The lights over the road help you.', signs: ['laneX', 'laneGo'] },
+    { name: 'Lost puppies', at: 2, speed: .34, road: 'ZP.rUrZP.IrP.BrUrZPr', goal: 'rider', who: ['🐶', '🐕', '🐩', '🐺'], cross: ['🦌', '🦌'], need: { '🦴': 1 }, to: ['🐕', 'Husky cabin'], fact: 'Dogs can hear high sounds that people cannot hear.',
+      say: 'Bring 4 dogs home, and find a bone.', signs: ['deer'], how: ['@brake', 'Brake a bit earlier on this road.'] },
+
+    { name: 'Road work', at: 5, speed: .36, road: 'WrWrNrWWrANrWRWr', cones: true, to: ['🌉', 'New bridge'], fact: 'A bridge gets a tiny bit longer on a hot day, so builders leave small gaps for it.',
+      say: 'Workers are fixing the road. Drive between the cones.', signs: ['work'], how: ['Two lanes are closed at a time. Look for the open one.'] },
+    { name: 'Moving day', at: 5, speed: .34, road: 'grgRgrg.gRgrgg', goal: 'gate', gate: 'count', top: '🛋️', to: ['🏡', 'New house'], fact: 'A snail never moves house. Its shell grows bigger along with it.',
+      say: 'Count the things on each board and take the right number.', how: ['Count quickly, or look for groups of 3.'] },
+    { name: 'Sign expert', at: 5, speed: .32, road: 'grggrgg.rggrgg', goal: 'gate', gate: 'quiz', to: ['🖼️', 'Sign museum'], fact: 'Many countries use yellow diamonds to warn drivers. Many others use white triangles with a red edge.',
+      say: 'You see a sign at the top. Drive to what it means. Two signs are new, the others you know.', book: true, signs: ['yield', 'walk'] },
+    { name: 'Busy highway', at: 5, speed: .42, road: 'crrcrIcRrIcrcIrRcIrr', need: { '🌻': 4 }, to: ['✈️', 'Airport'], fact: 'Many big trucks have 18 wheels, so the heavy load is spread out.',
+      say: 'Trucks drive slower than you. Go around them.', how: ['Pick 4 sunflowers 🌻 for the pilot.', 'Do not change lanes right next to a truck.'] },
+    { name: 'The grand rally', at: 5, speed: .38, road: 'rgIrS.WrNIr.UrgZrBrIPr.XrQILrTrAgI', need: { '🎈': 5 }, gate: 'places', who: ['🐵', '🦁'], to: ['🎡', 'The big fair'], fact: 'The first giant Ferris wheel was built in Chicago in 1893.',
+      say: 'Everything you learned, on one long road. Bring 5 balloons to the fair!', how: ['@brake', 'Read every sign. You know them all.'] }
+  ];
+  const DAY_TO = [['🎪', 'Circus tent'], ['🦖', 'Dino park'], ['🏝️', 'Palm island'], ['🎈', 'Balloon field'], ['🚀', 'Rocket base'], ['🐼', 'Panda park'], ['🎳', 'Bowling hall'], ['🐧', 'Penguin house'], ['🎢', 'Coaster park']];
+
+  /* ---------- trips: the engine ---------- */
+  const hud = document.getElementById('hud'), hudGoal = document.getElementById('hudGoal'), pip = document.getElementById('pip'), brakeEl = document.getElementById('brake');
+  const ITEM = { '⭐': 'star', '🍎': 'apple', '🧀': 'cheese', '🍌': 'banana', '🐚': 'shell', '⛸️': 'skate', '🧤': 'glove', '🦴': 'bone', '🌻': 'sunflower', '🎈': 'balloon', pile: 'snow pile' };
+  const COUNT = { gate: 'g', sign: 'XNA', stop: 'STUKQ', rider: 'P' };       // which road letters add to which goal
+  const COUNT_E = { gate: '🚩', sign: '🚩', stop: '🛑', rider: '🙋' };
+  const STOPS = 'STUKQ', SHUT = 'LW';
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const icon = k => k === 'pile' ? '⚪' : k;
+  const mix = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(T.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const one = arr => arr[Math.floor(T.rnd() * arr.length)];
+  const brakeHow = i => i > 5 ? (TOUCH ? 'Hold the red button to brake.' : 'Hold the <b>space bar</b> to brake.')
+    : TOUCH ? 'Hold the red <b>Brake</b> button to stop. Let go to drive.' : 'Hold the <b>space bar</b> to brake. Let go to drive.' + (ctl === 'click' ? ' You can also hold the red button.' : '');
+  const usesBrake = L => /[STUKQP]/.test(L.road);
+
+  function say(text, ms = 2800){
+    document.getElementById('pipText').textContent = text; pip.classList.add('on');
+    clearTimeout(pipT); pipT = setTimeout(() => pip.classList.remove('on'), ms);
+  }
+  function hush(){ clearTimeout(pipT); pip.classList.remove('on'); }
+  function setBrake(on){ brake = on && state === 'play' && !!T && T.brakes; brakeEl.classList.toggle('on', brake); if(brake) brakeEl.classList.remove('soon'); }
+
+  const gapOf = (c, next) => c === '.' ? .45 : c === 'Z' ? .35 : c === 'c' ? 1.7 : c === 'W' ? 1.45 : c === 'L' ? ('rIiL.'.includes(next || 'g') ? .95 : 1.5) : STOPS.includes(c) || 'gPXNA'.includes(c) ? 1.1 : .85;
+  function setTrip(L, i){
+    const fails = (T && T.i === i && T.L.name === L.name && T.fails) || 0;
+    const need = Object.assign({}, L.need), road = [...L.road];
+    if(L.goal) need[L.goal] = road.filter(c => COUNT[L.goal].includes(c)).length;
+    T = { L, i, road, need, got: {}, k: 0, fails, rnd: KG.seeded('trip' + (L.seed || i)), brakes: usesBrake(L), warned: {}, seen: {}, hold: null, batt: 1, riders: [], extra: 0,
+      max: 3 + Math.min(2, fails), speed: L.speed * (ctl === 'letters' ? .85 : 1) * (1 - Math.min(.24, fails * .08)), lastHeart: 0, shut: null, gates: 0, ask: null, load: L.top || '' };
+    T.total = .3 + road.reduce((t, c, j) => t + gapOf(c, road[j + 1]), 0) + .72;
+    planGate();
+  }
+  const left = k => Math.max(0, T.need[k] - (T.got[k] || 0));
+  const allDone = () => Object.keys(T.need).every(k => !left(k));
+  const bed = () => PLACES[T.L.at];
+
+  // The next question for the boards is ready early, so there is time to read it.
+  function planGate(){
+    const L = T.L, k = T.gates++; let q = null; T.ask = null;
+    if(!(L.goal === 'gate' && left('gate')) && !T.road.slice(T.k).includes('g')) return drawGoal(true);
+    if(L.gate === 'places'){ const set = mix(PATHS.places).slice(0, 3); q = { ask: `Go to <big>${set[0][0]}</big> ${set[0][1]}`, right: `That way was ${set[0][1]}.`, style: 'board', cells: set.map(x => ({ e: x[0], t: x[1] })) }; }
+    if(L.gate === 'words'){ const set = mix(PATHS.words[k % PATHS.words.length]); q = { ask: `Find the word <big>${set[0]}</big>`, right: `We were looking for ${set[0]}.`, style: 'board', cells: set.map(t => ({ t })) }; }
+    if(L.gate === 'numbers'){ const set = k < 3 ? mix([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3) : mix(PATHS.twins[k % PATHS.twins.length]); q = { ask: `📦 Parcel for number <big>${set[0]}</big>`, right: `The parcel was for number ${set[0]}.`, style: 'house', cells: set.map(t => ({ t: String(t) })) }; }
+    if(L.gate === 'help'){ const all = mix(PATHS.help.slice(k % 5).concat(PATHS.help.slice(0, k % 5)).slice(1)), it = PATHS.help[k % 5], s = SIGNS[it[1]]; q = { ask: `${it[0]}!`, right: `${s[0]}: ${s[1]}`, style: 'sign', cells: [it, all[0], all[1]].map(x => ({ sign: x[1] })) }; }
+    if(L.gate === 'count'){ const n = 2 + Math.floor(T.rnd() * Math.min(7, 3 + k)), e = one(['📦', '🪑', '📚', '🧸']), near = mix([n - 1, n + 1, n + 2].filter(x => x > 0)); q = { ask: `Take <big>${n} ${e}</big>`, right: `We needed ${n}.`, style: 'count', cells: [n, near[0], near[1]].map(v => ({ n: v, e })) }; }
+    if(L.gate === 'quiz'){
+      if(!T.deck || !T.deck.length) T.deck = mix(Object.keys(SIGNS).filter(s => SIGNS[s][2]));
+      const id = T.deck.pop(), near = mix(Object.keys(SIGNS).filter(s => SIGNS[s][2] && s !== id && !(id === 'walk' && s === 'school') && !(id === 'school' && s === 'walk')));
+      q = { ask: `<img src="${signImg(id)}" alt="${SIGNS[id][0]} sign"> What does this sign mean?`, right: `${SIGNS[id][0]}: ${SIGNS[id][1]}`, style: 'quiz', cells: [id, near[0], near[1]].map(s => ({ e: SIGNS[s][2][0], t: SIGNS[s][2][1] })) };
+    }
+    if(L.gate === 'scoops'){
+      let n = T.got.gate || 0, c = 0; while(c < PATHS.cones.length - 1 && n >= PATHS.cones[c].length) n -= PATHS.cones[c++].length;
+      const cone = PATHS.cones[c]; n = Math.min(n, cone.length - 1); const others = mix(Object.keys(SCOOP).filter(x => x !== cone[n]));
+      q = { ask: `🍦 ${cone.map((x, j) => `<span class="${j < n ? 'did' : j === n ? 'next' : ''}"><big>${x}</big></span>`).join(' ')}`, right: `The next scoop was ${cone[n]}`, style: 'scoop', cells: [cone[n], others[0], others[1]].map(e => ({ e })), last: n === cone.length - 1 };
+    }
+    // cells[0] is the right one until here: now they get shuffled over the lanes.
+    const order = mix([0, 1, 2]); q.ok = order.map(x => x === 0); q.cells = order.map(x => q.cells[x]); T.ask = q; drawGoal(true);
+  }
+
+  function drawGoal(fresh){
+    const L = T.L, parts = [];
+    if(T.ask) parts.push(`<span style="white-space:normal">${T.ask.ask}</span>`);
+    if(L.battery) parts.push(`<span>🔋 <span class="hud-batt${T.batt < .3 ? ' low' : ''}"><i id="hudBatt" style="width:${T.batt * 100}%"></i></span></span>`);
+    for(const k in T.need){
+      if(L.gate === 'scoops') continue;
+      const e = COUNT_E[k] || icon(k);
+      parts.push(`<span class="${left(k) ? '' : 'ok'}">${e} ${left(k) ? `${T.got[k] || 0}/${T.need[k]}` : '✅'}</span>`);
+    }
+    if(!parts.length) parts.push(`<span>Drive to: ${L.to[1]}</span>`);
+    hudGoal.innerHTML = parts.join('');
+    document.getElementById('hudTo').textContent = L.to[0];
+    if(fresh){ hudGoal.classList.remove('new'); void hudGoal.offsetWidth; hudGoal.classList.add('new'); }
+  }
+  function drawHud(){
+    let p = Math.min(1, dist / T.total); if(!allDone()) p = Math.min(p, .93);
+    T.p = Math.max(T.p || 0, p);
+    document.getElementById('hudBar').style.width = document.getElementById('hudCar').style.left = T.p * 100 + '%';
+    if(T.L.battery){ const b = document.getElementById('hudBatt'); if(b){ b.style.width = T.batt * 100 + '%'; b.parentNode.classList.toggle('low', T.batt < .3); } }
+  }
+  function gain(k){
+    if(!(k in T.need)) return;
+    T.got[k] = (T.got[k] || 0) + 1; drawGoal(true);
+  }
+
+  // Tips the first two times something new comes along.
+  const TIPS = { S: 'Stop sign ahead! Hold the brake.', T: 'Red light ahead! Hold the brake.', G: 'Green light. Keep driving!', K: 'Children are crossing. Brake!', Q: 'A train is coming. Brake!',
+    P: 'A friend is waiting. Stop in the blue box!', C: 'A crab! Use the free lane.', L: 'The road is closed on one side.', W: 'Two lanes are closed. Find the open one.', B: 'Snowball! Change lanes!', X: 'Drive under the green arrow.',
+    N: 'Do not enter! Find the lane with no sign.', Z: 'Ice! Steer early.', c: 'A slow truck. Drive around it.', V: 'Grab the ⚡!' };
+  function tip(c){
+    T.seen[c] = (T.seen[c] || 0) + 1; if(T.seen[c] > 2) return;
+    if(c === 'U') say({ '🦌': 'Deer on the road! Brake.', '🐢': 'Turtles are crossing. Brake!' }[(T.L.cross || [])[0]] || 'Ducks are crossing. Brake!');
+    else if(c === 'L' && T.L.tide) say('A wave! Stay on the dry side.');
+    else if(TIPS[c]) say(TIPS[c]);
+    if(T.brakes && 'STUKQP'.includes(c)) brakeEl.classList.add('soon');
+  }
+
+  /* One letter of the road becomes things on the road. Every row leaves a free way through. */
+  function spawnTrip(){
+    let c = T.road[T.k], next = T.road[T.k + 1];
+    if(c === undefined){
+      if(allDone()){ if(!T.fin){ T.fin = true; items.push({ kind: 'finish', yf: -.12, t: 0 }); } nextRow = Infinity; return; }
+      // Something is still missing: the road goes on with just what is needed.
+      const k = Object.keys(T.need).find(left);
+      if(T.extra++ === 0) say(k in COUNT ? 'Almost! We need a few more.' : `We still need ${T.need[k] - (T.got[k] || 0)} more ${icon(k)}. Keep looking!`);
+      const fit = k in COUNT ? T.road.filter(x => COUNT[k].includes(x)) : ['I', 'i'];
+      c = T.extra % 3 === 0 ? 'r' : fit[T.extra % fit.length];
+    } else T.k++;
+    const y = -.1, put = o => items.push(Object.assign({ yf: y, t: 0, done: false }, o)), obs = bed().obs;
+    if(T.shut && dist > T.shut.until) T.shut = null;
+    const shut = T.shut ? T.shut.lane : -1;
+    const lanes = mix([0, 1, 2]).filter(l => l !== shut);
+    const rock = lane => put({ kind: 'obs', lane, e: T.L.plow ? '⛄' : T.L.cones ? '🚧' : obs[Math.floor(T.rnd() * obs.length)] });
+    if('iIdD'.includes(c)){
+      const want = Object.keys(T.need).filter(k => !(k in COUNT) && left(k) > items.filter(it => it.kind === 'want' && !it.done && it.key === k).length);
+      if(want.length) put({ kind: 'want', lane: lanes[0], key: one(want) }); else if(c === 'i') c = 'r';
+      if('dD'.includes(c)) put({ kind: 'decoy', lane: lanes[1], e: one(T.L.skip) });
+      if('ID'.includes(c) && lanes[2] !== undefined) rock(lanes[2]);
+    }
+    if(c === 'r' || c === '.'){
+      if(c === 'r') rock(lanes[0]);
+      if(hearts < 3 && T.k + T.extra - T.lastHeart >= 4){ T.lastHeart = T.k + T.extra; put({ kind: 'heart', lane: lanes[1] }); }
+    }
+    if(c === 'R'){ rock(lanes[0]); if(shut < 0) rock(lanes[1]); }
+    if(c === 'V'){ put({ kind: 'bolt', lane: lanes[0] }); rock(lanes[1]); }
+    if(c === 'C'){ const a = T.rnd() < .5 ? 0 : 1; if(shut < 0) put({ kind: 'obs', crab: true, a, lane: a, ph: T.rnd() * TAU, e: '🦀' }); else rock(lanes[0]); }
+    if(c === 'B') put({ kind: 'obs', ball: true, lane: lanes[0], vs: .16 });
+    if(c === 'c') put({ kind: 'truck', lane: lanes[0], yf: -.2, col: one(['#e8574f', '#3d9be0', '#f2a93b', '#7d6bd0']) });
+    if(c === 'L'){ let lane = T.lastL === 0 ? 2 : T.lastL === 2 ? 0 : one([0, 2]); T.lastL = lane; put({ kind: 'strip', lane, len: 1.15 }); T.shut = { lane, until: dist + 1.35 }; }
+    if(c === 'W'){ const free = one([0, 1, 2].filter(l => l !== T.lastW)); T.lastW = free; [0, 1, 2].forEach(l => { if(l !== free) put({ kind: 'strip', lane: l, len: .8 }); }); }
+    if(c === 'Z') put({ kind: 'ice', len: 1.5 });
+    if(c === 'g'){ put(Object.assign({ kind: 'gate', key: 'gate' }, T.ask)); }
+    if(c === 'X'){ const ok = [true, T.rnd() < .3, false], order = mix([0, 1, 2]).map(x => ok[x]); put({ kind: 'gate', key: 'sign', style: 'lights', ok: order, cells: order.map(o => ({ sign: o ? 'laneGo' : 'laneX' })), right: 'A red X means the lane is closed.' }); }
+    if(c === 'N'){ const free = one([0, 1, 2].filter(l => l !== T.lastN)); T.lastN = free; put({ kind: 'gate', key: 'sign', style: 'dne', ok: [0, 1, 2].map(l => l === free), cells: [0, 1, 2].map(l => l === free ? {} : { sign: 'dne' }), right: 'Do not enter: that lane is not for us.' }); }
+    if(c === 'A'){ const r = T.arrows = !(T.arrows ?? T.rnd() < .5); put({ kind: 'gate', key: 'sign', style: 'island', ok: [!r, false, r], cells: [{}, { sign: r ? 'right' : 'left' }, {}], right: r ? 'Keep right: pass on the right side.' : 'Keep left: pass on the left side.' }); if(T.seen.A !== 2) say(r ? 'The arrow says: keep right!' : 'The arrow says: keep left!'); }
+    if(STOPS.includes(c)){
+      const who = c === 'K' ? ['🧒', '👧', '🧒'] : T.L.cross || ['🦆', '🐥', '🐥', '🐥'];
+      put({ kind: 'line', c, who, dir: T.rnd() < .5 ? 1 : -1, red: c === 'T', wt: 0, sign: { S: 'stop', U: who[0] === '🦌' ? 'deer' : 'duck', K: 'school', Q: 'train' }[c] });
+    }
+    if(c === 'G') put({ kind: 'line', c, clear: true, waited: true, wt: 0 });
+    if(c === 'P') put({ kind: 'bay', lane: one([0, 2]), len: .46, e: T.L.who[T.riders.length % T.L.who.length] });
+    if(c !== 'A') tip(c); else T.seen.A = (T.seen.A || 0) + 1;
+    nextRow = dist + gapOf(c, next);
+  }
+
+  // A mistake with a sign or a list. The first one of each kind is free and comes with a hint.
+  function oops(kind, msg){
+    if(!T.warned[kind]){ T.warned[kind] = true; KG.sfx('bad'); wiggle = .25; say(msg + ' No heart lost this time.', 3400); return; }
+    say(msg, 3000); hurt();
+  }
+  function hurt(){
+    hearts--; KG.stat('hearts', heartText()); inv = 1.6; if(!RM) shake = .3; KG.sfx('bad');
+    if(navigator.vibrate){ try{ navigator.vibrate(50); }catch(e){} }
+    if(hearts <= 0){ state = 'ending'; endT = 0; setBrake(false); stage.classList.remove('playing'); }
+  }
+  function cheer(x, y, text, color = '#28a745'){ burst(x, y, ['#ffcc00', '#34c759', '#ffe066', '#ffffff'], 12); KG.sfx('good'); KG.float(x, y, text, color); }
+
+  const WAIT = { S: 'A stop sign means: stop all the way.', T: 'Red means stop.', U: 'Wait until they are all across.', K: 'Wait until the children are across.', Q: 'Always wait for the train.' };
+  function updateTrip(dt){
+    const L = T.L, front = (carY - carH / 2) / H;
+    let top = T.speed;
+    if(L.battery){ T.batt = Math.max(0, T.batt - dt / L.battery); if(T.batt <= 0){ top *= .55; if(!T.flat){ T.flat = true; say('Battery empty. We go slowly until the next ⚡.'); } } }
+    if(items.some(it => it.kind === 'gate' && !it.done && it.yf > 0)) top *= .75;   // a bit slower while there is something to read
+    const goal = brake || T.hold ? 0 : top;
+    speed += (goal - speed) * (1 - Math.exp(-dt * (goal < speed ? 8 : 3.5)));
+    if(goal === 0 && speed < .015) speed = 0;
+    dist += speed * dt; T.idle = speed === 0 ? (T.idle || 0) + dt : 0;
+    if(dist >= nextRow) spawnTrip();
+    T.icy = items.some(it => it.kind === 'ice' && it.yf > front && it.yf - it.len < carY / H);
+    moveCar(dt, T.icy ? 5 : 16);
+    inv = Math.max(0, inv - dt);
+    for(const it of items.slice()){
+      it.t += dt;
+      it.yf += (it.kind === 'truck' ? speed - T.speed * .42 : speed + (it.vs || 0)) * dt;
+      if(it.crab) it.lane = it.a + .5 - .5 * Math.cos(it.t * 1.5 + it.ph);
+      if(it.done && it.kind !== 'line') continue;
+      const x = it.lane === undefined ? 0 : laneX(it.lane), y = it.yf * H, dx = Math.abs(x - carX), dy = Math.abs(y - carY);
+      const touch = dx < laneW * .45 && dy < objS * .45 + carH * .5, bump = inv <= 0 && dx < objS * .36 + carW * .36 && dy < objS * .34 + carH * .42;
+      if(it.kind === 'want'){ if(touch){ it.done = true; if(it.key !== 'pile') T.load = it.key; gain(it.key); burst(x, y, it.key === 'pile' ? ['#ffffff', '#dcebf6', '#b9d6ec'] : ['#ffcc00', '#ffe066', '#ff9500'], 12); KG.sfx(it.key === 'pile' ? 'drop' : 'good'); if(it.key in T.need) KG.float(x, y - objS * .4, '+1', '#28a745'); } }
+      else if(it.kind === 'heart'){ if(touch){ it.done = true; hearts++; KG.stat('hearts', heartText()); cheer(x, y, '+❤️', '#ff3b30'); say('A heart back! Lucky us.'); } }
+      else if(it.kind === 'bolt'){ if(touch){ it.done = true; T.batt = Math.min(1, T.batt + .6); T.flat = false; cheer(x, y, '⚡'); } }
+      else if(it.kind === 'decoy'){ if(touch && inv <= 0){ it.done = true; burst(x, y, ['#b8b8be', '#ffffff'], 10); oops('list', `${it.e} is not on the list.`); } }
+      else if(it.kind === 'obs'){ if(bump){ it.done = true; burst(x, y, it.ball ? ['#ffffff', '#dcebf6'] : ['#b8b8be', '#d6d6db', '#8e8e93', '#ffffff'], 16); say(it.crab ? 'Snip! The crab hops away.' : it.ball ? 'Poof! Snow everywhere.' : KG.pick(['Bump! Keep going!', 'Oops! We can do this.', 'That is okay, keep driving!']), 1800); hurt(); } }
+      else if(it.kind === 'truck'){ if(inv <= 0 && dx < laneW * .56 && dy < carH * 1.05){ it.done = true; it.beep = true; say('Beep beep! Too close to the truck.', 1800); hurt(); } }
+      else if(it.kind === 'strip'){ if(inv <= 0 && !it.hit && dx < laneW * .5 && y > carY - carH * .42 && (it.yf - it.len) * H < carY + carH * .4){ it.hit = true; say(L.tide ? 'Splash! That side is under water.' : 'Bonk! That lane is closed.', 1800); burst(carX, carY - carH / 2, L.tide ? ['#7fd0f5', '#ffffff'] : ['#ff8a3d', '#ffffff'], 14); hurt(); } }
+      else if(it.kind === 'gate'){ if(it.yf > front - .01) judge(it, x, y); }
+      else if(it.kind === 'line') updateLine(it, front, dt);
+      else if(it.kind === 'bay'){
+        if(Math.abs(laneX(it.lane) - carX) < laneW * .42 && y > carY - carH * .2 && (it.yf - it.len) * H < carY + carH * .2 && speed < T.speed * .12){
+          it.done = true; T.riders.push(it.e); T.load = it.e; gain('rider'); cheer(carX, carY - carH * .7, 'Hop in!'); say(KG.pick(['Hello! Thanks for stopping.', 'Yay, a ride!', 'All aboard!']), 1800);
+        } else if(it.yf - it.len > carY / H + .06 && !it.miss){ it.miss = true; if(left('rider')) say('Next time, brake inside the blue box.', 2200); }
+      }
+      else if(it.kind === 'finish'){ if(it.yf > front){ it.done = true; arrive(); return; } }
+      if(state !== 'play') return;
+    }
+    items = items.filter(it => !(it.done && 'want heart bolt decoy obs'.includes(it.kind)) && (it.yf - (it.len || 0)) * H < H + objS * 1.6 && it.yf > -1.5);
+    updateBits(dt);
+    if(T.idle > 2.6 && brake && !T.hold && !items.some(it => it.kind === 'line' && !it.clear)){ T.idle = 0; say('All clear. Let go of the brake to drive!'); }
+    drawHud();
+  }
+  function judge(it, x, y){
+    it.done = true; it.pick = Math.max(0, Math.min(2, Math.round((carX - roadX) / laneW - .5)));
+    it.good = it.ok[it.pick];
+    if(it.good){ if(it.style === 'scoop') T.cone = it.last ? [] : [...(T.cone || []), it.cells[it.pick].e]; gain(it.key); cheer(carX, carY - carH, it.last ? 'Ice cream! 🍦' : KG.pick(['Yes!', 'Right!', 'Good!'])); }
+    else oops(it.style, it.right);
+    if(it.key === 'gate' && state === 'play') planGate();
+  }
+  // Stop lines: the car brakes by itself if the driver forgets, so nobody ever gets hurt.
+  function updateLine(it, front, dt){
+    const d = front - it.yf;
+    if(it.c === 'U' || it.c === 'K' || it.c === 'Q'){
+      if(it.yf > .1) it.go = (it.go || 0) + dt;
+      const long = it.c === 'Q' ? 4.2 : it.who[0] === '🐢' ? 5.2 : 4.4; it.pos = (it.go || 0) / long;
+      if(it.c === 'Q' && it.go && it.pos < .8 && Math.floor(it.go * 2.4) !== it.bell){ it.bell = Math.floor(it.go * 2.4); KG.tone(it.bell % 2 ? 740 : 660, .12, 'triangle', .07); }
+    }
+    if(it.clear) return;
+    if(d > 0 && it.yf > .02 && speed < T.speed * .4 && brake) it.waited = true;
+    if(d < .015){
+      if(!T.hold){ T.hold = it; speed = 0; if(!it.waited){ it.waited = it.forced = true; oops('line' + it.c, WAIT[it.c]); if(state !== 'play') return; } }
+    }
+    if(it.waited && speed === 0) it.wt += dt;
+    const free = it.pos !== undefined ? it.pos >= 1 : it.wt > (it.c === 'T' ? 1.5 : 1.1);
+    if(!free) return;
+    it.clear = true; it.red = false; if(T.hold === it) T.hold = null;
+    brakeEl.classList.remove('soon'); T.idle = 1.2;
+    if(it.forced) return say(it.c === 'T' ? 'Green now. Brake sooner next time.' : 'All clear now. Brake sooner next time.', 2200);
+    gain('stop'); cheer(carX, carY - carH * .8, 'Good stop!');
+    say({ S: 'We looked both ways. All clear!', T: 'Green! Off we go.', Q: 'The train is gone. Go!' }[it.c] || 'Everyone is across. Go!', 1800);
+  }
+
+  function arrive(){
+    state = 'arrive'; endT = 0; setBrake(false); hush(); stage.classList.remove('playing'); KG.sfx('win'); KG.confetti(T.i === LEVELS.length - 1 ? 260 : 110);
+    burst(carX, carY - carH, ['#ffcc00', '#34c759', '#0a7cff', '#ff2d55'], 30);
+  }
+  function updateArrive(dt){
+    endT += dt; speed *= Math.exp(-dt * 1.6); dist += speed * dt;
+    items.forEach(it => { it.yf += speed * dt; it.t += dt; });
+    if(T.i === LEVELS.length - 1 && !RM && Math.random() < dt * 5) burst(KG.rand(roadX, roadX + roadW), KG.rand(H * .15, H * .5), KG.pick([['#ff2d55', '#ffcc00'], ['#34c759', '#ffffff'], ['#0a7cff', '#c58bff']]), 22);
+    moveCar(dt, 16); updateBits(dt);
+    if(endT > 1.3) tripWon();
+  }
+
   /* ---------- input ---------- */
   function move(d){
     const nl = Math.max(0, Math.min(2, lane + d));
@@ -226,6 +641,7 @@
     if(e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if(k === 'Escape'){ if(state === 'play'){ e.preventDefault(); pause(); } return; }
+    if(T && state === 'play' && (k === ' ' || k === 'ArrowDown')){ e.preventDefault(); setBrake(true); return; }
     let d = 0;
     if(ctl === 'arrows'){
       if(k === 'ArrowLeft') d = -1; else if(k === 'ArrowRight') d = 1;
@@ -235,7 +651,7 @@
       else if(c && /[a-z]/.test(c) && state === 'play' && !e.repeat){
         // A wrong letter: a soft buzz and a hint, but no crash.
         KG.sfx('bad'); [padL, padR].forEach(p => { p.classList.add('bad'); setTimeout(() => p.classList.remove('bad'), 200); });
-        KG.toast(`That was ${c.toUpperCase()}. Look for ${keyL.toUpperCase()} or ${keyR.toUpperCase()}`); return;
+        (T ? say : KG.toast)(`That was ${c.toUpperCase()}. Look for ${keyL.toUpperCase()} or ${keyR.toUpperCase()}`); return;
       }
     }
     if(!d || state !== 'play') return;
@@ -244,10 +660,13 @@
     move(d);
     if(ctl === 'letters') newLetters();
   });
+  addEventListener('keyup', e => { if(e.key === ' ' || e.key === 'ArrowDown') setBrake(false); });
+  brakeEl.addEventListener('pointerdown', e => { e.preventDefault(); setBrake(true); });
+  ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => setBrake(false)));
   stage.addEventListener('pointerdown', e => {
-    if(state !== 'play' || e.target.closest('.kg-overlay')) return;
+    if(state !== 'play' || e.target.closest('.kg-overlay, .brake')) return;
     // Clicks steer in click mode. On a touch screen, taps on the two letter buttons also work in letter mode.
-    if(ctl === 'arrows') return;
+    if(ctl === 'arrows' && e.pointerType !== 'touch') return;
     if(ctl === 'letters' && !(TOUCH || e.pointerType === 'touch')) return;
     const r = stage.getBoundingClientRect();
     move(e.clientX - r.left < W / 2 ? -1 : 1);
@@ -265,18 +684,35 @@
   // The road runs through a meadow, a beach and a snowy forest, one after another.
   const PLACES = [
     { tree: ['🌳', '🌳', '🌲'], day: ['#a9dd8f', '#9bd482'], night: ['#22413a', '#1e3a34'] },
-    { tree: ['🌴', '🌴', '🐚'], day: ['#f6dca2', '#f0d292'], night: ['#4a4066', '#433a5e'] },
-    { tree: ['🌲', '⛄', '🌲'], day: ['#eaf4fb', '#dcebf6'], night: ['#39457a', '#333e70'] }
+    { tree: ['🌴', '🌴', '⛱️'], day: ['#f6dca2', '#f0d292'], night: ['#4a4066', '#433a5e'] },
+    { tree: ['🌲', '⛄', '🌲'], day: ['#eaf4fb', '#dcebf6'], night: ['#39457a', '#333e70'], obs: ['🪨', '⛄', '🚧'] },
+    // These three are only used on trips.
+    { tree: ['🏠', '🌳', '🏡'], day: ['#bfe0a4', '#b3d798'], night: ['#2a4348', '#253d42'], obs: ['🚧', '🛢️', '📦'] },
+    { tree: ['🏢', '🌳', '🏬'], day: ['#7d86ad', '#747da4'], night: ['#2b3160', '#262b57'], obs: ['🚧', '🛢️', '🪨'] },
+    { tree: ['🍁', '🌳', '🍂'], day: ['#f0c27a', '#e9b66a'], night: ['#4d3a4e', '#453347'], obs: ['🎃', '🪨', '🚧'] }
   ];
-  const placeAt = d => PLACES[Math.floor(Math.max(0, d) / 9) % 3];
+  PLACES[0].obs = ['🪨', '🪨', '🚧']; PLACES[1].obs = ['🪨', '🚧', '🛢️'];
+  const placeAt = d => T ? PLACES[T.L.at] : PLACES[Math.floor(Math.max(0, d) / 9) % 3];
+  const darkNow = () => KG.dark() || !!(T && T.L.night);
+  // Small marks on the ground, so it is not one flat color: grass, sand ripples, snow sparkle, paving.
+  function speckle(p, k, y, st){
+    const HS = KG.tex.hash, side = roadX - 12; if(side < 14) return; const kind = PLACES.indexOf(p), n = Math.min(7, Math.ceil(side / 45));
+    for(let i = 0; i < n * 2; i++){
+      const x = (i % 2 ? roadX + roadW + 12 : 0) + HS(k, i) * side, yy = y + HS(i, k) * st;
+      if(kind === 1){ g.strokeStyle = 'rgba(150,100,30,.2)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 12, yy); g.quadraticCurveTo(x - 6, yy - 5, x, yy); g.quadraticCurveTo(x + 6, yy + 5, x + 12, yy); g.stroke(); }
+      else if(kind === 2){ g.fillStyle = i % 3 ? 'rgba(255,255,255,.75)' : 'rgba(120,160,205,.3)'; g.beginPath(); g.arc(x, yy, 1.5 + HS(i, 4) * 2.5, 0, TAU); g.fill(); }
+      else if(kind === 4){ g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x - 14, yy - 7, 28, 14); }
+      else { g.fillStyle = i % 2 ? 'rgba(255,255,255,.2)' : 'rgba(20,70,20,.12)'; g.beginPath(); g.ellipse(x, yy, 9, 4, 0, 0, TAU); g.fill(); }
+    }
+  }
   function ground(){
     const st = Math.max(60, H * .12), first = Math.floor((dist * H - H) / st) - 1;
     for(let k = first; k * st < dist * H + st; k++){ // stripes roll down with the road
-      const y = dist * H - k * st - st, d = k * st / H, p = placeAt(d + 1); g.fillStyle = KG.dark() ? p.night[((k % 2) + 2) % 2] : p.day[((k % 2) + 2) % 2]; g.fillRect(-20, y, W + 40, st + 1);
+      const y = dist * H - k * st - st, d = k * st / H, p = placeAt(d + 1); g.fillStyle = darkNow() ? p.night[((k % 2) + 2) % 2] : p.day[((k % 2) + 2) % 2]; g.fillRect(-20, y, W + 40, st + 1); speckle(p, k, y, st);
     }
   }
   function drawDecor(){
-    const near = placeAt(dist + .5).tree;
+    const here = placeAt(dist + .5), near = here.tree, cold = here === PLACES[2];
     const span = H + 120, off = dist * H;
     const sideW = roadX - 6;
     if(sideW < 10) return;
@@ -288,7 +724,8 @@
         const s = Math.min(sideW * .7, 46);
         g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.ellipse(x, y + s * .42, s * .36, s * .12, 0, 0, TAU); g.fill();
         g.fillStyle = '#000'; g.font = `${s}px ${EF}`; g.fillText(near[Math.floor(d.xf * 97) % 3], x, y);
-      } else if(d.kind === 'flower'){
+      } else if(cold) continue;   // no flowers in the snow
+      else if(d.kind === 'flower'){
         g.fillStyle = d.col;
         for(let i = 0; i < 5; i++){ const a = i / 5 * TAU; g.beginPath(); g.arc(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5, 2.6, 0, TAU); g.fill(); }
         g.fillStyle = '#ffb300'; g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fill();
@@ -341,7 +778,8 @@
     }
     // obstacles and stars
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    for(const it of items){
+    if(T) drawTrip();
+    else for(const it of items){
       if(it.done) continue;
       const x = laneX(it.lane), y = it.yf * H;
       if(it.kind === 'star'){
@@ -357,9 +795,228 @@
     }
     const blink = inv > 0 && Math.floor(inv * 8) % 2 === 1;
     drawCar(carX, carY, carW, carH, tilt, blink ? .3 : 1);
+    if(T){ drawLoad(); items.forEach(it => { if(it.kind === 'gate' || it.kind === 'finish' || it.kind === 'line') drawBoard(it); }); }
     for(const b of bits){ g.globalAlpha = Math.max(0, b.life / b.max); g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); }
     g.globalAlpha = 1;
     g.restore();
+  }
+
+  /* ---------- trips: the drawings ---------- */
+  // Signs are drawn once on a small canvas, so they look the same on the road and in the trip card.
+  const signCache = {};
+  function signCv(id){
+    if(signCache[id]) return signCache[id];
+    const c = document.createElement('canvas'), S = c.width = c.height = 160, p = c.getContext('2d'); signCache[id] = c;
+    p.lineJoin = 'round'; p.lineCap = 'round'; p.textAlign = 'center'; p.textBaseline = 'middle';
+    const poly = (pts, fill, line, w) => { p.beginPath(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.closePath(); if(fill){ p.fillStyle = fill; p.fill(); } if(line){ p.strokeStyle = line; p.lineWidth = w; p.stroke(); } };
+    const box = (x, y, w, h, r, fill, line, lw) => { p.beginPath(); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); if(fill){ p.fillStyle = fill; p.fill(); } if(line){ p.strokeStyle = line; p.lineWidth = lw; p.stroke(); } };
+    const text = (t, x, y, size, col) => { p.fillStyle = col; p.font = `800 ${size}px Geist,Arial,sans-serif`; p.fillText(t, x, y); };
+    const line = (col, w, ...pts) => { p.strokeStyle = col; p.lineWidth = w; p.beginPath(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); p.stroke(); };
+    const dot = (x, y, r, col) => { p.fillStyle = col; p.beginPath(); p.arc(x, y, r, 0, TAU); p.fill(); };
+    const diamond = col => { poly([[80, 4], [156, 80], [80, 156], [4, 80]], col, '#1d1d1f', 0.01); poly([[80, 13], [147, 80], [80, 147], [13, 80]], null, '#1d1d1f', 4); };
+    // An emoji turned into a one-color shape, like the pictures on real signs.
+    const shape = (e, x, y, size, col, flip) => { const t = document.createElement('canvas'); t.width = t.height = 160; const q = t.getContext('2d'); q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `${size}px ${EF}`; q.fillStyle = '#000'; q.fillText(e, 80, 84); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, 160, 160); p.save(); p.translate(x, y); if(flip) p.scale(-1, 1); p.drawImage(t, -80, -80); p.restore(); };
+    const walker = (x, y, k, col) => { dot(x, y - 34 * k, 9 * k, col); line(col, 13 * k, [x, y - 16 * k], [x - 2 * k, y + 8 * k]); line(col, 7 * k, [x, y - 16 * k], [x + 16 * k, y - 2 * k]); line(col, 7 * k, [x, y - 16 * k], [x - 15 * k, y]); line(col, 8 * k, [x - 2 * k, y + 8 * k], [x + 13 * k, y + 36 * k]); line(col, 8 * k, [x - 2 * k, y + 8 * k], [x - 15 * k, y + 36 * k]); };
+    const YEL = '#ffd21f', BLK = '#1d1d1f', BLUE = '#0b5cad';
+    if(id === 'stop'){ const o = (r) => Array.from({ length: 8 }, (_, i) => { const a = TAU / 16 + i * TAU / 8; return [80 + Math.cos(a) * r, 80 + Math.sin(a) * r]; }); poly(o(80), '#fff'); poly(o(73), '#c8202a'); text('STOP', 80, 83, 47, '#fff'); }
+    else if(id === 'yield'){ poly([[8, 18], [152, 18], [80, 146]], '#c8202a', '#c8202a', 12); poly([[44, 40], [116, 40], [80, 104]], '#fff', '#fff', 6); text('YIELD', 80, 56, 19, '#c8202a'); }
+    else if(id === 'dne'){ box(4, 4, 152, 152, 12, '#fff', '#c9ccd2', 2); dot(80, 80, 70, '#c8202a'); p.fillStyle = '#fff'; p.fillRect(26, 67, 108, 26); }
+    else if(id === 'right' || id === 'left'){
+      p.save(); if(id === 'left'){ p.translate(160, 0); p.scale(-1, 1); }
+      box(20, 4, 120, 152, 12, '#fff', BLK, 5);
+      poly([[52, 28], [66, 46], [66, 88], [52, 100], [40, 88], [40, 46]], BLK);
+      p.strokeStyle = BLK; p.lineWidth = 15; p.lineCap = 'butt'; p.beginPath(); p.moveTo(56, 146); p.lineTo(56, 134); p.quadraticCurveTo(56, 118, 78, 106); p.quadraticCurveTo(102, 94, 102, 74); p.lineTo(102, 56); p.stroke(); poly([[102, 22], [126, 60], [78, 60]], BLK); p.restore();
+    }
+    else if(id === 'light'){ diamond(YEL); box(60, 34, 40, 92, 9, BLK); dot(80, 52, 11, '#e5322d'); dot(80, 80, 11, '#ffb800'); dot(80, 108, 11, '#2fbf5b'); }
+    else if(id === 'walk'){ diamond(YEL); walker(80, 80, 1.05, BLK); }
+    else if(id === 'school'){ poly([[80, 4], [152, 62], [152, 154], [8, 154], [8, 62]], '#c6e22b', BLK, 0.01); poly([[80, 14], [144, 66], [144, 146], [16, 146], [16, 66]], null, BLK, 4); walker(56, 100, .88, BLK); walker(106, 104, .74, BLK); }
+    else if(id === 'duck'){ diamond(YEL); shape('🦆', 80, 80, 76, BLK, true); }
+    else if(id === 'deer'){ diamond(YEL); shape('🦌', 80, 80, 80, BLK, true); }
+    else if(id === 'train'){ dot(80, 80, 76, BLK); dot(80, 80, 72, YEL); line(BLK, 14, [32, 32], [128, 128]); line(BLK, 14, [128, 32], [32, 128]); text('R', 32, 82, 42, BLK); text('R', 128, 82, 42, BLK); }
+    else if(id === 'slip'){ diamond(YEL); box(58, 34, 44, 32, 9, BLK); box(50, 52, 60, 28, 7, BLK); dot(62, 66, 5, YEL); dot(98, 66, 5, YEL); [[62, 88], [98, 88]].forEach(q => { p.strokeStyle = BLK; p.lineWidth = 6; p.beginPath(); p.moveTo(q[0], q[1]); p.bezierCurveTo(q[0] + 18, q[1] + 10, q[0] - 18, q[1] + 20, q[0], q[1] + 34); p.stroke(); }); }
+    else if(id === 'work'){ diamond('#ff8a1f'); dot(66, 46, 9, BLK); line(BLK, 13, [66, 64], [78, 88]); line(BLK, 9, [78, 88], [64, 104], [62, 122]); line(BLK, 9, [78, 88], [92, 104], [92, 122]); line(BLK, 7, [68, 66], [88, 82]); line(BLK, 5, [60, 82], [106, 102]); poly([[96, 122], [124, 122], [112, 102]], BLK); }
+    else if(id === 'laneX' || id === 'laneGo'){ box(8, 8, 144, 144, 16, '#17181c', '#5d626d', 5); if(id === 'laneX'){ line('#ff453a', 19, [44, 44], [116, 116]); line('#ff453a', 19, [116, 44], [44, 116]); } else { line('#35e06b', 19, [80, 34], [80, 108]); line('#35e06b', 19, [48, 88], [80, 122], [112, 88]); } }
+    else {
+      box(4, 4, 152, 152, 16, BLUE, '#fff', 5);
+      if(id === 'hospital') text('H', 80, 86, 122, '#fff');
+      if(id === 'parking') text('P', 82, 86, 122, '#fff');
+      if(id === 'food'){ [46, 57, 68].forEach(x => line('#fff', 6, [x, 32], [x, 58])); line('#fff', 7, [46, 60], [57, 70], [68, 60]); line('#fff', 11, [57, 70], [57, 126]); poly([[98, 32], [114, 48], [114, 84], [98, 84]], '#fff', '#fff', 4); line('#fff', 11, [103, 84], [103, 126]); }
+      if(id === 'gas'){ box(42, 34, 52, 88, 7, '#fff'); p.fillStyle = BLUE; p.fillRect(52, 46, 32, 24); line('#fff', 7, [36, 126], [100, 126]); line('#fff', 7, [96, 60], [112, 72], [112, 104], [122, 104], [122, 60], [108, 44]); }
+      if(id === 'bed'){ line('#fff', 10, [30, 46], [30, 118]); line('#fff', 14, [30, 96], [130, 96]); line('#fff', 10, [130, 96], [130, 118]); dot(50, 74, 11, '#fff'); box(66, 66, 64, 26, 10, '#fff'); }
+    }
+    return c;
+  }
+  const signImg = id => signCv(id).toDataURL();
+  const drawSign = (id, x, y, s) => g.drawImage(signCv(id), x - s / 2, y - s / 2, s, s);
+  function emoji(e, x, y, s){ g.fillStyle = '#000'; g.font = `${s}px ${EF}`; g.fillText(e, x, y); }
+  function shade(x, y, w, h){ g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, TAU); g.fill(); }
+  function cone(x, y, s){ g.fillStyle = 'rgba(0,0,0,.2)'; rrect(x - s * .55, y + s * .32, s * 1.1, s * .24, 3); g.fill(); g.fillStyle = '#ff7a1a'; rrect(x - s * .5, y + s * .26, s, s * .22, 3); g.fill(); g.beginPath(); g.moveTo(x - s * .32, y + s * .3); g.lineTo(x - s * .08, y - s * .5); g.lineTo(x + s * .08, y - s * .5); g.lineTo(x + s * .32, y + s * .3); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - s * .19, y - s * .14, s * .38, s * .16); }
+  const sideX = s => Math.min(W - s * .5 - 2, roadX + roadW + s * .58);
+
+  // Things that lie flat on the road.
+  function drawFlat(it){
+    const y = it.yf * H, h = (it.len || 0) * H;
+    if(it.kind === 'ice'){
+      const gr = g.createLinearGradient(roadX, 0, roadX + roadW, 0); gr.addColorStop(0, 'rgba(160,220,255,.85)'); gr.addColorStop(.5, 'rgba(225,245,255,.9)'); gr.addColorStop(1, 'rgba(150,212,250,.85)');
+      g.fillStyle = gr; rrect(roadX + 4, y - h, roadW - 8, h, 30); g.fill(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3;
+      for(let i = 0; i < 9; i++){ const a = KG.tex.hash(i, 5), b = KG.tex.hash(i, 8), sx = roadX + 20 + a * (roadW - 80), sy = y - h + 24 + b * (h - 48); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 26, sy - 20); g.moveTo(sx + 14, sy + 4); g.lineTo(sx + 30, sy - 8); g.stroke(); }
+    } else if(it.kind === 'strip'){
+      const x = roadX + laneW * it.lane; g.save(); if(it.hit) g.globalAlpha = .55;
+      if(T && T.L.tide){
+        const left = it.lane === 0, edge = left ? x + laneW * .9 : x + laneW * .1, out = left ? -20 : W + 20, n = Math.ceil(h / 26);
+        const wob = k => Math.sin(k * .9 + it.t * 2.2) * laneW * .05;
+        for(const [off, col] of [[0, '#ffffff'], [laneW * .07, '#8fdcf2'], [laneW * .16, '#43b5e0']]){ const s = left ? -1 : 1; g.fillStyle = col; g.beginPath(); g.moveTo(out, y); for(let k = 0; k <= n; k++) g.lineTo(edge + s * off + wob(k), y - k * h / n); g.lineTo(out, y - h); g.closePath(); g.fill(); }
+        g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 3; for(let k = 1; k < h / 70; k++){ const wx = left ? x + laneW * .3 : x + laneW * .7, wy = y - k * 70 + 20; g.beginPath(); g.arc(wx - 9, wy, 9, Math.PI, 0); g.arc(wx + 9, wy, 9, Math.PI, 0); g.stroke(); }
+      } else {
+        g.fillStyle = '#6d5a4a'; rrect(x + laneW * .14, y - h, laneW * .72, h, 12); g.fill(); g.fillStyle = 'rgba(0,0,0,.2)';
+        for(let k = 0; k < 14; k++) g.fillRect(x + laneW * (.18 + KG.tex.hash(k, 2) * .6), y - h * (.05 + KG.tex.hash(k, 3) * .9), 5, 4);
+        const s = Math.min(26, laneW * .24); for(let yy = y - 8; yy > y - h; yy -= 44){ cone(x + laneW * .12, yy, s); cone(x + laneW * .88, yy, s); }
+        emoji(it.lane === 1 ? '👷' : '🚜', x + laneW / 2, y - h * .5, Math.min(laneW * .5, 50));
+      }
+      g.restore();
+    } else if(it.kind === 'bay'){
+      const x = roadX + laneW * it.lane; g.fillStyle = it.done ? 'rgba(52,199,89,.45)' : 'rgba(40,130,255,.5)'; rrect(x + 5, y - h, laneW - 10, h, 14); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 4; g.setLineDash([14, 10]); g.stroke(); g.setLineDash([]);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.font = `800 ${Math.min(24, laneW * .2)}px Geist,Arial,sans-serif`; g.fillText('STOP', x + laneW / 2, y - h * .14); g.fillText('HERE', x + laneW / 2, y - h * .14 + Math.min(24, laneW * .2));
+    } else if(it.kind === 'finish'){
+      const s = roadW / 12; for(let r = 0; r < 3; r++) for(let i = 0; i < 12; i++){ g.fillStyle = (r + i) % 2 ? '#1d1d1f' : '#fff'; g.fillRect(roadX + i * s, y - (r + 1) * s * .7, s + .5, s * .7 + .5); }
+    } else if(it.kind === 'line' && it.c !== 'G'){
+      const b = objS * 1.25;
+      if(it.c === 'Q'){
+        g.fillStyle = '#8a7763'; g.fillRect(-20, y - b * 1.25, W + 40, b); g.fillStyle = '#5b4636'; for(let x = -10; x < W + 20; x += 24) g.fillRect(x, y - b * 1.2, 10, b * .9);
+        g.fillStyle = '#c9ced6'; g.fillRect(-20, y - b * 1.05, W + 40, 5); g.fillRect(-20, y - b * .5, W + 40, 5);
+      } else if(it.pos !== undefined && it.sign !== 'deer'){ g.fillStyle = 'rgba(255,255,255,.88)'; for(let x = roadX + 10; x < roadX + roadW - 14; x += 30) g.fillRect(x, y - b * 1.2, 16, b * .95); }
+      g.fillStyle = '#fff'; g.fillRect(roadX + 4, y - 4, roadW - 8, 9);
+      if(it.c === 'S'){ g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `800 ${laneW * .3}px Geist,Arial,sans-serif`; for(let i = 0; i < 3; i++) g.fillText('STOP', laneX(i), y + laneW * .28); }
+    }
+  }
+  // Things that stand on the road.
+  function drawThing(it){
+    const x = it.lane === undefined ? 0 : laneX(it.lane), y = it.yf * H, bob = Math.sin(it.t * 5) * .05;
+    if(it.kind === 'want' && it.key === 'pile'){
+      shade(x, y + objS * .3, objS * .6, objS * .14); g.fillStyle = '#b9d3ea'; g.beginPath(); g.ellipse(x, y + objS * .14, objS * .62, objS * .34, 0, 0, TAU); g.fill();
+      g.fillStyle = '#fff'; [[-.28, .06, .3], [.26, .08, .28], [0, -.12, .36]].forEach(q => { g.beginPath(); g.arc(x + q[0] * objS, y + q[1] * objS, q[2] * objS, 0, TAU); g.fill(); });
+    } else if(it.kind === 'want' || it.kind === 'heart' || it.kind === 'bolt'){
+      const e = it.kind === 'heart' ? '❤️' : it.kind === 'bolt' ? '⚡' : it.key;
+      g.fillStyle = it.kind === 'heart' ? 'rgba(255,120,130,.4)' : 'rgba(255,225,90,.5)'; g.beginPath(); g.arc(x, y, objS * (.56 + bob), 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.stroke(); emoji(e, x, y + objS * .04, objS * (.68 + bob));
+    } else if(it.kind === 'decoy'){ shade(x, y + objS * .36, objS * .36, objS * .1); emoji(it.e, x, y, objS * .74); }
+    else if(it.kind === 'truck'){
+      const w = laneW * .6, h = carH * 1.75; g.save(); g.translate(x + (it.beep ? Math.sin(it.t * 40) * 2 : 0), y); g.fillStyle = 'rgba(0,0,0,.2)'; rrect(-w / 2 + 4, -h / 2 + 8, w, h, 10); g.fill();
+      g.fillStyle = '#2c2c30'; for(const sy of [-.36, .12, .34]) for(const sx of [-1, 1]){ rrect(sx * w / 2 - 6, sy * h - 11, 12, 22, 4); g.fill(); }
+      g.fillStyle = it.col; rrect(-w * .44, -h / 2, w * .88, h * .28, 9); g.fill(); g.fillStyle = '#d7ecff'; rrect(-w * .36, -h * .46, w * .72, h * .08, 4); g.fill();
+      g.fillStyle = '#f3f1ea'; rrect(-w / 2, -h * .2, w, h * .7, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; for(let i = 1; i < 6; i++){ g.beginPath(); g.moveTo(-w * .46, -h * .2 + h * .7 * i / 6); g.lineTo(w * .46, -h * .2 + h * .7 * i / 6); g.stroke(); }
+      g.fillStyle = it.col; g.fillRect(-w / 2, h * .1, w, h * .1); g.fillStyle = '#ff6159'; g.fillRect(-w * .44, h * .47, w * .18, 6); g.fillRect(w * .26, h * .47, w * .18, 6); g.restore();
+    } else if(it.kind === 'obs' && it.ball){
+      const s = objS * .46; shade(x, y + s * .85, s * .9, s * .25); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill(); g.strokeStyle = '#a8c4dd'; g.lineWidth = 3; g.stroke();
+      g.save(); g.translate(x, y); g.rotate(it.t * 7); g.fillStyle = '#c9dcee'; [[.4, .1, .2], [-.35, .3, .16], [-.1, -.45, .18]].forEach(q => { g.beginPath(); g.arc(q[0] * s, q[1] * s, q[2] * s, 0, TAU); g.fill(); }); g.restore();
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 4; for(const k of [-.5, 0, .5]){ g.beginPath(); g.moveTo(x + k * s, y - s * 1.25); g.lineTo(x + k * s, y - s * 1.9); g.stroke(); }
+    } else if(it.kind === 'obs'){
+      shade(x, y + objS * .38, objS * .42, objS * .13); emoji(it.e, x, y + (it.crab ? Math.abs(Math.sin(it.t * 9)) * -4 : 0), objS * .9);
+      if(it.crab){ g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.setLineDash([5, 7]); g.beginPath(); g.moveTo(laneX(it.a), y + objS * .58); g.lineTo(laneX(it.a + 1), y + objS * .58); g.stroke(); g.setLineDash([]); }
+    } else if(it.kind === 'line' && it.pos > 0 && it.pos < 1 && it.c !== 'Q'){
+      const b = objS * 1.25, gap = objS * .62, span = roadW + 40 + gap * it.who.length;
+      it.who.forEach((e, i) => { const px = it.pos * span - i * gap; if(px < 0 || px > roadW + 40) return; const ex = it.dir > 0 ? roadX - 20 + px : roadX + roadW + 20 - px;
+        g.save(); g.translate(ex, y - b * .72 - Math.abs(Math.sin(it.t * 8 + i)) * 5); if(it.dir > 0) g.scale(-1, 1); emoji(e, 0, 0, objS * (i ? .56 : .76)); g.restore(); });
+    } else if(it.kind === 'bay' && !it.done){
+      const s = Math.min(objS * .85, laneW * .5), ex = it.lane === 0 ? Math.max(s * .5, roadX - s * .25) : Math.min(W - s * .5, roadX + roadW + s * .25), ey = y - it.len * H * .55 - Math.abs(Math.sin(it.t * 4)) * 6;
+      emoji(it.e, ex, ey, s); emoji('👋', ex, ey - s * .85, s * .5);
+    }
+  }
+  // Signs, lights and boards. These glow, so they stay readable at night and in fog.
+  function drawBoard(it){
+    const y = it.yf * H;
+    if(it.kind === 'finish'){
+      const w = Math.min(roadW * .96, 360), h = 58; g.fillStyle = '#7a4a24'; g.fillRect(roadX - 2, y - h - 40, 10, h + 40); g.fillRect(roadX + roadW - 8, y - h - 40, 10, h + 40);
+      g.fillStyle = '#fff'; rrect(roadX + roadW / 2 - w / 2, y - h - 46, w, h, 16); g.fill(); g.strokeStyle = '#ff9500'; g.lineWidth = 5; g.stroke();
+      const t = T.L.to[1], fs = Math.min(27, w * .82 / t.length * 1.4); g.font = `800 ${fs}px Geist,Arial,sans-serif`; const tw = g.measureText(t).width; g.fillStyle = '#1d1d1f'; g.fillText(t, roadX + roadW / 2 + 19, y - h / 2 - 45); emoji(T.L.to[0], roadX + roadW / 2 - tw / 2 - 5, y - h / 2 - 45, 34);
+    } else if(it.kind === 'line'){
+      const s = Math.min(objS * 1.25, 74);
+      if(it.sign){ const sx = sideX(s), sy = y - s * .9; g.fillStyle = '#8b9098'; g.fillRect(sx - 3, sy, 6, s * 1.15); drawSign(it.sign, sx, sy, s); }
+      if(it.c === 'T' || it.c === 'G'){
+        const r = Math.min(laneW * .15, 19), bw = r * 2.7, bh = r * 8, x = laneX(1), by = y - bh - r * 1.6;
+        g.fillStyle = '#6b7078'; g.fillRect(roadX - 6, by + r, roadW + 12, 7); g.fillStyle = '#17181c'; rrect(x - bw / 2, by, bw, bh, r * .7); g.fill(); g.strokeStyle = '#ffd21f'; g.lineWidth = 3; g.stroke();
+        const on = it.red ? 0 : 2; ['#ff453a', '#ffb800', '#30d158'].forEach((c, i) => { const cy = by + r * (1.6 + i * 2.4); if(i === on){ g.fillStyle = c; g.globalAlpha = .35; g.beginPath(); g.arc(x, cy, r * 1.7, 0, TAU); g.fill(); g.globalAlpha = 1; } g.fillStyle = i === on ? c : '#3a3d45'; g.beginPath(); g.arc(x, cy, r, 0, TAU); g.fill(); });
+        if(it.red){ g.fillStyle = '#ff453a'; g.fillRect(roadX + 4, y - 4, roadW - 8, 9); }
+      }
+      if(it.c === 'Q'){
+        const b = objS * 1.25, sx = Math.max(20, roadX - s * .45), on = it.pos < 1 ? Math.floor(it.t * 2.4) % 2 : -1;
+        g.fillStyle = '#8b9098'; g.fillRect(sx - 3, y - s * 1.1, 6, s * 1.4); [-1, 1].forEach((k, i) => { g.fillStyle = '#17181c'; g.beginPath(); g.arc(sx + k * s * .24, y - s * .2, s * .2, 0, TAU); g.fill(); g.fillStyle = i === on ? '#ff453a' : '#5a2320'; g.beginPath(); g.arc(sx + k * s * .24, y - s * .2, s * .14, 0, TAU); g.fill(); });
+        g.save(); g.translate(sx, y - s * .85); [1, -1].forEach(k => { g.save(); g.rotate(k * Math.PI / 4); g.fillStyle = '#fff'; g.strokeStyle = '#1d1d1f'; g.lineWidth = 2; rrect(-s * .5, -s * .1, s, s * .2, 3); g.fill(); g.stroke(); g.restore(); }); g.restore();
+        if(it.pos > .14 && it.pos < 1){ const n = 7, cw = b * .95, span = W + n * cw + 60, px = W + 40 - (it.pos - .14) / .86 * span; for(let i = 0; i < n; i++) emoji(i ? '🚃' : '🚂', px + i * cw, y - b * .78, b * .95); }
+      }
+    } else if(it.kind === 'gate') drawGate(it, y);
+  }
+  function drawGate(it, y){
+    const w = laneW * .92, h = Math.min(laneW * .82, H * .16), D = KG.dark();
+    if(it.style === 'island'){
+      const lx = laneX(1), s = Math.min(laneW * .72, 84); g.fillStyle = '#c9ccd2'; rrect(lx - laneW * .36, y - h * .7, laneW * .72, h * 1.5, laneW * .3); g.fill(); g.fillStyle = '#7fbf6a'; rrect(lx - laneW * .27, y - h * .58, laneW * .54, h * 1.26, laneW * .22); g.fill();
+      g.fillStyle = '#8b9098'; g.fillRect(lx - 3, y - s * .4, 6, s * .9); drawSign(it.cells[1].sign, lx, y - s * .5, s);
+      if(it.done) mark(it, y); return;
+    }
+    if(it.style !== 'dne'){ g.fillStyle = '#6b7078'; g.fillRect(roadX - 6, y - h * .62, roadW + 12, 7); g.fillRect(roadX - 8, y - h * .62, 7, h * 1.3); g.fillRect(roadX + roadW + 1, y - h * .62, 7, h * 1.3); }
+    g.save(); if(it.done) g.globalAlpha = .7;
+    it.cells.forEach((c, i) => {
+      const x = laneX(i), st = it.style, fs = Math.min(laneW * .23, 30);
+      if(st === 'dne'){ if(c.sign){ g.fillStyle = '#8b9098'; g.fillRect(x - 3, y - h * .1, 6, h * .75); drawSign('dne', x, y - h * .2, Math.min(w * .82, h)); } return; }
+      if(st === 'sign' || st === 'lights') return drawSign(c.sign, x, y, Math.min(w, h * 1.05));
+      if(st === 'scoop'){ const r = h * .46; g.fillStyle = '#d99a55'; g.beginPath(); g.moveTo(x - r * .8, y + r * .3); g.lineTo(x, y + r * 1.9); g.lineTo(x + r * .8, y + r * .3); g.fill(); g.fillStyle = SCOOP[c.e]; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y - r * .1, r, 0, TAU); g.fill(); g.stroke(); return emoji(c.e, x, y - r * .05, r * 1.05); }
+      if(st === 'house'){ g.fillStyle = ['#d9534f', '#3d8fd1', '#4aa564'][i]; g.beginPath(); g.moveTo(x - w * .5, y - h * .28); g.lineTo(x, y - h * .82); g.lineTo(x + w * .5, y - h * .28); g.fill(); g.fillStyle = '#fff8ea'; g.fillRect(x - w * .42, y - h * .3, w * .84, h * .86); g.fillStyle = '#1d1d1f'; g.font = `800 ${h * .56}px Geist,Arial,sans-serif`; return g.fillText(c.t, x, y + h * .16); }
+      const green = st === 'board'; g.fillStyle = green ? '#0a7a48' : '#fffaf0'; rrect(x - w / 2, y - h / 2, w, h, 12); g.fill(); g.strokeStyle = green ? '#fff' : '#ff9500'; g.lineWidth = 3; rrect(x - w / 2 + 3, y - h / 2 + 3, w - 6, h - 6, 9); g.stroke();
+      if(st === 'count'){ const cols = c.n === 1 ? 1 : c.n <= 4 ? 2 : 3, s = Math.min(w * .9 / cols, h * .88 / Math.ceil(c.n / cols)) * .94, rows = Math.ceil(c.n / cols); for(let k = 0; k < c.n; k++) emoji(c.e, x + (k % cols - (cols - 1) / 2) * s, y + (Math.floor(k / cols) - (rows - 1) / 2) * s + 1, s * .74); return; }
+      g.fillStyle = green ? '#fff' : '#1d1d1f'; let f = c.e ? fs * .92 : fs * 1.25; g.font = `800 ${f}px Geist,Arial,sans-serif`; const tw = g.measureText(c.t).width; if(tw > w - 14) g.font = `800 ${f * (w - 14) / tw}px Geist,Arial,sans-serif`;
+      g.fillText(c.t, x, c.e ? y + h * .27 : y + 2); if(c.e) emoji(c.e, x, y - h * .14, h * .42);
+    });
+    g.restore(); if(it.done) mark(it, y);
+  }
+  function mark(it, y){ const x = laneX(it.pick), s = objS * .8; g.fillStyle = it.good ? '#28b44c' : '#ff6159'; g.beginPath(); g.arc(x, y, s * .5, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = s * .13; g.lineCap = 'round'; g.beginPath(); if(it.good){ g.moveTo(x - s * .22, y); g.lineTo(x - s * .05, y + s * .18); g.lineTo(x + s * .24, y - s * .17); } else { g.moveTo(x - s * .17, y - s * .17); g.lineTo(x + s * .17, y + s * .17); g.moveTo(x + s * .17, y - s * .17); g.lineTo(x - s * .17, y + s * .17); } g.stroke(); }
+
+  // Night: everything is dark except the headlight beam. Painted small and stretched, which also gives it a soft edge.
+  const dim = document.createElement('canvas'), dg = dim.getContext('2d');
+  function drawNight(){
+    const k = 4, w = dim.width = Math.ceil(W / k), h = dim.height = Math.ceil(H / k), cx = carX / k, cy = (carY - carH * .4) / k, far = H * .62 / k, wide = laneW * 2.3 / k;
+    dg.fillStyle = 'rgba(10,12,44,.87)'; dg.fillRect(0, 0, w, h); dg.globalCompositeOperation = 'destination-out';
+    const gr = dg.createLinearGradient(0, cy, 0, cy - far); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(.75, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    dg.fillStyle = gr; dg.beginPath(); dg.moveTo(cx - carW * .5 / k, cy); dg.lineTo(cx - wide, cy - far); dg.lineTo(cx + wide, cy - far); dg.lineTo(cx + carW * .5 / k, cy); dg.fill();
+    const c = dg.createRadialGradient(cx, cy + carH * .4 / k, 2, cx, cy + carH * .4 / k, carH * 1.3 / k); c.addColorStop(0, 'rgba(0,0,0,.9)'); c.addColorStop(1, 'rgba(0,0,0,0)'); dg.fillStyle = c; dg.fillRect(0, 0, w, h);
+    dg.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.drawImage(dim, 0, 0, w * k, h * k);
+    const y = g.createLinearGradient(0, carY - carH * .4, 0, carY - carH * .4 - H * .55); y.addColorStop(0, 'rgba(255,240,170,.3)'); y.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = y; g.beginPath(); g.moveTo(carX - carW * .4, carY - carH * .4); g.lineTo(carX - laneW * 2, carY - carH * .4 - H * .55); g.lineTo(carX + laneW * 2, carY - carH * .4 - H * .55); g.lineTo(carX + carW * .4, carY - carH * .4); g.fill();
+  }
+  function drawFog(){
+    const c = KG.dark() ? '96,106,160' : '232,240,247', f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, `rgba(${c},.99)`); f.addColorStop(.3, `rgba(${c},.95)`); f.addColorStop(.56, `rgba(${c},.3)`); f.addColorStop(1, `rgba(${c},.12)`); g.fillStyle = f; g.fillRect(-20, -20, W + 40, H + 40);
+  }
+  // What the car carries: a plow blade, or the last thing it picked up on the roof.
+  function drawLoad(){
+    if(!T) return; g.save(); g.translate(carX, carY); g.rotate(tilt);
+    if(T.L.plow){ g.fillStyle = '#ff9500'; rrect(-carW * .78, -carH * .66, carW * 1.56, carH * .16, 6); g.fill(); g.fillStyle = '#1d1d1f'; for(let i = 0; i < 4; i++) g.fillRect(-carW * .66 + i * carW * .38, -carH * .66, carW * .14, carH * .16); }
+    if(T.load && T.load !== 'pile') emoji(T.load, 0, carH * .12, carW * .56);
+    if(T.cone) T.cone.forEach((e, i) => { g.fillStyle = SCOOP[e]; g.beginPath(); g.arc(0, carH * (.34 - i * .2), carW * .27, 0, TAU); g.fill(); });
+    g.restore();
+  }
+
+  /* Postcards: one for each finished trip, painted from the place at the end of the road. */
+  const SKY = [['#8fd3ff', '#e4f6ff'], ['#6fc8f5', '#fff1c9'], ['#a9cdf0', '#f3f8fd'], ['#9ad5ff', '#fdf0dc'], ['#141a4a', '#4a3f8f'], ['#ffb877', '#ffe9c4']];
+  const HILL = [['#8ccf72', '#6db758'], ['#f3d48f', '#58bfe0'], ['#ffffff', '#d5e5f3'], ['#a7cf8a', '#c3bfb4'], ['#2c3370', '#20265a'], ['#e59a4a', '#c8743a']];
+  const postCache = {};
+  function postcard(i){
+    if(postCache[i]) return postCache[i];
+    const L = LEVELS[i], c = document.createElement('canvas'), w = c.width = 600, h = c.height = 400, p = c.getContext('2d'), HS = KG.tex.hash, a = L.at, e = (t, x, y, s) => { p.fillStyle = '#000'; p.font = `${s}px ${EF}`; p.fillText(t, x, y); };
+    p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillStyle = '#fffdf6'; p.fillRect(0, 0, w, h); p.save(); p.beginPath(); p.rect(18, 18, w - 36, h - 36); p.clip();
+    const s = p.createLinearGradient(0, 0, 0, h * .75); s.addColorStop(0, SKY[a][0]); s.addColorStop(1, SKY[a][1]); p.fillStyle = s; p.fillRect(0, 0, w, h);
+    if(a === 4){ for(let k = 0; k < 40; k++){ p.fillStyle = `rgba(255,255,255,${.4 + HS(k, i) * .6})`; p.fillRect(HS(k, 1 + i) * w, HS(k, 2 + i) * h * .5, 3, 3); } e('🌙', 500, 80, 62); }
+    else { p.fillStyle = '#ffe27a'; p.beginPath(); p.arc(90 + HS(i, 4) * 400, 84, 34, 0, TAU); p.fill(); p.fillStyle = 'rgba(255,255,255,.85)'; for(let k = 0; k < 3; k++){ const x = HS(i, k + 7) * w, y = 60 + k * 34; [[0, 0, 24], [24, 6, 18], [-24, 6, 17]].forEach(q => { p.beginPath(); p.arc(x + q[0], y + q[1], q[2], 0, TAU); p.fill(); }); } }
+    const hill = (y, amp, col, k) => { p.fillStyle = col; p.beginPath(); p.moveTo(0, h); for(let x = 0; x <= w; x += 20) p.lineTo(x, y + Math.sin(x / 90 + k * 2 + i) * amp); p.lineTo(w, h); p.fill(); };
+    hill(236, 16, HILL[a][1], 1);
+    const tree = PLACES[a].tree; for(let k = 0; k < 7; k++) e(tree[k % tree.length], 40 + k * 88 + HS(k, i) * 30, 232 + HS(k, i + 3) * 16, 44 + HS(i, k) * 22);
+    hill(282, 9, HILL[a][0], 2);
+    p.fillStyle = 'rgba(0,0,0,.14)'; p.beginPath(); p.ellipse(w / 2, 312, 105, 15, 0, 0, TAU); p.fill(); e(L.to[0], w / 2, 222, 170);
+    e('🐶', 142, 306, 62); p.restore();
+    p.fillStyle = '#fffdf6'; p.fillRect(18, 330, w - 36, 52); p.fillStyle = '#1d1d1f'; p.font = "400 40px 'Les Flos',Geist,Arial,sans-serif"; p.fillText(L.to[1], w / 2, 358);
+    return postCache[i] = c.toDataURL('image/jpeg', .85);
+  }
+  function drawTrip(){
+    items.forEach(drawFlat);
+    items.forEach(it => { if(!it.done || it.kind === 'truck') drawThing(it); });
+    if(T.L.night) drawNight(); if(T.L.fog) drawFog();
   }
 
   /* ---------- flow ---------- */
@@ -368,20 +1025,26 @@
     stage.focus({ preventScroll: true });
   }
   function reset(){
-    lane = 1; hearts = 3; inv = 0; score = 0; stars = 0; dist = 0; speed = .3; nextRow = .9;
+    lane = 1; hearts = T ? T.max : 3; inv = 0; score = 0; stars = 0; dist = 0; speed = T ? T.speed : .3; nextRow = T ? .3 : .9;
     lastDouble = false; nextMilestone = 100; shake = 0; wiggle = 0; tilt = 0; endT = 0;
     items = []; bits = []; carX = laneX(1);
     KG.stat('score', 0); KG.stat('stars', 0); KG.stat('hearts', heartText());
   }
   function intro(){
-    stopLoop(); reset(); state = 'intro'; stage.classList.remove('playing'); draw();
-    const best = KG.getBest(BEST_KEY);
-    KG.panel({ emoji: '🚙', title: 'Obstacle Avoider', text: 'Drive down the road, steer around the bumps and grab the stars!',
-      html: ctlPicker(),
-      how: [CTL[ctl].how,
-        'Go around 🪨 🚧 🌵.', 'Drive over ⭐ for 10 points.', 'You have 3 hearts, so a bump is okay!'],
-      buttons: [{ label: 'Start', onClick: start }],
-      best: best !== null ? `Best score: ${best}` : '' });
+    stopLoop(); T = null; hush(); setBrake(false); stage.classList.remove('playing', 'trip', 'brakes'); layout(); reset(); state = 'intro'; chips(); draw();
+    const best = KG.getBest(BEST_KEY), at = Math.min(KG.unlocked(), LEVELS.length - 1), fresh = at === 0 && !KG.getStars('L0'), over = at === LEVELS.length - 1 && KG.getStars('L' + at);
+    const buttons = [over ? { label: 'Trip map', onClick: chooser } : { label: fresh ? 'Start' : `Trip ${at + 1}`, onClick: () => brief(at) }];
+    if(!fresh && !over) buttons.push({ label: 'Trip map', alt: true, onClick: chooser });
+    if(KG.unlocked() >= DAY_FROM) buttons.push({ label: `Today's trip${dayDone() ? ' ✅' : ''}`, alt: true, onClick: () => brief(-1) });
+    buttons.push({ label: 'Endless drive', alt: true, onClick: endlessCard });
+    KG.panel({ emoji: '🚙', title: 'Obstacle Avoider', text: fresh ? 'Go on 30 trips with Pip the dog, from the farm to the big fair.' : 'Where shall we drive today?',
+      html: ctlPicker(), buttons, best: best !== null ? `Best endless score: ${best}` : '' });
+  }
+  function endlessCard(){
+    state = 'card'; const best = KG.getBest(BEST_KEY);
+    KG.panel({ emoji: '🛣️', title: 'Endless drive', text: 'How far can you go? The road never ends, and it gets faster bit by bit.',
+      how: [CTL[ctl].how, 'Go around 🪨 🚧 🌵.', 'Drive over ⭐ for 10 points.', 'You have 3 hearts, so a bump is okay!'],
+      buttons: [{ label: 'Drive', onClick: start }, { label: 'Back', alt: true, onClick: intro }], best: best !== null ? `Best score: ${best}` : '' });
   }
   function ctlPicker(){
     return `<div class="ctl"><p>Steer with</p><div class="ctl-row">${Object.entries(CTL).map(([k, c]) => `<button data-ctl="${k}" class="${k === ctl ? 'on' : ''}" aria-pressed="${k === ctl}"><span>${c.icon}</span>${c.name}</button>`).join('')}</div></div>`;
@@ -391,7 +1054,7 @@
     e.stopPropagation(); setCtl(b.dataset.ctl); KG.sfx('tick'); intro();
   });
   function start(){
-    focusStage(); layout(); reset(); state = 'play'; stage.classList.add('playing');
+    T = null; stage.classList.remove('trip', 'brakes'); chips(); focusStage(); layout(); reset(); state = 'play'; stage.classList.add('playing');
     if(ctl === 'letters') newLetters();
     KG.toast(ctl === 'letters' ? 'Press the letters on the buttons to steer!' : ctl === 'arrows' ? 'Use ← and → to steer!' : TOUCH ? 'Tap left or right to steer!' : 'Click left or right to steer!');
     startLoop();
@@ -412,11 +1075,80 @@
       buttons: [{ label: 'Drive again', onClick: start }, { label: 'Menu', alt: true, onClick: intro }],
       best: `Best score: ${b.best}` });
   }
+  /* ---------- trips: map, trip card, win and lose ---------- */
+  function chips(){
+    const s = document.getElementById('kg-score'), n = document.getElementById('kg-stars');
+    s.nextElementSibling.textContent = T ? 'Trip' : 'Score'; if(T) s.textContent = T.i < 0 ? '📅' : T.i + 1;
+    n.parentNode.style.display = T ? 'none' : ''; KG.stat('hearts', heartText());
+  }
+  function chooser(){
+    stopLoop(); state = 'map'; hush(); stage.classList.remove('playing', 'trip', 'brakes');
+    const cards = LEVELS.filter((_, i) => KG.getStars('L' + i)).length, buttons = [{ label: 'Menu', alt: true, onClick: intro }];
+    if(cards) buttons.unshift({ label: `Postcards ${cards}/${LEVELS.length}`, alt: true, onClick: album });
+    KG.levelMap({ emoji: '🗺️', title: 'Trip map', levels: LEVELS, groups: WORLDS, onPick: brief, buttons });
+  }
+  const signList = (ids, two) => `<div class="signs${two ? ' two' : ''}">${ids.map(s => { const pic = `<img src="${signImg(s)}" alt="${SIGNS[s][0]} sign" title="${SIGNS[s][0]}">`; return two ? pic : `<div>${pic}<span><b>${SIGNS[s][0]}</b>${SIGNS[s][1]}</span></div>`; }).join('')}</div>`;
+  function brief(i){
+    const L = i < 0 ? dayTrip() : LEVELS[i];
+    stopLoop(); hush(); stage.classList.remove('playing', 'trip', 'brakes'); setTrip(L, i); layout(); reset(); state = 'card'; chips(); draw();
+    const how = (L.how || []).map(h => h === '@brake' ? brakeHow(i < 0 ? 99 : i) : h); if(i === 0) how.unshift(CTL[ctl].how);
+    KG.panel({ emoji: L.to[0], title: i < 0 ? "Today's trip" : `${i + 1}. ${L.name}`, text: L.say, wait: 400, how: how.length ? how : null,
+      html: (L.signs ? signList(L.signs) : '') + (L.book ? signList(Object.keys(SIGNS).filter(s => SIGNS[s][2] && !L.signs.includes(s)), true) : ''),
+      buttons: [{ label: 'Drive', onClick: go }, { label: i < 0 ? 'Menu' : 'Trip map', alt: true, onClick: i < 0 ? intro : chooser }] });
+  }
+  function go(){
+    focusStage(); setTrip(T.L, T.i); layout(); reset(); chips(); drawGoal(); drawHud(); state = 'play';
+    stage.classList.toggle('brakes', T.brakes); stage.classList.add('playing', 'trip');
+    if(ctl === 'letters') newLetters();
+    if(T.i === 0) say(ctl === 'letters' ? 'Press the letters on the buttons to steer!' : ctl === 'arrows' ? 'Use ← and → to steer!' : TOUCH ? 'Tap left or right to steer!' : 'Click left or right to steer!');
+    startLoop();
+  }
+  function tripLost(){
+    state = 'over'; stopLoop(); hush(); draw(); KG.sfx('lose'); T.fails++;
+    KG.panel({ emoji: '🔧', wait: 1000, title: 'Pit stop!', text: `The car needs a quick fix. Now you get ${3 + Math.min(2, T.fails)} hearts and a calmer road.`,
+      buttons: [{ label: 'Try again', onClick: go }, { label: T.i < 0 ? 'Menu' : 'Trip map', alt: true, onClick: T.i < 0 ? intro : chooser }] });
+  }
+  function tripWon(){
+    state = 'over'; stopLoop(); hush(); draw(); stage.classList.remove('trip');
+    const i = T.i, L = T.L, n = Math.max(1, Math.min(3, hearts)); KG.track('drive', Math.round(T.total * 8));
+    if(i < 0){
+      const d = KG.store.get(DAY_KEY, { day: '', n: 0 }), first = d.day !== KG.today(); if(first){ d.day = KG.today(); d.n++; KG.store.set(DAY_KEY, d); KG.xp(30, "today's trip"); }
+      return KG.panel({ emoji: L.to[0], wait: 1000, title: `${L.to[1]}!`, text: `${'⭐'.repeat(n)}<br>${first ? 'Trip of the day done.' : 'You did it again!'} Come back tomorrow for a new one.`, best: `Daily trips finished: ${d.n}`,
+        buttons: [{ label: 'Menu', onClick: intro }, { label: 'Drive again', alt: true, onClick: go }] });
+    }
+    KG.stars('L' + i, n); KG.unlock(i + 1); KG.xp(8, 'trip');
+    const world = WORLDS.find(x => x.to === i + 1), last = i === LEVELS.length - 1; if(last) KG.badge('avoider-done');
+    KG.panel({ wait: 1000, title: last ? 'You drove every road!' : world ? `${world.name} done!` : `Hello, ${L.to[1]}!`,
+      html: `<img class="post${n === 3 ? ' gold' : ''}" src="${postcard(i)}" alt="Postcard from ${L.to[1]}"><p class="fact">🐶 ${L.fact}</p>`,
+      text: `${'⭐'.repeat(n)} ${n === 3 ? 'Three hearts left!' : `Keep ${n + 1} hearts for ${n + 1} stars.`}`,
+      buttons: [last ? { label: 'Postcards', onClick: album } : { label: 'Next trip', onClick: () => brief(i + 1) }, { label: 'Drive again', alt: true, onClick: () => brief(i) }, { label: 'Trip map', alt: true, onClick: chooser }] });
+  }
+  function album(){
+    state = 'album';
+    KG.panel({ emoji: '📮', title: 'My postcards', cls: 'kg-map-panel', wait: 300, text: 'Every trip gives a postcard. Three stars give it a gold edge.',
+      html: `<div class="album">${LEVELS.map((L, i) => { const n = KG.getStars('L' + i); return n ? `<button data-post="${i}" class="${n === 3 ? 'gold' : ''}" aria-label="${L.to[1]}"><img src="${postcard(i)}" alt=""></button>` : `<button disabled aria-label="Trip ${i + 1}, not found yet">${i + 1}</button>`; }).join('')}</div>`,
+      buttons: [{ label: 'Trip map', onClick: chooser }] });
+    document.querySelectorAll('[data-post]').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.dataset.post; KG.sfx('pop');
+      KG.panel({ title: LEVELS[i].to[1], wait: 200, html: `<img class="post${KG.getStars('L' + i) === 3 ? ' gold' : ''}" src="${postcard(i)}" alt="">`, text: LEVELS[i].fact, buttons: [{ label: 'Back', onClick: album }, { label: 'Drive there', alt: true, onClick: () => brief(i) }] }); });
+  }
+  // Today's trip: the same road all day, made only from things this driver has met on the map.
+  const DAY_KEY = 'obstacle-avoider:daily', DAY_FROM = 10;
+  const dayDone = () => KG.store.get(DAY_KEY, { day: '' }).day === KG.today();
+  function dayTrip(day = KG.today(), known = KG.unlocked()){
+    const rnd = KG.seeded('trip of ' + day), some = (a, n) => { const b = a.slice(), out = []; while(out.length < n && b.length) out.push(b.splice(Math.floor(rnd() * b.length), 1)[0]); return out; };
+    const gates = [[5, 'places'], [12, 'numbers'], [18, 'words'], [20, 'help'], [27, 'count'], [28, 'quiz']].filter(x => x[0] <= known);
+    const parts = some([[6, 'S'], [7, 'T'], [8, 'U'], [9, 'AN'], [10, 'P'], [11, 'C'], [14, 'L'], [17, 'Q'], [21, 'Z'], [22, 'B'], [24, 'X']].filter(x => x[0] <= known), 3).map(x => x[1]);
+    let road = '.'; for(let k = 0; k < 9; k++){ const m = parts[k % 3]; road += m[Math.floor(k / 3) % m.length] + ['I', 'r', 'g', 'ir', 'g'][k % 5]; }
+    const to = some(DAY_TO, 1)[0], thing = some(['🍎', '🎈', '🐚', '🌻'], 1)[0], at = some([0, 1, 2, 3, 5], 1)[0];
+    return { name: 'Today ' + day, seed: day, at, night: known >= 16 && rnd() < .35, speed: .31, road, need: { [thing]: 3 }, gate: some(gates, 1)[0][1], who: some(['🐻', '🐰', '🐸', '🐼', '🦊', '🐨', '🐵'], 4),
+      cross: some([['🦆', '🐥', '🐥'], ['🐢', '🐢'], ['🦌', '🦌']], 1)[0], to, fact: '', say: `A new road every day! Bring 3 ${thing} to the ${to[1].toLowerCase()}.`, how: /[STUQP]/.test(road) ? ['@brake'] : [] };
+  }
   function pause(){
+    setBrake(false);
     if(state !== 'play') return;
     state = 'paused'; stopLoop(); stage.classList.remove('playing');
     KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. Your car will wait for you!',
-      buttons: [{ label: 'Keep driving', onClick: resume }, { label: 'Start over', alt: true, onClick: intro }] });
+      buttons: [{ label: 'Keep driving', onClick: resume }, { label: 'Start over', alt: true, onClick: () => T ? brief(T.i) : intro() }] });
   }
   function resume(){
     if(state !== 'paused') return;

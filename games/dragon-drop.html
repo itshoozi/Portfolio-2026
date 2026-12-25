@@ -4,23 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dragon Drop — Free Drag Game for Kids | Jeremy Pringle</title>
-<meta name="description" content="Press, hold and fly a hungry dragon through the walls to its snack. 15 levels with mazes, keys and moving walls, plus an endless mode. A free mouse and touch game for kids.">
+<meta name="description" content="Press, hold and fly a hungry dragon through the walls to its snack. 35 levels with mazes, keys, sleepy bears, ice to melt and real star shapes to join, plus a new flight every day. A free mouse and touch game for kids.">
 <link rel="canonical" href="https://jeremypringle.com/games/dragon-drop.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
   #cv.grab{cursor:grab}
   #cv.held{cursor:grabbing}
   .lvl-name{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap}
+  .lvl-name.goal{top:4px;background:var(--card);color:var(--text);padding:.12rem .8rem;border-radius:99px;font-size:.98rem;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+  .lvl-name.goal i{font-style:normal;font-weight:800;color:var(--text3);margin-left:.3rem}
+  .lvl-name.goal i.got{color:var(--green)}
+  .lvl-name.goal i.next{color:var(--blue);border-bottom:3px solid var(--blue)}
+  @media(max-width:480px){.lvl-name.goal{font-size:.86rem;padding:.14rem .65rem}}
+  .dd-babies{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:.45rem;margin-top:.9rem;max-height:46vh;overflow-y:auto;padding:.2rem;touch-action:pan-y}
+  .dd-baby{border:0;border-radius:16px;background:var(--bg);padding:.4rem .2rem .45rem;font:inherit;font-size:.78rem;font-weight:700;color:var(--text2);cursor:pointer;line-height:1.2}
+  .dd-baby img{display:block;width:58px;height:58px;margin:0 auto .1rem}
+  .dd-baby.on{box-shadow:inset 0 0 0 3px var(--blue);color:var(--text)}
+  .dd-baby.egg{opacity:.75;cursor:default}
+  .dd-hatch{display:block;width:110px;height:110px;margin:0 auto}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -30,11 +41,15 @@
   const ME = PAL.icon;
   const FOODS = ['🍓', '🍎', '🧁', '🍪', '🍉', '🌶️', '🍌', '🍩', '🍇', '🥕', '🍕', '🥨'];
   const EMOJI_FONT = 'system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  // Three places to fly through, each with its own painted floor and walls.
+  // Seven places to fly through, each with its own painted floor and walls.
   const THEMES = [
     { kind: 'sky', top: '#6fc3ff', bot: '#dff4ff', dk: { kind: 'sky', top: '#141a4c', bot: '#4a4a98' } },
     { kind: 'castle', top: '#e9d7b8', bot: '#d9bf98', brick: ['#b98a63', '#c4966d', '#ad7d57', '#c99f78'], mortar: '#8a6040', dk: { kind: 'castle', top: '#322a5c', bot: '#28224c', brick: ['#6d5f9e', '#7768aa', '#625492', '#8173b4'], mortar: '#3c3270' } },
-    { kind: 'volcano', top: '#ffb27a', bot: '#ff8f63', rock: '#6b3f4a', glow: '#ffb02e', dk: { kind: 'volcano', top: '#3a1f45', bot: '#5a2438', rock: '#2f2033', glow: '#ff8a3d' } }
+    { kind: 'volcano', top: '#ffb27a', bot: '#ff8f63', rock: '#6b3f4a', glow: '#ffb02e', dk: { kind: 'volcano', top: '#3a1f45', bot: '#5a2438', rock: '#2f2033', glow: '#ff8a3d' } },
+    { kind: 'jungle', top: '#d3eda6', bot: '#a4d27f', rock: '#2a6a35', leaf: ['#2f7d3b', '#3f9a46', '#57b352', '#79c85e'], dk: { kind: 'jungle', top: '#1c4038', bot: '#22523b', rock: '#123322', leaf: ['#2a7045', '#378553', '#4a9a60', '#5fae70'] } },
+    { kind: 'cave', top: '#a79ddb', bot: '#8279bf', rock: '#352e66', stone: ['#5d5499', '#685ea6', '#544b8d', '#7268b0'], gem: ['#7de8ff', '#ff9df0', '#b6ff9d'], dk: { kind: 'cave', top: '#4a4284', bot: '#393270', rock: '#15112f', stone: ['#352e66', '#3d3573', '#2e2859', '#463d80'], gem: ['#5fd0ee', '#e07ad2', '#8fdc78'] } },
+    { kind: 'ice', top: '#e6f7ff', bot: '#bfe3f7', brick: ['#86bce2', '#94c7ea', '#7ab1da', '#a4d2ef'], mortar: '#5f99c6', dk: { kind: 'ice', top: '#1d3560', bot: '#2a4b7c', brick: ['#6f9fd0', '#7babd8', '#6493c6', '#88b6e0'], mortar: '#41699c' } },
+    { kind: 'stars', top: '#3d3a8c', bot: '#8a5fb8', rock: '#b3a9d8', dk: { kind: 'stars', top: '#0f1036', bot: '#2b1c55', rock: '#8078b4' } }
   ];
   KG.scene('balloons');
   // Dark mode swaps each place for its night colors.
@@ -58,13 +73,59 @@
     L('Busy sky', 2, 30, [{ t: 'traffic', n: 3, v: .9 }, { t: 'traffic', n: 4, v: 1, gems: 2 }, { t: 'slide', n: 3, v: 1 }]),
     L('Runaway snacks', 2, 30, [{ t: 'pillars', k: 4, run: .8 }, { t: 'traffic', n: 3, v: .8, run: .6 }, { t: 'zig', n: 3, gap: 2.6, run: .5 }]),
     L('Volcano maze', 2, 29, [{ t: 'maze', s: 2 }, { t: 'gate', hard: true, gems: 2 }, { t: 'slide', n: 4, v: 1.1 }, { t: 'maze', s: 1.9, gems: 3 }]),
-    L('Dragon master', 2, 27, [{ t: 'road', s: 1.65 }, { t: 'traffic', n: 4, v: 1.2 }, { t: 'maze', s: 1.8 }, { t: 'slide', n: 4, v: 1.2, gems: 2 }, { t: 'gate', hard: true }, { t: 'pillars', k: 6, run: .9 }])
+    L('Dragon master', 2, 27, [{ t: 'road', s: 1.65 }, { t: 'traffic', n: 4, v: 1.2 }, { t: 'maze', s: 1.8 }, { t: 'slide', n: 4, v: 1.2, gems: 2 }, { t: 'gate', hard: true }, { t: 'pillars', k: 6, run: .9 }]),
+    // Jungle: carry a snack to a friend, then let go. drop = how many friends to feed.
+    L('Let it go', 3, 50, [{ t: 'open', drop: 1 }, { t: 'open', drop: 1 }, { t: 'pillars', k: 2, drop: 1 }]),
+    L('Who eats what?', 3, 50, [{ t: 'open', drop: 2 }, { t: 'pillars', k: 2, drop: 2 }, { t: 'pillars', k: 2, drop: 3 }]),
+    L('Through the trees', 3, 50, [{ t: 'zig', n: 2, gap: 2.8, drop: 1 }, { t: 'pillars', k: 4, drop: 2, gems: 2 }, { t: 'zig', n: 3, gap: 2.6, drop: 2 }]),
+    L('Rolling logs', 3, 45, [{ t: 'traffic', n: 2, v: .8 }, { t: 'traffic', n: 2, v: .8, drop: 1 }, { t: 'slide', n: 2, v: .7, drop: 1 }, { t: 'traffic', n: 3, v: .9, drop: 1 }]),
+    L('Jungle feast', 3, 50, [{ t: 'maze', s: 2.6, drop: 1 }, { t: 'pillars', k: 4, drop: 3, gems: 2 }, { t: 'zig', n: 3, gap: 2.4, drop: 2 }, { t: 'traffic', n: 3, v: .9, drop: 2 }]),
+    // Cave: fly slowly past a sleeping bear (shh), and light the way (dark).
+    L('Sleepy bear', 4, 40, [{ t: 'open', shh: 1 }, { t: 'pillars', k: 2, shh: 1 }, { t: 'zig', n: 2, gap: 2.8, shh: 1 }]),
+    L('Lantern light', 4, 40, [{ t: 'pillars', k: 3, dark: true }, { t: 'zig', n: 3, gap: 2.6, dark: true }, { t: 'road', s: 2.3, dark: true, gems: 2 }]),
+    L('Quiet tunnels', 4, 40, [{ t: 'zig', n: 3, gap: 2.5, shh: 1 }, { t: 'pillars', k: 4, shh: 2 }, { t: 'road', s: 2.2, dark: true }, { t: 'gate', dark: true }]),
+    L('Crystal maze', 4, 45, [{ t: 'maze', s: 2.6, dark: true }, { t: 'gate', dark: true, gems: 2 }, { t: 'maze', s: 2.4, dark: true }]),
+    L('Deep cave', 4, 42, [{ t: 'zig', n: 3, gap: 2.4, dark: true, shh: 1 }, { t: 'maze', s: 2.3, dark: true, gems: 2 }, { t: 'pillars', k: 4, dark: true, shh: 2 }, { t: 'road', s: 2, dark: true }]),
+    // Frozen lake: keep holding and stay still, to warm eggs and melt ice.
+    L('Warm the egg', 5, 40, [{ t: 'open', egg: 1 }, { t: 'pillars', k: 2, egg: 1 }, { t: 'pillars', k: 3, egg: 2 }]),
+    L('Dragon breath', 5, 40, [{ t: 'zig', n: 1, gap: 2.8, ice: 1 }, { t: 'zig', n: 2, gap: 2.6, ice: 1 }, { t: 'zig', n: 3, gap: 2.6, ice: 2 }]),
+    L('Penguin post', 5, 48, [{ t: 'open', drop: 1, who: '🐧' }, { t: 'zig', n: 2, gap: 2.6, ice: 1, drop: 1, who: '🐧' }, { t: 'pillars', k: 3, drop: 2, egg: 1 }]),
+    L('Snowy slopes', 5, 42, [{ t: 'slide', n: 2, v: .8, egg: 1 }, { t: 'maze', s: 2.5, egg: 1 }, { t: 'traffic', n: 3, v: .9, egg: 1 }, { t: 'zig', n: 3, gap: 2.4, ice: 2, gems: 2 }]),
+    L('Frozen lake', 5, 44, [{ t: 'zig', n: 3, gap: 2.3, ice: 3 }, { t: 'maze', s: 2.3, egg: 2 }, { t: 'slide', n: 3, v: 1, egg: 1 }, { t: 'pillars', k: 4, drop: 2, egg: 1 }, { t: 'gate', hard: true, gems: 2 }]),
+    // Stars: fly to things in the right order, to draw real star shapes and spell words.
+    L('Join the stars', 6, 40, [{ t: 'pic', pic: 'triangle' }, { t: 'pic', pic: 'cepheus' }, { t: 'pic', pic: 'cassiopeia' }]),
+    L('Space words', 6, 45, [{ t: 'open', word: 'SUN' }, { t: 'pillars', k: 2, word: 'STAR' }, { t: 'pillars', k: 3, word: 'MOON' }]),
+    L('Star pictures', 6, 45, [{ t: 'pic', pic: 'dipper' }, { t: 'pic', pic: 'crown' }, { t: 'pic', pic: 'dolphin' }]),
+    L('Comet crossing', 6, 48, [{ t: 'traffic', n: 2, v: .9, word: 'STAR' }, { t: 'pic', pic: 'leo' }, { t: 'slide', n: 3, v: 1 }, { t: 'traffic', n: 2, v: 1, word: 'COMET' }]),
+    L('Dragon legend', 6, 48, [{ t: 'zig', n: 3, gap: 2.3, ice: 2, shh: 1 }, { t: 'pillars', k: 4, drop: 3 }, { t: 'traffic', n: 3, v: 1, egg: 2 }, { t: 'maze', s: 2, gems: 2 }, { t: 'pillars', k: 3, word: 'ROCKET' }, { t: 'pic', pic: 'orion' }])
   ];
-  const GROUPS = [{ name: 'Sky', from: 0, to: 5 }, { name: 'Castle', from: 5, to: 10 }, { name: 'Volcano', from: 10, to: 15 }];
+  const GROUPS = [{ name: 'Sky', from: 0, to: 5 }, { name: 'Castle', from: 5, to: 10 }, { name: 'Volcano', from: 10, to: 15 }, { name: 'Jungle: carry and let go', from: 15, to: 20 }, { name: 'Cave: slow and careful', from: 20, to: 25 }, { name: 'Frozen lake: hold still', from: 25, to: 30 }, { name: 'Stars: in the right order', from: 30, to: 35 }];
+  const PLACES = ['Sky', 'Castle', 'Volcano', 'Jungle', 'Cave', 'Frozen lake', 'Stars'];
+  // Friends and what they really eat.
+  const FRIENDS = [['🐼', 'Pandas eat bamboo', '🎋'], ['🐿️', 'Squirrels eat nuts', '🌰'], ['🐵', 'Monkeys eat fruit', '🍌'], ['🐝', 'Bees visit flowers', '🌻'], ['🐰', 'Rabbits eat green leaves', '🥬'], ['🐻', 'Bears love honey', '🍯'], ['🐧', 'Penguins eat fish', '🐟']];
+  const WORDS = { SUN: '☀️', STAR: '⭐', MOON: '🌙', COMET: '☄️', EARTH: '🌍', ROCKET: '🚀' };
+  // Real star shapes. Each star is [right ascension, declination] in degrees, in joining order;
+  // more = extra lines (by star number) drawn once every star is joined.
+  const PICS = {
+    triangle: { say: 'The Summer Triangle: three bright stars', art: '🔺', more: [[2, 0]], at: [[279.2, 38.8], [310.4, 45.3], [297.7, 8.9]] },
+    cepheus: { say: 'Cepheus looks like a little house', art: '🏠', more: [[4, 0]], at: [[319.6, 62.6], [322.2, 70.6], [354.8, 77.6], [342.4, 66.2], [332.7, 58.2]] },
+    cassiopeia: { say: 'Cassiopeia looks like a letter W', art: '👸', more: [], at: [[28.6, 63.7], [21.5, 60.2], [14.2, 60.7], [10.1, 56.5], [2.3, 59.2]] },
+    dipper: { say: 'The Big Dipper looks like a big spoon', art: '🥄', flip: true, more: [[6, 3]], at: [[206.9, 49.3], [201, 54.9], [193.5, 56], [183.9, 57], [178.5, 53.7], [165.5, 56.4], [165.9, 61.8]] },
+    crown: { say: 'The Northern Crown: a curve of seven stars', art: '👑', more: [], at: [[240.4, 29.9], [239.4, 26.9], [237.4, 26.1], [235.7, 26.3], [233.7, 26.7], [232, 29.1], [233.2, 31.4]] },
+    dolphin: { say: 'Delphinus is the dolphin', art: '🐬', more: [[4, 1]], at: [[308.3, 11.3], [309.4, 14.6], [309.9, 15.9], [311.7, 16.1], [310.9, 15.1]] },
+    leo: { say: 'Leo is the lion', art: '🦁', more: [[6, 2]], at: [[146.5, 23.8], [154.2, 23.4], [155, 19.8], [152.1, 12], [168.6, 15.4], [177.3, 14.6], [168.5, 20.5]] },
+    orion: { say: 'Orion the hunter has three stars for a belt', art: '🏹', more: [[6, 2], [4, 0]], at: [[81.3, 6.4], [88.8, 7.4], [85.2, -1.9], [84.1, -1.2], [83, -.3], [78.6, -8.2], [86.9, -9.7]] }
+  };
+  // Baby dragons to hatch: one for each place, then one for each day of daily flights.
+  const BABIES = [['Puff', '#8fd0ff', '#eaf7ff', '#ffffff'], ['Brick', '#d99a6a', '#ffe6c9', '#a8683f'], ['Ember', '#ff7a4d', '#ffd98a', '#c23b2e'], ['Fern', '#6cc25a', '#e3f8c0', '#3c8f45'], ['Glimmer', '#a78bf0', '#e6dcff', '#6be0ff'], ['Flake', '#9fdcf2', '#ffffff', '#5aa9dc'], ['Comet', '#5560c8', '#ffe58a', '#ffd23f'],
+    ['Peach', '#ffb08a', '#fff0de', '#ff7f6b'], ['Berry', '#e8679a', '#ffdbe9', '#a83279'], ['Mint', '#7fe0bd', '#effff6', '#37a98a'], ['Sunny', '#ffd23f', '#fff7cf', '#ff9f1c'], ['Plum', '#8d5fb5', '#f0dcff', '#5c3a86'], ['Cocoa', '#9a6a4a', '#f3dcc2', '#6a4329'], ['Pearl', '#e9e4f2', '#ffffff', '#c9a9e0']];
+  const DAILY_AT = 3; // finish this many levels to open the daily flight
   const ENDLESS_AT = 5; // finish this many levels to open endless flight
-  const HINTS = ['Bump! Back to the start. Go slowly near the walls.', 'Oops! Stay in the middle of the path.', 'Try again. Slow and steady wins!'];
+  const HINTS = ['Bump! Try again. Go slowly near the walls.', 'Oops! Stay in the middle of the path.', 'Try again. Slow and steady wins!'];
 
   const SHORT = 8;     // cells across the short side of the screen
+  const QUIET = 2.6, WAKE = 1.2; // cells a second that count as slow, and how far too fast wakes the bear
+  const DROP = .9;     // how near a friend a snack must be let go
   const HR = .3;       // the dragon's hit size (radius, in cells)
   const EAT = .58, PICK = .5;
   const TOP = 36, PAD = 12;
@@ -76,6 +137,11 @@
   let mode = 'idle', level = 0, stageI = 0, recipe = null, theme = THEMES[0], endless = false;
   let score = 0, bumps = 0, stageBumps = 0, stageT0 = 0, clockOn = false, timeLeft = 0, meals = 0, hintI = 0;
   const told = {};
+  let homes = [], items = [], eggs = [], ices = [], zones = [], dots = [], rests = [], carry = null, word = '', pic = null, picT = 0;
+  let homeAt = start, daily = false, byKeys = false, noise = 0, speed = 0, title = '', nagT = 0, trail = [], pal = { x: 0, y: 0 };
+  let pet = -1, jobs = 0, loud = 0, loudBy = null;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const fog = document.createElement('canvas'), FU = 10;
   const wallImg = document.createElement('canvas'), backImg = document.createElement('canvas');
   let sparks = [], sparkT = 0;
 
@@ -85,7 +151,9 @@
     stats: [{ id: 'stage', label: 'Snack', value: '1/3' }, { id: 'time', label: 'Time', value: 0 }, { id: 'score', label: 'Score', value: 0 }] });
 
   /* ---------- small helpers ---------- */
-  const R = KG.rand, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let rnd = Math.random; // the daily flight swaps this for one that repeats
+  const R = (a, b) => a + rnd() * (b - a), pickR = a => a[Math.floor(rnd() * a.length)], near = (q, r) => ({ x: q.x, y: q.y, r });
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function rectAt(w, t){
     if(!w.d) return w;
@@ -105,19 +173,36 @@
   // A spot is free if no wall comes near it, counting the whole path of a moving wall.
   function free(p, r, avoid = []){
     if(p.x < r || p.y < r || p.x > FW - r || p.y > FH - r) return false;
-    for(const w of walls.concat(gates)) if(circleRect(p, r, w)) return false;
+    for(const w of walls.concat(gates, ices)) if(circleRect(p, r, w)) return false;
     for(const w of movers){
       const sw = { x: Math.min(w.x, w.x + w.d.x), y: Math.min(w.y, w.y + w.d.y), w: w.w + Math.abs(w.d.x), h: w.h + Math.abs(w.d.y) };
       if(circleRect(p, r, sw)) return false;
     }
     return avoid.every(q => dist(p, q) > (q.r || 1.2));
   }
-  function spot(r, avoid){
+  // a and b pick a part of the way: 0 is the snack's end, 1 is the start's end.
+  function spot(r, avoid, a = 0, b = 1){
     for(let i = 0; i < 300; i++){
-      const q = toScreen({ x: R(r, C - r), y: R(r, Rw - r) });
+      const q = toScreen({ x: R(r, C - r), y: r + (Rw - 2 * r) * R(a, b) });
       if(free(q, r, avoid)) return q;
     }
     return null;
+  }
+
+  // Finds every place the dragon can fly to from the start, so nothing is ever put out of
+  // reach. Moving walls always leave a gap in time, and ice melts, so both count as open.
+  function flood(open){
+    const s = .2, nx = Math.floor(FW / s) + 1, ny = Math.floor(FH / s) + 1, from = new Int32Array(nx * ny).fill(-2), solid = open ? walls : walls.concat(gates);
+    const id = p => Math.round(p.y / s) * nx + Math.round(p.x / s), at = i => ({ x: i % nx * s, y: Math.floor(i / nx) * s }), q = [id(start)]; from[q[0]] = -1;
+    for(let k = 0; k < q.length; k++){
+      const c = q[k], cx = c % nx, cy = (c - cx) / nx;
+      for(const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
+        const x = cx + a, y = cy + b, i = y * nx + x; if(x < 0 || y < 0 || x >= nx || y >= ny || from[i] !== -2) continue;
+        const p = at(i); if(p.x < HR || p.y < HR || p.x > FW - HR || p.y > FH - HR || solid.some(w => circleRect(p, HR + .04, w))){ from[i] = -3; continue; }
+        from[i] = c; q.push(i);
+      }
+    }
+    return { ok: p => from[id(p)] > -2, path: p => { const o = []; let i = id(p); if(from[i] < -1) return o; while(i >= 0){ o.push(at(i)); i = from[i]; } return o; } };
   }
 
   /* ---------- stage building ----------
@@ -132,11 +217,17 @@
   }
 
   function build(rec){
-    for(let i = 0; i < 15; i++){ if(tryBuild(rec)) return; }
-    tryBuild({ t: 'open' });
+    // The daily flight builds the same stages all day long.
+    rnd = daily ? KG.seeded(KG.today() + ' stage ' + stageI) : Math.random;
+    let ok = false; for(let i = 0; i < 25 && !ok; i++) ok = tryBuild(rec);
+    for(let i = 0; i < 25 && !ok; i++) ok = tryBuild(Object.assign({}, rec, { t: rec.t === 'pic' ? 'pic' : 'open', shh: 0, ice: 0 }));
+    if(!ok) tryBuild({ t: 'open' });
+    rnd = Math.random;
   }
   function tryBuild(rec){
     walls = []; movers = []; gates = []; keyItem = null; gems = [];
+    homes = []; items = []; eggs = []; ices = []; zones = []; dots = []; rests = []; carry = null; word = ''; pic = null; picT = 0;
+    let icy = [];
     let st = { x: C / 2, y: Rw - 1 }, fd = { x: R(1.5, C - 1.5), y: 1.2 }, raw = [], mv = [], gt = [], key = null;
     const th = .45;
     if(rec.t === 'pillars'){
@@ -148,18 +239,21 @@
     } else if(rec.t === 'zig' || rec.t === 'slide'){
       const n = Math.max(1, Math.min(rec.n, Math.floor((Rw - 3.6) / 1.8)));
       const gap = rec.t === 'slide' ? 2.4 : rec.gap;
-      let left = Math.random() < .5;
+      let left = rnd() < .5;
       for(let i = 0; i < n; i++){
         const y = 2.1 + (i + .5) * (Rw - 4.2) / n - th / 2;
-        if(rec.t === 'slide') mv.push({ x: 0, y, w: C - gap, h: th, d: { x: gap, y: 0 }, per: 2 * gap / rec.v * 1.35, ph: Math.random() });
-        else raw.push(left ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
+        if(rec.t === 'slide') mv.push({ x: 0, y, w: C - gap, h: th, d: { x: gap, y: 0 }, per: 2 * gap / rec.v * 1.35, ph: rnd() });
+        else {
+          raw.push(left ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
+          if(i < (rec.ice || 0)) icy.push({ x: left ? 0 : C - gap, y: y - .14, w: gap, h: th + .28 });
+        }
         left = !left;
       }
     } else if(rec.t === 'traffic'){
       const n = Math.max(1, Math.min(rec.n, Math.floor((Rw - 4) / 1.7)));
       for(let i = 0; i < n; i++){
         const y = 2.2 + (i + .5) * (Rw - 4.6) / n - .4, w = Math.min(2.4, C * .32);
-        mv.push({ x: 0, y, w, h: .8, d: { x: C - w, y: 0 }, per: 2 * (C - w) / rec.v, ph: Math.random() });
+        mv.push({ x: 0, y, w, h: .8, d: { x: C - w, y: 0 }, per: 2 * (C - w) / rec.v, ph: rnd() });
       }
     } else if(rec.t === 'cup' || rec.t === 'gate'){
       const iw = 1.15, cx = clamp(C / 2 + R(-1.2, 1.2), iw + th + .9, C - iw - th - .9), cy = Math.max(iw + th + 1.9, Rw * .32);
@@ -171,7 +265,7 @@
         { x: cx - iw - th, y: cy + iw, w: 2 * iw + 2 * th, h: th }
       ];
       let lid = { x: cx - iw - th, y: cy - iw - th, w: 2 * iw + 2 * th, h: th };
-      const turn = KG.pick([0, 0, 1, 3]);
+      const turn = pickR([0, 0, 1, 3]);
       const rot = r => { let o = r; for(let k = 0; k < turn; k++) o = { x: cx - (o.y + o.h - cy), y: cy + (o.x - cx), w: o.h, h: o.w }; return o; };
       raw = parts.map(rot); lid = rot(lid);
       if(rec.t === 'gate'){
@@ -179,7 +273,7 @@
         key = { x: R(1, C - 1), y: R(Rw * .6, Rw - 2.2) };
         if(rec.hard){
           const y = Rw * .55 - 1, gap = 2.2;
-          raw.push(Math.random() < .5 ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
+          raw.push(rnd() < .5 ? { x: gap, y, w: C - gap, h: th } : { x: 0, y, w: C - gap, h: th });
         }
       } else if(rec.roof){
         const span = 2 * iw + 2 * th + 2.2;
@@ -192,12 +286,12 @@
       if(rec.t === 'road'){
         // A winding road from the bottom row to the top row; everything else is wall.
         const on = Array.from({ length: gr }, () => Array(gc).fill(false));
-        let cur = Math.floor(Math.random() * gc); const c0 = cur;
+        let cur = Math.floor(rnd() * gc); const c0 = cur;
         for(let r = gr - 1; r >= 0; r--){
           let nc = cur;
           if((gr - 1 - r) % 2 === 0 || gc === 2){
-            while(nc === cur) nc = Math.floor(Math.random() * gc);
-            if(gc > 3 && Math.abs(nc - cur) < 2 && Math.random() < .6) nc = cur < gc / 2 ? gc - 1 : 0;
+            while(nc === cur) nc = Math.floor(rnd() * gc);
+            if(gc > 3 && Math.abs(nc - cur) < 2 && rnd() < .6) nc = cur < gc / 2 ? gc - 1 : 0;
           }
           for(let c = Math.min(cur, nc); c <= Math.max(cur, nc); c++) on[r][c] = true;
           cur = nc;
@@ -214,12 +308,12 @@
       } else {
         const t = .3, seen = Array.from({ length: gr }, () => Array(gc).fill(false));
         const right = Array.from({ length: gr }, () => Array(gc).fill(true)), down = Array.from({ length: gr }, () => Array(gc).fill(true));
-        const sc = Math.floor(Math.random() * gc), sr = gr - 1, stack = [[sc, sr]]; seen[sr][sc] = true;
+        const sc = Math.floor(rnd() * gc), sr = gr - 1, stack = [[sc, sr]]; seen[sr][sc] = true;
         while(stack.length){
           const [c, r] = stack[stack.length - 1];
           const nb = [[c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < gc && b < gr && !seen[b][a]);
           if(!nb.length){ stack.pop(); continue; }
-          const [a, b] = KG.pick(nb); seen[b][a] = true;
+          const [a, b] = pickR(nb); seen[b][a] = true;
           if(a !== c) right[r][Math.min(a, c)] = false; else down[Math.min(b, r)][c] = false;
           stack.push([a, b]);
         }
@@ -244,19 +338,78 @@
     }
 
     walls = raw.map(rectToScreen); movers = mv.map(rectToScreen); gates = gt.map(r => Object.assign(rectToScreen(r), { open: false, fade: 1 }));
+    ices = icy.map(r => Object.assign(rectToScreen(r), { k: 0 }));
     start = toScreen(st); food = Object.assign(toScreen(fd), { vx: 0, vy: 0 });
     if(!free(start, .42)) return false;
+    homeAt = start;
     if(rec.t !== 'cup' && rec.t !== 'gate' && !free(food, .4)) return false;
     if(key){
       keyItem = toScreen(key);
       if(!free(keyItem, .45, [{ x: start.x, y: start.y, r: 1 }])){ keyItem = spot(.45, [{ x: start.x, y: start.y, r: 1 }, { x: food.x, y: food.y, r: 2.5 }]); if(!keyItem) return false; }
     }
-    if(rec.run){ const a = Math.random() * Math.PI * 2; food.vx = Math.cos(a) * rec.run; food.vy = Math.sin(a) * rec.run; }
+    if(rec.run){ const a = rnd() * Math.PI * 2; food.vx = Math.cos(a) * rec.run; food.vy = Math.sin(a) * rec.run; }
+    if(!addTasks(rec)) return false;
     for(let i = 0; i < (rec.gems || 0); i++){
-      const p = spot(.4, [start, food, keyItem, ...gems].filter(Boolean).map(q => ({ x: q.x, y: q.y, r: 1.2 })));
-      if(p) gems.push(Object.assign(p, { got: false, b: Math.random() * 6 }));
+      const p = spot(.4, [start, food, keyItem, ...gems, ...homes, ...items, ...eggs, ...dots].filter(Boolean).map(q => near(q, 1.2)));
+      if(p) gems.push(Object.assign(p, { got: false, b: rnd() * 6 }));
+    }
+    // Check that everything can be reached, then put a rest nest halfway on longer trips.
+    const shut = flood(false), all = gates.length ? flood(true) : shut;
+    if(keyItem && !shut.ok(keyItem)) return false;
+    if(![food, ...gems, ...homes, ...items, ...eggs, ...dots].every(q => !q || all.ok(q))) return false;
+    if((endless || daily || level >= 5) && (['road', 'maze', 'slide'].includes(rec.t) || rec.n >= 3 || rec.hard || rec.shh > 1)){
+      const goal = food || homes[0], way = all.path(goal), mid = way.length >> 1;
+      const no = [near(start, 2.2), near(goal, 1.7), ...(keyItem ? [near(keyItem, 1.1)] : []), ...[...gems, ...homes, ...items, ...eggs, ...dots].map(q => near(q, 1.1))];
+      for(let k = 0; k < mid - 6 && !rests.length; k++) for(const p of [way[mid - k], way[mid + k]]) if(p && !rests.length && free(p, .5, no)) rests.push(Object.assign({}, p, { on: false }));
     }
     return true;
+  }
+  // The jobs on a stage: friends to feed, eggs to warm, stars or letters to visit in order.
+  function addTasks(rec){
+    const used = r => [near(start, 1.5), ...(food ? [near(food, 1.35)] : []), ...[...homes, ...items, ...eggs, ...dots].map(q => near(q, r))];
+    if(rec.shh) (rec.shh > 1 ? [.35, .65] : [.48]).forEach(k => {
+      const h = rec.shh > 1 ? 1.9 : 2.3, y = Rw * k - h / 2, z = rectToScreen({ x: 0, y, w: C, h });
+      z.who = Object.assign(toScreen({ x: rnd() < .5 ? .75 : C - .75, y: Rw * k }), { up: 0 }); zones.push(z);
+    });
+    if(rec.drop){
+      food = null;
+      const pool = FRIENDS.filter(f => !rec.who || f[0] === rec.who), set = [];
+      while(set.length < Math.min(rec.drop, pool.length)){ const f = pickR(pool); if(!set.includes(f)) set.push(f); }
+      for(const f of set){ const p = spot(.74, used(1.9), 0, .5); if(!p) return false; homes.push(Object.assign(p, { f, fed: false, t: 0 })); }
+      for(const f of set){ const p = spot(.45, used(1.45), .3, 1); if(!p) return false; items.push(Object.assign(p, { f, done: false })); }
+    }
+    for(let i = 0; i < (rec.egg || 0); i++){ const p = spot(.6, used(1.7), .1, .85); if(!p) return false; eggs.push(Object.assign(p, { k: 0, done: false, t: 0 })); }
+    if(rec.word){
+      word = rec.word;
+      for(const ch of word){ const p = spot(.5, used(1.4)); if(!p) return false; dots.push(Object.assign(p, { ch, got: false })); }
+    }
+    if(rec.pic){
+      pic = PICS[rec.pic];
+      // Lay the stars out the way they look in the sky: north is up and east is on the left.
+      const q = Math.PI / 180, mid0 = k => (Math.max(...pic.at.map(a => a[k])) + Math.min(...pic.at.map(a => a[k]))) / 2 * q, a0 = mid0(0), d0 = mid0(1);
+      const pts = pic.at.map(([a, d]) => { a = a * q - a0; d *= q; const z = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(a); return [-Math.cos(d) * Math.sin(a) / z, -(Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(a)) / z]; }), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const x0 = Math.min(...xs), w = Math.max(...xs) - x0, y0 = Math.min(...ys), h = Math.max(...ys) - y0;
+      const box = land ? { x: 2.3, y: 1, w: FW - 3.2, h: FH - 2 } : { x: 1, y: 1, w: FW - 2, h: FH - 3.3 }, k = Math.min(box.w / w, box.h / h, 9 / Math.max(w, h));
+      pts.forEach(([x, y], i) => dots.push({ x: box.x + (box.w - w * k) / 2 + (x - x0) * k, y: box.y + (box.h - h * k) / 2 + (y - y0) * k, ch: String(i + 1), got: false }));
+      food = null; const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      for(let i = 0, best = 1e9; i < 60; i++){ const p = spot(.5, used(1.05)); if(p && dist(p, mid) < best){ best = dist(p, mid); food = Object.assign(p, { vx: 0, vy: 0 }); } }
+      if(!food) return false;
+    }
+    return true;
+  }
+  const todo = () => homes.filter(h => !h.fed).length + eggs.filter(e => !e.done).length + dots.filter(d => !d.got).length;
+  const locked = () => gates.some(w => !w.open) || todo() > 0;
+  function toStart(){
+    dr.x = start.x; dr.y = start.y; dr.vx = 0; dr.tilt = 0; back = null; homeAt = start; carry = null; noise = 0; speed = 0; trail = []; pal = { x: start.x, y: start.y };
+    if(!recipe.dark) return;
+    // Dark caves: a cover that the dragon's light rubs away as it flies.
+    fog.width = Math.ceil(FW * FU); fog.height = Math.ceil(FH * FU);
+    const f = fog.getContext('2d'); f.fillStyle = 'rgba(20,14,48,.94)'; f.fillRect(0, 0, fog.width, fog.height);
+    [food, keyItem].forEach(p => p && shine(p, 1.1)); shine(dr, 2.5);
+  }
+  function shine(p, r){
+    const f = fog.getContext('2d'), a = p.x * FU, b = p.y * FU, w = f.createRadialGradient(a, b, r * FU * .45, a, b, r * FU);
+    w.addColorStop(0, 'rgba(0,0,0,1)'); w.addColorStop(1, 'rgba(0,0,0,0)'); f.globalCompositeOperation = 'destination-out'; f.fillStyle = w; f.fillRect(a - r * FU, b - r * FU, r * 2 * FU, r * 2 * FU); f.globalCompositeOperation = 'source-over';
   }
 
   /* ---------- screen fitting ---------- */
@@ -277,7 +430,7 @@
   }
   function onResize(){
     const changed = fit();
-    if(changed && recipe){ release(); build(recipe); dr.x = start.x; dr.y = start.y; back = null; }
+    if(changed && recipe){ release(); build(recipe); toStart(); showGoal(); }
     paintWalls();
   }
 
@@ -301,7 +454,8 @@
     } else if(th.kind === 'castle'){
       // big worn floor stones and a red carpet from the start
       const u = cell; for(let r = 0; r < FH; r++) for(let i = -1; i < FW + 1; i++){ const x = ox + (i + (r % 2) * .5) * u, y = oy + r * u, v = h(i, r); b.fillStyle = v > .5 ? `rgba(255,255,255,${(v - .5) * .22})` : `rgba(60,30,0,${v * .14})`; b.beginPath(); b.roundRect(x + 2, y + 2, u - 4, u - 4, 7); b.fill(); if(v > .82){ b.strokeStyle = 'rgba(60,30,0,.2)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(x + u * .2, y + u * .3); b.lineTo(x + u * .45, y + u * .5); b.lineTo(x + u * .4, y + u * .8); b.stroke(); } }
-    } else {
+    } else if(th.kind !== 'volcano') floorArt(b, th, ox, oy, fw, fh);
+    else {
       // cracked ground with little lava pools
       for(let i = 0; i < 60; i++){ const x = ox + h(i, 1) * fw, y = oy + h(i, 2) * fh, s = cell * (.2 + h(i, 3) * .5); b.fillStyle = i % 2 ? 'rgba(90,30,20,.12)' : 'rgba(255,230,180,.13)'; b.beginPath(); b.ellipse(x, y, s, s * .6, h(i, 4) * 3, 0, 7); b.fill(); }
       for(let i = 0; i < 7; i++){ const x = ox + h(i, 11) * fw, y = oy + h(i, 12) * fh, s = cell * (.2 + h(i, 13) * .22); b.globalAlpha = .5; b.fillStyle = '#7a2f2a'; b.beginPath(); b.ellipse(x, y, s * 1.35, s * .8, 0, 0, 7); b.fill(); b.fillStyle = th.glow; b.beginPath(); b.ellipse(x, y, s, s * .55, 0, 0, 7); b.fill(); b.fillStyle = '#ffe58a'; b.beginPath(); b.ellipse(x - s * .2, y - s * .1, s * .4, s * .2, 0, 0, 7); b.fill(); b.globalAlpha = 1; }
@@ -309,28 +463,127 @@
 
     const c = wallImg.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const box = walls.map(w => ({ x: ox + w.x * cell, y: oy + w.y * cell, w: w.w * cell, h: w.h * cell }));
-    if(th.kind === 'sky'){
+    movers.forEach(w => paintMover(w, th));
+    if(th.kind === 'jungle') return hedge(c, box, th);
+    if(th.kind === 'sky' || th.kind === 'stars'){
       const puffs = []; box.forEach((w, q) => { // round puffs along every edge make each wall one big cloud
         const r = Math.min(cell * .3, Math.min(w.w, w.h) * .55), st = r * .95;
         for(let x = w.x + r * .7; x <= w.x + w.w - r * .7 + 1; x += st) [w.y + r * .75, w.y + w.h - r * .75].forEach((y, k) => puffs.push([x, y, r * (.85 + h(q + k, Math.round(x)) * .3)]));
         for(let y = w.y + r * .7; y <= w.y + w.h - r * .7 + 1; y += st) [w.x + r * .75, w.x + w.w - r * .75].forEach((x, k) => puffs.push([x, y, r * (.85 + h(q + k, Math.round(y)) * .3)]));
       });
       const lay = (dy, col, k) => { c.fillStyle = col; box.forEach(w => { const i = Math.min(Math.min(w.w, w.h) * .2, cell * .24); c.fillRect(w.x + i, w.y + i + dy, w.w - 2 * i, w.h - 2 * i); }); puffs.forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y + dy, r * k, 0, 7); c.fill(); }); };
+      if(th.kind === 'stars'){ // lumpy space rocks with craters
+        lay(cell * .09, 'rgba(10,6,40,.55)', 1.02); lay(0, th.rock, 1); c.save(); c.globalCompositeOperation = 'source-atop';
+        box.forEach((w, q) => { for(let i = 0; i < Math.max(5, w.w * w.h / (cell * cell) * 5); i++){ const x = w.x + h(i, q) * w.w, y = w.y + h(q, i + 4) * w.h, r = cell * (.06 + h(i, q + 7) * .13); c.fillStyle = 'rgba(50,35,100,.32)'; c.beginPath(); c.ellipse(x, y, r, r * .8, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.38)'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y + r * .12, r, .3, 2.8); c.stroke(); } });
+        puffs.forEach(([x, y, r], i) => { c.fillStyle = i % 3 ? 'rgba(255,255,255,.1)' : 'rgba(40,25,90,.12)'; c.beginPath(); c.arc(x - r * .2, y - r * .25, r * .6, 0, 7); c.fill(); }); c.restore(); return;
+      }
       const n = KG.dark(); lay(cell * .1, n ? '#3c4590' : '#a9c8e6', 1); lay(0, n ? '#8f9ae0' : '#ffffff', 1); c.globalAlpha = .5; c.fillStyle = n ? '#7480cf' : '#e3f0fb'; puffs.forEach(([x, y, r], i) => { if(i % 3 === 0){ c.beginPath(); c.arc(x + r * .2, y + r * .25, r * .55, 0, 7); c.fill(); } }); c.globalAlpha = 1;
       return;
     }
     const p = new Path2D(); box.forEach(w => p.rect(w.x, w.y, w.w, w.h));
     c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 10 * dpr; c.shadowOffsetY = 5 * dpr; c.fillStyle = th.mortar || th.rock; c.fill(p); c.restore();
     c.save(); c.clip(p);
-    box.forEach(w => th.kind === 'castle' ? X.brick(c, w.x, w.y, w.w, w.h, cell, th.brick, th.mortar) : X.rock(c, w.x, w.y, w.w, w.h, cell, th.rock, th.glow));
+    box.forEach(w => th.brick ? X.brick(c, w.x, w.y, w.w, w.h, cell, th.brick, th.mortar) : th.kind === 'cave' ? stones(c, w.x, w.y, w.w, w.h, th) : X.rock(c, w.x, w.y, w.w, w.h, cell, th.rock, th.glow));
     c.restore();
     box.forEach((w, q) => {
       c.fillStyle = 'rgba(255,255,255,.28)'; if(!box.some(o => o !== w && Math.abs(o.y + o.h - w.y) < 2 && o.x < w.x + w.w && w.x < o.x + o.w)) c.fillRect(w.x, w.y, w.w, 3);
       if(th.kind === 'castle'){
         // ivy on some ends, and a flickering torch on big walls (the flame is drawn live)
         if(q % 2 === 0) for(let i = 0; i < 9; i++){ c.fillStyle = i % 2 ? '#5da84c' : '#3f8a4a'; c.beginPath(); c.ellipse(w.x + h(i, q) * Math.min(w.w, cell * 1.3), w.y + h(q, i) * Math.min(w.h, cell * .45), cell * .075, cell * .05, h(i, 2) * 3, 0, 7); c.fill(); }
+      } else if(th.kind === 'cave') crystals(c, w, q, th);
+      else if(th.kind === 'ice') snowCap(c, w, q, box);
+    });
+  }
+  /* ---------- painting the newer places ---------- */
+  function floorArt(b, th, x0, y0, fw, fh){
+    const h = KG.tex.hash, dark = KG.dark(), dot = (x, y, rx, ry, a, col) => { b.fillStyle = col; b.beginPath(); b.ellipse(x, y, rx, ry, a, 0, 7); b.fill(); };
+    if(th.kind === 'jungle'){
+      for(let i = 0; i < 26; i++) dot(x0 + h(i, 1) * fw, y0 + h(i, 2) * fh, cell * (.5 + h(i, 3)), cell * (.25 + h(i, 4) * .4), 0, i % 3 ? (dark ? 'rgba(90,170,110,.08)' : 'rgba(80,150,60,.13)') : (dark ? 'rgba(0,0,0,.1)' : 'rgba(255,255,200,.3)'));
+      b.lineCap = 'round';
+      for(let i = 0; i < 190; i++){ const x = x0 + h(i, 5) * fw, y = y0 + h(i, 6) * fh, s = cell * (.08 + h(i, 7) * .1); b.strokeStyle = dark ? 'rgba(120,200,130,.22)' : ['rgba(70,140,60,.4)', 'rgba(110,175,80,.5)'][i % 2]; b.lineWidth = Math.max(1.2, cell * .025); b.beginPath(); [-.6, 0, .6].forEach(k => { b.moveTo(x + k * s * .5, y); b.quadraticCurveTo(x + k * s, y - s * .7, x + k * s * 1.6, y - s * 1.3); }); b.stroke(); }
+      for(let i = 0; i < 22; i++){ const x = x0 + h(i, 21) * fw, y = y0 + h(i, 22) * fh, s = cell * .055; if(i % 2){ for(let k = 0; k < 5; k++) dot(x + Math.cos(k * 1.257) * s, y + Math.sin(k * 1.257) * s, s * .7, s * .7, 0, dark ? '#a9a6d8' : ['#fff', '#ffd1e6', '#fff3a8'][i % 3]); dot(x, y, s * .6, s * .6, 0, '#f2b632'); } else { b.globalAlpha = .55; dot(x, y, s * 2.3, s * 1.1, h(i, 4) * 6, ['#d59a3f', '#b9763a', '#8fae3d'][i % 3]); b.globalAlpha = 1; } }
+    } else if(th.kind === 'cave'){
+      const u = cell * .9;
+      for(let r = 0; r < fh / u; r++) for(let i = -1; i < fw / u + 1; i++){ const a = h(i, r), x = x0 + (i + (r % 2) * .5) * u, y = y0 + r * u; b.fillStyle = a > .5 ? 'rgba(255,255,255,' + (a - .4) * .2 + ')' : 'rgba(20,10,60,' + (.16 - a * .2) + ')'; b.beginPath(); b.moveTo(x + u * .1, y + u * (.1 + a * .15)); b.lineTo(x + u * (.55 + a * .3), y + u * .04); b.lineTo(x + u * .96, y + u * (.4 + a * .2)); b.lineTo(x + u * (.7 + a * .2), y + u * .94); b.lineTo(x + u * .15, y + u * (.8 + a * .1)); b.closePath(); b.fill(); }
+      for(let i = 0; i < 40; i++) dot(x0 + h(i, 8) * fw, y0 + h(i, 9) * fh, cell * .05 * (1 + h(i, 1)), cell * .04, 0, i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(30,20,80,.25)');
+      // little glowing mushrooms
+      for(let i = 0; i < 9; i++){ const x = x0 + h(i, 31) * fw, y = y0 + h(i, 32) * fh, s = cell * (.1 + h(i, 3) * .07), col = th.gem[i % 3], gl = b.createRadialGradient(x, y, 0, x, y, s * 4); gl.addColorStop(0, col); gl.addColorStop(1, 'rgba(255,255,255,0)'); b.globalAlpha = .35; b.fillStyle = gl; b.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); b.globalAlpha = 1; b.fillStyle = '#efe6ff'; b.fillRect(x - s * .25, y, s * .5, s * 1.1); b.fillStyle = col; b.beginPath(); b.arc(x, y + s * .1, s, Math.PI, 0); b.fill(); dot(x - s * .3, y - s * .4, s * .18, s * .18, 0, '#fff'); dot(x + s * .35, y - s * .25, s * .13, s * .13, 0, '#fff'); }
+    } else if(th.kind === 'ice'){
+      const sh = b.createLinearGradient(x0, y0, x0 + fw, y0 + fh); [0, .22, .3, .38, .6, .68, 1].forEach((k, i) => sh.addColorStop(k, 'rgba(255,255,255,' + (i === 2 || i === 5 ? (dark ? .1 : .5) : 0) + ')')); b.fillStyle = sh; b.fillRect(x0, y0, fw, fh);
+      b.lineCap = 'round';
+      for(let i = 0; i < 15; i++){ let x = x0 + h(i, 1) * fw, y = y0 + h(i, 2) * fh, a = h(i, 3) * 6.3; b.strokeStyle = dark ? 'rgba(180,215,255,.22)' : 'rgba(80,150,200,.3)'; b.lineWidth = Math.max(1, cell * .025); b.beginPath(); b.moveTo(x, y); for(let k = 0; k < 5; k++){ a += (h(i, k + 5) - .5) * 1.5; x += Math.cos(a) * cell * .3; y += Math.sin(a) * cell * .3; b.lineTo(x, y); if(k === 2){ b.lineTo(x + Math.cos(a + 1) * cell * .25, y + Math.sin(a + 1) * cell * .25); b.moveTo(x, y); } } b.stroke(); }
+      for(let i = 0; i < 6; i++){ b.strokeStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.8)'; b.lineWidth = Math.max(1.5, cell * .03); b.beginPath(); b.arc(x0 + h(i, 41) * fw, y0 + h(i, 42) * fh, cell * (.7 + h(i, 43) * 1.2), h(i, 44) * 6, h(i, 44) * 6 + 1.7); b.stroke(); }
+      for(let i = 0; i < 12; i++){ const x = x0 + h(i, 51) * fw, y = y0 + h(i, 52) * fh, s = cell * (.18 + h(i, 53) * .25); dot(x, y + s * .14, s * 1.5, s * .55, 0, dark ? 'rgba(10,30,70,.3)' : 'rgba(90,150,195,.25)'); dot(x, y, s * 1.45, s * .5, 0, dark ? 'rgba(200,222,250,.35)' : '#fbfeff'); dot(x - s * .5, y - s * .12, s * .7, s * .4, 0, dark ? 'rgba(215,232,255,.35)' : '#fff'); }
+    } else {
+      // soft clouds of color, far stars and two planets
+      for(let i = 0; i < 9; i++){ const x = x0 + h(i, 1) * fw, y = y0 + h(i, 2) * fh, s = cell * (1.6 + h(i, 3) * 2), gl = b.createRadialGradient(x, y, 0, x, y, s); gl.addColorStop(0, ['rgba(255,140,210,.2)', 'rgba(110,190,255,.2)', 'rgba(170,120,255,.24)'][i % 3]); gl.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = gl; b.fillRect(x - s, y - s, s * 2, s * 2); }
+      for(let i = 0; i < 130; i++) dot(x0 + h(i, 5) * fw, y0 + h(i, 6) * fh, .6 + h(i, 7) * 1.1, .6 + h(i, 7) * 1.1, 0, 'rgba(255,255,255,' + (.2 + h(i, 8) * .5) + ')');
+      [[.84, .2, .5, '#e8a06a', '#c97b4d'], [.2, .74, .34, '#79c4d6', '#549fb8']].forEach(([a, d, s, col, band], i) => { const x = x0 + fw * a, y = y0 + fh * d, r = cell * s; b.globalAlpha = .34; b.save(); b.beginPath(); b.arc(x, y, r, 0, 7); b.clip(); b.fillStyle = col; b.fillRect(x - r, y - r, r * 2, r * 2); b.fillStyle = band; [-.5, .05, .55].forEach(k => b.fillRect(x - r, y + k * r, r * 2, r * .24)); dot(x + r * .7, y + r * .3, r * 1.1, r * 1.4, 0, 'rgba(20,10,60,.25)'); b.restore(); if(!i){ b.strokeStyle = '#f5d9a8'; b.lineWidth = cell * .06; b.beginPath(); b.ellipse(x, y, r * 1.6, r * .42, -.3, -.35, Math.PI + .35); b.stroke(); } b.globalAlpha = 1; });
+    }
+  }
+  // A thick hedge made of leaves, with flowers and berries tucked in.
+  function hedge(c, box, th){
+    const h = KG.tex.hash;
+    c.save(); c.shadowColor = 'rgba(0,30,0,.45)'; c.shadowBlur = 9 * dpr; c.shadowOffsetY = 5 * dpr; c.fillStyle = th.rock; box.forEach(w => { c.beginPath(); c.roundRect(w.x + 1, w.y + 1, w.w - 2, w.h - 2, cell * .1); c.fill(); }); c.restore();
+    const s = cell * .15;
+    box.forEach((w, q) => {
+      const nx = Math.max(2, Math.round(w.w / s)), ny = Math.max(2, Math.round(w.h / s));
+      for(let r = 0; r < ny; r++) for(let i = 0; i < nx; i++){
+        const a = h(i + q * 7, r), d = h(r, i + q), x = w.x + s * .55 + (w.w - s * 1.1) * clamp((i + a * .8) / (nx - .4), 0, 1), y = w.y + s * .5 + (w.h - s) * clamp((r + d * .8) / (ny - .4), 0, 1);
+        c.save(); c.translate(x, y); c.rotate(a * 6.3); c.fillStyle = th.leaf[Math.min(3, Math.floor(d * 2.6 + (r < ny / 3 ? 1.4 : 0)))]; c.beginPath(); c.moveTo(-s * .85, 0); c.quadraticCurveTo(0, -s * .75, s * .85, 0); c.quadraticCurveTo(0, s * .75, -s * .85, 0); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-s * .6, 0); c.lineTo(s * .6, 0); c.stroke(); c.restore();
+      }
+      for(let i = 0; i < Math.max(1, w.w * w.h / (cell * cell) * 1.3); i++){
+        const x = w.x + s + h(i, q + 3) * (w.w - 2 * s), y = w.y + s + h(q + 3, i) * (w.h - 2 * s), p = cell * .05;
+        if((i + q) % 2){ c.fillStyle = ['#ff8fb8', '#ffd84d', '#ffffff'][(i + q) % 3]; for(let k = 0; k < 5; k++){ c.beginPath(); c.arc(x + Math.cos(k * 1.257) * p, y + Math.sin(k * 1.257) * p, p * .72, 0, 7); c.fill(); } c.fillStyle = '#e8952c'; c.beginPath(); c.arc(x, y, p * .55, 0, 7); c.fill(); }
+        else [[0, 0], [1.3, .5], [.4, 1.3]].forEach(([a, b]) => { c.fillStyle = '#e0404f'; c.beginPath(); c.arc(x + a * p, y + b * p, p * .75, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(x + a * p - p * .2, y + b * p - p * .25, p * .2, 0, 7); c.fill(); });
       }
     });
+  }
+  // Piled cave stones, each with a lit top and a dark foot.
+  function stones(c, x, y, w, h, th){
+    const H1 = KG.tex.hash, s = cell * .38; c.fillStyle = th.rock; c.fillRect(x, y, w, h);
+    for(let r = Math.floor(y / s) - 1; r <= (y + h) / s; r++) for(let i = Math.floor(x / s) - 1; i <= (x + w) / s; i++){
+      const a = H1(i, r), b = H1(r + 5, i), X = (i + (r % 2 ? .5 : 0) + a * .12) * s, Y = (r + b * .1) * s, k = s * (.88 + b * .1);
+      const path = (dy, m) => { c.beginPath(); c.roundRect(X + (s - k * m) / 2, Y + (s - k * m) / 2 + dy, k * m, k * .9 * m, [k * (.2 + a * .25), k * (.2 + b * .25), k * .3, k * .25]); c.fill(); };
+      c.fillStyle = 'rgba(15,8,45,.45)'; path(s * .07, 1); c.fillStyle = th.stone[Math.floor(a * 3.99)]; path(0, 1); c.fillStyle = 'rgba(255,255,255,.16)'; path(-s * .1, .62);
+      if(b > .8){ c.strokeStyle = 'rgba(15,8,45,.4)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(X + s * .35, Y + s * .3); c.lineTo(X + s * .5, Y + s * .5); c.lineTo(X + s * .42, Y + s * .7); c.stroke(); }
+    }
+  }
+  function crystals(c, w, q, th){
+    const h = KG.tex.hash, n = Math.max(1, Math.round(Math.max(w.w, w.h) / cell / 1.3));
+    for(let i = 0; i < n; i++){
+      const s = Math.min(cell * .3, Math.min(w.w, w.h) * .62), x = w.x + clamp((i + .25 + h(i, q) * .5) / n * w.w, s * .5, w.w - s * .5), y = w.y + clamp(w.w > w.h ? w.h * .8 : (i + .6) / n * w.h, s, w.h - 2), col = th.gem[(i + q) % 3];
+      [[-.36, .55, -.3], [.36, .62, .3], [0, .95, 0]].forEach(([a, k, r]) => { c.save(); c.translate(x + a * s, y); c.rotate(r); c.fillStyle = col; c.beginPath(); c.moveTo(-s * .17, 0); c.lineTo(-s * .17, -s * k * .7); c.lineTo(0, -s * k); c.lineTo(s * .17, -s * k * .7); c.lineTo(s * .17, 0); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(-s * .17, 0); c.lineTo(-s * .17, -s * k * .7); c.lineTo(0, -s * k); c.lineTo(-s * .03, 0); c.fill(); c.restore(); });
+    }
+  }
+  function snowCap(c, w, q, box){
+    const h = KG.tex.hash; if(box.some(o => o !== w && Math.abs(o.y + o.h - w.y) < 2 && o.x < w.x + w.w && w.x < o.x + o.w)) return;
+    const r = Math.min(cell * .13, w.h * .3, w.w * .4), n = Math.max(1, Math.round((w.w - r * 2) / (r * 1.3)));
+    c.fillStyle = KG.col('#ffffff', '#dcebff'); for(let i = 0; i <= n; i++){ c.beginPath(); c.arc(w.x + r + (w.w - r * 2) * i / n, w.y + r * .75, r * (.85 + h(i, q) * .35), 0, 7); c.fill(); }
+    c.fillRect(w.x + r * .5, w.y + r * .1, w.w - r, r * .9);
+  }
+  // Each moving wall is painted once into its own small picture.
+  function paintMover(w, th){
+    const W2 = Math.ceil(w.w * cell), H2 = Math.ceil(w.h * cell), i = w.img = document.createElement('canvas'); i.width = W2 * dpr; i.height = H2 * dpr;
+    const c = i.getContext('2d'), X = KG.tex, k = th.kind; c.scale(dpr, dpr); c.beginPath(); c.roundRect(0, 0, W2, H2, k === 'jungle' ? Math.min(W2, H2) * .45 : Math.min(10, Math.min(W2, H2) * .3)); c.clip();
+    if(k === 'castle') X.brick(c, 0, 0, W2, H2, cell, th.brick, th.mortar);
+    else if(k === 'volcano') X.rock(c, 0, 0, W2, H2, cell, '#4a2430', '#ffb02e');
+    else if(k === 'cave'){ stones(c, 0, 0, W2, H2, th); crystals(c, { x: 0, y: 0, w: W2, h: H2 }, 1, th); }
+    else if(k === 'stars'){ X.rock(c, 0, 0, W2, H2, cell, '#6d5fae', '#8df0ff'); }
+    else if(k === 'jungle'){ // a log, with rings at each end
+      X.wood(c, 0, 0, W2, H2, cell * .8, '#8a5a32', '#764a27'); const wide = W2 >= H2, s = Math.min(W2, H2);
+      [s * .28, (wide ? W2 : H2) - s * .28].forEach(p => ['#d9ab72', '#b98350', '#e6c08c', '#a56f3f'].forEach((col, n) => { c.fillStyle = col; c.beginPath(); const r = 1 - n * .25; wide ? c.ellipse(p, H2 / 2, s * .26 * r, s * .46 * r, 0, 0, 7) : c.ellipse(W2 / 2, p, s * .46 * r, s * .26 * r, 0, 0, 7); c.fill(); }));
+      for(let n = 0; n < 5; n++){ c.fillStyle = n % 2 ? '#5da84c' : '#7cc05c'; c.beginPath(); c.ellipse(W2 * (.32 + n * .09), H2 * (.32 + X.hash(n, 2) * .4), cell * .1, cell * .05, n, 0, 7); c.fill(); }
+    }
+    else if(k === 'ice') iceBlock(c, 0, 0, W2, H2);
+    else { c.fillStyle = '#7f8db8'; c.fillRect(0, 0, W2, H2); c.fillStyle = 'rgba(255,255,255,.25)'; for(let n = 0; n < 6; n++){ c.beginPath(); c.arc(W2 * (n + .5) / 6, H2 * (.3 + (n % 2) * .3), Math.min(W2, H2) * .4, 0, 7); c.fill(); } }
+    c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(0, 0, W2, 3);
+  }
+  function iceBlock(c, x, y, w, h){
+    const gr = c.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#c9f1ff'); gr.addColorStop(.5, '#7fcdf2'); gr.addColorStop(1, '#58aee0'); c.fillStyle = gr; c.fillRect(x, y, w, h);
+    c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.strokeStyle = 'rgba(255,255,255,.65)'; c.lineWidth = cell * .1; const L2 = Math.max(w, h); c.beginPath(); for(let i = -1; i < L2 / cell * 1.3; i++){ const o = i * cell * .8; c.moveTo(x + (w > h ? o : -h * .2), y + (w > h ? h : o + w)); c.lineTo(x + (w > h ? o + h : w), y + (w > h ? 0 : o)); } c.stroke();
+    c.strokeStyle = 'rgba(40,110,170,.35)'; c.lineWidth = 1.5; c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.restore();
   }
 
   /* ---------- drawing ---------- */
@@ -341,22 +594,113 @@
 
   // Drifting clouds, dusty light or rising embers.
   function ambience(kind, now, x, y, w, h){
-    const H2 = KG.tex.hash, s = now / 1000;
+    const H2 = KG.tex.hash, s = calm.matches ? 3 : now / 1000;
     if(kind === 'sky'){ g.fillStyle = KG.col('rgba(255,255,255,.4)', 'rgba(150,160,230,.16)'); for(let i = 0; i < 5; i++){ const cx = x + ((H2(i, 1) * (w + 200) + s * (6 + i * 3)) % (w + 200)) - 100, cy = y + H2(i, 2) * h, r = cell * .26; [[0, 0, 1], [1.1, -.4, 1.3], [2.3, 0, 1]].forEach(([a, b, k]) => { g.beginPath(); g.arc(cx + a * r, cy + b * r, r * k, 0, 7); g.fill(); }); } }
-    else for(let i = 0; i < 16; i++){ const k = (H2(i, 3) + s * (.03 + H2(i, 4) * .05)) % 1, cx = x + (H2(i, 5) + Math.sin(s + i) * .01) * w; g.fillStyle = kind === 'volcano' ? `rgba(255,${190 + (i % 3) * 25},90,${.8 * (1 - k)})` : `rgba(255,245,210,${.45 * Math.sin(k * 3.14)})`; g.beginPath(); g.arc(cx, y + h - k * h, 1.5 + H2(i, 6) * 2.5, 0, 7); g.fill(); }
+    else if(kind === 'jungle') for(let i = 0; i < 4; i++){ // butterflies
+      const cx = x + (H2(i, 1) + Math.sin(s * .25 + i * 2) * .16) * w, cy = y + (H2(i, 2) + Math.sin(s * .4 + i) * .08) * h, f = cell * .11 * (.45 + .55 * Math.abs(Math.sin(s * 7 + i))); g.fillStyle = ['#ff9f43', '#7aa5ff', '#ff8fc0', '#ffe066'][i];
+      g.beginPath(); g.ellipse(cx - f * .8, cy, f, cell * .12, .4, 0, 7); g.ellipse(cx + f * .8, cy, f, cell * .12, -.4, 0, 7); g.fill(); g.fillStyle = '#4a3b2c'; g.fillRect(cx - 1, cy - cell * .08, 2, cell * .16);
+    }
+    else if(kind === 'ice') for(let i = 0; i < 26; i++){ const k = (H2(i, 3) + s * (.03 + H2(i, 4) * .04)) % 1; g.fillStyle = KG.col('rgba(255,255,255,.95)', 'rgba(225,238,255,.6)'); g.beginPath(); g.arc(x + (H2(i, 5) + Math.sin(s * .6 + i) * .015) * w, y + k * h, 1.5 + H2(i, 6) * 2.5, 0, 7); g.fill(); }
+    else if(kind === 'stars'){
+      for(let i = 0; i < 14; i++){ const r = cell * .05 * (1 + Math.sin(s * 1.6 + i * 2)), cx = x + H2(i, 7) * w, cy = y + H2(i, 8) * h; g.fillStyle = 'rgba(255,246,205,.75)'; g.beginPath(); g.moveTo(cx, cy - r * 2); g.quadraticCurveTo(cx, cy, cx + r * 2, cy); g.quadraticCurveTo(cx, cy, cx, cy + r * 2); g.quadraticCurveTo(cx, cy, cx - r * 2, cy); g.quadraticCurveTo(cx, cy, cx, cy - r * 2); g.fill(); }
+      const k = s % 7; if(k < .9 && !calm.matches){ const n = Math.floor(s / 7), cx = x + (H2(n, 1) * .6 + k * .4) * w, cy = y + (H2(n, 2) * .5 + k * .25) * h, l = g.createLinearGradient(cx - cell * 1.4, cy - cell * .7, cx, cy); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(1, 'rgba(255,255,255,.8)'); g.strokeStyle = l; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx - cell * 1.4, cy - cell * .7); g.lineTo(cx, cy); g.stroke(); }
+    }
+    else for(let i = 0; i < 16; i++){ const k = (H2(i, 3) + s * (.03 + H2(i, 4) * .05)) % 1, cx = x + (H2(i, 5) + Math.sin(s + i) * .01) * w; g.fillStyle = kind === 'volcano' ? `rgba(255,${190 + (i % 3) * 25},90,${.8 * (1 - k)})` : kind === 'cave' ? `rgba(170,235,255,${.7 * Math.sin(k * 3.14)})` : `rgba(255,245,210,${.45 * Math.sin(k * 3.14)})`; g.beginPath(); g.arc(cx, y + h - k * h, 1.5 + H2(i, 6) * 2.5, 0, 7); g.fill(); }
   }
   function nest(x, y, r){
     g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(x, y + r * .3, r * 1.05, r * .8, 0, 0, 7); g.fill();
     g.fillStyle = '#8a5a30'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#6e4522'; g.beginPath(); g.arc(x, y, r * .72, 0, 7); g.fill(); g.lineCap = 'round'; g.lineWidth = Math.max(1.5, r * .09);
     for(let i = 0; i < 26; i++){ const a = i * .7, q = a + .75, k = .74 + (i % 4) * .08; g.strokeStyle = ['#c98f58', '#a56c3a', '#dcae74'][i % 3]; g.beginPath(); g.moveTo(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k); g.lineTo(x + Math.cos(q) * r * (k + .06), y + Math.sin(q) * r * (k + .06)); g.stroke(); }
   }
-  // Moving walls: storm clouds, stone blocks or glowing lava rock.
-  function mover(kind, x, y, w, h, now){
-    g.save(); g.shadowColor = kind === 'volcano' ? 'rgba(255,120,30,.75)' : 'rgba(0,0,0,.35)'; g.shadowBlur = kind === 'volcano' ? 14 + 5 * Math.sin(now / 220) : 8; g.shadowOffsetY = kind === 'volcano' ? 0 : 4;
-    rr(x, y, w, h, Math.min(10, Math.min(w, h) * .3)); g.fillStyle = kind === 'sky' ? '#7f8db8' : kind === 'castle' ? T().mortar : '#4a2430'; g.fill(); g.shadowColor = 'transparent'; g.clip(); g.translate(x, y);
-    if(kind === 'castle') KG.tex.brick(g, 0, 0, w, h, cell, T().brick, T().mortar); else if(kind === 'volcano') KG.tex.rock(g, 0, 0, w, h, cell, '#4a2430', '#ffb02e'); else { g.fillStyle = 'rgba(255,255,255,.25)'; for(let i = 0; i < 6; i++){ g.beginPath(); g.arc(w * (i + .5) / 6, h * (.3 + (i % 2) * .3), Math.min(w, h) * .4, 0, 7); g.fill(); } }
-    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, w, 3); g.restore();
+  // Moving walls: storm clouds, stone blocks, glowing lava rock, logs, ice blocks or comet rock.
+  function mover(kind, w, x, y, now){
+    const glow = kind === 'volcano' ? '255,120,30' : kind === 'stars' ? '130,225,255' : '';
+    g.save(); g.shadowColor = glow ? `rgba(${glow},.75)` : 'rgba(0,0,0,.35)'; g.shadowBlur = glow ? 14 + (calm.matches ? 0 : 5 * Math.sin(now / 220)) : 8; g.shadowOffsetY = glow ? 0 : 4;
+    g.drawImage(w.img, x, y, w.w * cell, w.h * cell); g.restore();
   }
+  // Striped quiet parts, where the dragon has to fly slowly.
+  function quietZone(z, now){
+    const p = px(z), w = z.w * cell, h = z.h * cell, hot = clamp(noise / WAKE, 0, 1), s = cell * .5;
+    g.save(); g.beginPath(); g.rect(p.x, p.y, w, h); g.clip();
+    g.fillStyle = hot > .5 ? 'rgba(255,120,90,.3)' : 'rgba(120,90,230,.2)'; g.fillRect(p.x, p.y, w, h);
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = s * .5; g.beginPath(); for(let i = -h; i < w; i += s * 1.6){ g.moveTo(p.x + i, p.y + h); g.lineTo(p.x + i + h, p.y); } g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.5; g.setLineDash([8, 8]); g.strokeRect(p.x - 4 * !land, p.y - 4 * land, w + 8 * !land, h + 8 * land); g.restore();
+  }
+  function sleeper(z, now, dt){
+    const w = z.who, p = px(w), s = cell * .5, hot = clamp(noise / WAKE, 0, 1), b = calm.matches ? 0 : Math.sin(now / 700) * .04; w.up = Math.max(0, w.up - dt / 1.6);
+    g.fillStyle = 'rgba(20,10,50,.35)'; g.beginPath(); g.ellipse(p.x, p.y + s * .75, s * 1.05, s * .35, 0, 0, 7); g.fill();
+    g.fillStyle = '#7a5bd0'; g.beginPath(); g.ellipse(p.x, p.y + s * .62, s * 1.05, s * .42, 0, 0, 7); g.fill(); g.fillStyle = '#a58cf0'; g.beginPath(); g.ellipse(p.x, p.y + s * .54, s * .9, s * .32, 0, 0, 7); g.fill();
+    bear(p.x, p.y, s * (1.02 + b), w.up > 0);
+    if(w.up <= 0){ // asleep: a snore floats up
+      g.fillStyle = '#fff'; g.font = `800 ${cell * .24}px Geist,system-ui,sans-serif`; const k = calm.matches ? .5 : now / 1600 % 1, side = w.x > FW / 2 ? -1 : 1; g.globalAlpha = 1 - k * .8; g.fillText('z', p.x + side * cell * (.42 + k * .2), p.y - cell * (.3 + k * .3)); g.font = `800 ${cell * .32}px Geist,system-ui,sans-serif`; g.fillText('Z', p.x + side * cell * (.6 + k * .2), p.y - cell * (.45 + k * .3)); g.globalAlpha = 1;
+    } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y - cell * .68, cell * .24, 0, 7); g.fill(); g.fillStyle = '#d23b3b'; g.font = `800 ${cell * .34}px Geist,system-ui,sans-serif`; g.fillText('!', p.x, p.y - cell * .67); }
+    if(hot > .04){ g.lineWidth = cell * .09; g.strokeStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(p.x, p.y, cell * .62, 0, 7); g.stroke(); g.strokeStyle = hot < .5 ? '#ffcc00' : '#ff5a47'; g.beginPath(); g.arc(p.x, p.y, cell * .62, -Math.PI / 2, -Math.PI / 2 + hot * Math.PI * 2); g.stroke(); }
+  }
+  function bear(x, y, s, awake){
+    const E = (a, d, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x + a * s, y + d * s, rx * s, ry * s, 0, 0, 7); g.fill(); };
+    [-1, 1].forEach(k => { E(k * .55, -.5, .28, .28, '#7d4e2d'); E(k * .55, -.5, .16, .16, '#e0a878'); });
+    E(0, 0, .82, .7, '#8f5b36'); E(-.2, -.35, .4, .2, 'rgba(255,255,255,.14)'); E(0, .24, .4, .3, '#e9c39b'); E(0, .1, .14, .1, '#3a2417'); E(-.55, .16, .13, .09, 'rgba(255,120,110,.5)'); E(.55, .16, .13, .09, 'rgba(255,120,110,.5)');
+    g.strokeStyle = '#3a2417'; g.lineWidth = s * .08; g.lineCap = 'round';
+    [-1, 1].forEach(k => { if(awake){ E(k * .34, -.12, .15, .17, '#fff'); E(k * .32, -.1, .08, .1, '#3a2417'); } else { g.beginPath(); g.arc(x + k * .34 * s, y - .16 * s, s * .14, .25, 2.9); g.stroke(); } });
+    if(awake) E(0, .36, .08, .09, '#3a2417'); else { g.beginPath(); g.arc(x, y + s * .28, s * .1, .3, 2.84); g.stroke(); }
+  }
+  function ring(p, r, k, col){ g.lineWidth = cell * .1; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.stroke(); if(k > 0){ g.strokeStyle = col; g.lineCap = 'round'; g.beginPath(); g.arc(p.x, p.y, r, -Math.PI / 2, -Math.PI / 2 + Math.min(1, k) * Math.PI * 2); g.stroke(); } }
+  function drawJobs(now){
+    const wob = calm.matches ? 0 : Math.sin(now / 300), txt = (s, x, y, size, col) => { g.font = `800 ${size}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(s, x, y); };
+    homes.forEach(h => {
+      const p = px(h), over = carry && carry.f === h.f && dist(dr, h) < DROP;
+      if(over || (carry && carry.f === h.f)){ g.fillStyle = over ? 'rgba(52,199,89,.55)' : 'rgba(255,214,60,.45)'; g.beginPath(); g.arc(p.x, p.y, cell * (.86 + .05 * wob), 0, 7); g.fill(); }
+      nest(p.x, p.y + cell * .1, cell * .62); emoji(h.f[0], p.x, p.y - cell * (h.fed && !calm.matches ? Math.abs(Math.sin(now / 160)) * .12 * Math.max(0, 1 - (now - h.t) / 1500) : 0), cell * .84);
+      const s = p.x > ox + (FW - 1.3) * cell ? -1 : 1, bx = p.x + s * cell * .58, by = p.y - cell * .44;
+      if(h.fed) emoji('❤️', bx, by, cell * .36);
+      else { g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.arc(bx, by + 2.5, cell * .3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, by, cell * .3, 0, 7); g.arc(p.x + s * cell * .36, p.y - cell * .2, cell * .07, 0, 7); g.fill(); emoji(h.f[2], bx, by, cell * .38); }
+    });
+    items.forEach(i => { if(i.done || i === carry) return; const p = px(i); g.fillStyle = 'rgba(255,255,255,.65)'; g.beginPath(); g.arc(p.x, p.y, cell * (.38 + .04 * wob), 0, 7); g.fill(); emoji(i.f[2], p.x, p.y, cell * .5); });
+    eggs.forEach(e => {
+      const p = px(e); nest(p.x, p.y + cell * .08, cell * .5);
+      if(e.done){ emoji(now - e.t < 900 ? '🐣' : '🐥', p.x, p.y - cell * .04, cell * .62); return; }
+      const sh = e.k > 0 && !calm.matches ? Math.sin(now / 35) * e.k * .05 : 0;
+      g.save(); g.translate(p.x, p.y - cell * .05); g.rotate(sh); g.fillStyle = e.k > .5 ? '#ffe9c4' : '#dff1ff'; g.beginPath(); g.ellipse(0, 0, cell * .25, cell * .32, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,90,140,.45)'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = e.k > .5 ? '#ff9f5a' : '#7fb8e6'; [[-.1, -.1, .055], [.09, .02, .065], [-.06, .14, .05], [.07, -.18, .04]].forEach(([a, b, r]) => { g.beginPath(); g.arc(a * cell, b * cell, r * cell, 0, 7); g.fill(); }); g.restore();
+      ring(p, cell * .66, e.k, '#ff9500');
+    });
+    if(pic || word){
+      const n = dots.filter(d => d.got).length, want = word ? word[n] : String(n + 1);
+      if(pic){
+        const a = dots.map(px); g.lineCap = 'round'; g.lineJoin = 'round';
+        const line = (i, j) => { g.beginPath(); g.moveTo(a[i].x, a[i].y); g.lineTo(a[j].x, a[j].y); g.stroke(); };
+        const lines = () => { for(let i = 1; i < n; i++) line(i - 1, i); if(n === dots.length) pic.more.forEach(([i, j]) => line(i, j)); };
+        if(n === dots.length){ const x = a.reduce((s, p) => s + p.x, 0) / n, y = a.reduce((s, p) => s + p.y, 0) / n; g.globalAlpha = .38 * Math.min(1, (now - picT) / 600); g.save(); g.translate(x, y); if(pic.flip) g.scale(-1, 1); emoji(pic.art, 0, 0, cell * 3); g.restore(); g.globalAlpha = 1; }
+        g.strokeStyle = 'rgba(255,224,120,.35)'; g.lineWidth = cell * .2; lines(); g.strokeStyle = '#fff3bd'; g.lineWidth = cell * .07; lines();
+        if(n && n < dots.length && held){ const d = px(dr); g.setLineDash([5, 7]); g.strokeStyle = 'rgba(255,243,189,.7)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a[n - 1].x, a[n - 1].y); g.lineTo(d.x, d.y); g.stroke(); g.setLineDash([]); }
+      }
+      dots.forEach((d, i) => {
+        const p = px(d), nxt = !d.got && d.ch === want, gap = Math.min(...dots.map(o => o === d ? 9 : dist(o, d))), r = cell * (gap < .7 ? .22 : gap < 1.1 ? .28 : .36);
+        if(nxt){ g.fillStyle = 'rgba(255,214,60,.5)'; g.beginPath(); g.arc(p.x, p.y, r * (1.45 + .12 * wob), 0, 7); g.fill(); }
+        if(word){
+          if(d.got) g.globalAlpha = .3; g.fillStyle = 'rgba(0,0,0,.22)'; rr(p.x - r, p.y - r + 3, r * 2, r * 2, r * .5); g.fill(); g.fillStyle = nxt ? '#fff' : '#efeaff'; rr(p.x - r, p.y - r, r * 2, r * 2, r * .5); g.fill(); txt(d.ch, p.x, p.y + 1, r * 1.35, '#3b2f7a'); g.globalAlpha = 1;
+        } else {
+          g.beginPath(); for(let k = 0; k < 10; k++){ const q = -Math.PI / 2 + k * Math.PI / 5, m = r * (k % 2 ? .62 : 1.25); g.lineTo(p.x + Math.cos(q) * m, p.y + Math.sin(q) * m); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = r * .22; g.strokeStyle = g.fillStyle = d.got ? '#ffd84d' : nxt ? '#fff' : '#cfc8f5'; g.stroke(); g.fill();
+          if(!d.got) txt(d.ch, p.x, p.y + r * .08, r * 1.05, '#3b2f7a');
+        }
+      });
+    }
+  }
+  // A round baby dragon. s is its size, b its colors from BABIES, flap runs from -1 to 1.
+  function baby(c, x, y, s, b, flap, lean = 0){
+    const [, main, belly, trim] = b, E = (a, d, rx, ry, col, r = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(a * s, d * s, rx * s, ry * s, r, 0, 7); c.fill(); };
+    c.save(); c.translate(x, y); c.rotate(lean); c.lineJoin = c.lineCap = 'round';
+    [-1, 1].forEach(k => { c.save(); c.scale(k, 1); c.translate(s * .2, s * .1); c.rotate(-.25 - flap * .35); c.fillStyle = trim; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * .22, -s * .42, s * .5, -s * .3); c.quadraticCurveTo(s * .44, -s * .12, s * .5, s * .04); c.quadraticCurveTo(s * .3, 0, s * .24, s * .14); c.quadraticCurveTo(s * .14, s * .04, 0, s * .12); c.fill(); c.strokeStyle = 'rgba(40,20,60,.2)'; c.lineWidth = s * .025; c.stroke(); c.restore(); });
+    c.strokeStyle = main; c.lineWidth = s * .13; c.beginPath(); c.moveTo(s * .1, s * .42); c.quadraticCurveTo(s * .42, s * .55, s * .42, s * .3); c.stroke(); c.fillStyle = trim; c.beginPath(); c.moveTo(s * .42, s * .12); c.lineTo(s * .54, s * .32); c.lineTo(s * .3, s * .32); c.fill();
+    E(-.13, .5, .1, .07, main); E(.13, .5, .1, .07, main); E(0, .27, .27, .25, main); E(0, .31, .17, .18, belly);
+    [-1, 1].forEach(k => { c.fillStyle = trim; c.beginPath(); c.moveTo(k * s * .1, -s * .38); c.lineTo(k * s * .24, -s * .58); c.lineTo(k * s * .27, -s * .3); c.fill(); });
+    E(0, -.13, .34, .3, main); E(-.12, -.32, .1, .05, 'rgba(255,255,255,.35)', -.4); E(0, .01, .2, .12, belly);
+    E(-.14, -.15, .085, .1, '#fff'); E(.14, -.15, .085, .1, '#fff'); E(-.125, -.14, .055, .07, '#2b2240'); E(.125, -.14, .055, .07, '#2b2240'); E(-.14, -.17, .02, .025, '#fff'); E(.11, -.17, .02, .025, '#fff');
+    E(-.05, -.02, .015, .02, 'rgba(60,30,60,.6)'); E(.05, -.02, .015, .02, 'rgba(60,30,60,.6)'); E(-.25, -.03, .05, .035, 'rgba(255,90,120,.45)'); E(.25, -.03, .05, .035, 'rgba(255,90,120,.45)');
+    c.strokeStyle = 'rgba(60,30,60,.7)'; c.lineWidth = s * .022; c.beginPath(); c.arc(0, s * .03, s * .06, .3, 2.84); c.stroke(); c.restore();
+  }
+  function egg(c, x, y, s, b){ c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(x, y + s * .5, s * .3, s * .08, 0, 0, 7); c.fill(); c.fillStyle = b[2]; c.beginPath(); c.ellipse(x, y + s * .06, s * .34, s * .44, 0, 0, 7); c.fill(); c.strokeStyle = b[1]; c.lineWidth = s * .04; c.stroke(); c.fillStyle = b[1]; [[-.13, -.12, .07], [.12, .02, .09], [-.1, .22, .08], [.1, -.22, .05], [.14, .28, .05]].forEach(([a, d, r]) => { c.beginPath(); c.arc(x + a * s, y + d * s, r * s, 0, 7); c.fill(); }); }
+  function portrait(i, asEgg){ const c = document.createElement('canvas'); c.width = c.height = 160; (asEgg ? egg : baby)(c.getContext('2d'), 80, asEgg ? 80 : 84, 140, BABIES[i], .4); return c.toDataURL(); }
   function draw(now, t){
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const fx = ox, fy = oy, fw = FW * cell, fh = FH * cell;
@@ -366,6 +710,7 @@
     g.save(); rr(fx, fy, fw, fh, 18); g.clip(); g.drawImage(backImg, 0, 0, W, H);
     const kind = T().kind, dt = Math.min(.05, (now - sparkT) / 1000 || 0); sparkT = now;
     ambience(kind, now, fx, fy, fw, fh);
+    if(!recipe.dark) zones.forEach(z => quietZone(z, now));
 
     // the start spot
     const sp = px(start);
@@ -373,7 +718,8 @@
 
     // walls
     g.drawImage(wallImg, 0, 0, W, H);
-    movers.forEach(w => { const r = rectAt(w, t), p = px(r); mover(kind, p.x, p.y, r.w * cell, r.h * cell, now); });
+    movers.forEach(w => { const p = px(rectAt(w, t)); mover(kind, w, p.x, p.y, now); });
+    ices.forEach(w => { if(w.k >= 1) return; const p = px(w), iw = w.w * cell, ih = w.h * cell; g.save(); g.globalAlpha = 1 - w.k * .75; g.shadowColor = 'rgba(20,60,110,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 4; g.fillStyle = '#7fcdf2'; g.fillRect(p.x, p.y, iw, ih); g.shadowColor = 'transparent'; iceBlock(g, p.x, p.y, iw, ih); g.restore(); if(w.k > 0) ring({ x: p.x + iw / 2, y: p.y + ih / 2 }, cell * .3, w.k, '#ff9500'); });
     gates.forEach(w => {
       if(w.open) w.fade = Math.max(0, w.fade - .05);
       if(w.fade <= 0) return;
@@ -384,6 +730,11 @@
       g.restore();
     });
 
+    if(recipe.dark){ g.drawImage(fog, fx, fy, fw, fh); zones.forEach(z => quietZone(z, now)); } // the stripes show in the dark too
+    zones.forEach(z => sleeper(z, now, dt));
+    rests.forEach(r => { const p = px(r); if(r.on){ g.fillStyle = 'rgba(80,220,120,.35)'; g.beginPath(); g.arc(p.x, p.y, cell * .62, 0, 7); g.fill(); } nest(p.x, p.y, cell * .44); g.strokeStyle = '#7a5a3a'; g.lineWidth = cell * .06; g.beginPath(); g.moveTo(p.x, p.y + cell * .1); g.lineTo(p.x, p.y - cell * .5); g.stroke(); g.fillStyle = r.on ? '#34c759' : '#f4f4f8'; g.beginPath(); g.moveTo(p.x, p.y - cell * .52); g.lineTo(p.x + cell * .36, p.y - cell * .38); g.lineTo(p.x, p.y - cell * .22); g.fill(); });
+    drawJobs(now);
+
     // key, gems and the snack
     if(keyItem && !keyItem.got){
       const p = px(keyItem);
@@ -392,16 +743,25 @@
     }
     gems.forEach(gm => { if(!gm.got){ const p = px(gm); emoji('💎', p.x, p.y + Math.sin(now / 350 + gm.b) * cell * .05, cell * .42); } });
     if(food){
-      const p = px(food), pulse = .5 + .5 * Math.sin(now / 260), locked = gates.some(w => !w.open);
-      g.beginPath(); g.arc(p.x, p.y, cell * (.46 + .06 * pulse), 0, 7); g.fillStyle = locked ? 'rgba(255,255,255,.35)' : `rgba(255,255,255,${.6 + .25 * pulse})`; g.fill();
+      const p = px(food), pulse = .5 + .5 * Math.sin(now / 260), shut = locked();
+      g.beginPath(); g.arc(p.x, p.y, cell * (.46 + .06 * pulse), 0, 7); g.fillStyle = shut ? 'rgba(255,255,255,.35)' : `rgba(255,255,255,${.6 + .25 * pulse})`; g.fill();
       const sz = cell * .62 * (mode === 'eat' ? Math.max(0, 1 - chomp * 1.8) : 1);
+      if(shut && todo()) g.globalAlpha = .45;
       if(sz > 1) emoji(foodEmoji, p.x, p.y + Math.sin(now / 400) * cell * .05, sz);
+      g.globalAlpha = 1;
     }
 
     // a trail of little flames while flying
     if(held && mode === 'play' && Math.random() < .7) sparks.push({ x: dr.x + (Math.random() - .5) * .3, y: dr.y + .2, vx: (Math.random() - .5) * .8, vy: .5 + Math.random() * .7, life: .5, max: .5, r: .07 + Math.random() * .08 });
     sparks = sparks.filter(s => (s.life -= dt) > 0);
     sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; const p = px(s), k = s.life / s.max; g.globalAlpha = k * .9; g.fillStyle = k > .6 ? '#ffe58a' : k > .3 ? '#ff9f43' : '#ff5e57'; g.beginPath(); g.arc(p.x, p.y, s.r * cell * (.5 + k * .6), 0, 7); g.fill(); }); g.globalAlpha = 1;
+
+    // the baby dragon flies along behind, on the same path
+    if(pet >= 0){
+      const aim = trail.length > 9 ? trail[0] : null, k = Math.min(1, dt * 9);
+      if(aim){ pal.x += (aim.x - pal.x) * k; pal.y += (aim.y - pal.y) * k; }
+      if(dist(pal, dr) > .35){ const q = px(pal); baby(g, q.x, q.y + (calm.matches ? 0 : Math.sin(now / 190) * cell * .04), cell * .56, BABIES[pet], calm.matches ? 0 : Math.sin(now / 90), dr.tilt * .6); }
+    }
 
     // the dragon
     const d = px(dr), size = cell * .92 * (held ? 1.12 : 1) * (mode === 'eat' ? 1 + .25 * Math.sin(chomp * Math.PI) : 1);
@@ -413,19 +773,20 @@
     g.save(); g.translate(d.x, d.y + Math.sin(now / 160) * cell * .03); g.rotate(dr.tilt);
     g.shadowColor = 'rgba(0,0,0,.2)'; g.shadowBlur = held ? 16 : 8; g.shadowOffsetY = held ? 10 : 4;
     emoji(ME, 0, 0, size); g.restore();
+    if(carry) emoji(carry.f[2], d.x, d.y + cell * .46, cell * .5);
     // the points multiplier rides above the dragon
     if((mode === 'play' || mode === 'pause') && !back){
-      const m = mult(now), tx = `×${m}`;
+      const m = mult(now), quiet = zones.some(z => circleRect(dr, 0.01, z)), hot = noise / WAKE, tx = quiet ? (hot > .45 ? 'Slower' : 'Shh') : `×${m}`;
       g.font = `800 ${Math.max(11, cell * .24)}px Geist,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       const w = g.measureText(tx).width + 14, hh = Math.max(18, cell * .34), bx = d.x - w / 2, by = d.y - cell * .78 - hh / 2;
-      rr(bx, by, w, hh, hh / 2); g.fillStyle = m >= 4 ? '#0071e3' : m >= 2 ? '#ff9500' : '#8e8e93'; g.fill();
+      rr(bx, by, w, hh, hh / 2); g.fillStyle = quiet ? (hot > .45 ? '#d9362b' : '#7a4fd6') : m >= 4 ? '#0071e3' : m >= 2 ? '#ff9500' : '#8e8e93'; g.fill();
       g.fillStyle = '#fff'; g.fillText(tx, d.x, by + hh / 2 + .5);
     }
     g.restore();
   }
 
   /* ---------- play ---------- */
-  function mult(now){ return clamp(5 - Math.floor((now - stageT0) / 3000) - stageBumps, 1, 5); }
+  function mult(now){ return clamp(5 - Math.floor((now - stageT0) / (3000 + 1500 * jobs)) - stageBumps, 1, 5); }
   function release(){ held = false; target = null; if(pid !== null){ const p = pid; pid = null; try{ cv.releasePointerCapture(p); }catch(e){} } cv.classList.remove('held'); }
   function toCell(e){ const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / cell, y: (e.clientY - r.top - oy) / cell }; }
   function startClock(){ if(!clockOn){ clockOn = true; if(!endless) stageT0 = performance.now(); } }
@@ -435,7 +796,7 @@
     const p = toCell(e);
     if(dist(p, dr) > Math.max(PICK + .3, 36 / cell)){ KG.toast(`Press and hold on the ${ME}`); return; }
     held = true; pid = e.pointerId; try{ cv.setPointerCapture(pid); }catch(err){} cv.classList.add('held');
-    target = { x: p.x, y: p.y, dx: dr.x - p.x, dy: dr.y - p.y };
+    target = { x: p.x, y: p.y, dx: dr.x - p.x, dy: dr.y - p.y }; byKeys = false; pickups(dr);
     startClock(); KG.sfx('tick'); e.preventDefault();
   });
   cv.addEventListener('pointermove', e => {
@@ -447,7 +808,7 @@
 
   // Arrow keys fly the dragon too.
   const keys = {};
-  addEventListener('keydown', e => { if(e.key.startsWith('Arrow') && mode === 'play' && !KG.panelOpen()){ keys[e.key] = true; e.preventDefault(); startClock(); } });
+  addEventListener('keydown', e => { if(e.key.startsWith('Arrow') && mode === 'play' && !KG.panelOpen()){ keys[e.key] = byKeys = true; e.preventDefault(); startClock(); } });
   addEventListener('keyup', e => { delete keys[e.key]; });
   addEventListener('blur', () => { for(const k in keys) delete keys[k]; release(); });
 
@@ -458,7 +819,10 @@
     for(let i = 1; i <= n; i++){
       const p = { x: ax + dx * i / n, y: ay + dy * i / n };
       if(blocked(p, HR, t)){ bump(p); return; }
+      if(ices.some(w => w.k < 1 && circleRect(p, HR, w))){ dr.vx = 0; return; } // ice just stops the dragon, it does not bump
+      const step = Math.hypot(p.x - dr.x, p.y - dr.y), z = zones.find(z => circleRect(p, .01, z)); if(z){ loud += step; loudBy = z; }
       dr.x = p.x; dr.y = p.y;
+      const last = trail[trail.length - 1]; if(!last || dist(last, p) > .08){ trail.push(p); if(trail.length > 12) trail.shift(); }
       pickups(p);
       if(mode !== 'play') return;
     }
@@ -466,27 +830,104 @@
   }
   function pickups(p){
     if(keyItem && !keyItem.got && dist(p, keyItem) < PICK){
-      keyItem.got = true; gates.forEach(w => w.open = true); KG.sfx('good');
+      keyItem.got = true; gates.forEach(w => w.open = true); KG.sfx('good'); showGoal();
       const q = px(keyItem); KG.float(q.x, q.y - cell * .4, 'Gate open!', 'var(--orange)');
     }
     gems.forEach(gm => { if(!gm.got && dist(p, gm) < PICK){ gm.got = true; score += 5; KG.stat('score', score); KG.sfx('pop'); const q = px(gm); KG.float(q.x, q.y - cell * .3, '+5', 'var(--blue)'); } });
-    if(food && !gates.some(w => !w.open) && dist(p, food) < EAT) eat();
+    rests.forEach(r => { if(!r.on && dist(p, r) < .6){ r.on = true; homeAt = r; KG.sfx('drop'); const q = px(r); KG.float(q.x, q.y - cell * .7, 'Safe nest!', 'var(--green)'); if(!told.rest){ told.rest = true; KG.toast('If you bump now, you come back to this nest'); } } });
+    if(!carry && (held || byKeys)){ const it = items.find(i => !i.done && dist(p, i) < PICK); if(it){ carry = it; KG.sfx('pop'); showGoal(); } }
+    if(dots.length && todo()){
+      const n = dots.filter(d => d.got).length, want = word ? word[n] : String(n + 1), d = dots.find(d => !d.got && d.ch === want && dist(p, d) < PICK);
+      if(d){
+        d.got = true; score += 2; KG.stat('score', score); KG.tone(440 * 2 ** ([0, 2, 4, 7, 9, 12, 14][n % 7] / 12), .25, 'triangle', .16);
+        if(!todo()){ picT = performance.now(); KG.sfx('good'); if(word){ const q = px(p); KG.float(q.x, q.y - cell * .8, `${word}! ${WORDS[word]}`, 'var(--orange)'); } }
+        showGoal();
+      }
+    }
+    if(food && dist(p, food) < EAT){ if(!locked()) eat(); else if(todo()) nag(eggs.length ? 'Warm the eggs first' : word ? 'Spell the word first' : 'Join all the stars first'); }
   }
-  function bump(p){
-    bumps++; stageBumps++; release(); flash = 1;
+  function nag(s){ const n = performance.now(); if(n - nagT > 2600){ nagT = n; KG.toast(s); } }
+  function letGo(){
+    const it = carry; carry = null; it.x = dr.x; it.y = Math.min(FH - .2, dr.y + .4);
+    const h = homes.filter(h => !h.fed && Math.min(dist(dr, h), dist(it, h)) < DROP).sort((a, b) => dist(dr, a) - dist(dr, b)).sort((a, b) => (b.f === it.f) - (a.f === it.f))[0];
+    if(h && h.f === it.f){
+      it.done = h.fed = true; h.t = performance.now(); const pts = 5 * mult(h.t); score += pts; KG.stat('score', score); KG.track('feeds', 1);
+      KG.sfx('drop'); setTimeout(() => KG.sfx('good'), 160); const q = px(h); KG.float(q.x, q.y - cell * .7, `Yum! +${pts}`, 'var(--green)'); if(!told[it.f[0]]){ told[it.f[0]] = true; KG.toast(it.f[1]); }
+    } else if(h){ KG.sfx('tick'); KG.toast(`${h.f[1]}. Who wants the ${it.f[2]}?`); }
+    showGoal();
+  }
+  // Runs every moment of play: quiet parts, eggs to warm, ice to melt, snacks to let go.
+  function work(moved, dt, now){
+    speed += (moved / Math.max(dt, .001) - speed) * Math.min(1, dt * 10);
+    const press = held || Object.keys(keys).length > 0, on = held || byKeys;
+    if(loud > 0){
+      const over = loud - QUIET * dt; noise = Math.max(0, noise + (over > 0 ? over : -dt * .7)); loud = 0;
+      if(noise >= WAKE){ noise = 0; loudBy.who.up = 1; bump({ x: dr.x, y: dr.y }, 'Too fast!'); KG.toast('Shh! Fly slowly in the stripes'); return; }
+    } else noise = Math.max(0, noise - dt * .7);
+    eggs.forEach(e => {
+      if(e.done) return;
+      const was = e.k; e.k = clamp(e.k + (on && dist(dr, e) < .6 ? dt / 1.6 : -dt * .3), 0, 1);
+      if(was < .5 && e.k >= .5) KG.sfx('tick');
+      if(e.k >= 1){ e.done = true; e.t = now; score += 10; KG.stat('score', score); KG.sfx('good'); const q = px(e); KG.float(q.x, q.y - cell * .7, 'Hello!', 'var(--orange)'); showGoal(); }
+    });
+    ices.forEach(w => {
+      if(w.k >= 1) return;
+      const c = { x: clamp(dr.x, w.x, w.x + w.w), y: clamp(dr.y, w.y, w.y + w.h) };
+      if(!on || dist(dr, c) > 1){ w.k = Math.max(0, w.k - dt * .2); return; }
+      if(speed > 1.1){ nag('Stay still to melt the ice'); return; }
+      w.k += dt / 1.3; const a = Math.atan2(w.y + w.h / 2 - dr.y, w.x + w.w / 2 - dr.x) + (Math.random() - .5) * .7;
+      sparks.push({ x: dr.x + Math.cos(a) * .3, y: dr.y + Math.sin(a) * .3, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, life: .4, max: .4, r: .13 });
+      if(w.k >= 1){ KG.sfx('good'); const q = px(c); KG.float(q.x, q.y - cell * .5, 'Melted!', 'var(--blue)'); showGoal(); }
+    });
+    if(recipe.dark && (moved > .02 || Math.random() < .1)) shine(dr, 2.4);
+    if(carry){ const h = homes.find(h => h.f === carry.f); if(!press) letGo(); else if(dist(dr, h) < DROP * .8 && speed < 1.5) nag(byKeys ? 'Now let go of the keys!' : 'Now let go!'); }
+    if(mode === 'play' && !food && !todo()) eat();
+  }
+  // The line at the top says what to do right now.
+  function showGoal(){
+    let s = ''; const n = todo(), fed = homes.filter(h => h.fed).length;
+    if(homes.length && fed < homes.length) s = carry ? `Take ${carry.f[2]} to ${carry.f[0]} and let go` : `Pick up a snack <i>${fed}/${homes.length} fed</i>`;
+    else if(eggs.length && n) s = `Hold still on the 🥚 <i>${eggs.filter(e => e.done).length}/${eggs.length}</i>`;
+    else if(word && n){ const got = dots.length - n; s = `Spell ${WORDS[word]} ` + [...word].map((c, i) => `<i class="${i < got ? 'got' : i === got ? 'next' : ''}">${c}</i>`).join(''); }
+    else if(pic) s = n ? `Fly to star ${dots.length - n + 1}` : pic.say;
+    else if(ices.some(w => w.k < 1)) s = 'Hold still near the ice to melt it';
+    else if(zones.length) s = 'Fly slowly past the 🐻';
+    nameEl.classList.toggle('goal', !!s);
+    if(s) nameEl.innerHTML = s; else nameEl.textContent = title;
+  }
+  const CARDS = {
+    drop: ['🧺', 'New: carry and let go', () => [`Fly ${ME} over a snack to pick it up.`, 'Keep holding and fly to the friend who wants it.', KG.isTouch ? 'Lift your finger to let go.' : 'Let go of the button to drop it.']],
+    shh: ['🤫', 'New: fly slowly', () => ['A bear is sleeping here.', 'Move slowly in the striped part.', 'If it says "Slower", slow down.']],
+    dark: ['🔦', 'New: light the way', () => ['The lights are off in this cave.', 'You glow! Fly around to see the path.', 'Every place you visit stays bright.']],
+    egg: ['🥚', 'New: warm the egg', () => ['Fly onto the egg.', 'Keep holding and stay still.', 'When the ring is full, it hatches!']],
+    ice: ['🧊', 'New: melt the ice', () => ['Ice blocks the way. It is safe to touch.', 'Fly close, keep holding and stay still.', 'Warm dragon breath melts it.']],
+    pic: ['✨', 'New: join the stars', () => ['Fly to star 1, then 2, then 3.', 'The next star glows.', 'These are real star shapes from the night sky.']],
+    word: ['🔤', 'New: spell the word', () => ['Fly to the letters in order.', 'The word is at the top.', 'The next letter glows.']]
+  };
+  // The first time a new idea shows up, a card explains it. The clock waits.
+  function card(){
+    const seen = KG.store.get('dragon-drop-told', {}), k = Object.keys(CARDS).find(k => recipe[k] && !seen[k]); if(!k) return false;
+    seen[k] = 1; KG.store.set('dragon-drop-told', seen); mode = 'pause';
+    const [icon, head, how] = CARDS[k];
+    KG.panel({ emoji: icon, title: head, how: how(), buttons: [{ label: 'Got it', onClick: () => { mode = 'play'; stageT0 = performance.now(); card(); } }] });
+    return true;
+  }
+  function bump(p, say = 'Bump!'){
+    if(carry){ carry.x = dr.x; carry.y = dr.y; carry = null; showGoal(); } // the snack waits where it fell
+    loud = 0; bumps++; stageBumps++; release(); flash = 1;
     KG.tone(250, .22, 'sine', .12, 0, 170); if(navigator.vibrate) navigator.vibrate(50);
-    const q = px(p); KG.float(q.x, q.y - cell * .5, 'Bump!', 'var(--red)');
+    const q = px(p); KG.float(q.x, q.y - cell * .5, say, 'var(--red)');
     if(endless) timeLeft = Math.max(0, timeLeft - 2);
-    if(bumps === 1 || bumps % 3 === 0) KG.toast(HINTS[hintI++ % HINTS.length]);
+    if(say === 'Bump!' && (bumps === 1 || bumps % 3 === 0)) KG.toast(HINTS[hintI++ % HINTS.length]);
     back = { fx: p.x, fy: p.y, t0: performance.now() };
   }
   function eat(){
     release(); mode = 'eat'; chomp = 0; meals++;
     const m = mult(performance.now()), pts = 10 * m;
-    score += pts; KG.stat('score', score); KG.track('feeds', 1);
-    if(endless) timeLeft += 5;
+    score += pts; KG.stat('score', score); if(food) KG.track('feeds', 1);
+    if(endless) timeLeft += 5 + jobs * 2 + (recipe.shh || recipe.ice ? 3 : 0);
     KG.sfx('drop'); setTimeout(() => KG.sfx('good'), 180);
-    const q = px(food); KG.float(q.x, q.y - cell * .6, m > 1 ? `+${pts} (×${m})` : `+${pts}`, 'var(--green)');
+    const q = px(food || dr); KG.float(q.x, q.y - cell * .6, m > 1 ? `+${pts} (×${m})` : `+${pts}`, 'var(--green)');
   }
 
   let lastT = 0;
@@ -495,21 +936,24 @@
     const t = now / 1000;
     if(mode === 'play'){
       if(clockOn && !KG.panelOpen()){
-        timeLeft -= dt; KG.stat('time', Math.max(0, Math.ceil(timeLeft)));
-        if(timeLeft <= 0) timeUp();
+        if(daily){ timeLeft += dt; KG.stat('time', Math.floor(timeLeft)); } // the daily flight counts up: no rush
+        else { timeLeft -= dt; KG.stat('time', Math.max(0, Math.ceil(timeLeft))); if(timeLeft <= 0) timeUp(); }
       }
       if(mode === 'play'){
+        const x0 = dr.x, y0 = dr.y;
         if(back){
           const k = Math.min(1, (now - back.t0) / 450), e = 1 - (1 - k) ** 3;
-          dr.x = back.fx + (start.x - back.fx) * e; dr.y = back.fy + (start.y - back.fy) * e;
-          if(k >= 1) back = null;
+          dr.x = back.fx + (homeAt.x - back.fx) * e; dr.y = back.fy + (homeAt.y - back.fy) * e;
+          if(k >= 1){ back = null; trail = []; pal = { x: dr.x, y: dr.y }; }
         } else if(held && target) moveTo(target.x + target.dx, target.y + target.dy, t);
         else {
           const ax = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), ay = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0);
-          if(ax || ay) moveTo(dr.x + ax * 4 * dt, dr.y + ay * 4 * dt, t);
+          const v = zones.some(z => circleRect(dr, .3, z)) ? 2.2 : 4; // the keys tiptoe past the bear by themselves
+          if(ax || ay) moveTo(dr.x + ax * v * dt, dr.y + ay * v * dt, t);
           else if(blocked(dr, HR, t)) bump({ x: dr.x, y: dr.y }); // a moving wall ran into the dragon
         }
         if(held && !back && blocked(dr, HR, t)) bump({ x: dr.x, y: dr.y });
+        if(mode === 'play' && !back) work(dist(dr, { x: x0, y: y0 }), dt, now);
       }
       // runaway snacks wander and bounce off the walls
       if(mode === 'play' && food && (food.vx || food.vy)){
@@ -529,31 +973,33 @@
   }
 
   function beginStage(){
-    recipe = endless ? endlessRecipe() : LEVELS[level].stages[stageI];
-    theme = THEMES[endless ? Math.min(2, Math.floor(meals / 6)) : LEVELS[level].th];
+    recipe = endless ? endlessRecipe() : daily ? dailyPlan[stageI] : LEVELS[level].stages[stageI];
+    theme = THEMES[endless ? Math.floor(meals / 6) % places() : daily ? dailyPlan.th : LEVELS[level].th];
     foodEmoji = KG.pick(FOODS);
     build(recipe); paintWalls();
-    dr.x = start.x; dr.y = start.y; dr.vx = 0; dr.tilt = 0; back = null; release();
+    toStart(); release(); jobs = todo(); pet = buddy();
     stageBumps = 0; stageT0 = performance.now();
-    KG.stat('stage', endless ? meals + 1 : `${stageI + 1}/${LEVELS[level].stages.length}`);
+    KG.stat('stage', endless ? meals + 1 : `${stageI + 1}/${stages().length}`); showGoal();
+    if(card()) return;
     const say = (k, s) => { if(!told[k]){ told[k] = true; KG.toast(s); return true; } return false; };
     if(recipe.t === 'gate') say('gate', 'Get the 🗝️ first to open the gate');
     else if(recipe.run) say('run', `The snack is running away! Catch it`);
     else if(recipe.t === 'slide' || recipe.t === 'traffic') say('move', 'These walls move. Wait for a gap!');
-    else if(recipe.gems) say('gem', 'Grab the 💎 for extra points');
+    else if(recipe.gems && !jobs) say('gem', 'Grab the 💎 for extra points');
   }
   function nextStage(){
     if(endless){ beginStage(); return; }
     stageI++;
-    if(stageI >= LEVELS[level].stages.length){ levelDone(); return; }
+    if(stageI >= stages().length){ daily ? dailyDone() : levelDone(); return; }
     beginStage();
   }
 
+  const stages = () => daily ? dailyPlan : LEVELS[level].stages;
   function startLevel(i){
-    endless = false; level = i; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false;
+    endless = daily = false; level = i; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false;
     timeLeft = LEVELS[i].per * LEVELS[i].stages.length;
     KG.stat('score', 0); KG.stat('time', Math.ceil(timeLeft));
-    nameEl.textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
+    title = `Level ${i + 1}: ${LEVELS[i].name}`;
     mode = 'play'; beginStage();
     if(i === 0) KG.toast(`Press and hold on the ${ME}, then fly to the snack`);
   }
@@ -561,44 +1007,97 @@
     mode = 'idle'; clockOn = false; release();
     const left = Math.max(0, Math.floor(timeLeft)); score += left; KG.stat('score', score);
     const stars = bumps === 0 ? 3 : bumps <= 2 ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 4, `level ${level + 1}`);
+    const had = BABIES.map((_, i) => hasBaby(i));
+    KG.stars('L' + level, stars); const born = BABIES.findIndex((_, i) => !had[i] && hasBaby(i)); if(born >= 0) KG.store.set('dragon-drop-buddy', born); KG.xp(15 + level * 4, `level ${level + 1}`);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     const b = KG.best('dd-score' + level, score);
     KG.sfx('win'); if(stars === 3) KG.confetti(80);
-    if(level === LEVELS.length - 1){ finish(b); return; }
+    allBabies();
+    if(level === LEVELS.length - 1){ finish(b, born); return; }
     const note = bumps === 0 ? 'No bumps at all!' : `You bumped ${bumps} time${bumps > 1 ? 's' : ''}. Bump ${stars === 1 ? '2 times or less' : 'zero times'} for ${stars + 1} stars.`;
     const opened = level + 1 === ENDLESS_AT ? '<br><b>Endless flight is open!</b> It is on the start screen.' : '';
-    KG.panel({ emoji: foodEmoji, wait: 1000, title: `Level ${level + 1} done!`,
-      text: `${'⭐'.repeat(stars)}<br>Score ${score}, with ${left} seconds to spare. ${note}${opened}`,
+    const w = GROUPS.findIndex(G => level >= G.from && level < G.to), G = GROUPS[w], more = LEVELS.slice(G.from, G.to).filter((_, i) => !KG.getStars('L' + (G.from + i))).length;
+    const egg = born >= 0 ? bornText(born) : more ? `<br>🥚 ${more} more ${PLACES[w]} level${more > 1 ? 's' : ''} and a baby dragon hatches.` : '';
+    KG.panel({ emoji: born >= 0 ? face(born) : foodEmoji, wait: 1000, title: `Level ${level + 1} done!`,
+      text: `${'⭐'.repeat(stars)}<br>Score ${score}, with ${left} seconds to spare. ${note}${opened}${egg}`,
       best: b.isNew ? '🏅 New best score for this level!' : `Best score here: ${b.best}`,
       buttons: [{ label: `Next: ${LEVELS[level + 1].name}`, onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
-  function finish(b){
+  function finish(b, born){
     KG.confetti(); KG.badge('dragon-done'); KG.xp(40, 'every level');
-    KG.panel({ emoji: '🏆', wait: 1500, title: `You beat all ${LEVELS.length} levels!`, text: `Score ${score}. You're a real dragon pilot! Every level is built new each time, so play again for 3 stars, or try endless flight.`,
+    KG.panel({ emoji: born >= 0 ? face(born) : '🏆', wait: 1500, title: `You beat all ${LEVELS.length} levels!`, text: `Score ${score}. You're a real dragon pilot!${born >= 0 ? bornText(born) : ''}<br>Every level is built new each time, so play again for 3 stars. A new daily flight waits every day.`,
       best: b.isNew ? '🏅 New best score!' : `Best score: ${b.best}`,
-      buttons: [{ label: 'Endless flight', onClick: startEndless }, { label: 'All levels', alt: true, onClick: chooser }] });
+      buttons: [{ label: 'Daily flight', onClick: startDaily }, { label: 'Endless flight', alt: true, onClick: startEndless }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function timeUp(){
-    mode = 'idle'; clockOn = false; release(); KG.sfx('lose');
-    if(endless){ endlessOver(); return; }
-    KG.panel({ emoji: '⏰', wait: 900, title: "Time's up!", text: `You found ${stageI} of ${LEVELS[level].stages.length} snacks. Try again. You'll be faster this time!`,
-      buttons: [{ label: 'Try again', onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    mode = 'idle'; release(); KG.sfx('lose');
+    if(endless){ clockOn = false; endlessOver(); return; }
+    KG.panel({ emoji: '⏰', wait: 900, title: "Time's up!", text: `You did ${stageI} of ${LEVELS[level].stages.length} parts. Take more time and keep flying from here. It is fine to go slowly.`,
+      buttons: [{ label: 'Keep flying', onClick: () => { timeLeft = 45; mode = 'play'; } }, { label: 'Start again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
 
   /* ---------- endless flight: keep going until the clock runs out ---------- */
   const POOL = [{ t: 'zig', n: 3, gap: 2.6 }, { t: 'pillars', k: 4 }, { t: 'cup', roof: true }, { t: 'road', s: 2.1 }, { t: 'zig', n: 4, gap: 2.2 }, { t: 'maze', s: 2.3 }, { t: 'gate' },
     { t: 'slide', n: 3, v: .9 }, { t: 'traffic', n: 3, v: .9 }, { t: 'road', s: 1.8 }, { t: 'maze', s: 2 }, { t: 'traffic', n: 4, v: 1.1 }, { t: 'pillars', k: 5, run: .8 }, { t: 'gate', hard: true }];
+  // New ideas join endless and daily flights once their level is open.
+  const POOL2 = [[15, { t: 'pillars', k: 2, drop: 1 }], [16, { t: 'pillars', k: 3, drop: 2 }], [17, { t: 'zig', n: 2, gap: 2.6, drop: 1 }], [20, { t: 'pillars', k: 3, shh: 1 }], [22, { t: 'zig', n: 3, gap: 2.5, shh: 1 }], [25, { t: 'pillars', k: 3, egg: 1 }], [26, { t: 'zig', n: 3, gap: 2.5, ice: 1 }], [28, { t: 'maze', s: 2.4, egg: 1 }],
+    [30, { t: 'pic', pic: 'cassiopeia' }], [30, { t: 'pic', pic: 'triangle' }], [31, { t: 'pillars', k: 2, word: 'EARTH' }], [31, { t: 'pillars', k: 3, word: 'STAR' }], [32, { t: 'pic', pic: 'dipper' }], [32, { t: 'pic', pic: 'dolphin' }], [33, { t: 'pic', pic: 'leo' }], [34, { t: 'pic', pic: 'orion' }]];
+  const reached = () => Math.min(KG.unlocked(), LEVELS.length - 1);
+  const places = () => Math.max(3, LEVELS[reached()].th + 1);
   function endlessRecipe(){
-    const r = Object.assign({}, POOL[Math.floor(Math.random() * Math.min(POOL.length, 4 + meals))]);
+    const at = reached(), news = POOL2.filter(p => p[0] <= at && (!p[1].pic || Math.floor(meals / 6) % places() === 6)).map(p => p[1]);
+    const r = Object.assign({}, news.length && meals > 1 && Math.random() < .45 ? KG.pick(news) : POOL[Math.floor(Math.random() * Math.min(POOL.length, 4 + meals))]);
     if(Math.random() < .35) r.gems = 2;
     return r;
   }
-  function startEndless(){
-    endless = true; level = 0; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false; timeLeft = 45;
-    KG.stat('score', 0); KG.stat('time', 45); nameEl.textContent = 'Endless flight';
+
+  /* ---------- daily flight: five stages that are new every day, with no clock to beat ---------- */
+  let dailyPlan = [];
+  const day = () => KG.store.get('dragon-drop-daily', { day: '', n: 0 });
+  function planDay(){
+    const r = KG.seeded('dragon ' + KG.today()), one = a => a.splice(Math.floor(r() * a.length), 1)[0], at = reached();
+    const old = POOL.slice(0, at >= 10 ? 13 : at >= 7 ? 7 : 6), news = POOL2.filter(p => p[0] <= at).map(p => p[1]), p = [one([{ t: 'pillars', k: 3 }, { t: 'zig', n: 2, gap: 2.8 }, { t: 'cup' }])]; // an easy one first
+    p.th = Math.floor(r() * THEMES.length); // any place at all, so it can be a peek at one to come
+    while(p.length < 5) p.push(p.length % 2 && news.length ? one(news) : one(old));
+    dailyPlan = p.map((s, i) => Object.assign({}, s, p.th === 4 && ['zig', 'maze', 'road'].includes(s.t) && at >= 21 ? { dark: true } : {}, i % 2 ? { gems: 2 } : {})); dailyPlan.th = p.th;
+  }
+  function startDaily(){
+    planDay(); endless = false; daily = true; level = 0; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false; timeLeft = 0;
+    KG.stat('score', 0); KG.stat('time', 0); title = 'Daily flight: ' + PLACES[dailyPlan.th];
     mode = 'play'; beginStage();
-    KG.toast('Each snack adds 5 seconds. Bumps take 2 away.');
+  }
+  function dailyDone(){
+    mode = 'idle'; clockOn = false; release();
+    const d = day(), first = d.day !== KG.today(); let born = -1;
+    if(first){ d.day = KG.today(); if(7 + d.n < BABIES.length){ born = 7 + d.n; KG.store.set('dragon-drop-buddy', born); } d.n++; KG.store.set('dragon-drop-daily', d); }
+    allBabies(); KG.xp(first ? 30 : 5, 'daily flight'); KG.sfx('win'); if(first) KG.confetti(90);
+    KG.panel({ emoji: born >= 0 ? face(born) : '☀️', wait: 1000, title: 'Daily flight done!', text: `Score ${score}, with ${bumps === 0 ? 'no bumps at all' : bumps + ' bump' + (bumps > 1 ? 's' : '')}.${born >= 0 ? bornText(born) : ''}<br>${first ? 'A new flight comes tomorrow.' : 'You already flew today. A new flight comes tomorrow.'}`,
+      buttons: [{ label: 'Baby dragons', onClick: nursery }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+
+  /* ---------- baby dragons ---------- */
+  const hasBaby = i => i < 7 ? LEVELS.slice(GROUPS[i].from, GROUPS[i].to).every((_, k) => KG.getStars('L' + (GROUPS[i].from + k))) : day().n > i - 7;
+  function buddy(){ const b = KG.store.get('dragon-drop-buddy', null); if(b === -1) return -1; if(b !== null && BABIES[b] && hasBaby(b)) return b; return BABIES.findIndex((_, i) => hasBaby(i)); }
+  const face = i => `<img class="dd-hatch" src="${portrait(i)}" alt="${BABIES[i][0]}, a baby dragon">`;
+  const bornText = i => `<br><b>${BABIES[i][0]} hatched!</b> ${BABIES[i][0]} will fly along with you.`;
+  function allBabies(){ if(BABIES.every((_, i) => hasBaby(i))) KG.badge('dragon-babies'); }
+  function nursery(){
+    mode = 'idle'; release();
+    const now = buddy(), got = BABIES.filter((_, i) => hasBaby(i)).length;
+    KG.panel({ title: 'Baby dragons', cls: 'kg-map-panel', wait: 300, text: `${got} of ${BABIES.length} hatched. ${got ? 'Tap one to fly with you.' : 'Finish a place or a daily flight to hatch one.'}`,
+      html: `<div class="dd-babies">${BABIES.map((b, i) => { const has = hasBaby(i), how = i < 7 ? `Finish ${PLACES[i]}` : `Daily flight ${i - 6}`; return `<button class="dd-baby${has ? '' : ' egg'}${i === now ? ' on' : ''}" data-b="${i}" aria-label="${has ? b[0] : 'Egg. ' + how}"><img src="${portrait(i, !has)}" alt="">${has ? b[0] : how}</button>`; }).join('')}</div>`,
+      buttons: [{ label: 'Back', onClick: intro }] });
+    document.querySelectorAll('.dd-baby').forEach(el => el.onclick = () => {
+      const i = +el.dataset.b; if(!hasBaby(i)){ KG.sfx('tick'); KG.toast(i < 7 ? `Finish every ${PLACES[i]} level to hatch this egg` : 'Finish a daily flight to hatch the next egg'); return; }
+      const off = el.classList.contains('on'); document.querySelectorAll('.dd-baby').forEach(e => e.classList.remove('on'));
+      if(!off) el.classList.add('on'); KG.store.set('dragon-drop-buddy', off ? -1 : i); KG.sfx('good'); KG.toast(off ? 'Flying alone' : `${BABIES[i][0]} will fly with you`);
+    });
+  }
+  function startEndless(){
+    endless = true; daily = false; level = 0; stageI = 0; score = 0; bumps = 0; meals = 0; clockOn = false; timeLeft = 45;
+    KG.stat('score', 0); KG.stat('time', 45); title = 'Endless flight';
+    mode = 'play'; beginStage();
+    KG.toast('Every snack adds time. Bumps take 2 seconds away.');
   }
   function endlessOver(){
     const b = KG.best('dd-endless', score);
@@ -614,20 +1113,22 @@
     KG.levelMap({ emoji: '🗺️', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
   }
   function intro(){
-    mode = 'idle'; endless = false; clockOn = false; release(); nameEl.textContent = '';
+    mode = 'idle'; endless = daily = false; clockOn = false; release(); title = '';
     level = 0; stageI = 0; recipe = { t: 'open' }; theme = THEMES[0]; foodEmoji = '🍓';
-    build(recipe); paintWalls(); dr.x = start.x; dr.y = start.y;
+    build(recipe); paintWalls(); toStart(); showGoal(); pet = buddy();
     KG.stat('stage', '1/3'); KG.stat('time', LEVELS[0].per * 3); KG.stat('score', 0);
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1), open = KG.unlocked() >= ENDLESS_AT;
+    const at = reached(), open = at >= ENDLESS_AT, flew = day().day === KG.today();
     const btns = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }];
+    if(at >= DAILY_AT) btns.push({ label: flew ? 'Daily flight ✓' : 'Daily flight', alt: true, onClick: startDaily });
     if(open) btns.push({ label: 'Endless flight', alt: true, onClick: startEndless });
+    btns.push({ label: 'Baby dragons', alt: true, onClick: nursery });
     const eb = KG.getBest('dd-endless');
-    KG.panel({ emoji: ME, title: 'Dragon Drop', text: `Fly the hungry dragon to its snack without touching the walls. ${LEVELS.length} levels: open sky, castle mazes and moving walls.`,
-      how: [KG.isTouch ? `Put your finger on the ${ME} and keep it pressed.` : `Move the arrow onto the ${ME} and hold the button down.`,
+    KG.panel({ emoji: ME, title: 'Dragon Drop', text: `Fly the hungry dragon to its snack without touching the walls. ${LEVELS.length} levels in ${PLACES.length} places, with baby dragons to hatch.`,
+      how: at >= DAILY_AT ? null : [KG.isTouch ? `Put your finger on the ${ME} and keep it pressed.` : `Move the arrow onto the ${ME} and hold the button down.`,
         'Slide to fly the dragon to the snack.',
-        'Touch a wall and the dragon goes back to the start.',
+        'Touch a wall and the dragon goes back to its nest.',
         'Eat fast for more points: the ×5 shrinks as time goes by.'],
-      best: open ? (eb ? `Endless flight best: ${eb}` : 'Endless flight is open!') : `Finish ${ENDLESS_AT} levels to open endless flight.`,
+      best: open ? (eb ? `Endless flight best: ${eb}` : 'Endless flight is open!') : at >= DAILY_AT ? `Finish ${ENDLESS_AT} levels to open endless flight.` : `Finish ${DAILY_AT} levels to open the daily flight.`,
       buttons: btns });
   }
 

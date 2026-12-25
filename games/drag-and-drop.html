@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:radial-gradient(circle at 15% 15%,#eaf7ee 0,transparent 45%),radial-gradient(circle at 90% 85%,#f3ecff 0,transparent 45%),var(--bg)}
   .lvl{position:absolute;left:0;right:0;top:12px;text-align:center;z-index:5;pointer-events:none;padding:0 1rem}
@@ -70,11 +70,99 @@
   @media(max-width:560px){.bin .lab{white-space:normal;flex-direction:column;gap:0;height:auto!important;padding-top:4px;line-height:1.1;text-align:center;font-size:.8rem}}
   .bin .lab{white-space:normal;text-align:center;line-height:1.1;padding:0 6px;font-size:clamp(.8rem,1.7vw,1.1rem)}
   .kg-dark .bin .lab{filter:brightness(1.9) saturate(.8)}
+  /* ---------- order, patterns, halves, building, sandwiches, belts ---------- */
+  .slot.over,.ghost.over{filter:brightness(1.08) drop-shadow(0 0 7px rgba(0,113,227,.8))}
+  .bin.over{outline:5px solid rgba(0,113,227,.45);outline-offset:2px}
+  .bin.glow{outline:5px solid var(--yellow);outline-offset:2px}
+  .hand{position:absolute;left:0;top:0;font-size:46px;line-height:1;z-index:14;pointer-events:none;opacity:0;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));transition:transform 1.25s ease-in-out,opacity .3s}
+  .item.cheer .face{animation:cheer .55s var(--ease) both}
+  @keyframes cheer{40%{transform:scale(var(--sc,1)) translateY(-16px) rotate(6deg)}}
+  .item .word{display:block;font-weight:800;font-size:calc(var(--s)*.2px);line-height:1.1;text-align:center;color:#1d1d1f;background:rgba(255,255,255,.93);border-radius:100px;padding:.08em .45em;margin-top:.1em}
+  .item .two{display:flex;flex-direction:column;align-items:center}
+  .item .two .emo{font-size:calc(var(--s)*.6px)}
+  .halfR{clip-path:inset(-10% -10% -10% 50%)}
+  .halfL{clip-path:inset(-10% 50% -10% -10%);font-size:calc(var(--s)*.72px);line-height:1}
+  .num{display:flex;align-items:center;justify-content:center;width:82%;height:82%;border-radius:22%;font-weight:800;font-size:calc(var(--s)*.46px);color:#6b3d12;
+    background:repeating-linear-gradient(88deg,rgba(120,70,20,.12) 0 2px,transparent 2px 9px),linear-gradient(#ffe0a8,#f3bd74);box-shadow:inset 0 -5px 0 rgba(120,70,20,.28),inset 0 3px 0 rgba(255,255,255,.6),inset 0 0 0 2px rgba(120,70,20,.25)}
+  .dots{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:84%;height:84%;border-radius:20%;padding:9%;background:linear-gradient(#fff,#ece7f7);box-shadow:inset 0 -5px 0 rgba(80,60,140,.2),inset 0 0 0 2px rgba(80,60,140,.22)}
+  .dots i{width:78%;height:78%;margin:auto;border-radius:50%}
+  .dots i.on{background:radial-gradient(circle at 35% 30%,#ff8f86,#d92c20)}
+  .slot .cap{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:800;color:#5a3512;white-space:nowrap;background:rgba(255,255,255,.93);border-radius:100px;padding:.05rem .5rem;z-index:3}
+  .slot .big{font-weight:800;font-size:calc(var(--s)*.5px);color:rgba(90,53,18,.62)}
+  .slot.filled .big{opacity:0}
+  .slot .face{width:calc(var(--s)*1px);height:calc(var(--s)*1px);display:flex;align-items:center;justify-content:center}
+  .slot .emo{font-size:calc(var(--s)*.72px);line-height:1}
+  .slot.fix{border-style:solid;border-color:rgba(184,125,72,.5);background:rgba(255,248,234,.94)}
+  .slot.tile{border-radius:22%}
+  .slot.car{border-radius:14px 14px 8px 8px;border-style:solid;background:linear-gradient(#dff0ff,#b9dcfb);border-color:#2f7fc4}
+  .slot.car::before,.slot.car::after{content:'';position:absolute;bottom:calc(var(--s)*-.17px);width:calc(var(--s)*.26px);height:calc(var(--s)*.26px);border-radius:50%;background:radial-gradient(circle,#f5d27a 0 24%,#4a4a55 28%);z-index:2}
+  .slot.car::before{left:8%}.slot.car::after{right:8%}
+  .slot.car.filled,.slot.car.fix{background:linear-gradient(#e2f7e6,#bfe9c8);border-color:#2f9b52}
+  .head{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:.3rem;z-index:2;font-weight:800;color:#1d1d1f;font-size:clamp(.72rem,2.4vw,.95rem)}
+  .head.pill{background:rgba(255,255,255,.95);border-radius:100px;padding:.28rem .65rem;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+  .head .shp{width:34px;height:34px;background-color:#8a8fa3}
+  .head .shp.triangle,.head .shp.diamond,.head .shp.star{width:38px;height:38px}
+  .head.box{background:rgba(255,255,255,.95);border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.18);width:50px;height:50px}
+  .head.tiny.box{width:36px;height:36px;border-radius:10px}
+  .head.tiny.box .shp{width:24px;height:24px}
+  .head.tiny.pill{font-size:0;padding:4px}
+  .head .dot{width:18px;height:18px;border-radius:50%}
+  .ghost{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+  .ghost svg,.item.piece svg{display:block;width:100%;height:100%;overflow:visible}
+  .ghost.filled{opacity:0}
+  .ghost.nope{animation:nopeS .32s ease}
+  .ghost.glow{animation:ghostGlow .6s ease-in-out 4 alternate;filter:drop-shadow(0 0 6px #ffb300)}
+  @keyframes ghostGlow{to{filter:drop-shadow(0 0 14px #ffb300) brightness(1.3)}}
+  .item.piece::before{content:'';position:absolute;inset:var(--grab,-7px)}
+  .item.piece.lift .face{transform:scale(1.05)}
+  .plan{position:absolute;border-radius:26px;z-index:1;border:7px solid #fff;box-shadow:0 12px 22px rgba(0,0,0,.22);
+    background-color:#d9ecfb;background-image:linear-gradient(rgba(60,120,190,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(60,120,190,.16) 1px,transparent 1px);background-size:22px 22px}
+  .recipe{position:absolute;z-index:2;background:repeating-linear-gradient(#fffdf5 0 25px,#dce9f7 25px 26px);border-radius:14px;box-shadow:0 8px 16px rgba(0,0,0,.2);padding:.5rem .6rem;display:flex;flex-direction:column;color:#4a2d10;overflow:hidden}
+  .recipe b{font-size:.85rem;text-align:center;flex:0 0 auto}
+  .recipe ol{list-style:none;display:flex;flex-direction:column-reverse;flex:1;min-height:0;justify-content:space-evenly}
+  .recipe li{display:flex;align-items:center;gap:.4rem;font-weight:800;font-size:.8rem;flex:0 1 32px;min-height:0;border-radius:10px;padding:0 .35rem}
+  .recipe li svg{flex:1;min-width:0;height:100%;max-height:32px}
+  .recipe li.now{background:#ffe48a}
+  .recipe li.ok{opacity:.4}
+  .plate{position:absolute;z-index:1;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,#fff 0 46%,#dfe6f2 50%,#fff 62%,#e4e9f3 100%);box-shadow:0 12px 16px rgba(0,0,0,.28)}
+  .dish{position:absolute;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#fff 0 40%,#d5deee 43%,#fff 50%,#e6ebf5 70%);box-shadow:0 6px 10px rgba(0,0,0,.22)}
+  .kg-dark .dish{opacity:.88}
+  .lunch{position:absolute;z-index:1;border-radius:30px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 10px,transparent 10px 20px),#ff7a59;box-shadow:0 12px 20px rgba(0,0,0,.28),inset 0 -8px 0 rgba(0,0,0,.14)}
+  .tray.belt{border-radius:0;border-width:9px 0;border-color:#5b6275;box-shadow:0 10px 18px rgba(0,0,0,.3),inset 0 8px 14px rgba(0,0,0,.35);background-color:#8d96ab;
+    background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 4px,rgba(255,255,255,.14) 4px 7px,transparent 7px 46px);background-size:46px 100%}
+  .kg-dark .tray.belt{background-color:#4a5278;border-color:#2b3054}
+  .kg-dark .slot.fix{background:#454d8c;border-color:#7c84bd}
+  .kg-dark .slot.car{background:#2f4f7c;border-color:#6fb2f2}
+  .kg-dark .slot.car.filled,.kg-dark .slot.car.fix{background:#2c6148;border-color:#58c986}
+  .kg-dark .slot.filled{background:#2f6a4e}
+  .kg-dark .slot .big{color:#dfe3ff}
+  .kg-dark .plan{background-color:#27407a;border-color:#8d93c6;background-image:linear-gradient(rgba(190,215,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(190,215,255,.16) 1px,transparent 1px)}
+  .toy-win{display:flex;align-items:center;justify-content:center;gap:.7rem;margin-top:.9rem;background:var(--bg);border-radius:18px;padding:.55rem .9rem;font-weight:700;color:var(--text2);font-size:.95rem}
+  .toy-win span{font-size:2.3rem;line-height:1;animation:pop .6s var(--spring) .25s backwards}
+
+  @media(max-width:560px){.bin .lab{padding-top:7px!important}}
+
+  /* My toy room: free dragging */
+  .room{position:absolute;inset:0;z-index:4}
+  .room .shelf{position:absolute;left:0;right:0;bottom:0;height:98px;display:flex;align-items:center;gap:4px;padding:0 6px;border-top:9px solid #b87d48;background:repeating-linear-gradient(0deg,rgba(90,50,15,.16) 0 2px,transparent 2px 25px),#e2b27c;box-shadow:0 -8px 18px rgba(0,0,0,.2);z-index:210}
+  .kg-dark .room .shelf{background-color:#5a4a78;border-color:#7d6a9c}
+  .room .spots{flex:1;display:flex;justify-content:center;gap:4px;min-width:0}
+  .room .spots div{width:60px;height:66px;flex:0 0 60px;display:flex;align-items:center;justify-content:center;font-size:42px;line-height:1;cursor:grab;touch-action:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.28))}
+  .room .spots p{align-self:center;font-weight:700;color:#4a2d10;text-align:center;padding:0 .5rem}
+  .kg-dark .room .spots p{color:#eef0ff}
+  .room .arrow{flex:0 0 44px;height:56px;border-radius:14px;background:rgba(255,255,255,.85);font-weight:800;font-size:1.3rem;color:#6b3d12}
+  .room .arrow:disabled{opacity:.3;cursor:default}
+  .room .acts{position:absolute;left:0;right:0;top:78px;display:flex;justify-content:center;gap:.5rem;z-index:205;pointer-events:none}
+  .room .acts button{pointer-events:auto;min-height:44px;padding:0 1.1rem;border-radius:100px;font-weight:700;background:#fff;color:#1d1d1f;box-shadow:0 5px 12px rgba(0,0,0,.2)}
+  .room .acts button:last-child{background:var(--blue);color:#fff}
+  .toy{position:absolute;left:0;top:0;line-height:1;cursor:grab;touch-action:none;filter:drop-shadow(0 7px 5px rgba(0,0,0,.28))}
+  .toy.lift{z-index:220!important;cursor:grabbing;filter:drop-shadow(0 18px 12px rgba(0,0,0,.3))}
+  .room.busy .shelf{outline:5px solid rgba(255,204,0,.55);outline-offset:-5px}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><div class="lvl"><b id="lvlName"></b><span id="lvlTip"></span></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -84,6 +172,8 @@
 
   // Pictures with clear, different outlines for the shadow-matching levels.
   const PICS = ['🍎', '🍌', '🐟', '⭐', '🚗', '🐘', '🎈', '🦋', '🍄', '🐢', '🌙', '☂️', '🐌', '✈️', '🐳', '🦒', '🌵', '🎸', '🐙', '🚲', '🥕', '⚓', '🔑', '🦆'];
+  // Pictures that look very different on the left and on the right, for the broken toys.
+  const HALVES = ['🐘', '🚗', '🐌', '🐢', '🐳', '🦒', '🎸', '🦆', '🍌', '🚲', '🥕', '🐟', '🔑', '🦖'];
   const COLORS = [
     { key: 'red', word: 'Red', c: '#ff3b30', ink: '#d62d23' },
     { key: 'blue', word: 'Blue', c: '#0071e3', ink: '#0062c4' },
@@ -91,17 +181,78 @@
     { key: 'green', word: 'Green', c: '#34c759', ink: '#248a3d' }
   ];
   const SHAPES = ['circle', 'square', 'triangle', 'star', 'diamond'];
+  // "no" lists the groups that would make a picture fit two boxes (a fish is an animal, and food for some).
   const CATS = [
     { key: 'animal', no: ['sea'], word: 'Animals', icon: '🐾', c: '#ff9500', ink: '#c46f00', items: ['🐶', '🐱', '🐰', '🐸', '🐻', '🐵', '🐷', '🐮', '🦁', '🐔'] },
-    { key: 'food', word: 'Food', icon: '🍽️', c: '#ff2d55', ink: '#d1193f', items: ['🍎', '🍌', '🍕', '🥕', '🍪', '🧀', '🍇', '🍞', '🍉', '🥦'] },
-    { key: 'go', word: 'Things that go', icon: '🚦', c: '#0071e3', ink: '#0062c4', items: ['🚗', '🚲', '🚂', '✈️', '🚀', '🚌', '⛵', '🚜', '🚁'] },
+    { key: 'food', no: ['sea'], word: 'Food', icon: '🍽️', c: '#ff2d55', ink: '#d1193f', items: ['🍎', '🍌', '🍕', '🥕', '🍪', '🧀', '🍇', '🍞', '🍉', '🥦'] },
+    { key: 'go', word: 'Things that go', icon: '🚦', c: '#0071e3', ink: '#0062c4', items: ['🚗', '🚲', '🚂', '✈️', '🚀', '🚌', '🚜', '🚁'] },
     { key: 'sea', word: 'In the sea', icon: '🌊', c: '#30b0c7', ink: '#1d8a9c', items: ['🐟', '🐙', '🦀', '🐳', '🐬', '🦈', '🐠', '🦑', '🐚'] },
     { key: 'wear', word: 'Things to wear', icon: '👕', c: '#af52de', ink: '#8a3bb3', items: ['👕', '👖', '🧦', '🧢', '👟', '🧤', '👗', '🧣', '👓'] }
   ];
+  // Things that happen in one clear order.
+  const GROW = [
+    { name: 'chick', steps: ['🥚', '🐣', '🐥', '🐔'] },
+    { name: 'person', steps: ['👶', '👧', '👵'] },
+    { name: 'tree', steps: ['🌰', '🌱', '🌳'] }
+  ];
+  const WORDS = {
+    B: { '🍌': 'banana', '🐻': 'bear', '🚌': 'bus', '🐝': 'bee', '📖': 'book', '🔔': 'bell' },
+    C: { '🐱': 'cat', '🚗': 'car', '🥕': 'carrot', '🐮': 'cow', '🎂': 'cake' },
+    F: { '🐟': 'fish', '🐸': 'frog', '🦊': 'fox', '🌸': 'flower' },
+    M: { '🌙': 'moon', '🐭': 'mouse', '🐵': 'monkey', '🥛': 'milk' },
+    S: { '☀️': 'sun', '🐍': 'snake', '⭐': 'star', '🧦': 'socks' },
+    T: { '🐯': 'tiger', '🌳': 'tree', '🚂': 'train', '🐢': 'turtle' }
+  };
+  const LEGS = [
+    { n: 0, word: 'No legs', items: { '🐍': 'A snake', '🐟': 'A fish', '🐳': 'A whale', '🐌': 'A snail' } },
+    { n: 2, word: '2 legs', items: { '🐓': 'A rooster', '🦆': 'A duck', '🐧': 'A penguin', '🦉': 'An owl' } },
+    { n: 4, word: '4 legs', items: { '🐕': 'A dog', '🐘': 'An elephant', '🐢': 'A turtle', '🐎': 'A horse', '🐈': 'A cat' } },
+    { n: 6, word: '6 legs', items: { '🐝': 'A bee', '🐞': 'A ladybug', '🐜': 'An ant', '🦗': 'A cricket' } }
+  ];
+  const LUNCH = [
+    { key: 'fruit', one: 'fruit', many: 'fruits', c: '#ff2d55', ink: '#c4173a', items: ['🍎', '🍌', '🍇', '🍓', '🍐', '🍊'] },
+    { key: 'veg', one: 'vegetable', many: 'vegetables', c: '#34c759', ink: '#1f7d36', items: ['🥕', '🥦', '🥬'] },
+    { key: 'sand', one: 'sandwich', many: 'sandwiches', c: '#ff9500', ink: '#a85f00', items: ['🥪'] },
+    { key: 'drink', one: 'drink', many: 'drinks', c: '#0071e3', ink: '#0062c4', items: ['🧃', '🥛'] }
+  ];
+  const NOT_FOOD = ['👟', '🧸', '🔑', '🧦', '⚽', '🚗'];
+  const PATTERN_SETS = [['🍎', '🍌', '🍇'], ['🐶', '🐱', '🐰'], ['🚗', '🚲', '🚀'], ['⭐', '🌙', '☁️']];
+
+  /* Pictures to build. Each part: shape, center x, center y, width, height, color, look, layer. All on a 100 by 100 plan. */
+  const BUILDS = {
+    house: { fin: 'hop', parts: [
+      ['circle', 14, 15, 18, 18, '#ffc933', 'sun', 0], ['rect', 70, 27, 12, 24, '#b5523b', 'brick', 0], ['rect', 50, 66, 56, 40, '#e98f6a', 'brick', 1],
+      ['tri', 50, 32, 74, 28, '#7a4bc2', 'tiles', 2], ['rect', 50, 74, 14, 24, '#2f7fc4', 'door', 2], ['rect', 32, 62, 14, 14, '#8fd6ff', 'pane', 2], ['rect', 68, 62, 14, 14, '#8fd6ff', 'pane', 2]] },
+    rocket: { fin: 'fly', parts: [
+      ['circle', 16, 18, 20, 20, '#e9a24c', 'planet', 0], ['star', 84, 22, 18, 18, '#ffc933', '', 0], ['rect', 50, 50, 26, 44, '#e8ecf5', 'metal', 1], ['tri', 50, 18, 26, 20, '#f0483e', '', 1],
+      ['circle', 50, 43, 15, 15, '#59b8f5', 'port', 2], ['finL', 30, 61, 14, 22, '#f0483e', '', 1], ['finR', 70, 61, 14, 22, '#f0483e', '', 1], ['triD', 50, 82, 18, 20, '#ff9f1a', 'flame', 1]] },
+    castle: { fin: 'hop', parts: [
+      ['rect', 22, 62, 18, 46, '#a9b0c9', 'stone', 1], ['rect', 78, 62, 18, 46, '#a9b0c9', 'stone', 1], ['tri', 22, 29, 26, 20, '#e0457b', 'tiles', 1], ['tri', 78, 29, 26, 20, '#e0457b', 'tiles', 1],
+      ['rect', 50, 69, 38, 32, '#c3c9dc', 'stone', 1], ['rect', 50, 43, 20, 20, '#a9b0c9', 'stone', 1], ['tri', 50, 23, 30, 20, '#7a4bc2', 'tiles', 1], ['dome', 50, 75, 15, 20, '#8a5426', 'door', 2],
+      ['circle', 22, 53, 12, 12, '#ffd45e', 'pane', 2], ['circle', 78, 53, 12, 12, '#ffd45e', 'pane', 2], ['rect', 50, 43, 12, 12, '#ffd45e', 'pane', 2], ['rect', 50, 91, 92, 12, '#3b9be8', 'water', 2]] },
+    robot: { fin: 'hop', parts: [
+      ['circle', 50, 7, 12, 12, '#ffc933', '', 1], ['rect', 50, 24, 36, 22, '#8fa4c9', 'metal', 1], ['circle', 41, 23, 12, 12, '#59e0c0', 'port', 2], ['circle', 59, 23, 12, 12, '#59e0c0', 'port', 2],
+      ['rect', 50, 52, 40, 32, '#5f8fe0', 'metal', 1], ['star', 50, 52, 20, 20, '#ff6f61', '', 2], ['rect', 22, 52, 12, 30, '#8fa4c9', 'metal', 1], ['rect', 78, 52, 12, 30, '#8fa4c9', 'metal', 1],
+      ['rect', 40, 80, 14, 22, '#f0a03c', 'metal', 1], ['rect', 60, 80, 14, 22, '#f0a03c', 'metal', 1]] },
+    boat: { fin: 'hop', parts: [
+      ['circle', 84, 16, 20, 20, '#ffc933', 'sun', 0], ['finR', 64, 36, 28, 46, '#f0483e', '', 1], ['finL', 36, 41, 22, 36, '#f7f3e6', '', 1], ['bowl', 50, 72, 72, 24, '#a5642f', 'planks', 1],
+      ['circle', 34, 68, 12, 12, '#59b8f5', 'port', 2], ['circle', 66, 68, 12, 12, '#59b8f5', 'port', 2], ['rect', 50, 90, 94, 13, '#3b9be8', 'water', 2]] }
+  };
+  const LAYERS = {
+    bottom: ['bread', '<rect x="4" y="6" width="92" height="15" rx="7" fill="#c98a45"/><rect x="6" y="6" width="88" height="10" rx="5" fill="#f3d19a"/>'],
+    lettuce: ['lettuce', '<path d="M2 12Q3 5 10 7q5-4 10 0 5-4 10 0 5-4 10 0 5-4 10 0 5-4 10 0 5-4 10 0 5-4 10 0 5-4 10 0 7-2 8 5 0 6-6 6-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-5 6-10 0-8 1-10-6z" fill="#58b947" stroke="#3a8f31" stroke-width="1.6"/><path d="M12 12h76" stroke="#a5e28f" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="7 6"/>'],
+    cheese: ['cheese', '<path d="M3 8h94v7l-13 1-8 8-9-8H42l-7 6-8-6H3z" fill="#ffc72e" stroke="#dc9a08" stroke-width="1.4"/><circle cx="24" cy="12" r="1.8" fill="#dc9a08"/><circle cx="58" cy="11.5" r="1.8" fill="#dc9a08"/>'],
+    tomato: ['tomato', '<rect x="6" y="6" width="42" height="13" rx="6.5" fill="#e23b2e"/><rect x="52" y="6" width="42" height="13" rx="6.5" fill="#e23b2e"/><path d="M13 12.500h28M59 12.500h28" stroke="#ff9a8c" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 8"/>'],
+    egg: ['egg', '<path d="M4 14q4-8 16-7 12-3 24 0 14-2 26 0 20-2 26 6-2 7-18 6-14 3-28 0-16 2-26 0-18 1-20-5z" fill="#fff" stroke="#c9cbd6" stroke-width="1.4"/><ellipse cx="50" cy="11" rx="15" ry="6.500" fill="#ffb31a"/><ellipse cx="45" cy="9" rx="5" ry="1.800" fill="#ffe08a"/>'],
+    onion: ['onion', '<g fill="none" stroke="#a04ab8" stroke-width="3.4"><ellipse cx="22" cy="13" rx="16" ry="5"/><ellipse cx="50" cy="13" rx="16" ry="5"/><ellipse cx="78" cy="13" rx="16" ry="5"/></g><g fill="none" stroke="#f1dcf7" stroke-width="1.400"><ellipse cx="22" cy="13" rx="12" ry="2.800"/><ellipse cx="50" cy="13" rx="12" ry="2.800"/><ellipse cx="78" cy="13" rx="12" ry="2.800"/></g>'],
+    top: ['top bread', '<path d="M4 21Q2 1 50 1t46 20q0 3-4 3H8q-4 0-4-3z" fill="#d6964c"/><path d="M12 12Q20 4 48 4" stroke="#f2c583" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#fff3d0"><ellipse cx="32" cy="10" rx="2.600" ry="1.500"/><ellipse cx="50" cy="8" rx="2.600" ry="1.500"/><ellipse cx="68" cy="10" rx="2.600" ry="1.500"/><ellipse cx="42" cy="15" rx="2.600" ry="1.500"/><ellipse cx="60" cy="15.500" rx="2.600" ry="1.500"/><ellipse cx="80" cy="16" rx="2.600" ry="1.500"/></g>']
+  };
+  const FILLINGS = ['lettuce', 'cheese', 'tomato', 'egg', 'onion'];
+
   const LEVELS = [
-    { name: 'Find the shadow', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 3, size: 110, slotK: 1.25, tol: .75 },
+    { name: 'Find the shadow', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 3, size: 110, slotK: 1.25, tol: .75, demo: 1 },
     { name: 'More shadows', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 4, size: 104, slotK: 1.22, tol: .7 },
-    { name: 'Two colors', tip: 'Drag each shape into the box with the same color.', type: 'color', bins: 2, per: 2, size: 92 },
+    { name: 'Two colors', tip: 'Drag each shape into the box with the same color.', type: 'color', bins: 2, per: 2, size: 92, demo: 1 },
     { name: 'Sort by color', tip: 'Drag each shape into the box with the same color.', type: 'color', bins: 3, per: 2, size: 88 },
     { name: 'Where does it go?', tip: '', type: 'cat', bins: 2, per: 3, size: 84 },
     { name: 'Six shadows', tip: 'Six pictures now. Look at the outlines.', type: 'slot', n: 6, size: 80, slotK: 1.15, tol: .6 },
@@ -110,18 +261,71 @@
     { name: 'Lots of shadows', tip: 'More pictures and smaller shadows. Take your time!', type: 'slot', n: 8, size: 68, slotK: 1.08, tol: .5 },
     { name: 'Three boxes', tip: '', type: 'cat', bins: 3, per: 3, size: 74 },
     { name: 'Color mix-up', tip: 'Lots of shapes and four colors. You can do it!', type: 'color', bins: 4, per: 3, size: 66 },
-    { name: 'Shadow master', tip: 'The last one! Ten tiny shadows.', type: 'slot', n: 10, size: 60, slotK: 1.05, tol: .45 }
+    { name: 'Shadow master', tip: 'Ten tiny shadows. You can do it!', type: 'slot', n: 10, size: 60, slotK: 1.05, tol: .45 },
+    // Put it in order
+    { name: 'Small to big', tip: 'Start with the smallest. End with the biggest.', type: 'size', n: 4, grow: 1, size: 104, demo: 1, yay: 'Small, bigger, bigger, biggest!' },
+    { name: 'Number train', tip: 'Put the numbers in order: 1, 2, 3, 4, 5.', type: 'train', from: 1, to: 5, hide: 5, size: 84, demo: 1, yay: 'One, two, three, four, five. All aboard!' },
+    { name: 'Sandwich shop', tip: 'Follow the recipe. Start at the bottom.', type: 'stack', fill: 2, size: 80, demo: 1, yay: 'You followed every step in order. Yum!' },
+    { name: 'How things grow', tip: 'What comes first? What comes last?', type: 'grow', n: 2, size: 80, demo: 1, yay: 'You put time in order, from first to last.' },
+    { name: 'Missing numbers', tip: 'Some numbers fell off the train. Put them back.', type: 'train', from: 1, to: 10, hide: 5, size: 76, yay: 'Now you can count all the way from 1 to 10.' },
+    { name: 'Tall sandwich', tip: 'Seven steps. One filling is used two times.', type: 'stack', fill: 5, twice: 1, size: 80, yay: 'Seven steps, and all in the right order.' },
+    // Shape workshop
+    { name: 'Other halves', tip: 'These pictures broke in two. Find each other half.', type: 'half', n: 4, size: 100, slotK: 1.2, tol: .6, demo: 1, yay: 'Everything is whole again.' },
+    { name: 'Build a house', tip: 'Match the shape and the size.', type: 'build', pic: 'house', size: 90, demo: 1, yay: 'Triangles, rectangles and a circle made a house.' },
+    { name: 'What comes next?', tip: 'Say the pattern out loud. Fill in what is missing.', type: 'pattern', units: ['AB', 'AB'], size: 74, demo: 1, yay: 'You found the patterns.' },
+    { name: 'Build a rocket', tip: 'Fins, a nose, a window and a flame.', type: 'build', pic: 'rocket', size: 90, yay: '3, 2, 1, lift off!' },
+    { name: 'Tricky patterns', tip: 'Three patterns. Each one goes in its own way.', type: 'pattern', units: ['ABC', 'AAB', 'ABB'], size: 66, yay: 'Three different patterns, all complete.' },
+    { name: 'Build a castle', tip: 'Twelve parts. Big ones first is a good plan.', type: 'build', pic: 'castle', size: 90, yay: 'What a grand castle!' },
+    // Big helper
+    { name: 'Pack a lunchbox', tip: 'Fill each part. Leave out things that are not food.', type: 'lunch', want: { fruit: 2, sand: 1, drink: 1 }, extra: 2, size: 78, demo: 1, yay: 'Lunch is packed, and the toys stayed home.' },
+    { name: 'Fair shares', tip: 'Share the cookies. Everyone gets the same.', type: 'share', friends: 3, each: 3, size: 70, demo: 1, yay: '9 cookies for 3 friends is 3 each. That is fair!' },
+    { name: 'First letters', tip: 'Read the word. What letter does it start with?', type: 'letter', bins: 3, per: 3, size: 82, demo: 1, yay: 'You sorted words by their first letter.' },
+    { name: 'Two rules', tip: 'Match the shape and the color at the same time.', type: 'grid', rows: 2, cols: 3, size: 74, demo: 1, yay: 'You used two rules at once.' },
+    { name: 'Count the legs', tip: 'How many legs does each animal have?', type: 'legs', per: 2, size: 72, yay: 'Insects like bees and ants have 6 legs.' },
+    { name: 'Nine places', tip: 'Look along the row and down the column.', type: 'grid', rows: 3, cols: 3, size: 66, yay: 'Nine places, and one right spot for each.' },
+    // Toy factory
+    { name: 'The moving belt', tip: 'Catch things as they roll by. They come back around.', type: 'cat', bins: 2, per: 3, size: 74, belt: 34, demo: 1, yay: 'You can catch things that move.' },
+    { name: 'Count and match', tip: 'Count the dots. Put them on the right number.', type: 'dots', n: 6, size: 72, belt: 34, yay: 'You counted every dot from 1 to 6.' },
+    { name: 'Broken toys', tip: 'Catch the other half of each picture.', type: 'half', n: 6, size: 80, slotK: 1.15, tol: .6, belt: 40, yay: 'Six toys fixed.' },
+    { name: 'Robot repair', tip: 'Catch the parts and build the robot.', type: 'build', pic: 'robot', size: 90, belt: 40, yay: 'Beep boop! The robot says thank you.' },
+    { name: 'Busy belt', tip: '', type: 'cat', bins: 3, per: 3, size: 70, belt: 50, yay: 'Fast hands and a careful brain.' },
+    { name: 'Factory boss', tip: 'Two rules and a moving belt. You are ready!', type: 'grid', rows: 3, cols: 3, size: 62, belt: 44, yay: 'You run the whole factory now.' }
   ];
-  const GROUPS = [{ name: 'Getting started', from: 0, to: 4 }, { name: 'More to sort', from: 4, to: 8 }, { name: 'Expert', from: 8, to: 12 }];
+  const GROUPS = [{ name: 'Getting started', from: 0, to: 4 }, { name: 'More to sort', from: 4, to: 8 }, { name: 'Sharp eyes', from: 8, to: 12 },
+    { name: 'Put it in order', from: 12, to: 18, scene: 'meadow' }, { name: 'Shape workshop', from: 18, to: 24, scene: 'table' }, { name: 'Big helper', from: 24, to: 30, scene: 'garden' }, { name: 'Toy factory', from: 30, to: 36, scene: 'arcade' }];
+  // The daily mix picks three of these. The same three for everyone, new every day.
+  const DAILY = [
+    { name: 'Shadows', tip: 'Drag each picture onto its matching shadow.', type: 'slot', n: 5, size: 90, slotK: 1.2, tol: .65 },
+    { name: 'Sort it', tip: '', type: 'cat', bins: 2, per: 3, size: 80 },
+    { name: 'Small to big', tip: 'Start with the smallest. End with the biggest.', type: 'size', n: 5, size: 90 },
+    { name: 'Missing numbers', tip: 'Put the missing numbers back.', type: 'train', from: 1, to: 10, hide: 4, size: 76 },
+    { name: 'Sandwich', tip: 'Follow the recipe. Start at the bottom.', type: 'stack', fill: 3, size: 80 },
+    { name: 'Other halves', tip: 'Find each other half.', type: 'half', n: 5, size: 90, slotK: 1.2, tol: .6 },
+    { name: 'Build a boat', tip: 'Match the shape and the size.', type: 'build', pic: 'boat', size: 90 },
+    { name: 'Patterns', tip: 'Say the pattern out loud. Fill in what is missing.', type: 'pattern', units: ['ABC', 'AAB'], size: 72 },
+    { name: 'Lunch', tip: 'Fill each part. Leave out things that are not food.', type: 'lunch', want: { fruit: 2, veg: 2, drink: 1 }, extra: 2, size: 74 },
+    { name: 'Fair shares', tip: 'Share the cookies. Everyone gets the same.', type: 'share', friends: 4, each: 2, size: 66 },
+    { name: 'First letters', tip: 'What letter does it start with?', type: 'letter', bins: 2, per: 3, size: 84 },
+    { name: 'Two rules', tip: 'Match the shape and the color.', type: 'grid', rows: 2, cols: 3, size: 74 },
+    { name: 'Moving belt', tip: 'Catch things as they roll by.', type: 'dots', n: 5, size: 74, belt: 34 }
+  ];
+  // One toy for each level, then one for each daily mix. They live in the toy room.
+  const TOYS = ['🧸', '⚽', '🎈', '🎨', '🪁', '🥁', '🌈', '🦖', '🎺', '🛹', '🧩', '🌙', '🐻', '🚂', '🥪', '🐥', '🔔', '🍔', '🦋', '🏠', '💎', '🚀', '🎪', '🏰', '🧃', '🍪', '📚', '🎲', '🐞', '👑', '🚚', '🎸', '🎯', '🏎️', '🤖', '🏆'];
+  const DAILY_TOYS = ['🦄', '🐙', '🛸', '🦕', '🐳', '🌵', '🍄', '🐢', '⛵', '🎡', '🦉', '🐧', '🍩', '🌻', '🦊', '🐉', '⛄', '🎠', '🐝', '🌟'];
+  const PLACES = ['playroom', 'meadow', 'beach', 'sea', 'forest', 'planet', 'stadium'];
   const PRAISE = ['Yes!', 'Great!', 'Nice!', 'You got it!', 'Super!', 'Well done!'];
 
-  let level = 0, moves = 0, total = 0, placed = 0, playing = false, S = 80;
+  let level = 0, L = LEVELS[0], daily = null, moves = 0, total = 0, placed = 0, need = 0, playing = false, S = 80;
   let items = [], targets = [], drag = null, trayEl = null, doneT = 0, hinted = false;
+  let board = null, belt = null, room = null, idleT = 0, sayT = 0, handT = 0, over = null;
+  let R = Math.random; // the daily mix swaps in a seeded one, so everyone gets the same puzzle
 
   KG.mount({ title: 'Dragging and Dropping', game: 'drag-and-drop', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'moves', label: 'Moves', value: 0 }], onRestart: intro });
 
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const inset = (r, d) => ({ x: r.x + d, y: r.y + d, w: Math.max(1, r.w - d * 2), h: Math.max(1, r.h - d * 2) });
+  const shuf = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function rgba(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 
   // Best square-ish grid for n things in a rectangle. Returns cell centers (last row centered).
@@ -141,135 +345,412 @@
     return best;
   }
 
+  /* ---------- drawing ---------- */
+  const PATHS = {
+    rect: (w, h) => `M2 0H${w - 2}Q${w} 0 ${w} 2V${h - 2}Q${w} ${h} ${w - 2} ${h}H2Q0 ${h} 0 ${h - 2}V2Q0 0 2 0Z`,
+    circle: (w, h) => `M0 ${h / 2}A${w / 2} ${h / 2} 0 1 1 ${w} ${h / 2}A${w / 2} ${h / 2} 0 1 1 0 ${h / 2}Z`,
+    tri: (w, h) => `M${w / 2} 0L${w} ${h}H0Z`,
+    triD: (w, h) => `M0 0H${w}L${w / 2} ${h}Z`,
+    finL: (w, h) => `M${w} 0V${h}H0Z`,
+    finR: (w, h) => `M0 0L${w} ${h}H0Z`,
+    bowl: (w, h) => `M0 0H${w}Q${w * .92} ${h} ${w * .72} ${h}H${w * .28}Q${w * .08} ${h} 0 0Z`,
+    dome: (w, h) => `M0 ${h}V${w / 2}A${w / 2} ${w / 2} 0 0 1 ${w} ${w / 2}V${h}Z`,
+    star: (w, h) => 'M' + Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .22 : .52; return `${(w * (.5 + Math.cos(a) * r)).toFixed(2)} ${(h * (.53 + Math.sin(a) * r)).toFixed(2)}`; }).join('L') + 'Z'
+  };
+  let clipN = 0;
+  // Little details that make a plain shape look like bricks, roof tiles, a window and so on.
+  function detail(look, w, h){
+    const ln = (d, c, k) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${k}" stroke-linecap="round"/>`;
+    let d = '';
+    if(look === 'brick' || look === 'stone'){
+      const bh = look === 'brick' ? 4 : 6, bw = look === 'brick' ? 9 : 11;
+      for(let y = bh, r = 0; y < h + bh; y += bh, r++){ d += `M0 ${y}H${w}`; for(let x = r % 2 ? bw / 2 : bw; x < w; x += bw) d += `M${x} ${y - bh}V${y}`; }
+      return ln(d, 'rgba(60,30,20,.24)', .7);
+    }
+    if(look === 'tiles'){ for(let y = 5, r = 0; y <= h; y += 5, r++) for(let x = r % 2 ? 0 : -3; x < w; x += 6) d += `M${x} ${y}q3 3 6 0`; return ln(d, 'rgba(255,255,255,.4)', .8); }
+    if(look === 'planks'){ for(let y = 6; y < h; y += 6) d += `M0 ${y}H${w}`; return ln(d, 'rgba(60,25,5,.35)', .9); }
+    if(look === 'pane') return ln(`M${w / 2} 0V${h}M0 ${h / 2}H${w}`, '#fff', 1.4) + ln(`M${w * .16} ${h * .34}L${w * .34} ${h * .16}`, 'rgba(255,255,255,.9)', 1.2);
+    if(look === 'port') return `<circle cx="${w / 2}" cy="${h / 2}" r="${w * .4}" fill="none" stroke="#fff" stroke-width="1.6"/>` + ln(`M${w * .3} ${h * .46}Q${w * .34} ${h * .3} ${w * .5} ${h * .28}`, '#fff', 1.3);
+    if(look === 'door') return `<circle cx="${w * .78}" cy="${h * .56}" r="1.2" fill="#ffe08a"/>` + ln(`M${w / 3} ${h * .3}V${h}M${w * 2 / 3} ${h * .3}V${h}`, 'rgba(0,0,0,.2)', .8);
+    if(look === 'metal') return [[2.6, 2.6], [w - 2.6, 2.6], [2.6, h - 2.6], [w - 2.6, h - 2.6]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".9" fill="rgba(20,30,70,.45)"/>`).join('') + `<rect x="${w * .12}" width="${w * .13}" height="${h}" fill="rgba(255,255,255,.35)"/>`;
+    if(look === 'planet') return ln(`M-2 ${h * .62}Q${w / 2} ${h * .8} ${w + 2} ${h * .36}M1 ${h * .3}Q${w / 2} ${h * .42} ${w} ${h * .18}`, 'rgba(255,255,255,.55)', 1.8);
+    if(look === 'sun') return `<circle cx="${w / 2}" cy="${h / 2}" r="${w * .33}" fill="#ffe27a"/><circle cx="${w * .4}" cy="${h * .45}" r="1" fill="#8a5a00"/><circle cx="${w * .6}" cy="${h * .45}" r="1" fill="#8a5a00"/>` + ln(`M${w * .4} ${h * .57}Q${w / 2} ${h * .68} ${w * .6} ${h * .57}`, '#8a5a00', 1);
+    if(look === 'flame') return `<path d="M${w * .28} 0H${w * .72}L${w / 2} ${h * .6}Z" fill="#fff0a0"/>`;
+    if(look === 'water'){ for(let y = 4; y < h; y += 4) for(let x = y % 8 ? 0 : -4; x < w; x += 8) d += `M${x} ${y}q2 -2 4 0t4 0`; return ln(d, 'rgba(255,255,255,.55)', .8); }
+    return '';
+  }
+  function shapeSVG(p, ghost){
+    const [kind, , , w, h, color, look] = p, d = PATHS[kind](w, h);
+    if(ghost) return `<svg viewBox="0 0 ${w} ${h}"><path d="${d}" fill="${rgba(color, KG.dark() ? .3 : .2)}" stroke="${KG.col('#33548a', '#dfe8ff')}" stroke-width="1" stroke-dasharray="3 2"/></svg>`;
+    const id = 'dd' + (++clipN);
+    return `<svg viewBox="0 0 ${w} ${h}"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${color}"/><g clip-path="url(#${id})"><path d="M0 0H${w}V${h * .5}Q${w / 2} ${h * .3} 0 ${h * .62}Z" fill="rgba(255,255,255,.2)"/>${detail(look, w, h)}</g><path d="${d}" fill="none" stroke="rgba(30,25,60,.4)" stroke-width=".9" stroke-linejoin="round"/></svg>`;
+  }
+  const layerSVG = k => `<svg viewBox="0 0 100 26">${LAYERS[k][1]}</svg>`;
+  const DOT_SPOTS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+  function faceHTML(k){
+    if(k.shape) return `<span class="shp ${k.shape}" style="background-color:${k.color}"></span>`;
+    if(k.num) return `<span class="num">${k.num}</span>`;
+    if(k.dots) return `<span class="dots">${Array.from({ length: 9 }, (_, i) => `<i class="${DOT_SPOTS[k.dots].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
+    if(k.part) return shapeSVG(k.part);
+    if(k.layer) return layerSVG(k.layer);
+    if(k.word) return `<span class="two"><span class="emo">${k.emoji}</span><span class="word">${k.word}</span></span>`;
+    return `<span class="emo${k.half ? ' halfR' : ''}"${k.zoom ? ` style="font-size:calc(var(--s)*${(.8 * k.zoom).toFixed(3)}px)"` : ''}>${k.emoji}</span>`;
+  }
+
   /* ---------- building a level ---------- */
   function clearBoard(){
-    clearTimeout(doneT); drag = null; playing = false;
-    stage.querySelectorAll('.item,.slot,.bin,.tray').forEach(el => el.remove());
+    clearTimeout(doneT); clearTimeout(idleT); clearTimeout(sayT); clearTimeout(handT);
+    if(belt) cancelAnimationFrame(belt.raf);
+    if(room){ room.el.remove(); room = null; }
+    drag = null; over = null; belt = null; board = null; playing = false;
+    stage.querySelectorAll('.item,.slot,.bin,.tray,.ghost,.bx,.hand').forEach(el => el.remove());
     items = []; targets = []; placed = 0; trayEl = null;
   }
-  function makeItem(key, look){
-    const el = document.createElement('div'); el.className = 'item';
-    const face = document.createElement('div'); face.className = 'face';
-    face.innerHTML = look.emoji ? `<span class="emo">${look.emoji}</span>` : `<span class="shp ${look.shape}" style="background-color:${look.color}"></span>`;
-    el.appendChild(face); stage.appendChild(el);
-    const it = { el, face, key, x: 0, y: 0, hx: 0, hy: 0, jx: KG.rand(-1, 1), jy: KG.rand(-1, 1), placed: false, target: null, misses: 0 };
+  function add(cls, html){ const el = document.createElement('div'); el.className = cls; if(html) el.innerHTML = html; stage.appendChild(el); return el; }
+  function makeItem(key, look, more){
+    const el = add('item' + (look.part || look.layer ? ' piece' : ''), `<div class="face">${faceHTML(look)}</div>`), face = el.firstChild;
+    const it = Object.assign({ el, face, key, look, x: 0, y: 0, hx: 0, hy: 0, w: 0, h: 0, k: 1, hk: 1, jx: KG.rand(-1, 1), jy: KG.rand(-1, 1), placed: false, target: null, misses: 0 }, more);
     el.addEventListener('pointerdown', e => down(e, it));
     el.addEventListener('transitionend', e => { if(e.target === el && e.propertyName === 'transform') el.classList.remove('back', 'snap'); });
     return it;
   }
-  function makeSlot(pic){
-    const el = document.createElement('div'); el.className = 'slot';
-    el.innerHTML = `<span class="sil">${pic}</span>`; stage.appendChild(el);
-    return { kind: 'slot', el, key: pic, x: 0, y: 0, d: 0, filled: false };
-  }
-  function makeBin(key, label, color, ink, cap){
-    const el = document.createElement('div'); el.className = 'bin';
+  function makeSlot(key, html, cls){ return { kind: 'slot', el: add('slot' + (cls ? ' ' + cls : ''), html), key, x: 0, y: 0, d: 0, dk: 1, filled: false }; }
+  function makeBin(key, label, color, ink, cap, cls){
+    const el = add('bin' + (cls ? ' ' + cls : ''), `<div class="lab" style="color:${ink}">${label}</div>`);
     el.style.borderColor = rgba(color, .55); el.style.background = rgba(color, .08);
-    el.innerHTML = `<div class="lab" style="color:${ink}">${label}</div>`; stage.appendChild(el);
     return { kind: 'bin', el, key, cap, placed: [], rect: null, cells: [], sc: 1 };
   }
+  const accepts = (t, it) => it.key === null ? false : t.kind === 'stack' ? board.seq[t.placed.length] === it.key : t.kind === 'bin' ? (t.key === '*' || t.key === it.key) && t.placed.length < t.cap : !t.filled && t.key === it.key;
+  const placeFor = it => targets.find(t => accepts(t, it));
 
-  function startLevel(i){
-    clearBoard(); level = i; moves = 0; playing = true; hinted = false;
-    const L = LEVELS[i];
-    KG.stat('level', i + 1); KG.stat('moves', 0);
-    trayEl = document.createElement('div'); trayEl.className = 'tray'; stage.appendChild(trayEl);
-    let tip = L.tip;
-    if(L.type === 'slot'){
-      const pics = KG.shuffle(PICS).slice(0, L.n);
-      targets = KG.shuffle(pics).map(makeSlot);
-      items = KG.shuffle(pics).map(p => makeItem(p, { emoji: p }));
-    } else if(L.type === 'color'){
-      const cols = KG.shuffle(COLORS).slice(0, L.bins), list = [];
+  // Rows of places. Each cell is either already filled in (fix) or waiting for an item.
+  // rows: [{ head, cells: [{ key, look, fix, cap }] }], heads: labels over the columns.
+  function makeRows(rows, o){
+    board = Object.assign({ kind: 'rows', heads: [] }, o);
+    board.rows = rows.map(r => ({ head: r.head ? add('head bx ' + (r.headCls || ''), r.head) : null, cells: r.cells.map(c => {
+      const t = makeSlot(c.key, (c.fix ? `<div class="face">${faceHTML(c.look)}</div>` : c.mark || '') + (c.cap ? `<span class="cap">${c.cap}</span>` : ''), (o.cls || '') + (c.fix ? ' fix' : ''));
+      t.dk = c.dk || 1; t.info = c; t.filled = !!c.fix;
+      if(!c.fix) targets.push(t);
+      return t;
+    }) }));
+    board.heads = (o.colHeads || []).map(h => add('head bx pill', h));
+    const list = [];
+    rows.forEach(r => r.cells.forEach(c => { if(!c.fix) list.push(c); }));
+    items = shuf(list).map(c => makeItem(c.key, c.itemLook || c.look, { info: c }));
+  }
+
+  // Each builder makes the targets and items for one kind of level. It may return its own tip,
+  // and set L-independent "why" text: a kind reason shown after a miss.
+  const BUILD = {
+    slot(L){
+      const pics = shuf(PICS).slice(0, L.n);
+      targets = shuf(pics).map(p => makeSlot(p, `<span class="sil">${p}</span>`));
+      items = shuf(pics).map(p => makeItem(p, { emoji: p }));
+    },
+    color(L){
+      const cols = shuf(COLORS).slice(0, L.bins), list = [];
       targets = cols.map(c => makeBin(c.key, `<i class="dot" style="background:${c.c}"></i>${c.word}`, c.c, c.ink, L.per));
-      cols.forEach(c => KG.shuffle(SHAPES).slice(0, L.per).forEach(sh => list.push({ key: c.key, look: { shape: sh, color: c.c } })));
-      items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
-    } else {
+      cols.forEach(c => shuf(SHAPES).slice(0, L.per).forEach(sh => list.push({ key: c.key, look: { shape: sh, color: c.c } })));
+      items = shuf(list).map(o => makeItem(o.key, o.look));
+    },
+    cat(L){
       // Pick categories whose pictures don't overlap (a fish is food and a sea animal).
       let cats;
-      do { cats = KG.shuffle(CATS).slice(0, L.bins); } while(cats.some(a => cats.some(b => a !== b && (a.items.some(x => b.items.includes(x)) || (a.no || []).includes(b.key)))));
+      do { cats = shuf(CATS).slice(0, L.bins); } while(cats.some(a => cats.some(b => a !== b && (a.items.some(x => b.items.includes(x)) || (a.no || []).includes(b.key)))));
       const list = [];
       targets = cats.map(c => makeBin(c.key, `<span>${c.icon}</span>${c.word}`, c.c, c.ink, L.per));
-      cats.forEach(c => KG.shuffle(c.items).slice(0, L.per).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
-      items = KG.shuffle(list).map(o => makeItem(o.key, o.look));
-      const say = c => c.key === 'sea' ? 'sea things' : c.word.toLowerCase(); tip = cats.length === 2 ? `Put the ${say(cats[0])} in one box and the ${say(cats[1])} in the other.` : `Sort into ${cats.map(say).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+      cats.forEach(c => shuf(c.items).slice(0, L.per).forEach(p => list.push({ key: c.key, look: { emoji: p } })));
+      items = shuf(list).map(o => makeItem(o.key, o.look));
+      if(L.tip) return;
+      const say = c => c.key === 'sea' ? 'sea things' : c.word.toLowerCase();
+      return cats.length === 2 ? `Put the ${say(cats[0])} in one box and the ${say(cats[1])} in the other.` : `Sort into ${cats.map(say).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
+    },
+    size(L){
+      const pic = shuf(['🐻', '🐘', '🐟', '🌳', '🎈', '🚗', '🍎'])[0], zs = L.n === 4 ? [.42, .6, .8, 1] : [.36, .5, .66, .83, 1];
+      makeRows([{ cells: zs.map((z, i) => ({ key: 'z' + i, i, look: { emoji: pic, zoom: z }, dk: L.grow ? .5 + z * .5 : 1, cap: i === 0 ? 'smallest' : i === L.n - 1 ? 'biggest' : '' })) }], {
+        capRow: true, why: (it, t) => it.info.i < t.info.i ? 'A bigger one goes there.' : 'A smaller one goes there.' });
+    },
+    train(L){
+      const all = Array.from({ length: L.to - L.from + 1 }, (_, i) => L.from + i);
+      const gone = L.hide >= all.length ? all : shuf(all.slice(1)).slice(0, L.hide);
+      const cell = n => ({ key: 'n' + n, n, look: { num: n }, fix: !gone.includes(n) }), rows = [];
+      for(let i = 0; i < all.length; i += 5) rows.push({ head: `<span style="font-size:${i ? '1.7rem' : 'calc(var(--s)*.8px)'}">${i ? '➡️' : '🚂'}</span>`, cells: all.slice(i, i + 5).map(cell) });
+      makeRows(rows, { cls: 'tile car', rowHead: .9, capRow: true, why: (it, t) => t.info.n === 1 ? 'We start counting at 1.' : `What number comes after ${t.info.n - 1}?` });
+    },
+    grow(L){
+      makeRows(shuf(GROW).slice(0, L.n).map(g => ({ cells: g.steps.map((e, i) => ({ key: g.name + i, g: g.name, i, look: { emoji: e }, cap: i === 0 ? 'first' : i === g.steps.length - 1 ? 'last' : '' })) })), {
+        capRow: true, tagRows: true, why: (it, t) => it.info.g !== t.info.g ? 'That one belongs in the other row.' : it.info.i > t.info.i ? 'That comes later.' : 'That comes sooner.' });
+      // The first thing in each row is already there, so each row has one clear story.
+      board.rows.forEach(r => { const t = r.cells[0], it = items.find(x => x.key === t.key); t.el.classList.add('fix'); t.el.insertAdjacentHTML('afterbegin', `<div class="face">${faceHTML(it.look)}</div>`); t.filled = true; targets.splice(targets.indexOf(t), 1); it.el.remove(); items.splice(items.indexOf(it), 1); });
+    },
+    pattern(L){
+      const set = shuf(shuf(PATTERN_SETS)[0]);
+      const holes = { AB: [[4, 5], [3, 4]], ABC: [[4, 5], [3, 5]], AAB: [[3, 5], [4, 5]], ABB: [[3, 5], [4, 5]] };
+      makeRows(L.units.map((u, r) => {
+        const pics = L.units.length === 2 && r ? [set[1], set[2], set[0]] : set, hide = u === 'AB' ? holes.AB[r % 2] : shuf(holes[u])[0];
+        return { cells: Array.from({ length: 6 }, (_, i) => { const p = pics['ABC'.indexOf(u[i % u.length])]; return { key: p, look: { emoji: p }, fix: !hide.includes(i), mark: '<span class="big">?</span>' }; }) };
+      }), { cls: 'tile', why: () => 'Say the pattern from the start. What fits?' });
+    },
+    grid(L){
+      const cols = shuf(COLORS).slice(0, L.cols), shs = shuf(['circle', 'square', 'triangle', 'star']).slice(0, L.rows);
+      makeRows(shs.map(s => ({ head: `<span class="shp ${s}"></span>`, headCls: 'box', cells: cols.map(c => ({ key: c.key + s, c: c.key, s, look: { shape: s, color: c.c } })) })), {
+        cls: 'tile', rowHead: .85, colHeads: cols.map(c => `<i class="dot" style="background:${c.c}"></i>${c.word}`),
+        why: (it, t) => it.info.c === t.info.c ? 'The color is right. Now look at the shape.' : it.info.s === t.info.s ? 'The shape is right. Now look at the color.' : 'Find the color on top, then the shape on the side.' });
+    },
+    dots(L){
+      const n = Array.from({ length: L.n }, (_, i) => i + 1);
+      makeRows((L.n > 5 ? [n.slice(0, 3), n.slice(3)] : [n]).map(r => ({ cells: r.map(v => ({ key: 'd' + v, n: v, look: { dots: v }, mark: `<span class="big">${v}</span>` })) })), {
+        cls: 'tile', why: (it, t) => `That spot needs ${t.info.n}. Count the dots again.` });
+    },
+    half(L){
+      const pics = shuf(HALVES).slice(0, L.n);
+      targets = shuf(pics).map(p => makeSlot(p, `<span class="halfL">${p}</span>`));
+      items = shuf(pics).map(p => makeItem(p, { emoji: p, half: 1 }));
+      board = { kind: 'slots', why: () => 'Those halves do not match. Look at the colors.' };
+    },
+    build(L){
+      const parts = BUILDS[L.pic].parts;
+      board = { kind: 'build', plan: add('plan bx'), why: () => 'Look at the shape and the size.' };
+      const key = p => [p[0], p[3], p[4], p[5]].join();
+      targets = parts.map(p => { const el = add('ghost', shapeSVG(p, true)); el.style.zIndex = 2 + p[7] * 2; return { kind: 'ghost', el, key: key(p), part: p, x: 0, y: 0, filled: false }; });
+      items = shuf(parts).map(p => makeItem(key(p), { part: p }));
+    },
+    stack(L){
+      const mid = shuf(FILLINGS).slice(0, L.fill);
+      if(L.twice) mid[mid.length - 1] = mid[0];
+      const seq = ['bottom', ...mid, 'top'];
+      board = { kind: 'stack', seq, plate: add('plate bx'), why: () => { const k = targets[0].placed.length; return `Step ${k + 1} is ${LAYERS[seq[k]][0]}.`; },
+        recipe: add('recipe bx', `<b>Recipe</b><ol>${seq.map((k, i) => `<li><span>${i + 1}</span>${layerSVG(k)}</li>`).join('')}</ol>`) };
+      targets = [{ kind: 'stack', el: board.plate, placed: [], rect: null }];
+      items = shuf(seq).map(k => makeItem(k, { layer: k }));
+      steps();
+    },
+    lunch(L){
+      const list = [];
+      board = { kind: 'bins', box: add('lunch bx'), why: (it, t) => it.key === null ? 'That is not food. Leave it on the table.' : `That part is for ${t.word}.` };
+      targets = LUNCH.filter(g => L.want[g.key]).map(g => {
+        const n = L.want[g.key], pics = shuf(g.items); for(let i = 0; i < n; i++) list.push({ key: g.key, look: { emoji: pics[i % pics.length] } });
+        const t = makeBin(g.key, `${n} ${n > 1 ? g.many : g.one}`, g.c, g.ink, n); t.word = g.many; return t;
+      });
+      shuf(NOT_FOOD).slice(0, L.extra).forEach(e => list.push({ key: null, look: { emoji: e } }));
+      items = shuf(list).map(o => makeItem(o.key, o.look));
+    },
+    share(L){
+      const pals = shuf([['🐻', 'Bear'], ['🐰', 'Bunny'], ['🐭', 'Mouse'], ['🐼', 'Panda'], ['🐸', 'Frog']]).slice(0, L.friends);
+      board = { kind: 'bins', why: (it, t) => `${t.word} has enough. Everyone gets the same.` };
+      targets = pals.map(p => { const t = makeBin('*', `<span>${p[0]}</span>${p[1]}`, '#ff9500', '#a85f00', L.each); t.word = p[1]; t.dish = add('dish bx'); return t; });
+      items = Array.from({ length: L.friends * L.each }, () => makeItem('cookie', { emoji: '🍪' }));
+    },
+    letter(L){
+      const ls = shuf(Object.keys(WORDS)).slice(0, L.bins), list = [], cols = shuf(COLORS);
+      board = { kind: 'bins', why: it => `The word ${it.look.word} starts with ${it.key}.` };
+      targets = ls.map((c, i) => makeBin(c, `<span style="font-size:1.9em">${c}</span>`, cols[i].c, cols[i].ink, L.per));
+      ls.forEach(c => shuf(Object.keys(WORDS[c])).slice(0, L.per).forEach(e => list.push({ key: c, look: { emoji: e, word: WORDS[c][e] } })));
+      items = shuf(list).map(o => makeItem(o.key, o.look));
+    },
+    legs(L){
+      const list = [];
+      board = { kind: 'bins', why: it => `${it.info} has ${it.key ? it.key + ' legs' : 'no legs'}.` };
+      targets = LEGS.map((g, i) => makeBin(g.n, g.word, COLORS[i].c, COLORS[i].ink, L.per));
+      LEGS.forEach(g => shuf(Object.keys(g.items)).slice(0, L.per).forEach(e => list.push({ key: g.n, info: g.items[e], look: { emoji: e } })));
+      items = shuf(list).map(o => makeItem(o.key, o.look, { info: o.info }));
     }
-    items.forEach((it, k) => { it.face.style.animationDelay = (120 + k * 60) + 'ms'; });
-    nameEl.textContent = `Level ${i + 1}: ${L.name}`; tipEl.textContent = tip;
-    layout();
-    if(i === 0) KG.toast(KG.isTouch ? 'Hold a picture with your finger and slide it!' : 'Hold the button down on a picture and move!');
+  };
+  function steps(){
+    const k = targets[0].placed.length;
+    board.recipe.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('ok', i < k); li.classList.toggle('now', i === k); });
   }
+
+  function startLevel(i){ daily = null; level = i; R = Math.random; play(LEVELS[i]); }
+  function play(cfg){
+    clearBoard(); L = cfg; moves = 0; hinted = false;
+    const g = daily ? null : GROUPS.find(g => level >= g.from && level < g.to);
+    KG.scene(g && g.scene || 'playroom');
+    KG.stat('level', daily ? `${daily.i + 1}/3` : level + 1); KG.stat('moves', 0);
+    trayEl = add('tray' + (L.belt ? ' belt' : ''));
+    const tip = BUILD[L.type](L) || L.tip;
+    need = items.filter(it => it.key !== null).length;
+    items.forEach((it, k) => { it.face.style.animationDelay = (120 + k * 60) + 'ms'; });
+    nameEl.textContent = daily ? `Daily mix ${daily.i + 1} of 3: ${L.name}` : `Level ${level + 1}: ${L.name}`; tipEl.textContent = tip;
+    playing = true;
+    layout();
+    if(L.belt){ belt.t = performance.now(); belt.raf = requestAnimationFrame(roll); }
+    if(tipEl.style.display === 'none') say(tip);
+    else if(!daily && level === 0) KG.toast(KG.isTouch ? 'Hold a picture with your finger and slide it!' : 'Hold the button down on a picture and move!');
+    const first = !daily && L.demo && !KG.getStars('L' + level);
+    idle(first ? 1500 : 16000);
+  }
+  // Toasts are short. Hints with something to read stay up for twice as long.
+  function say(text){ clearTimeout(sayT); KG.toast(text); sayT = setTimeout(() => KG.toast(text), 1500); }
+
+  /* ---------- helping hand: shows one move at the start of a new idea, and when a kid is stuck ---------- */
+  function idle(ms){
+    clearTimeout(idleT);
+    idleT = setTimeout(() => { if(!playing) return; if(!drag && !KG.panelOpen()) showHand(); idle(16000); }, ms);
+  }
+  function showHand(){
+    const w = stage.clientWidth, it = items.find(x => !x.placed && x.x > S * .5 && x.x < w * .6 && placeFor(x)) || items.find(x => !x.placed && x.x > 0 && x.x < w && placeFor(x));
+    if(!it) return;
+    const t = placeFor(it), to = t.rect ? { x: t.rect.x + t.rect.w / 2, y: t.rect.y + t.rect.h * .6 } : t;
+    flash(t.el, 'glow', 2700);
+    if(calm) return;
+    const h = add('hand', '👆'), at = (x, y) => `translate(${x - 20}px,${y - 2}px)`;
+    h.style.transform = at(it.x + (belt ? L.belt * .3 : 0), it.y);
+    h.getBoundingClientRect(); h.style.opacity = 1;
+    handT = setTimeout(() => { h.style.transform = at(to.x, to.y); handT = setTimeout(() => { h.style.opacity = 0; handT = setTimeout(() => h.remove(), 350); }, 1500); }, 350);
+  }
+  function hideHand(){ clearTimeout(handT); stage.querySelectorAll('.hand').forEach(h => h.remove()); }
 
   /* ---------- layout (runs on start and on every resize) ---------- */
   function layout(){
+    if(room) return roomLayout();
     if(!items.length) return;
-    const w = stage.clientWidth, h = stage.clientHeight, L = LEVELS[level];
+    const w = stage.clientWidth, h = stage.clientHeight;
     const small = h < 480;
     tipEl.style.display = small ? 'none' : '';
-    const top = small ? 46 : 70, pad = 14;
+    const top = small ? 46 : Math.max(70, nameEl.parentNode.offsetHeight + 22), pad = 14;
+    const wide = w > h * 1.1, across = board && !small && (board.kind === 'rows' || board.kind === 'stack');
     let tz, gz;
-    if(w > h * 1.1){
+    if(L.belt){
+      const bh = clamp(Math.round(h * .2), 70, 124);
+      tz = { x: 0, y: h - bh - pad, w, h: bh };
+      const m = Math.min(w - pad * 2, 780);
+      gz = { x: (w - m) / 2, y: top, w: m, h: h - top - bh - pad * 2 - 4 };
+    } else if(wide && !across){
       const tw = Math.round((w - pad * 3) * .42);
       tz = { x: pad, y: top, w: tw, h: h - top - pad };
       gz = { x: pad * 2 + tw, y: top, w: w - tw - pad * 3, h: h - top - pad };
     } else {
-      const gh = Math.round((h - top - pad * 3) * .54);
-      gz = { x: pad, y: top, w: w - pad * 2, h: gh };
-      tz = { x: pad, y: top + gh + pad, w: w - pad * 2, h: h - top - gh - pad * 2 };
+      const gh = Math.round((h - top - pad * 3) * (wide ? .62 : .54)), m = across ? Math.min(w - pad * 2, 980) : w - pad * 2;
+      gz = { x: (w - m) / 2, y: top, w: m, h: gh };
+      tz = { x: (w - m) / 2, y: top + gh + pad, w: m, h: h - top - gh - pad * 2 };
     }
     Object.assign(trayEl.style, { left: tz.x + 'px', top: tz.y + 'px', width: tz.w + 'px', height: tz.h + 'px' });
 
-    const tg = fitGrid(inset(tz, 10), items.length);
-    let s = Math.min(L.size, tg.cell * .8), sg = null;
-    if(L.type === 'slot'){ sg = fitGrid(inset(gz, 6), targets.length); s = Math.min(s, sg.cell * .9 / L.slotK); }
+    const tg = fitGrid(inset(tz, 10), items.length), room1 = L.belt ? (tz.h - 24) * .92 : tg.cell * .8;
+    let s = Math.min(L.size, room1), sg = null, cell = 0;
+    if(!board || board.kind === 'slots'){ if(targets[0].kind === 'slot'){ sg = fitGrid(inset(gz, 6), targets.length); s = Math.min(s, sg.cell * .9 / L.slotK); } }
+    if(board && board.kind === 'rows'){
+      const n = Math.max(...board.rows.map(r => r.cells.length)) + (board.rowHead || 0), rn = board.rows.length + (board.heads.length ? .45 : 0) + (board.capRow ? .1 : 0);
+      cell = Math.min(gz.w / n, (gz.h - (board.capRow ? rn * 16 : 0)) / rn, 132); s = Math.min(s, cell * .78);
+    }
     S = Math.max(34, Math.floor(s));
     stage.style.setProperty('--s', S);
-
-    // where each thing waits in the tray (a little wobble so it feels hand-placed)
-    items.forEach((it, i) => {
-      const c = tg.centers[i];
-      it.hx = c.x + it.jx * Math.max(0, tg.cw - S) * .22;
-      it.hy = c.y + it.jy * Math.max(0, tg.ch - S) * .22;
-    });
+    items.forEach(it => { it.w = it.h = S; it.hk = 1; });
 
     if(sg){
       targets.forEach((t, i) => {
         t.x = sg.centers[i].x; t.y = sg.centers[i].y; t.d = Math.round(S * L.slotK);
         Object.assign(t.el.style, { left: t.x + 'px', top: t.y + 'px', width: t.d + 'px', height: t.d + 'px' });
       });
+    } else if(board && board.kind === 'rows'){
+      const n = Math.max(...board.rows.map(r => r.cells.length)), head = (board.rowHead || 0) * cell, bh = board.heads.length ? .45 * cell : 0, rh = Math.min(cell * 1.25 + (board.capRow ? 16 : 0), (gz.h - bh) / board.rows.length);
+      const x0 = gz.x + (gz.w - n * cell - head) / 2, y0 = gz.y + (gz.h - rh * board.rows.length - bh) / 2 + bh, put = (el, x, y) => Object.assign(el.style, { left: x + 'px', top: y + 'px' });
+      const tiny = cell < 72; board.heads.concat(board.rows.map(r => r.head)).forEach(el => el && el.classList.toggle('tiny', tiny));
+      board.heads.forEach((el, i) => put(el, x0 + head + cell * (i + .5), y0 - bh * .5));
+      board.rows.forEach((r, ri) => {
+        const y = y0 + rh * (ri + .5) - (board.capRow ? 8 : 0), off = (n - r.cells.length) * cell / 2;
+        if(r.head) put(r.head, x0 + head / 2, y);
+        r.cells.forEach((t, i) => {
+          t.x = x0 + head + off + cell * (i + .5); t.y = y; t.d = Math.round(Math.max(cell * .9 * t.dk, S * .7)); t.reach = cell * .62;
+          put(t.el, t.x, t.y); t.el.style.width = t.el.style.height = t.d + 'px';
+        });
+      });
+    } else if(board && board.kind === 'build'){
+      const side = Math.min(gz.w, gz.h), u = (side - 24) / 100, x0 = gz.x + (gz.w - side) / 2 + 12, y0 = gz.y + (gz.h - side) / 2 + 12;
+      Object.assign(board.plan.style, { left: x0 - 12 + 'px', top: y0 - 12 + 'px', width: side + 'px', height: side + 'px' });
+      targets.forEach(t => {
+        const p = t.part; t.x = x0 + p[1] * u; t.y = y0 + p[2] * u; t.w = p[3] * u; t.h = p[4] * u; t.reach = Math.max(28, Math.min(t.w, t.h) * .55);
+        Object.assign(t.el.style, { left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px' });
+      });
+      const boxW = L.belt ? (tz.h - 24) * 1.1 : tg.cw * .84, boxH = L.belt ? (tz.h - 24) * .84 : tg.ch * .84;
+      items.forEach(it => { it.w = it.look.part[3] * u; it.h = it.look.part[4] * u; it.hk = Math.min(1, boxW / it.w, boxH / it.h); });
+    } else if(board && board.kind === 'stack'){
+      const n = board.seq.length, rw = clamp(gz.w * .36, 130, 230), pw = gz.w - rw - pad;
+      const lw = Math.min(pw * .82, 270, (gz.h - 34) / (n * .15 + .16)), cx = gz.x + rw + pad + pw / 2, base = gz.y + gz.h - 26;
+      Object.assign(board.recipe.style, { left: gz.x + 'px', top: gz.y + 'px', width: rw + 'px', height: gz.h + 'px' });
+      Object.assign(board.plate.style, { left: cx - lw * .64 + 'px', top: base - lw * .05 + 'px', width: lw * 1.28 + 'px', height: Math.min(lw * .2, 38) + 'px' });
+      const t = targets[0]; t.rect = { x: gz.x + rw + pad, y: gz.y, w: pw, h: gz.h }; t.cx = cx; t.base = base - lw * .06; t.step = lw * .15;
+      items.forEach(it => { it.w = lw; it.h = lw * .26; it.hk = Math.min(1, tg.cw * .88 / it.w, tg.ch * .8 / it.h); });
     } else {
       const K = targets.length, rowMin = Math.min(gz.w / K, gz.h), colMin = Math.min(gz.w, gz.h / K);
       const asRow = rowMin >= colMin;
       targets.forEach((t, i) => {
         const cw = asRow ? gz.w / K : gz.w, ch = asRow ? gz.h : gz.h / K;
-        const bw = Math.min(cw - 14, 440), bh = Math.min(ch - 14, 440);
+        const dish = L.type === 'share', bw = Math.min(cw - 14, 440), bh = Math.min(ch - 14, dish ? bw * 1.06 + 40 : L.type === 'lunch' ? bw * 2 : 440);
         const cx = gz.x + (asRow ? cw * (i + .5) : cw / 2), cy = gz.y + (asRow ? ch / 2 : ch * (i + .5));
         const r = { x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh };
         const hh = clamp(r.h * .2, 34, 46);
         t.rect = r;
         Object.assign(t.el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
         t.el.querySelector('.lab').style.height = hh + 'px';
-        const ig = fitGrid({ x: r.x + 8, y: r.y + hh, w: r.w - 16, h: r.h - hh - 8 }, t.cap);
+        let area = { x: r.x + 8, y: r.y + hh, w: r.w - 16, h: r.h - hh - 8 };
+        if(dish){ // a round plate, with the cookies on it
+          const d = Math.min(area.w, area.h), x = r.x + r.w / 2, y = area.y + area.h / 2;
+          Object.assign(t.dish.style, { left: x - d / 2 + 'px', top: y - d / 2 + 'px', width: d + 'px', height: d + 'px' });
+          area = { x: x - d * .37, y: y - d * .37, w: d * .74, h: d * .74 };
+        }
+        const ig = fitGrid(area, t.cap);
         t.cells = ig.centers; t.sc = Math.min(1, ig.cell * .9 / S);
       });
+      if(board && board.box){ const a = targets[0].rect, b = targets[targets.length - 1].rect; Object.assign(board.box.style, { left: a.x - 9 + 'px', top: a.y - 9 + 'px', width: b.x + b.w - a.x + 18 + 'px', height: b.y + b.h - a.y + 18 + 'px' }); }
+    }
+
+    // where each thing waits in the tray (a little wobble so it feels hand-placed)
+    items.forEach((it, i) => {
+      const c = tg.centers[i];
+      it.hx = c.x + it.jx * Math.max(0, tg.cw - it.w * it.hk) * .22;
+      it.hy = c.y + it.jy * Math.max(0, tg.ch - it.h * it.hk) * .22;
+    });
+    if(L.belt){
+      belt = belt || { off: 0, raf: 0, t: 0 };
+      belt.w = w; belt.y = tz.y + tz.h / 2; belt.gap = Math.max(...items.map(it => it.w * it.hk)) * 1.3; belt.len = Math.max(w + belt.gap, items.length * belt.gap);
+      items.forEach((it, i) => beltHome(it, i));
     }
 
     items.forEach(it => {
       it.el.classList.remove('back', 'snap');
+      if(it.look.part || it.look.layer){
+        // small parts keep a grab area of at least 44 pixels
+        const px = Math.max(6, (44 - it.w * it.hk) / 2) / it.hk, py = Math.max(6, (44 - it.h * it.hk) / 2) / it.hk;
+        it.el.style.width = it.w + 'px'; it.el.style.height = it.h + 'px'; it.el.style.setProperty('--grab', `${-py}px ${-px}px`);
+      }
       if(it.placed) placeAt(it);
-      else if(drag && drag.it === it) setPos(it, clamp(it.x, 0, w), clamp(it.y, 0, h));
-      else setPos(it, it.hx, it.hy);
+      else if(drag && drag.it === it) setPos(it, clamp(it.x, 0, w), clamp(it.y, 0, h), 1);
+      else setPos(it, it.hx, it.hy, it.hk);
     });
   }
 
-  function setPos(it, x, y){ it.x = x; it.y = y; it.el.style.transform = `translate3d(${x - S / 2}px,${y - S / 2}px,0)`; }
+  /* ---------- the moving belt ---------- */
+  function beltHome(it, i){ it.hx = (belt.off + i * belt.gap) % belt.len - belt.gap / 2 + belt.gap * .1; it.hy = belt.y; }
+  function roll(t){
+    if(!belt) return;
+    const dt = Math.min(.05, (t - belt.t) / 1000); belt.t = t;
+    if(playing && !KG.panelOpen()){
+      // When nothing is in view, the belt hurries so nobody has to wait.
+      const inView = items.some(it => !it.placed && it.hx > 10 && it.hx < belt.w - 10);
+      belt.off = (belt.off + dt * L.belt * (inView ? 1 : 7)) % belt.len;
+      trayEl.style.backgroundPositionX = belt.off % 46 + 'px';
+      items.forEach((it, i) => {
+        if(it.placed) return;
+        beltHome(it, i);
+        if(drag && drag.it === it) return;
+        if(it.fly){ const k = Math.min(1, dt * 11); setPos(it, it.x + (it.hx - it.x) * k, it.y + (it.hy - it.y) * k, it.k + (it.hk - it.k) * k); if(Math.hypot(it.hx - it.x, it.hy - it.y) < 4) it.fly = false; }
+        else setPos(it, it.hx, it.hy, it.hk);
+      });
+    }
+    belt.raf = requestAnimationFrame(roll);
+  }
+
+  function setPos(it, x, y, k){ it.x = x; it.y = y; if(k) it.k = k; it.el.style.transform = `translate3d(${x - it.w / 2}px,${y - it.h / 2}px,0)` + (it.k === 1 ? '' : ` scale(${it.k})`); }
   function placeAt(it){
     const t = it.target;
-    if(t.kind === 'slot'){ setPos(it, t.x, t.y); return; }
+    if(t.kind === 'slot' || t.kind === 'ghost'){ setPos(it, t.x, t.y, 1); return; }
+    if(t.kind === 'stack'){ setPos(it, t.cx, t.base - it.h * .3 - t.step * t.placed.indexOf(it), 1); return; }
     const c = t.cells[t.placed.indexOf(it)];
     it.el.style.setProperty('--sc', t.sc); setPos(it, c.x, c.y);
   }
-  function sendHome(it){ it.el.classList.add('back'); setPos(it, it.hx, it.hy); }
+  function sendHome(it){ if(belt){ it.fly = true; return; } it.el.classList.add('back'); setPos(it, it.hx, it.hy, it.hk); }
 
   /* ---------- pointer: press, hold, move, let go ---------- */
   function stagePt(e){ const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
@@ -277,6 +758,7 @@
     if(!playing || drag || it.placed || KG.panelOpen()) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
+    hideHand(); idle(16000);
     try{ it.el.setPointerCapture(e.pointerId); }catch(_){}
     if(it.el.classList.contains('back')){
       // grabbed while still sliding home: start from where it really is on screen
@@ -286,7 +768,8 @@
     }
     const p = stagePt(e);
     drag = { it, id: e.pointerId, ox: p.x - it.x, oy: p.y - it.y, sx: it.x, sy: it.y };
-    it.el.classList.add('lift');
+    it.fly = false; it.el.classList.add('lift');
+    if(it.k !== 1) setPos(it, it.x, it.y, 1);
     KG.tone(440, .08, 'triangle', .1, 0, 660);
   }
   // follow the pointer on the whole window, so a fast drag never loses the item
@@ -294,93 +777,218 @@
   window.addEventListener('pointerup', e => { if(drag) up(e, drag.it, false); });
   window.addEventListener('pointercancel', e => { if(drag) up(e, drag.it, true); });
   window.addEventListener('blur', () => { if(drag) up({ pointerId: drag.id }, drag.it, true); });
+  function mark(t){ if(t === over) return; if(over) over.el.classList.remove('over'); over = t; if(t) t.el.classList.add('over'); }
   function move(e, it){
     if(!drag || drag.it !== it || drag.id !== e.pointerId) return;
     const p = stagePt(e), w = stage.clientWidth, h = stage.clientHeight;
     setPos(it, clamp(p.x - drag.ox, S * .3, w - S * .3), clamp(p.y - drag.oy, S * .3, h - S * .3));
+    if(!it.look.part) mark(findTarget(it)); // when building, lighting up the spot would give the answer away
   }
   function up(e, it, cancelled){
     if(!drag || drag.it !== it || drag.id !== e.pointerId) return;
-    const d = drag; drag = null;
+    const d = drag; drag = null; mark(null);
     it.el.classList.remove('lift');
     if(!playing) return;
     const movedFar = Math.hypot(it.x - d.sx, it.y - d.sy) > 10;
-    if(cancelled || !movedFar){ sendHome(it); return; }
-    moves++; total++; KG.stat('moves', moves);
+    if(cancelled || !movedFar){ sendHome(it); if(!cancelled) KG.toast(KG.isTouch ? 'Keep your finger down while you move it.' : 'Keep holding the button while you move.'); return; }
     const t = findTarget(it);
+    moves++; total++; KG.stat('moves', moves);
     if(!t){ sendHome(it); return; }
-    const fits = t.key === it.key && !(t.kind === 'slot' && t.filled) && !(t.kind === 'bin' && t.placed.length >= t.cap);
-    if(fits) place(it, t); else wrong(it, t);
+    if(accepts(t, it)) place(it, t); else wrong(it, t);
   }
   function findTarget(it){
-    const L = LEVELS[level];
-    if(L.type === 'slot'){
-      let best = null, bd = Infinity;
-      targets.forEach(t => { const dd = Math.hypot(it.x - t.x, it.y - t.y); if(dd < bd){ bd = dd; best = t; } });
-      return best && bd < best.d * L.tol ? best : null;
+    if(targets[0].rect){
+      const m = 12;
+      return targets.find(t => it.x > t.rect.x - m && it.x < t.rect.x + t.rect.w + m && it.y > t.rect.y - m && it.y < t.rect.y + t.rect.h + m) || null;
     }
-    const m = 12;
-    return targets.find(t => it.x > t.rect.x - m && it.x < t.rect.x + t.rect.w + m && it.y > t.rect.y - m && it.y < t.rect.y + t.rect.h + m) || null;
+    let best = null, bd = Infinity;
+    targets.forEach(t => {
+      if(t.filled) return;
+      let dd = Math.hypot(it.x - t.x, it.y - t.y), reach = t.reach || t.d * L.tol;
+      // On a building plan the parts overlap, so the part's own spot wins when it is close enough.
+      if(t.kind === 'ghost'){ if(!accepts(t, it)){ reach = Math.min(reach, 30); dd += 1000; } }
+      if(dd % 1000 < reach && dd < bd){ bd = dd; best = t; }
+    });
+    return best;
   }
   function flash(el, cls, ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); }
 
   function place(it, t){
-    KG.track('drags', 1);
+    KG.track('drags', 1); idle(16000);
     it.placed = true; it.target = t; placed++;
     it.el.classList.remove('back'); it.el.classList.add('done', 'snap');
-    if(t.kind === 'slot'){ t.filled = true; t.el.classList.add('filled'); t.el.classList.remove('glow'); }
-    else { t.placed.push(it); flash(t.el, 'bump', 450); }
+    if(t.kind === 'slot' || t.kind === 'ghost'){ t.filled = true; t.el.classList.add('filled'); t.el.classList.remove('glow'); if(t.part) it.el.style.zIndex = 3 + t.part[7] * 2; }
+    else { t.placed.push(it); if(t.kind === 'stack'){ it.el.style.zIndex = 2 + t.placed.length; steps(); } else flash(t.el, 'bump', 450); }
     placeAt(it);
     KG.sfx('drop');
-    KG.float(it.x, it.y - S * .65, KG.pick(PRAISE));
-    if(placed === items.length){ playing = false; doneT = setTimeout(levelDone, 700); }
+    KG.float(it.x, it.y - it.h * .65, t.key === '*' ? String(t.placed.length) : KG.pick(PRAISE));
+    if(placed === need){ playing = false; hideHand(); clearTimeout(sayT); finale(); doneT = setTimeout(daily ? roundDone : levelDone, L.pic ? 1700 : L.belt || level > 11 || daily ? 1200 : 700); }
+  }
+  // Everything that was put away does a little hop. The rocket flies off.
+  function finale(){
+    const fly = L.pic && BUILDS[L.pic].fin === 'fly' && !calm, put = items.filter(it => it.placed).sort((a, b) => a.x - b.x || b.y - a.y);
+    put.forEach((it, i) => {
+      if(fly && it.look.part[7] && !calm){ it.el.classList.remove('snap'); it.el.style.transition = 'transform 1.2s cubic-bezier(.6,0,.9,.5) .3s'; requestAnimationFrame(() => setPos(it, it.x, it.y - stage.clientHeight)); }
+      else { it.face.style.animationDelay = 280 + i * 45 + 'ms'; it.el.classList.add('cheer'); }
+    });
+    if(fly) KG.tone(120, 1.3, 'sawtooth', .06, .3, 700);
+    else if(L.pic || L.type === 'train') [523, 659, 784].forEach((f, i) => KG.tone(f, .16, 'triangle', .12, .3 + i * .12));
   }
   function wrong(it, t){
-    it.misses++;
+    it.misses++; idle(16000);
+    if(daily) daily.miss++;
     KG.sfx('bad');
     flash(t.el, 'nope', 340);
     sendHome(it);
+    const why = board && board.why ? board.why(it, t) : '';
     if(it.misses >= 2){
-      const good = targets.find(x => x.key === it.key && !(x.kind === 'slot' && x.filled));
-      if(good){ flash(good.el, 'glow', 2700); if(!hinted){ hinted = true; KG.toast('Look for the glowing spot ✨'); } }
-    } else {
-      KG.toast(KG.pick(['Not that one. Try another spot!', 'Almost! Try a different spot.', 'Good try! Look again.']));
-    }
+      const good = placeFor(it);
+      if(good) flash(good.el, 'glow', 2700);
+      if(why) say(why); else if(good && !hinted){ hinted = true; KG.toast('Look for the glowing spot ✨'); }
+    } else if(why) say(why);
+    else KG.toast(KG.pick(['Not that one. Try another spot!', 'Almost! Try a different spot.', 'Good try! Look again.']));
   }
 
   /* ---------- panels ---------- */
+  const toyHTML = (toy, text) => `<div class="toy-win"><span>${toy}</span>${text}</div>`;
   function levelDone(){
-    const n = items.length, extra = moves - n;
+    const n = need, extra = moves - n;
     const stars = extra <= 1 ? 3 : extra <= Math.ceil(n / 2) ? 2 : 1;
-    KG.stars('L' + level, stars); KG.xp(15 + level * 2 + n, `level ${level + 1}`);
+    const had = KG.stars('L' + level, stars); KG.xp(15 + Math.min(level, 12) * 2 + n, `level ${level + 1}`);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
-    if(level === LEVELS.length - 1){ finish(); return; }
+    const html = had ? '' : toyHTML(TOYS[level], 'A new toy for your room!');
+    if(level === LEVELS.length - 1){ finish(html); return; }
     KG.sfx('good');
+    const next = GROUPS.find(g => g.from === level + 1), i = level;
+    if(next && !had) KG.confetti(70);
     const cheer = stars === 3 ? 'Perfect dragging!' : stars === 2 ? 'Really good! Fewer tries next time for 3 stars.' : 'You did it! It gets easier every time.';
-    KG.panel({ emoji: '⭐'.repeat(stars), wait: 1000, title: `Level ${level + 1} done!`, text: `You put away ${n} things in ${moves} moves. ${cheer} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
-      buttons: [{ label: 'Next level', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const buttons = [{ label: 'Next level', onClick: () => startLevel(i + 1) }];
+    if(!had) buttons.push({ label: 'My toy room', alt: true, onClick: openRoom });
+    if(had || stars < 3) buttons.push({ label: 'Play this again', alt: true, onClick: () => startLevel(i) });
+    buttons.push({ label: 'All levels', alt: true, onClick: chooser });
+    KG.panel({ emoji: '⭐'.repeat(stars), wait: 1000, title: `Level ${level + 1} done!`, html,
+      text: `${L.yay || `You put away ${n} things in ${moves} moves.`} ${cheer} Next up: ${next && next.scene ? `a new place, ${next.name.toLowerCase()}` : LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`, buttons });
   }
-  function finish(){
+  function finish(html){
     KG.sfx('win'); KG.confetti(); KG.badge('drag-done'); KG.xp(40, 'every level');
-    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, text: 'Matching, sorting and ten tiny shadows. The pictures change every time, so go back for 3 stars on each level.',
-      buttons: [{ label: 'All levels', onClick: chooser }] });
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You finished all ${LEVELS.length}!`, html, text: 'You can match, sort, order, build, share and catch. There is a new daily mix every day, with a new toy to win.',
+      buttons: [{ label: 'My toy room', onClick: openRoom }, { label: 'Daily mix', alt: true, onClick: startDaily }, { label: 'All levels', alt: true, onClick: chooser }] });
   }
   function chooser(){ clearBoard(); KG.levelMap({ emoji: '🧺', title: 'Levels', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] }); }
+
+  /* ---------- daily mix: three short rounds, the same all day ---------- */
+  const dayLog = () => KG.store.get('drag-and-drop:daily', { day: '', n: 0 });
+  function dailyRounds(day){
+    R = KG.seeded('drag-and-drop ' + day);
+    return shuf(DAILY).slice(0, 3);
+  }
+  function startDaily(){ const day = KG.today(); daily = { day, i: 0, miss: 0, list: dailyRounds(day) }; nextRound(); }
+  function nextRound(){ R = KG.seeded('drag-and-drop ' + daily.day + ' ' + daily.i); play(daily.list[daily.i]); }
+  function roundDone(){
+    if(daily.i < 2){ daily.i++; KG.sfx('good'); nextRound(); return; }
+    const log = dayLog(), fresh = log.day !== daily.day, miss = daily.miss; daily = null; R = Math.random;
+    if(fresh){ log.day = KG.today(); log.n++; KG.store.set('drag-and-drop:daily', log); KG.xp(35, 'daily mix'); if(log.n >= 5) KG.badge('drag-daily'); KG.confetti(); }
+    KG.sfx('win');
+    const toy = fresh && DAILY_TOYS[log.n - 1];
+    KG.panel({ emoji: '🎁', wait: 1200, title: 'Daily mix done!', html: toy ? toyHTML(toy, 'A daily toy for your room!') : '',
+      text: `${miss ? 'All three rounds finished.' : 'All three rounds with no misses!'} ${fresh ? `You have done ${log.n} daily ${log.n === 1 ? 'mix' : 'mixes'}.` : 'You already got the toy for today.'} Come back tomorrow for three new ones.`,
+      buttons: [{ label: 'My toy room', onClick: openRoom }, { label: 'Done', alt: true, onClick: intro }] });
+  }
+
+  /* ---------- my toy room: drag your toys anywhere and make a picture ---------- */
+  const ownedToys = () => TOYS.map((e, i) => ({ id: 'L' + i, e })).filter((t, i) => KG.getStars('L' + i)).concat(DAILY_TOYS.slice(0, dayLog().n).map((e, i) => ({ id: 'D' + i, e })));
+  const ZOOMS = [1, 1.4, 1.9, .7];
+  function openRoom(){
+    clearBoard(); daily = null; nameEl.textContent = 'My toy room';
+    const save = KG.store.get('drag-and-drop:room', null) || { place: 'playroom', toys: {} };
+    const own = ownedToys(), el = add('room', `<div class="acts"><button>Change place</button><button>Done</button></div><div class="shelf"><button class="arrow" aria-label="Toys before">‹</button><div class="spots"></div><button class="arrow" aria-label="More toys">›</button></div>`);
+    room = { el, save, own, page: 0, toys: {}, drag: null, spots: el.querySelector('.spots'), shelf: el.querySelector('.shelf'), arrows: [...el.querySelectorAll('.arrow')] };
+    tipEl.textContent = `${own.length} of ${TOYS.length + DAILY_TOYS.length} toys. ${KG.isTouch ? 'Tap' : 'Click'} a toy to change its size.`;
+    KG.scene(PLACES.includes(save.place) ? save.place : 'playroom');
+    KG.stat('level', '🧸');
+    const [go, done] = el.querySelectorAll('.acts button');
+    go.onclick = () => { save.place = PLACES[(PLACES.indexOf(save.place) + 1) % PLACES.length]; KG.scene(save.place); KG.sfx('pop'); keep(); };
+    done.onclick = () => { KG.sfx('tick'); intro(); };
+    room.arrows[0].onclick = () => { room.page--; KG.sfx('tick'); drawShelf(); };
+    room.arrows[1].onclick = () => { room.page++; KG.sfx('tick'); drawShelf(); };
+    own.forEach(t => { if(save.toys[t.id]) addToy(t); });
+    roomLayout();
+  }
+  function keep(){ KG.store.set('drag-and-drop:room', room.save); }
+  function drawShelf(){
+    const left = room.own.filter(t => !room.save.toys[t.id]), per = Math.max(1, Math.floor((stage.clientWidth - 110) / 64)), pages = Math.max(1, Math.ceil(left.length / per));
+    room.page = clamp(room.page, 0, pages - 1);
+    room.arrows[0].disabled = room.page === 0; room.arrows[1].disabled = room.page >= pages - 1;
+    room.spots.innerHTML = '';
+    if(!left.length) room.spots.innerHTML = `<p>${room.own.length ? 'All your toys are out! Win more levels to get more.' : 'Win a level to get your first toy.'}</p>`;
+    left.slice(room.page * per, room.page * per + per).forEach(t => { const d = document.createElement('div'); d.textContent = t.e; d.addEventListener('pointerdown', e => grabToy(e, t, true)); room.spots.appendChild(d); });
+    KG.stat('moves', '-');
+  }
+  function addToy(t){
+    const el = document.createElement('div'); el.className = 'toy'; el.textContent = t.e; room.el.appendChild(el);
+    el.addEventListener('pointerdown', e => grabToy(e, t, false));
+    return room.toys[t.id] = el;
+  }
+  function putToy(id){
+    const p = room.save.toys[id], el = room.toys[id], s = clamp(Math.min(stage.clientWidth, stage.clientHeight) * .15, 46, 84) * ZOOMS[p.z || 0];
+    const x = p.x * stage.clientWidth, y = p.y * stage.clientHeight;
+    el.style.fontSize = s + 'px'; el.style.zIndex = Math.round(clamp(p.y, 0, 1) * 180); // toys lower down stand in front
+    el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+  }
+  function roomLayout(){ tipEl.style.display = ''; Object.keys(room.toys).forEach(putToy); drawShelf(); }
+  function grabToy(e, t, shelf){
+    if(room.drag || KG.panelOpen() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    const p = stagePt(e), old = room.save.toys[t.id];
+    room.drag = { t, id: e.pointerId, shelf, sx: p.x, sy: p.y, moved: false, ox: old ? old.x * stage.clientWidth - p.x : 0, oy: old ? old.y * stage.clientHeight - p.y : 0 };
+    KG.tone(440, .08, 'triangle', .1, 0, 660);
+  }
+  function moveToy(e){
+    const d = room.drag; if(!d || d.id !== e.pointerId) return;
+    const p = stagePt(e), w = stage.clientWidth, h = stage.clientHeight;
+    if(!d.moved){
+      if(Math.hypot(p.x - d.sx, p.y - d.sy) < 8) return;
+      d.moved = true; room.el.classList.add('busy');
+      if(d.shelf){ room.save.toys[d.t.id] = { x: 0, y: 0, z: 0 }; addToy(d.t); drawShelf(); }
+      room.toys[d.t.id].classList.add('lift');
+    }
+    const s = room.save.toys[d.t.id]; s.x = clamp((p.x + d.ox) / w, .03, .97); s.y = clamp((p.y + d.oy) / h, .05, .97); putToy(d.t.id);
+  }
+  function dropToy(e){
+    const d = room.drag; if(!d || d.id !== e.pointerId) return;
+    room.drag = null; room.el.classList.remove('busy');
+    const id = d.t.id, s = room.save.toys[id];
+    if(!d.moved){
+      if(d.shelf){ KG.toast('Hold the toy and drag it into the room.'); return; }
+      s.z = ((s.z || 0) + 1) % ZOOMS.length; KG.sfx('pop'); putToy(id); keep(); return;
+    }
+    room.toys[id].classList.remove('lift');
+    if(s.y * stage.clientHeight > stage.clientHeight - room.shelf.offsetHeight){ delete room.save.toys[id]; room.toys[id].remove(); delete room.toys[id]; KG.sfx('tick'); }
+    else KG.sfx('drop');
+    keep(); drawShelf();
+  }
+  window.addEventListener('pointermove', e => { if(room) moveToy(e); });
+  window.addEventListener('pointerup', e => { if(room) dropToy(e); });
+  window.addEventListener('pointercancel', e => { if(room) dropToy(e); });
+
   function intro(){
-    clearBoard(); level = 0; total = 0; moves = 0;
+    clearBoard(); daily = null; R = Math.random; level = 0; total = 0; moves = 0;
+    KG.scene('playroom');
     KG.stat('level', 1); KG.stat('moves', 0);
     nameEl.textContent = ''; tipEl.textContent = '';
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: '✋', title: 'Dragging and Dropping', text: `Pick things up and put them where they belong. ${LEVELS.length} levels, from matching shadows to sorting into boxes.`,
-      how: [KG.isTouch ? 'Put your finger on a picture and keep it pressed.' : 'Move the arrow onto a picture. Press the button and keep holding it.',
-        KG.isTouch ? 'Slide your finger to move the picture.' : 'Keep holding and move the mouse.',
-        'Let go when it is on the right spot.',
-        'If it slides back, that is okay. Try another spot!'],
-      buttons: [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }] });
+    const at = Math.min(KG.unlocked(), LEVELS.length - 1), today = dayLog().day === KG.today();
+    const buttons = [{ label: at ? `Keep going: level ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All levels', alt: true, onClick: chooser }];
+    if(at) buttons.push({ label: today ? 'Daily mix ✓' : '🎁 Daily mix', alt: true, onClick: startDaily }, { label: '🧸 My toy room', alt: true, onClick: openRoom });
+    KG.panel({ emoji: '✋', title: 'Dragging and Dropping', text: at ? 'Every new level gives you a toy for your room.' : `${LEVELS.length} levels, and a toy to keep for each one.`,
+      how: at ? null : [KG.isTouch ? 'Hold your finger on a picture.' : 'Hold the button down on a picture.',
+        KG.isTouch ? 'Slide your finger to move it.' : 'Keep holding and move the mouse.',
+        'Let go when it is on the right spot.'],
+      buttons });
   }
 
   stage.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('resize', layout);
+  addEventListener('kg-theme', () => targets.forEach(t => { if(t.part) t.el.innerHTML = shapeSVG(t.part, true); }));
   if(!KG.unlocked()){ const had = [0,1,2,3].filter(i => KG.getStars('L' + i)).length; if(had) KG.unlock([1, 4, 8, 11][had - 1]); }
   intro();
 })();

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Keyboard Jab — Free Kids Typing Game | Jeremy Pringle</title>
-<meta name="description" content="A free typing game for kids 9 to 12. Zap falling letter blocks by typing them, from the home row to the whole keyboard and short words. No ads, no sign-up.">
+<meta name="description" content="A free typing game for kids 9 to 12. Zap falling blocks by typing them, from the home row to numbers, Shift, spelling and whole sentences. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/keyboard-jab.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:#eef4ff;outline:none}
   #cv{position:absolute;left:0;top:0;display:block}
@@ -17,10 +17,23 @@
     padding:10px 6px max(10px,env(safe-area-inset-bottom));background:rgba(255,255,255,.94);border-top:1px solid var(--border)}
   .kb-in{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gap,6px)}
   .kb-row{display:flex;gap:var(--gap,6px)}
-  .kb-row.r1{padding-left:calc(var(--u,40px) * .25)}
-  .kb-row.r2{padding-left:calc(var(--u,40px) * .75)}
+  .kb-row.r1{padding-left:calc(var(--u,40px) * (.25 + var(--o,0)))}
+  .kb-row.r0{padding-left:calc(var(--u,40px) * var(--o,0))}
+  .kb-row.r2{padding-left:calc(var(--u,40px) * (.75 + var(--o,0)))}
+  .kb-row.sp{padding-left:calc(var(--u,40px) * (2.75 + var(--o,0)))}
+  /* Extra keys come in only when a mission needs them: numbers, Shift, marks and the space bar. */
+  .kb-row.num,.kb-row.sp,.key.shift,.key.pun{display:none}
+  .b-n .kb-row.num,.b-space .kb-row.sp,.b-s .key.shift,.b-p .key.shift,.b-p .key.pun{display:flex}
+  .b-s .kb-row.r2,.b-p .kb-row.r2{padding-left:0}
+  .key.shift{width:calc(var(--u,40px) * 1.25 - var(--gap,6px));font-size:calc(var(--kw,40px) * .5)}
+  .key.space{width:calc(var(--u,40px) * 5 - var(--gap,6px));font-size:calc(var(--kh,40px) * .34);text-transform:none}
+  .key.shift small{font-size:calc(var(--kw,40px) * .27);text-transform:none;margin-left:3px}
+  @media(max-width:760px){.key.shift small{display:none}}
+  .key i{font-style:normal;font-size:.8em;opacity:.7;margin-right:.18em}
+  .key .ex{display:none}
+  .b-p .key .ex{display:inline}
   .key{position:relative;width:var(--kw,40px);height:var(--kh,40px);border-radius:10px;display:flex;align-items:center;justify-content:center;
-    background:var(--bg);box-shadow:inset 0 -2px 0 rgba(0,0,0,.08);font-weight:700;font-size:calc(var(--kw,40px) * .4);color:var(--text2);
+    background:var(--bg);box-shadow:inset 0 -3px 0 var(--f,rgba(0,0,0,.1));font-weight:700;font-size:calc(var(--kw,40px) * .4);color:var(--text2);
     text-transform:uppercase;cursor:default;transition:background .15s,color .15s,opacity .2s,transform .14s var(--spring),box-shadow .15s}
   .key.home{background:#e6f0ff}
   .key.bump::after{content:'';position:absolute;bottom:16%;left:50%;width:28%;height:3px;margin-left:-14%;border-radius:2px;background:currentColor;opacity:.45}
@@ -30,19 +43,49 @@
   .key.no{background:#ffdcd9;color:var(--red);transform:scale(.94);animation:none}
   @keyframes hintPulse{50%{box-shadow:0 0 0 6px rgba(255,204,0,.2),inset 0 -2px 0 rgba(0,0,0,.1)}}
   body.touch .key{cursor:pointer}
+  .key.held{background:var(--blue);color:#fff}
+  /* Two hands beside the keyboard show which finger to use. Each key wears its finger's color. */
+  .hand{display:none;position:relative;width:108px;flex:0 0 auto;align-self:stretch;flex-direction:column;align-items:center;justify-content:center}
+  .kb.hands{gap:8px}
+  .kb.hands .hand{display:flex}
+  .hand svg{width:auto;height:calc(100% - 20px);max-height:122px;max-width:104px}
+  .hand b{height:18px;font-size:.78rem;white-space:nowrap;color:var(--text)}
+  .palm{fill:#f3c9a5;stroke:#d9a67d;stroke-width:2}
+  .fin{fill:#f3c9a5;stroke:var(--f);stroke-width:3;transition:fill .12s}
+  .fin.on{fill:var(--yellow);stroke:#e0a100;stroke-width:4}
+  /* My keys and friends */
+  .mk{margin-top:.7rem;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .mk div{display:flex;gap:5px;justify-content:center;width:100%}
+  .mk span,.mk-l span{flex:0 1 38px;height:31px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;background:rgba(0,0,0,.06);color:var(--text3)}
+  .mk .sp{flex-basis:190px;font-size:.75rem}
+  .mk.in{display:inline-flex;flex-direction:row;margin:0 0 0 .2rem;vertical-align:middle}
+  .mk.in span{flex:0 0 30px;height:30px}
+  .mk .m1,.mk-l .m1{background:#e3a873;color:#4a2605}
+  .mk .m2,.mk-l .m2{background:#c3ccd9;color:#26303f}
+  .mk .m3,.mk-l .m3{background:linear-gradient(160deg,#ffe680,#f5b800);color:#4d3800;box-shadow:0 0 0 2px #e0a100}
+  .mk-l{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.8rem;font-size:.82rem;font-weight:700;color:var(--text2)}
+  .mk-l span{flex:0 0 16px;height:16px;border-radius:5px;margin-left:.6rem}
+  .kg-panel .mk-p{margin-top:.6rem;font-size:.92rem}
+  .pals{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:1rem}
+  .pals span{font-size:1.15rem;line-height:1.7rem;border-radius:8px;background:rgba(255,204,0,.22)}
+  .pals .no{background:rgba(0,0,0,.05);color:var(--text3);font-size:.8rem;font-weight:700}
   /* Dark mode */
-  .kg-dark .key{box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
   .kg-dark .key.home{background:#2c3a72}
   .kg-dark .key.no{background:#6b2c3a;color:#ffd0d0}
   .kg-dark .kb{background:rgba(24,28,60,.94)}
   .kg-dark .key{background:#343c78;color:#eef0ff}
   .kg-dark .key.hint{background:var(--yellow);color:#1d1d1f}
   .kg-dark .key.ok{background:var(--green);color:#10233a}
+  .kg-dark .key.held{background:var(--blue);color:#10233a}
+  .kg-dark .palm,.kg-dark .fin{fill:#c79a78}
+  .kg-dark .palm{stroke:#9c7356}
+  .kg-dark .fin.on{fill:var(--yellow)}
+  .kg-dark .mk span.m0,.kg-dark .pals .no{background:rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
 <main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="kb" id="kb" aria-label="Keyboard"></div></main>
-<script src="kit.js?v=25"></script>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
@@ -54,7 +97,7 @@
   const TAU = Math.PI * 2;
   const FONT = "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   const COLORS = ['#0a6cd8', '#2c9f4f', '#e88300', '#e5354f', '#9a4cc9', '#1d97b0'];
-  const ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm'];
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const HOME = 'asdfjkl;';
   const WORDS3 = 'cat dog sun hat run fox cup map red big fun jam owl bee ant egg pig cow bus box bat web zip yes top hop sky ice'.split(' ');
   const WORDS4 = 'frog fish star moon tree cake ball kite jump duck bird lion bear rain snow leaf ship game code play milk nest ring sock wave blue pink gold lamp book fast'.split(' ');
@@ -71,7 +114,41 @@
   const HOMEWORDS = 'as ask dad sad lad add all fall hall glad flask gas has half lass'.split(' ');
   const ANIMALS = 'cat dog cow pig owl bee ant fox bat hen yak emu frog fish lion bear duck goat seal crab'.split(' ');
   const WORDS5 = 'happy apple tiger zebra robot pizza smile lemon cloud train plant ocean'.split(' ');
+  const SIGHT = 'the and you was for are his they she said with have from this what'.split(' ');
+  const FOODS = 'apple bread corn egg fig grape jam kiwi lemon melon nuts pear rice soup taco yam'.split(' ');
+  const PHRASES = ['red fox', 'big dog', 'hot sun', 'fun day', 'my cat', 'two ants', 'wet frog', 'old ship', 'ice cream', 'blue sky', 'jam jar', 'green tree', 'the end', 'nice hat'];
+  const RHYMES = ['cat hat bat rat mat', 'dog log fog hog jog', 'sun run fun bun', 'ball call fall hall tall wall', 'pig wig dig big', 'cake lake bake make rake'].map(s => s.split(' '));
+  const NAMES = 'Sam Mia Leo Zoe Ben Ava Max Lily Kai Nora Omar Rosa Finn Ella Hugo Jada Theo Uma'.split(' ');
+  // Every picture has one clear name, so its first letter has one right answer.
+  const PICS = [['🐱', 'cat'], ['🐶', 'dog'], ['🐟', 'fish'], ['🥚', 'egg'], ['🐸', 'frog'], ['🏠', 'house'], ['🍦', 'ice cream'], ['🔑', 'key'], ['🦁', 'lion'], ['🌙', 'moon'], ['👃', 'nose'], ['🐙', 'octopus'],
+    ['🐷', 'pig'], ['🤖', 'robot'], ['⭐', 'star'], ['🐯', 'tiger'], ['☂️', 'umbrella'], ['🌋', 'volcano'], ['🐳', 'whale'], ['🦓', 'zebra'], ['🍎', 'apple'], ['🍌', 'banana'], ['🐘', 'elephant'], ['🎸', 'guitar'], ['🐜', 'ant'], ['🐝', 'bee']];
+  const MIDDLE = [['🐱', 'c_t', 'a'], ['🐶', 'd_g', 'o'], ['🐷', 'p_g', 'i'], ['☀️', 's_n', 'u'], ['🚌', 'b_s', 'u'], ['🎩', 'h_t', 'a'], ['🛏️', 'b_d', 'e'], ['🦊', 'f_x', 'o'], ['🐮', 'c_w', 'o'], ['🕸️', 'w_b', 'e'], ['🔑', 'k_y', 'e'], ['🗺️', 'm_p', 'a'], ['🐝', 'b_e', 'e'], ['🦇', 'b_t', 'a']];
+  const LONGER = [['🐸', 'fr_g', 'o'], ['🌙', 'm_on', 'o'], ['⭐', 'st_r', 'a'], ['🌳', 't_ee', 'r'], ['🍰', 'ca_e', 'k'], ['🦆', 'duc_', 'k'], ['🦁', 'l_on', 'i'], ['🐻', 'bea_', 'r'], ['📖', '_ook', 'b'], ['🍎', 'app_e', 'l'], ['🐯', 'ti_er', 'g'], ['🦓', '_ebra', 'z'], ['🤖', 'ro_ot', 'b'], ['🍋', 'le_on', 'm'], ['🚂', 't_ain', 'r'], ['🐟', 'fi_h', 's']];
+  const SPELL = [['🐱', 'cat'], ['🐶', 'dog'], ['🐷', 'pig'], ['🐝', 'bee'], ['🦊', 'fox'], ['☀️', 'sun'], ['🥚', 'egg'], ['🔑', 'key'], ['🐜', 'ant'], ['🦉', 'owl'], ['🐮', 'cow'], ['🎩', 'hat'], ['🐸', 'frog'], ['⭐', 'star'], ['🌙', 'moon'], ['🌳', 'tree'], ['🦁', 'lion'], ['📖', 'book']];
+  const CAPTION = { '.': 'period', ',': 'comma', '?': 'question mark', '!': 'exclamation', "'": 'apostrophe', '-': 'dash', ';': 'semicolon', '/': 'slash', ' ': 'space' };
+
+  /* ---------- things to type ----------
+     An item is what a block carries. text is what you type; show, pic and dots are what you see;
+     say pops up after the zap, so every answer is read once in full. */
+  const cap = c => ({ text: c, face: 'cap' });
+  const plain = c => CAPTION[c] ? cap(c) : { text: c };
+  const big = c => ({ text: c, face: 'shift' });
+  const seeds = (a, b, f) => { const out = []; for(let x = a; x <= b; x++) for(let y = a; y <= b; y++){ const it = f(x, y); if(it) out.push(it); } return out; };
+  const adds = max => seeds(1, 9, (a, b) => a + b <= max && { text: String(a + b), face: 'show', show: `${a} + ${b}`, say: `${a} + ${b} = ${a + b}` });
+  const takes = max => seeds(1, 9, (a, b) => a <= max && b < a && { text: String(a - b), face: 'show', show: `${a} − ${b}`, say: `${a} − ${b} = ${a - b}` });
+  const spots = max => Array.from({ length: max }, (_, i) => ({ text: String(i + 1), face: 'dots', dots: i + 1, say: String(i + 1) }));
+  const twos = Array.from({ length: 90 }, (_, i) => String(i + 10)).filter(t => t[0] !== t[1]);
+  const threes = Array.from({ length: 60 }, (_, i) => String(123 + i * 14)).filter(t => t.length === 3);
+  const firsts = PICS.map(([pic, w]) => ({ text: w[0], face: 'pic', pic, say: `${w[0].toUpperCase()} is for ${w}` }));
+  const gaps = list => list.map(([pic, show, text]) => ({ text, face: 'miss', pic, show, say: show.replace('_', text) }));
+  const spells = SPELL.map(([pic, text]) => ({ text, face: 'spell', pic, say: text }));
+  const nexts = [...ABC].slice(2).map((c, i) => ({ text: c, face: 'show', show: `${ABC[i].toUpperCase()} ${ABC[i + 1].toUpperCase()} _`, say: `${ABC[i].toUpperCase()} ${ABC[i + 1].toUpperCase()} ${c.toUpperCase()}` }));
+  const doubles = keys => [...keys].map(c => ({ text: c + c, face: 'show', show: c.toUpperCase() }));
+  const take = (list, n) => KG.shuffle(list).slice(0, n);
+  const words = list => list.map(text => ({ text }));
+
   // Missions teach a few keys at a time. lives: how many blocks may land.
+  // wait: seconds before the yellow key shows. board: extra keys on screen (n numbers, s shift, p punctuation, _ space bar).
   const MISSIONS = [
     { name: 'F and J', keys: 'fj', count: 8, fall: [10, 9], every: [2.5, 2.1] },
     { name: 'D and K', keys: 'dkfj', count: 10, fall: [10, 8.5], every: [2.4, 2] },
@@ -96,77 +173,259 @@
     { name: 'Mixed words', words: WORDS3.concat(WORDS4), count: 14, fall: [11, 9.5], every: [3, 2.3] },
     { name: 'Animal words', words: ANIMALS, count: 12, fall: [11.5, 10], every: [3.2, 2.5] },
     { name: 'Lightning letters', keys: ABC, count: 26, fall: [6.5, 5], every: [1.3, .95], lives: 4 },
-    { name: 'Word master', words: WORDS4.concat(WORDS5), count: 16, fall: [12, 10], every: [3.2, 2.4], lives: 4 }
+    { name: 'Word master', words: WORDS4.concat(WORDS5), count: 16, fall: [12, 10], every: [3.2, 2.4], lives: 4 },
+    // Number planet
+    { name: 'Numbers 1 to 5', emoji: '🔢', keys: '12345', board: 'n', count: 10, fall: [11.5, 10], every: [2.8, 2.3], tip: 'Numbers live above the letters. Reach up, press, then come back to the home row.' },
+    { name: 'Numbers 6 to 0', emoji: '🔢', keys: '67890', board: 'n', count: 10, fall: [11.5, 10], every: [2.8, 2.3], tip: 'Your right hand does these. Zero is at the end, after 9.' },
+    { name: 'All ten numbers', emoji: '🔢', keys: '1234567890', board: 'n', count: 14, fall: [10.5, 9], every: [2.5, 2] },
+    { name: 'Ladybug spots', emoji: '🐞', kind: 'bug', items: i => spots(i < 4 ? 5 : 9), board: 'n', num: true, count: 10, wait: 6, acc: 75, fall: [15, 13], every: [4, 3.3], unit: 'ladybugs', sub: 'Count the spots, press the number', what: 'Count the spots on each ladybug, then press that number.' },
+    { name: 'Adding crates', emoji: '➕', items: i => adds(i < 5 ? 5 : 9), board: 'n', num: true, count: 10, wait: 7, acc: 75, fall: [17, 15], every: [4.8, 4], unit: 'sums', sub: 'Press the answer', what: 'Add the two numbers and press the answer. For <b>2 + 1</b> press <b>3</b>.' },
+    { name: 'Take away', emoji: '➖', items: i => takes(i < 5 ? 5 : 9), board: 'n', num: true, count: 10, wait: 7, acc: 75, fall: [17, 15], every: [4.8, 4], unit: 'sums', sub: 'Press what is left', what: 'Take the second number away and press what is left. For <b>5 − 2</b> press <b>3</b>.' },
+    { name: 'Big numbers', emoji: '💯', items: i => words(i < 6 ? twos : threes), board: 'n', num: true, count: 10, fall: [13.5, 12], every: [4, 3.3], unit: 'numbers', sub: 'Type each number from left to right', what: 'Type each number from left to right. <b>42</b> is <b>4</b>, then <b>2</b>.' },
+    { name: 'Tickle Gus', emoji: '☁️', kind: 'gus', board: 'n', num: true, list: () => [...take(words([...'123456789']), 3), ...take(adds(5), 2), ...take(words(twos), 3)], wait: 2, fall: [48, 48], what: 'This is <b>Gus</b>, a cloud who loves tickles. Type what is on his sign to tickle him back up.' },
+    // Balloon park
+    { name: 'Up, up and away', emoji: '🎈', kind: 'balloon', keys: ABC, count: 16, fall: [10.5, 9], every: [2.3, 1.8], unit: 'balloons', tip: 'Balloons go <b>up</b>. Pop the highest one first.' },
+    { name: 'Icy crates', emoji: '🧊', kind: 'ice', items: () => doubles(ABC), count: 12, fall: [11.5, 10], every: [2.8, 2.3], unit: 'icy crates', sub: 'Press each letter two times', what: 'Ice is tough. Press the letter <b>two times</b>: crack, then pop! You need that for words like <b>ball</b>.' },
+    { name: 'First letters', emoji: '🪂', kind: 'chute', items: () => firsts, count: 12, wait: 5, acc: 75, fall: [14, 12.5], every: [3.6, 3], unit: 'pictures', sub: 'Press the first letter of each picture', what: 'Say what you see. Which letter does the word start with? A cat 🐱 starts with <b>C</b>.' },
+    { name: 'What comes next?', emoji: '🔤', items: () => nexts, count: 10, wait: 6, acc: 75, fall: [15, 13], every: [4, 3.4], unit: 'crates', sub: 'Press the next letter of the alphabet', what: 'Think of the alphabet. After <b>A B</b> comes <b>C</b>, so press C.' },
+    { name: 'Find it first', emoji: '🔍', keys: ABC, count: 14, wait: 3.5, fall: [12, 10.5], every: [2.9, 2.4], tip: 'The yellow key comes late now. Try to find the key before it shows.' },
+    { name: 'Peekaboo boxes', emoji: '📦', kind: 'peek', keys: ABC, count: 12, wait: 5, fall: [13, 11.5], every: [3.2, 2.7], unit: 'boxes', tip: 'The lid opens and shuts. Look at the letter and <b>remember</b> it.' },
+    { name: 'Balloon words', emoji: '🎈', kind: 'balloon', words: WORDS3.concat(ANIMALS), count: 12, fall: [13, 11.5], every: [3.5, 2.9], unit: 'balloon words' },
+    { name: 'Gus comes back', emoji: '☁️', kind: 'gus', list: () => words(['ball', ...take('hello jelly puppy happy silly teddy bunny'.split(' '), 4), 'giggle', 'bubble', 'tickle']), fall: [50, 50], what: 'Gus wants more tickles! His words have <b>double letters</b>. Press the same key two times.' },
+    // Word woods
+    { name: 'Missing middle', emoji: '🧩', items: () => gaps(MIDDLE), count: 12, wait: 6, acc: 75, fall: [15.5, 14], every: [4.2, 3.5], unit: 'words', sub: 'Which letter is missing?', what: 'Say the word and press the letter that is missing. 🐱 <b>c_t</b> needs an <b>A</b>.' },
+    { name: 'Rhyme time', emoji: '🎵', items: i => words(RHYMES[(runNo + Math.floor(i / 3)) % RHYMES.length]), count: 12, fall: [13.5, 12], every: [3.7, 3.1], unit: 'words', sub: 'These words sound the same at the end', what: 'Rhymes end the same way: cat, hat, bat. After one word, only the <b>first letter</b> changes.' },
+    { name: 'Words you see a lot', emoji: '👀', words: SIGHT, count: 12, fall: [13, 11.5], every: [3.6, 2.9], tip: 'These little words are in almost every book. Learn them by feel.' },
+    { name: 'Lunch time', emoji: '🥪', words: FOODS, count: 12, fall: [13, 11.5], every: [3.8, 3.1], tip: 'Every word is something you can eat.' },
+    { name: 'More missing letters', emoji: '🧩', items: () => gaps(LONGER), count: 12, wait: 6, acc: 75, fall: [15.5, 13.5], every: [4.2, 3.4], unit: 'words', sub: 'Which letter is missing?', what: 'Longer words now, and the gap can be anywhere. Look at the picture and press the missing letter.' },
+    { name: 'The space bar', emoji: '🚀', words: PHRASES, board: '_', count: 10, fall: [17, 15], every: [5.6, 4.7], unit: 'word pairs', sub: 'Press the space bar between the words', what: 'Two words need a gap between them. Press the long <b>space bar</b> with your thumb.' },
+    { name: 'Spell the picture', emoji: '🖼️', kind: 'chute', items: i => i < 5 ? spells.filter(s => s.text.length === 3) : spells, count: 10, wait: 4, acc: 70, fall: [18, 16], every: [5.4, 4.6], unit: 'pictures', sub: 'Type the whole word', what: 'Type the whole word for each picture. The lines show how many letters it has.' },
+    { name: 'Gus and the long words', emoji: '☁️', kind: 'gus', list: () => words(take('banana monkey rocket pirate garden winter dragon turtle summer castle'.split(' '), 8)), fall: [56, 56], what: 'Long words, one letter at a time. Each finished word tickles Gus back up.' },
+    // Story station
+    { name: 'Capital letters', emoji: '⬆️', items: i => i < 7 ? [...'ASDFGHJKLETIR'].map(big) : [...ABC].map(c => ({ text: c.toUpperCase() + c })), board: 's', count: 13, fall: [13, 12], every: [3.6, 3.2], unit: 'crates', sub: 'Hold Shift and press the letter', what: 'Hold <b>Shift</b> down with one hand and press the letter with the other hand. Then let go.' },
+    { name: 'Names', emoji: '🙋', words: NAMES, board: 's', count: 12, fall: [14, 12.5], every: [4, 3.4], unit: 'names', tip: 'A name starts with a <b>capital</b> letter. Hold Shift only for the first one.' },
+    { name: 'Periods and commas', emoji: '✏️', items: i => i < 5 ? [cap('.'), cap(',')] : words(['stop.', 'yes,', 'the end.', 'one,', 'good.', 'red,', 'we ran.', 'first,', 'home.', 'kind,'].filter(t => !t.includes(' '))), board: 'ps', count: 12, fall: [13, 12], every: [3.6, 3.2], unit: 'crates', sub: 'Look next to the M', what: 'A <b>period</b> . ends a sentence. A <b>comma</b> , is a little pause. Both are next to M.' },
+    { name: 'Ask and shout', emoji: '❓', items: i => i < 5 ? [cap('?'), cap('!')] : words(['who?', 'wow!', 'why?', 'yes!', 'me?', 'go!', 'how?', 'yay!', 'boo!', 'ready?']), board: 'nps', count: 12, fall: [14, 13], every: [4, 3.5], unit: 'crates', sub: 'Hold Shift for ? and !', what: '<b>?</b> ends a question and <b>!</b> is for a big feeling. Hold <b>Shift</b> to type them.' },
+    { name: 'Little marks', emoji: '🪶', words: ["don't", "it's", "can't", "let's", "isn't", "we're", "you're", 'yo-yo', 'x-ray', 'tip-top', 'hip-hop', 'T-shirt'], board: 'nps', count: 10, fall: [16, 14.5], every: [5, 4.3], unit: 'words', tip: "<b>'</b> is next to the ; key. It shows where letters are left out: do not, <b>don't</b>. The dash <b>-</b> comes after 0." },
+    { name: 'The story train', emoji: '🚂', kind: 'train', words: ['The cat naps.', 'We can run.', 'I see a bug.', 'My dog is big.', 'It is hot.', 'Ducks can swim.', 'You are kind.', 'Look at me.'], board: 'ps_', count: 5, lives: 3, pace: 2.4, what: 'Every wagon has a word. Type the whole sentence to send the train off.' },
+    { name: 'The true facts train', emoji: '🚂', kind: 'train', words: ['Bees make honey.', 'Spiders have 8 legs.', 'Ants have 6 legs.', 'The sun is a star.', 'Frogs can jump far.', 'Did you know?', 'A week has 7 days.', 'Is the moon round?', 'Whales breathe air!', 'Fish have gills.'], board: 'nps_', count: 5, lives: 3, pace: 2.2, what: 'These sentences are longer, and what they tell you is <b>true</b>.' },
+    { name: 'Gus says goodbye', emoji: '☁️', kind: 'gus', board: 'nps_', list: () => [...words(['Hi, Gus!', 'cloud']), ...take(adds(9), 1), ...words(['happy', '365', "Let's play.", 'Are you OK?', 'rainbow', 'You are funny!', 'Bye, Gus!'])], wait: 1.5, fall: [70, 70], what: 'Everything you know in one go: words, numbers, capitals and marks. Take your time.' }
   ];
-  const MGROUPS = [{ name: 'Home row', from: 0, to: 8 }, { name: 'Reach up and down', from: 8, to: 16 }, { name: 'Speed and words', from: 16, to: 24 }];
-  let mode = 'endless', mi = 0;
-  const curWave = () => mode === 'mission' ? MISSIONS[mi] : WAVES[wave];
-  const lives = () => mode === 'mission' ? (MISSIONS[mi].lives || MAX_LANDED) : MAX_LANDED;
+  const MGROUPS = [{ name: 'Home row', from: 0, to: 8, scene: 'skyline' }, { name: 'Reach up and down', from: 8, to: 16, scene: 'lake' }, { name: 'Speed and words', from: 16, to: 24, scene: 'skyline' },
+    { name: 'Number planet', from: 24, to: 32, scene: 'planet' }, { name: 'Balloon park', from: 32, to: 40, scene: 'meadow' }, { name: 'Word woods', from: 40, to: 48, scene: 'forest' }, { name: 'Story station', from: 48, to: 56, scene: 'railway' }];
+
+  // After the first five waves, endless keeps going with these, a little faster each time.
+  const EXTRA = [
+    { name: 'Balloons', kind: 'balloon', keys: ABC, count: 16, fall: [9.5, 8], every: [2, 1.6] },
+    { name: 'Numbers', keys: '1234567890', board: 'n', count: 14, fall: [9.5, 8.5], every: [2.2, 1.8] },
+    { name: 'Icy crates', kind: 'ice', items: () => doubles(ABC), count: 12, fall: [10.5, 9], every: [2.5, 2], sub: 'Press each letter two times' },
+    { name: 'Ladybugs', kind: 'bug', items: () => spots(9), board: 'n', num: true, wait: 4, count: 10, fall: [13, 11.5], every: [3.2, 2.7], sub: 'Count the spots, press the number' },
+    { name: 'Longer words', words: WORDS4.concat(WORDS5), count: 12, fall: [12, 11], every: [3.5, 2.9] },
+    { name: 'First letters', kind: 'chute', items: () => firsts, wait: 4, count: 12, fall: [12.5, 11], every: [3, 2.5], sub: 'Press the first letter of each picture' },
+    { name: 'Peekaboo', kind: 'peek', keys: ABC, wait: 4, count: 12, fall: [12, 10.5], every: [2.9, 2.4], sub: 'Remember the letter' },
+    { name: 'Balloon words', kind: 'balloon', words: WORDS3.concat(WORDS4), count: 12, fall: [12.5, 11.5], every: [3.3, 2.8] }
+  ];
+  const waveCache = {};
+  function waveAt(i){
+    if(i < WAVES.length) return WAVES[i];
+    if(!waveCache[i]){
+      const n = i - WAVES.length, E = EXTRA[n % EXTRA.length], k = Math.max(.62, Math.pow(.97, n));
+      waveCache[i] = Object.assign({}, E, { fall: E.fall.map(v => v * k), every: E.every.map(v => v * k) });
+    }
+    return waveCache[i];
+  }
+
+  // Today's mix: three kinds of block, picked by the date. A new friend asks for help each day.
+  const MIXES = [
+    { label: 'letters', keys: ABC },
+    { label: 'balloons', kind: 'balloon', keys: ABC },
+    { label: 'icy crates (press two times)', kind: 'ice', items: () => doubles(ABC) },
+    { label: 'ladybugs (press how many spots)', kind: 'bug', items: () => spots(6), wait: 4, num: true },
+    { label: 'pictures (press the first letter)', kind: 'chute', items: () => firsts, wait: 4 },
+    { label: 'short words', words: WORDS3 },
+    { label: 'peekaboo boxes', kind: 'peek', keys: ABC, wait: 4 },
+    { label: 'balloon words', kind: 'balloon', words: ANIMALS }
+  ];
+  const FRIENDS = [['🦊', 'Fox'], ['🐼', 'Panda'], ['🐧', 'Penguin'], ['🐸', 'Frog'], ['🦉', 'Owl'], ['🐰', 'Bunny'], ['🐢', 'Turtle'], ['🐨', 'Koala'], ['🦁', 'Lion'], ['🐙', 'Octopus'], ['🐿️', 'Squirrel'], ['🦄', 'Unicorn'],
+    ['🐹', 'Hamster'], ['🐳', 'Whale'], ['🦆', 'Duck'], ['🐯', 'Tiger'], ['🦔', 'Hedgehog'], ['🐮', 'Cow'], ['🦋', 'Butterfly'], ['🐻', 'Bear'], ['🦖', 'Dino'], ['🐵', 'Monkey'], ['🐝', 'Bee'], ['🐲', 'Dragon']];
+  const dayNo = () => Math.round(new Date(KG.today() + 'T12:00').getTime() / 864e5);
+  const friendOf = () => dayNo() % FRIENDS.length;
+  function dailyMission(){
+    const rnd = KG.seeded('keyboard-jab ' + KG.today()), pool = MIXES.slice(), mix = [];
+    while(mix.length < 3) mix.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    const slow = mix.some(m => m.words);
+    return { name: "Today's mix", emoji: FRIENDS[friendOf()][0], mix, board: mix.some(m => m.num) ? 'n' : '', count: 18, fall: [12.5, 11], every: slow ? [3.4, 3] : [3, 2.6], sub: 'Three kinds of block, one after the other' };
+  }
+
+  let mode = 'endless', mi = 0, M = WAVES[0], slow = false, runNo = 0;
+  const curWave = () => M;
+  const isGus = () => M.kind === 'gus';
+  const lives = () => M.lives || MAX_LANDED;
   const TOUCH = KG.isTouch;
   const lerp = (a, b, t) => a + (b - a) * t;
   if(TOUCH) document.body.classList.add('touch');
   stage.tabIndex = -1;
 
-  let W = 1, H = 1, PH = 1, groundY = 1, bh = 44, baseX = 0, baseY = 0, sky = null;
+  let W = 1, H = 1, PH = 1, groundY = 1, bh = 44, baseX = 0, baseY = 0;
   let state = 'intro', raf = 0, lastT = 0;
-  let wave = 0, spawned = 0, spawnT = 0, banner = null, waveClear = false;
-  let blocks = [], landed = [], lasers = [], parts = [], target = null;
-  let score = 0, correct = 0, keys = 0, streak = 0, misses = 0, playTime = 0, landedN = 0;
-  let aim = -Math.PI / 2, recoil = 0, baseWob = 0, lastChar = '', recentWords = [], hintKey = '', mouseTold = false;
+  let wave = 0, spawned = 0, spawnT = 0, banner = null, ending = 0, blockId = 0;
+  let blocks = [], landed = [], lasers = [], parts = [], exits = [], target = null;
+  let score = 0, paidScore = 0, correct = 0, keys = 0, streak = 0, misses = 0, playTime = 0, landedN = 0, missedN = 0;
+  let aim = -Math.PI / 2, recoil = 0, baseWob = 0, hop = 0, recent = [], hintKey = '', hintFor = '', hintT = 0, mouseTold = false;
+  let broomOut = false, snailOut = false, slowT = 0, gusLow = 0, shiftOn = false, fails = {};
   const clouds = Array.from({ length: 4 }, (_, i) => ({ xf: i / 4 + Math.random() * .15, yf: KG.rand(.08, .4), s: KG.rand(.7, 1.2), sp: KG.rand(6, 14) }));
 
   KG.mount({ title: 'Keyboard Jab', game: 'keyboard-jab', onPause: () => pause(), stats: [{ id: 'score', label: 'Score', value: 0 }, { id: 'wave', label: 'Level', value: 1 }, { id: 'ground', label: 'Landed', value: `0/${MAX_LANDED}` }], onRestart: intro });
 
+  /* ---------- what each kid knows: one small record per key ----------
+     h = right presses, r = how sure (0 to 1, recent presses count most). */
+  const KEYS = ABC + "1234567890;,./'- ";
+  const known = KG.store.get('keyboard-jab-keys', {});
+  let knownDirty = false, goldAtStart = '';
+  function note(k, ok){
+    if(!KEYS.includes(k)) return;
+    const o = known[k] || (known[k] = { h: 0, r: .5 });
+    if(ok) o.h++;
+    o.r = Math.round((o.r * .88 + (ok ? .12 : 0)) * 1000) / 1000; knownDirty = true;
+  }
+  // 0 not met yet, 1 bronze, 2 silver, 3 gold
+  function level(k){
+    const o = known[k]; if(!o || !o.h) return 0;
+    const letter = ABC.includes(k);
+    return o.h >= (letter ? 20 : 10) && o.r >= .85 ? 3 : o.h >= (letter ? 8 : 5) && o.r >= .7 ? 2 : 1;
+  }
+  const golds = () => [...KEYS].filter(k => level(k) === 3).join('');
+  function saveKnown(){ if(knownDirty){ KG.store.set('keyboard-jab-keys', known); KG.store.set('keyboard-jab-pace', Math.round(pace * 100) / 100); knownDirty = false; } }
+  const keyName = k => k === ' ' ? 'Space' : k.toUpperCase();
+  // The wobbly keys first, then the ones closest to gold.
+  function trickyKeys(n){
+    const met = [...KEYS].filter(k => known[k] && known[k].h);
+    const wobbly = met.filter(k => known[k].r < .8).sort((a, b) => known[a].r - known[b].r);
+    const close = met.filter(k => known[k].r >= .8 && level(k) < 3).sort((a, b) => known[b].h - known[a].h);
+    const out = wobbly.concat(close).slice(0, n);
+    for(const k of 'fjdkslaeiru') if(out.length < 4 && !out.includes(k)) out.push(k);
+    return out;
+  }
+  /* ---------- the kid's own pace ----------
+     pace = seconds per right key, learned while playing. Missions leave more time when a kid needs it
+     (up to a limit), so careful typing always wins and fast typing still gets the full speed. */
+  let pace = Math.max(.35, Math.min(4.5, KG.store.get('keyboard-jab-pace', 2.2))), sinceKey = 0;
+  const maxEase = () => mode === 'endless' ? 1 : mode === 'mission' && mi >= 48 ? 2.3 : 2.6;
+  const need = (len, think) => pace * len * 1.2 + .4 + (think ? 1 : 0);
+  const ease = (base, want) => Math.min(base * maxEase(), Math.max(base, want));
+  function learnPace(sec){ pace += (Math.max(.3, Math.min(5, sec)) - pace) * .16; }
+  // A short tip the first time something new shows up, then never again.
+  const told = KG.store.get('keyboard-jab-tips', {});
+  function tellOnce(id, text){ if(told[id]) return; told[id] = 1; KG.store.set('keyboard-jab-tips', told); KG.toast(text); }
+
   /* ---------- on-screen keyboard ---------- */
-  const keyEls = {};
-  const kbIn = document.createElement('div'); kbIn.className = 'kb-in'; kb.appendChild(kbIn);
-  ROWS.forEach((row, ri) => {
-    const r = document.createElement('div'); r.className = 'kb-row r' + ri;
+  const SHIFTED = { '?': '/', '!': '1' };
+  const baseOf = ch => SHIFTED[ch] ? { k: SHIFTED[ch], up: true } : { k: ch.toLowerCase(), up: /[A-Z]/.test(ch) };
+  // Which finger presses which key. Left hand first, then right: pinky, ring, middle, pointer.
+  const FINGERS = ['1qaz', '2wsx', '3edc', '45rtfgvb', '67yuhjnm', '8ik,', '9ol.', "0p;/'-"];
+  const FNAMES = ['pinky', 'ring finger', 'middle finger', 'pointer', 'thumb'];
+  const FCOLS = ['#ff7fa8', '#ffa63d', '#4fc27a', '#5b9dff', '#b98bff'];
+  function fingerOf(k){
+    if(k === ' ') return { hand: 1, f: 4 };
+    const i = FINGERS.findIndex(s => s.includes(k));
+    return i < 0 ? null : i < 4 ? { hand: 0, f: i } : { hand: 1, f: 7 - i };
+  }
+  const ROWS = [['num', '1234567890-'], ['r0', 'qwertyuiop'], ['r1', "asdfghjkl;'"], ['r2', 'zxcvbnm,./'], ['sp', ' ']];
+  const keyEls = {}, shiftEls = [];
+  const kbIn = document.createElement('div'); kbIn.className = 'kb-in';
+  const hands = [0, 1].map(side => {
+    const el = document.createElement('div'); el.className = 'hand h' + side; el.setAttribute('aria-hidden', 'true');
+    const f = [[4, 36, 17, 50], [25, 16, 18, 66], [47, 8, 18, 74], [69, 18, 18, 66]].map(([x, y, w, h], i) => `<rect class="fin" data-f="${i}" x="${x}" y="${y}" width="${w}" height="${h}" rx="9" style="--f:${FCOLS[i]}"/>`).join('');
+    el.innerHTML = `<svg viewBox="0 0 124 124"><g${side ? ' transform="translate(124 0) scale(-1 1)"' : ''}><rect class="fin" data-f="4" x="84" y="58" width="18" height="50" rx="9" transform="rotate(38 93 100)" style="--f:${FCOLS[4]}"/>${f}<path class="palm" d="M4 72 Q4 66 12 66 L80 66 Q90 66 90 78 Q92 120 58 121 L34 121 Q4 120 4 72Z"/></g></svg><b></b>`;
+    return el;
+  });
+  kb.append(hands[0], kbIn, hands[1]);
+  function addKey(row, ch, cls, label){
+    const k = document.createElement('div');
+    k.className = 'key ' + cls; k.innerHTML = label; k.dataset.k = ch;
+    k.setAttribute('role', 'button'); k.setAttribute('aria-label', ch === 'shift' ? 'Shift' : CAPTION[ch] || ch);
+    const f = ch.length === 1 && fingerOf(ch); if(f) k.style.setProperty('--f', FCOLS[f.f]);
+    row.appendChild(k); return k;
+  }
+  ROWS.forEach(([id, row]) => {
+    const r = document.createElement('div'); r.className = 'kb-row ' + id;
+    if(id === 'r2') shiftEls.push(addKey(r, 'shift', 'shift', '⇧<small>shift</small>'));
     for(const ch of row){
-      const k = document.createElement('div');
-      k.className = 'key' + (HOME.includes(ch) ? ' home' : '') + (ch === 'f' || ch === 'j' ? ' bump' : '');
-      k.textContent = ch; k.dataset.k = ch;
-      k.setAttribute('role', 'button'); k.setAttribute('aria-label', ch === ';' ? 'semicolon' : ch);
-      keyEls[ch] = k; r.appendChild(k);
+      const cls = (HOME.includes(ch) ? 'home ' : '') + (ch === 'f' || ch === 'j' ? 'bump ' : '') + ("',./-".includes(ch) ? 'pun ' : '') + (ch === ' ' ? 'space' : '');
+      keyEls[ch] = addKey(r, ch, cls, ch === '/' ? '<i>?</i>/' : ch === '1' ? '<i class="ex">!</i>1' : ch === ' ' ? 'space' : ch);
     }
+    if(id === 'r2') shiftEls.push(addKey(r, 'shift', 'shift r', '⇧<small>shift</small>'));
     kbIn.appendChild(r);
   });
+  const allEls = Object.values(keyEls).concat(shiftEls);
+  let board = '';
+  const has = c => board.includes(c);
+  const fullBoard = () => has('n') || has('s') || has('p');
+  function setBoard(b){
+    b = b || ''; if(b === board) return;
+    board = b; shiftOff();
+    for(const c of 'nsp_') kbIn.classList.toggle('b-' + (c === '_' ? 'space' : c), has(c));
+    layout();
+  }
+  // Which presses count right now. Keys that are not on the board are ignored.
+  const allowed = ch => /^[a-z;]$/i.test(ch) || (has('n') && /^\d$/.test(ch)) || (has('p') && ",.?!'-/".includes(ch)) || (has('_') && ch === ' ');
+  function shiftOff(){ shiftOn = false; shiftEls.forEach(k => k.classList.remove('held')); }
   kb.addEventListener('pointerdown', e => {
     const k = e.target.closest('.key');
     if(!k || state !== 'play') return;
     e.preventDefault();
     // Touch and pen can tap the keys (phones have no keyboard). With a mouse, we nudge them to the real keyboard.
     if(e.pointerType === 'mouse'){ if(!mouseTold){ mouseTold = true; KG.toast('Type on your real keyboard! ⌨️'); } return; }
-    press(k.dataset.k);
+    let ch = k.dataset.k;
+    if(ch === 'shift'){ shiftOn = !shiftOn; shiftEls.forEach(s => s.classList.toggle('held', shiftOn)); KG.sfx('tick'); return; }
+    if(shiftOn){ ch = ch === '/' ? '?' : ch === '1' ? '!' : ch.toUpperCase(); shiftOff(); }
+    if(allowed(ch)) press(ch);
   });
   function flashKey(ch, cls){
-    const k = keyEls[ch]; if(!k) return;
+    const k = keyEls[baseOf(ch).k]; if(!k) return;
     k.classList.remove('ok', 'no'); void k.offsetWidth;
     if(cls) k.classList.add(cls);
     clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('ok', 'no'), 180);
   }
+  // Light up the key, Shift if it needs one (on the other hand), and the finger to use.
   function setHint(ch){
     if(ch === hintKey) return;
-    if(hintKey && keyEls[hintKey]) keyEls[hintKey].classList.remove('hint');
-    hintKey = ch || '';
-    if(hintKey && keyEls[hintKey]) keyEls[hintKey].classList.add('hint');
+    allEls.forEach(k => k.classList.remove('hint'));
+    hands.forEach(h => { h.querySelectorAll('.on').forEach(f => f.classList.remove('on')); h.lastChild.textContent = ''; });
+    hintKey = ch || ''; if(!hintKey) return;
+    const { k, up } = baseOf(hintKey), f = fingerOf(k);
+    if(keyEls[k]) keyEls[k].classList.add('hint');
+    if(!f) return;
+    const point = (hand, i) => { hands[hand].querySelector(`[data-f="${i}"]`).classList.add('on'); hands[hand].lastChild.textContent = i === 0 && up && hand !== f.hand ? 'Shift: pinky' : (hand ? 'Right ' : 'Left ') + FNAMES[i]; };
+    point(f.hand, f.f);
+    if(k === ' '){ hands[0].querySelector('[data-f="4"]').classList.add('on'); hands[1].lastChild.textContent = 'A thumb'; }
+    if(up){ shiftEls[f.hand ? 0 : 1].classList.add('hint'); point(f.hand ? 0 : 1, 0); }
+  }
+  function charsOf(d){
+    if(d.keys) return d.keys;
+    if(Array.isArray(d.words)) return d.words.join('').toLowerCase();
+    if(d.num) return '1234567890';
+    return null;
   }
   function setDim(){
-    const Wv = state === 'intro' ? null : curWave();
-    const set = !Wv ? null : Wv.keys ? Wv.keys : Array.isArray(Wv.words) ? Wv.words.join('') : null;
-    for(const ch in keyEls) keyEls[ch].classList.toggle('dim', !!(set && !set.includes(ch)));
+    const set = state === 'intro' && !M.practice ? null : charsOf(M);
+    for(const ch in keyEls) keyEls[ch].classList.toggle('dim', !!(set && !set.includes(ch) && !(ch === '/' && set.includes('?'))));
   }
 
   /* ---------- layout ---------- */
   function layout(){
     const r = stage.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    const gap = W < 500 ? 4 : 6;
-    const kw = Math.floor(Math.max(24, Math.min(54, (W - 14 - 9 * gap) / 10.3)));
-    const kh = Math.round(Math.min(kw * 1.08, 52, Math.max(30, H * .075)));
+    const gap = W < 500 ? 4 : 6, full = fullBoard(), rows = 3 + has('n') + has('_');
+    const units = has('p') ? 12.55 : full ? 10.8 : 10.3;
+    const beside = Math.floor((W - 236) / units - gap);   // key size that leaves room for the hands
+    const kw = Math.floor(Math.max(18, Math.min(54, (W - 14) / units - gap, TOUCH || beside < 36 ? 99 : beside)));
+    const kh = Math.round(Math.min(kw * (W < 500 ? 1.35 : 1.08), 52, Math.max(rows > 3 ? 25 : 30, H * (rows > 4 ? .06 : rows > 3 ? .066 : .075))));
     kb.style.setProperty('--kw', kw + 'px'); kb.style.setProperty('--kh', kh + 'px');
-    kb.style.setProperty('--gap', gap + 'px'); kb.style.setProperty('--u', (kw + gap) + 'px');
-    PH = Math.max(120, H - kb.offsetHeight);
+    kb.style.setProperty('--gap', gap + 'px'); kb.style.setProperty('--u', (kw + gap) + 'px'); kb.style.setProperty('--o', full ? .5 : 0);
+    const kbw = Math.round(units * (kw + gap)), kbh = kb.offsetHeight;
+    kb.classList.toggle('hands', !TOUCH && (W - kbw) / 2 > 116 && kbh > 110);
+    PH = Math.max(120, H - kbh);
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.round(W * dpr); cv.height = Math.round(PH * dpr);
     cv.style.width = W + 'px'; cv.style.height = PH + 'px';
@@ -174,141 +433,249 @@
     groundY = PH - 16;
     bh = Math.round(Math.max(34, Math.min(52, PH * .1)));
     baseX = W / 2; baseY = groundY;
-    sky = g.createLinearGradient(0, 0, 0, PH);
-    sky.addColorStop(0, KG.col('#e4eeff', '#1a1f4a')); sky.addColorStop(1, KG.col('#f8faff', '#2d2c6a'));
   }
 
   /* ---------- blocks ---------- */
-  const blockFont = () => `800 ${Math.round(bh * .5)}px ${FONT}`;
-  const shown = b => b.text.length === 1 ? b.text.toUpperCase() : b.text;
-  function textW(t){ let w = 0; for(const c of t) w += g.measureText(c).width; return w; }
-  function blockW(b){ if(b.text.length === 1) return bh; g.font = blockFont(); return textW(b.text) + bh * .7; }
+  const blockFont = (k = .5) => `800 ${Math.round(bh * k)}px ${FONT}`;
+  const shown = b => b.show !== undefined ? b.show : b.text.length === 1 ? b.text.toUpperCase() : b.text;
+  const charW = c => c === ' ' ? bh * .42 : g.measureText(c).width;
+  function textW(t){ let w = 0; for(const c of t) w += charW(c); return w; }
+  const isWord = b => !b.face && b.text.length > 1;
+  function measure(b){
+    if(b.kind === 'helper') return bh * 1.9;
+    if(b.kind === 'bug') return bh * 1.45;
+    g.font = blockFont();
+    let w = bh;
+    if(b.face === 'spell') w = bh * 1.5 + b.text.length * bh * .46;
+    else if(b.face === 'miss') w = bh * 1.5 + textW(b.show);
+    else if(b.face === 'pic') w = bh * 1.35;
+    else if(b.face === 'shift') w = bh * 1.5;
+    else if(b.face === 'cap'){ g.font = blockFont(.32); w = bh * 1.1 + g.measureText(CAPTION[b.text]).width; }
+    else if(shown(b).length > 1) w = textW(shown(b)) + bh * .7;
+    return b.kind === 'balloon' ? w + bh * (w > bh ? .45 : .1) : w;
+  }
+  const hOf = b => Math.round(bh * (b.kind === 'gus' ? 3 : b.kind === 'bug' ? 1.35 : b.kind === 'chute' || b.kind === 'balloon' ? 1.2 : 1));
+  function blockW(b){
+    if(b.kind === 'gus') return Math.min(W - 16, Math.max(bh * 4.2, measure(Object.assign({}, b, { kind: '' })) + bh * 1.2));
+    if(b.kind === 'train') return trainFit(b).w;
+    if(b._w === undefined || b._bh !== bh || b._t !== b.text){ b._w = measure(b); b._bh = bh; b._t = b.text; }
+    return b._w;
+  }
   function geom(b){
-    const w = blockW(b), top = -bh - 4;
-    const x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, b.xf * W));
-    return { x, y: top + Math.min(1, b.p) * (groundY - bh - top), w };
+    const w = blockW(b), h = hOf(b), top = -h - 4, p = Math.min(1, b.p);
+    if(b.kind === 'train'){
+      const e = 1 - Math.pow(1 - Math.min(1, b.t / 1.3), 3);   // rolls in from the right, then waits
+      return { x: lerp(W + w / 2 + 20, W / 2, e), y: PH * .4, w, h };
+    }
+    if(b.kind === 'gus') return { x: W / 2 + (RM ? 0 : Math.sin(b.t * .7) * W * .1), y: lerp(-h * .1, groundY - h, p) - h * Math.max(0, 1 - b.t / .9), w, h };
+    let x = b.xf * W;
+    if(b.kind === 'chute' && !RM) x += Math.sin(b.t * 1.5 + b.id) * 12;
+    x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, x));
+    if(b.kind === 'balloon') return { x, y: lerp(PH + 6, -h - 14, p), w, h };
+    return { x, y: lerp(top - (b.kind === 'chute' ? bh * .4 : 0), groundY - h, p), w, h };
   }
+  const live = () => blocks.filter(b => !b.dead);
+  function poolOf(d, i){
+    if(d.items) return typeof d.items === 'function' ? d.items(i) : d.items;
+    if(d.words) return words(Array.isArray(d.words) ? d.words : i < 5 ? WORDS3 : WORDS3.concat(WORDS4, WORDS4));
+    return [...d.keys].map(plain);
+  }
+  const itemId = t => t.text + (t.show || '') + (t.pic || '');
   function spawn(){
-    const Wv = curWave(), prog = spawned / Wv.count;
-    const live = blocks.filter(b => !b.dead);
-    let text;
-    if(Wv.words){
-      const pool = Array.isArray(Wv.words) ? Wv.words : spawned < 5 ? WORDS3 : WORDS3.concat(WORDS4, WORDS4);
-      const firsts = new Set(live.map(b => b.text[0]));
-      // Words on screen never share a first letter, so the first key always picks one clear target.
-      let cand = pool.filter(w => !firsts.has(w[0]) && !recentWords.includes(w));
-      if(!cand.length) cand = pool.filter(w => !firsts.has(w[0]));
-      if(!cand.length) cand = pool;
-      text = KG.pick(cand);
-      recentWords.push(text); if(recentWords.length > 12) recentWords.shift();
-    } else {
-      const used = new Set(live.map(b => b.text));
-      let cand = [...Wv.keys].filter(c => !used.has(c) && c !== lastChar);
-      if(!cand.length) cand = [...Wv.keys].filter(c => c !== lastChar);
-      text = KG.pick(cand); lastChar = text;
+    const d = M.mix ? M.mix[Math.min(M.mix.length - 1, Math.floor(spawned / M.count * M.mix.length))] : M;
+    const now = live(), prog = M.count ? spawned / M.count : 0;
+    let item, list = null;
+    if(d.kind === 'gus'){ list = d.list(); item = list[0]; }
+    else {
+      const pool = poolOf(d, spawned), heads = new Set(now.map(b => b.text[0].toLowerCase()));
+      // Blocks on screen never share a first key if we can help it, so the first press always picks one clear target.
+      const back = recent.slice(-(d.keys ? 1 : Math.min(12, Math.floor(pool.length / 2))));
+      let cand = pool.filter(t => !heads.has(t.text[0].toLowerCase()) && !back.includes(itemId(t)));
+      if(!cand.length) cand = pool.filter(t => !heads.has(t.text[0].toLowerCase()));
+      if(!cand.length) cand = pool.filter(t => !back.includes(itemId(t)));
+      item = KG.pick(cand.length ? cand : pool);
+      recent.push(itemId(item)); if(recent.length > 12) recent.shift();
     }
-    const b = { text, xf: .5, p: 0, t: 0, typed: 0, dead: false, color: KG.pick(COLORS),
-      fall: lerp(Wv.fall[0], Wv.fall[1], prog) + (text.length > 3 ? 1.5 : 0) };
-    const w = blockW(b);
-    let x = W / 2;
-    for(let i = 0; i < 10; i++){
-      x = KG.rand(w / 2 + 8, Math.max(w / 2 + 9, W - w / 2 - 8));
-      if(!live.some(o => { const og = geom(o); return og.y < bh * 2.4 && Math.abs(og.x - x) < (og.w + w) / 2 + 10; })) break;
+    const b = Object.assign({ kind: d.kind || '', wait: d.wait || 0, xf: .5, p: 0, t: 0, typed: 0, miss: 0, dead: false, id: ++blockId, color: KG.pick(COLORS) }, item);
+    const len = b.text.length;
+    if(list){
+      b.list = list; b.at = 0; b.color = '#8f7bea'; b.avg = list.reduce((a, t) => a + t.text.length, 0) / list.length;
+      b.fall = ease(M.fall[0], need(b.avg, true) * 5.2);
     }
-    b.xf = x / W;
+    else if(M.pace) b.fall = ease(9 + len * M.pace, 7 + need(len));
+    else b.fall = ease(lerp(M.fall[0], M.fall[1], prog) + (isWord(b) && len > 3 ? 1.5 : 0), need(len, b.wait) * 2.7);
+    if(slow) b.fall *= 1.5;
+    // New blocks may come much further apart than they fall slower, so slow typists don't get buried.
+    const gapBase = M.every ? lerp(M.every[0], M.every[1], prog) : 0;
+    b.every = M.every ? Math.min(gapBase * 4.5, Math.max(gapBase, need(len, b.wait))) * (slow ? 1.4 : 1) : 99;
+    b.xf = freeX(b);
     blocks.push(b); spawned++;
+    if(b.kind === 'train') KG.tone(440, .3, 'triangle', .09);
+    return b;
   }
+  function freeX(b){
+    const w = blockW(b), up = b.kind === 'balloon', now = live();
+    let x = W / 2;
+    for(let i = 0; i < 14; i++){
+      x = KG.rand(w / 2 + 8, Math.max(w / 2 + 9, W - w / 2 - 8));
+      if(up && Math.abs(x - baseX) < w / 2 + bh * .8) continue;   // balloons start beside the laser, not behind it
+      if(!now.some(o => { const og = geom(o); return (up ? og.y > PH - bh * 2.6 : og.y < bh * 2.4) && Math.abs(og.x - x) < (og.w + w) / 2 + 10; })) break;
+    }
+    return x / W;
+  }
+  // Helper crates: the broom sweeps away one landed block, the snail slows everything down. Missing one costs nothing.
+  function spawnHelper(what){
+    const heads = new Set(live().map(b => b.text[0].toLowerCase()));
+    const c = [...(M.keys || (M.num ? '1234567890' : 'fjdkslag'))].filter(k => !heads.has(k));
+    if(!c.length) return false;
+    const b = { kind: 'helper', what, text: KG.pick(c), wait: 0, xf: .5, p: 0, t: 0, typed: 0, miss: 0, dead: false, id: ++blockId, color: '#f2a900', fall: 12 };
+    b.xf = freeX(b); blocks.push(b); KG.sfx('good');
+    tellOnce(what, what === 'broom' ? 'A broom! Zap it to sweep one miss away 🧹' : 'A snail! Zap it to slow things down 🐌');
+    return true;
+  }
+  function label(){ const el = document.getElementById('kg-ground'); if(el) el.nextElementSibling.textContent = isGus() ? 'Tickles' : M.kind === 'balloon' || M.kind === 'train' || M.mix ? 'Missed' : 'Landed'; }
+  function drawLives(){ const b = isGus() && blocks[0]; KG.stat('ground', isGus() ? (b ? `${b.at}/${b.list.length}` : '0') : `${landedN}/${lives()}`); }
   function startWave(){
-    const Wv = curWave();
-    spawned = 0; spawnT = 2.3; waveClear = false; lastChar = '';
-    banner = { title: mode === 'mission' ? `Mission ${mi + 1}: ${Wv.name}` : `Wave ${wave + 1}: ${Wv.name}`, sub: Wv.words ? 'Type each word, one letter at a time' : [...Wv.keys].map(c => c.toUpperCase()).join('  '), t: 0, dur: 2.3 };
-    KG.stat('wave', mode === 'mission' ? mi + 1 : wave + 1); setDim();
+    if(mode === 'endless') M = waveAt(wave);
+    setBoard(M.board); label();
+    spawned = 0; spawnT = 2.3; ending = 0; sinceKey = 0; recent = []; broomOut = snailOut = false;
+    const title = mode === 'mission' ? `Mission ${mi + 1}: ${M.name}` : mode === 'endless' ? `Wave ${wave + 1}: ${M.name}` : M.name;
+    const sub = M.sub || (isGus() ? 'Type what is on his sign' : M.kind === 'train' ? 'Type the whole sentence' : M.words ? 'Type each word, one letter at a time' : [...M.keys].map(c => c.toUpperCase()).join('  '));
+    banner = { title, sub, t: 0, dur: 2.3 };
+    KG.stat('wave', mode === 'mission' ? mi + 1 : mode === 'endless' ? wave + 1 : '★'); drawLives(); setDim();
   }
   const lowest = arr => arr.reduce((a, b) => (!a || b.p > a.p) ? b : a, null);
-  function hintBlock(){ return target && !target.dead ? target : lowest(blocks.filter(b => !b.dead)); }
+  function hintBlock(){ if(target && !target.dead) return target; const l = live(); return lowest(l.filter(b => b.kind !== 'helper')) || lowest(l); }
 
   /* ---------- typing ---------- */
   function press(ch){
     if(state !== 'play') return;
-    const live = blocks.filter(b => !b.dead);
-    if(!live.length){ flashKey(ch, ''); return; }   // nothing to aim at (between waves): don't count it
-    keys++;
-    if(!curWave().words){
-      const m = lowest(live.filter(b => b.text === ch));
-      if(m){ good(ch); zap(m); } else miss(ch);
-      return;
-    }
+    const now = live();
+    if(!now.length || ending){ flashKey(ch, ''); return; }   // nothing to aim at (between waves): don't count it
     if(target && target.dead) target = null;
-    if(target){
-      if(target.text[target.typed] === ch){
-        good(ch); target.typed++;
-        if(target.typed >= target.text.length){ zap(target); target = null; } else blip(target);
-      } else miss(ch);
-    } else {
-      const m = lowest(live.filter(b => b.text[0] === ch));
-      if(m){ good(ch); target = m; m.typed = 1; blip(m); } else miss(ch);
-    }
+    const m = target ? (target.text[target.typed] === ch ? target : null) : lowest(now.filter(b => b.text[0] === ch));
+    if(!m){ if(!nearly(ch, now)) miss(ch); return; }
+    learnPace(sinceKey); sinceKey = 0;
+    keys++; good(ch); m.typed++; m.miss = 0;
+    if(m.typed < m.text.length){ target = m; blip(m); return; }
+    target = null;
+    if(m.list) tickle(m); else zap(m);
+  }
+  // Right key, wrong Shift: that is almost right, so help and don't count it as a mistake.
+  function nearly(ch, now){
+    const c = baseOf(ch), b = target || now.find(o => baseOf(o.text[0]).k === c.k); if(!b) return false;
+    const w = baseOf(b.text[b.typed]); if(w.k !== c.k || w.up === c.up) return false;
+    flashKey(ch, 'no'); b.miss = 2;
+    KG.toast(w.up ? `Almost! Hold Shift and press ${b.text[b.typed]}` : 'Almost! Let go of Shift for this one');
+    return true;
   }
   function good(ch){
-    correct++; streak++; misses = 0; flashKey(ch, 'ok');
+    correct++; streak++; misses = 0; flashKey(ch, 'ok'); note(baseOf(ch).k, true);
     if(streak % 10 === 0) KG.toast(`${streak} in a row! 🔥`);
   }
   function miss(ch){
-    streak = 0; misses++; flashKey(ch, 'no'); baseWob = .3;
+    const b = hintBlock();
+    keys++; streak = 0; misses++; flashKey(ch, 'no'); baseWob = .3;
+    if(b){ b.miss++; note(baseOf(b.text[b.typed]).k, false); }
     KG.tone(240, .09, 'triangle', .07);
     if(misses === 3) KG.toast('Look for the yellow key 👇');
   }
+  const mid = (b, G) => b.kind === 'gus' ? G.y + G.h * .72 : G.y + G.h / 2;
   function tipOf(){ const L = Math.max(18, bh * .5) * 1.45; return { x: baseX + Math.cos(aim) * L, y: baseY - 6 + Math.sin(aim) * L }; }
-  function aimAt(G){ aim = clampAim(Math.atan2(G.y + bh / 2 - (baseY - 6), G.x - baseX)); }
+  const aimFor = (b, G) => clampAim(Math.atan2(mid(b, G) - (baseY - 6), G.x - baseX));
   const clampAim = a => Math.max(-Math.PI + .2, Math.min(-.2, a));
   function blip(b){
-    const G = geom(b); aimAt(G);
-    lasers.push({ x: G.x, y: G.y + bh / 2, t: 0, dur: .1, c: b.color, w: 2 });
+    const G = geom(b); aim = aimFor(b, G);
+    lasers.push({ x: G.x, y: mid(b, G), t: 0, dur: .1, c: b.color, w: 2 });
     score += 2; KG.stat('score', score);
-    KG.tone(900 + b.typed * 90, .05, 'triangle', .08);
+    if(b.kind === 'ice'){ KG.tone(2100, .07, 'triangle', .1, 0, 1500); spray(G, '#dff4ff', 7); }
+    else KG.tone(900 + (b.typed % 12) * 90, .05, 'triangle', .08);
   }
-  function zap(b){
-    b.dead = true; KG.track('zaps', 1);
-    const G = geom(b), cx = G.x, cy = G.y + bh / 2;
-    aimAt(G); recoil = 1;
-    lasers.push({ x: cx, y: cy, t: 0, dur: .18, c: b.color, w: 4 });
-    const n = b.text.length > 1 ? 24 : 14;
+  function spray(G, c, n){
+    if(RM) n = Math.ceil(n / 3);
+    const cy = G.y + G.h / 2;
     for(let i = 0; i < n; i++){
       const a = Math.random() * TAU, sp = KG.rand(80, 260);
-      parts.push({ x: cx + KG.rand(-G.w / 3, G.w / 3), y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: KG.rand(.35, .7), max: .7, c: Math.random() < .3 ? '#ffe066' : b.color, r: KG.rand(2.5, 5.5) });
+      parts.push({ x: G.x + KG.rand(-G.w / 3, G.w / 3), y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, life: KG.rand(.35, .7), max: .7, c: Math.random() < .3 ? '#ffe066' : c, r: KG.rand(2.5, 5.5) });
     }
-    parts.push({ ring: true, x: cx, y: cy, life: .3, max: .3, c: b.color, r: G.w * .5 });
-    const pts = b.text.length > 1 ? b.text.length * 10 : 10;
-    score += pts; KG.stat('score', score);
-    KG.float(cx, G.y, '+' + pts, b.color);
-    KG.tone(1300, .14, 'triangle', .12, 0, 420);
+    parts.push({ ring: true, x: G.x, y: cy, life: .3, max: .3, c, r: Math.min(G.w, 160) * .5 });
+  }
+  function say(G, text){ parts.push({ say: text, x: G.x, y: Math.max(56, G.y + G.h / 2), life: 1.7, max: 1.7 }); }
+  // Gus talks from under his sign, so the bubble never hides his face.
+  function under(G, text){ parts = parts.filter(p => !p.say); parts.push({ say: text, still: true, x: G.x, y: Math.min(groundY - bh * .6, G.y + G.h + bh * .55), life: 1.5, max: 1.5 }); }
+  function addScore(b, G, pts){ score += pts; KG.stat('score', score); if(!b.say) KG.float(G.x, Math.max(20, G.y), '+' + pts, b.color); }
+  function zap(b){
+    b.dead = true; KG.track('zaps', 1); recoil = 1; hop = 1;
+    const G = geom(b); aim = aimFor(b, G);
+    lasers.push({ x: G.x, y: mid(b, G), t: 0, dur: .18, c: b.color, w: 4 });
+    spray(G, b.color, b.text.length > 1 ? 24 : 14);
+    if(b.kind === 'helper'){ help(b); return; }
+    addScore(b, G, b.text.length > 1 ? b.text.length * 10 : 10);
+    if(b.say) say(G, b.say);
+    if(b.pic) parts.push({ emo: b.pic, x: G.x, y: G.y, vx: KG.rand(-50, 50), vy: -190, life: 1.3, max: 1.3 });
+    if(b.kind === 'train'){ exits.push({ b, G, t: 0 }); KG.tone(523, .22, 'triangle', .14); KG.tone(659, .4, 'triangle', .12, .2); }
+    else if(b.kind === 'balloon') KG.sfx('pop');
+    else KG.tone(1300, .14, 'triangle', .12, 0, 420);
     if(b.text.length > 1) KG.sfx('good');
+  }
+  function help(b){
+    KG.sfx('good');
+    if(b.what === 'broom'){ if(landedN){ landedN--; landed.pop(); } KG.toast('🧹 Swept away!'); drawLives(); }
+    else { slowT = 7; KG.toast('🐌 Nice and slow'); }
+  }
+  // Gus giggles, bounces back up and shows his next sign.
+  function tickle(b){
+    KG.track('zaps', 1); recoil = 1; hop = 1;
+    const G = geom(b); aim = aimFor(b, G);
+    lasers.push({ x: G.x, y: mid(b, G), t: 0, dur: .18, c: '#ff7fa8', w: 4 });
+    for(let i = 0; i < 5; i++) parts.push({ emo: KG.pick(['💜', '💛', '😄']), x: G.x + KG.rand(-G.w / 2, G.w / 2), y: G.y + G.h * .3, vx: KG.rand(-70, 70), vy: KG.rand(-160, -90), life: KG.rand(.7, 1.1), max: 1.1, sz: .45 });
+    [880, 1047, 988, 1175].forEach((f, i) => KG.tone(f, .08, 'triangle', .1, i * .07));
+    b.gig = .8; score += b.text.length * 10; KG.stat('score', score);
+    under(G, b.say || KG.pick(['Hee hee!', 'That tickles!', 'Ha ha ha!', 'Again, again!']));
+    b.at++; b.p = Math.max(0, b.p - .17 * (.4 + .6 * b.text.length / b.avg)); drawLives();
+    if(b.at >= b.list.length){ b.dead = true; exits.push({ b, G, t: 0 }); under(G, 'Thank you! Bye!'); return; }
+    ['show', 'say', 'face', 'pic', 'dots'].forEach(k => delete b[k]);
+    Object.assign(b, b.list[b.at], { typed: 0 });
   }
   function land(b){
     b.dead = true;
     if(target === b) target = null;
+    if(b.kind === 'helper') return;
+    if(b.kind === 'gus'){ finish(false); return; }
     const G = geom(b);
-    let level = 0;
-    for(const l of landed) if(Math.abs(l.xf * W - G.x) < (l.w + G.w) / 2 - 4) level = Math.max(level, l.level + 1);
-    landed.push({ xf: G.x / W, w: G.w, text: shown(b), color: b.color, level });
-    landedN++; KG.stat('ground', `${landedN}/${lives()}`);
-    for(let i = 0; i < 10; i++) parts.push({ x: G.x + KG.rand(-G.w / 2, G.w / 2), y: groundY - 2, vx: KG.rand(-60, 60), vy: KG.rand(-120, -40), life: KG.rand(.3, .5), max: .5, c: '#c9b79c', r: KG.rand(2, 4) });
+    landedN++; missedN++; pace = Math.min(4.5, pace * 1.12); drawLives();
+    if(b.kind === 'train') exits.push({ b, G, t: 0 });
+    else if(b.kind !== 'balloon'){
+      let lv = 0;
+      for(const l of landed) if(Math.abs(l.xf * W - G.x) < (l.w + G.w) / 2 - 4) lv = Math.max(lv, l.level + 1);
+      landed.push({ xf: G.x / W, w: G.w, text: b.pic || (b.dots ? String(b.dots) : shown(b)), color: b.color, level: lv });
+      for(let i = 0; i < (RM ? 3 : 10); i++) parts.push({ x: G.x + KG.rand(-G.w / 2, G.w / 2), y: groundY - 2, vx: KG.rand(-60, 60), vy: KG.rand(-120, -40), life: KG.rand(.3, .5), max: .5, c: '#c9b79c', r: KG.rand(2, 4) });
+    }
+    // Show the answer, so a miss still teaches something.
+    if(b.say) say({ x: G.x, y: G.y - bh * .5, h: 0 }, b.say);
     KG.tone(180, .25, 'triangle', .12, 0, 110);
-    if(landedN >= lives()){ if(mode === 'mission') missionEnd(false); else endGame(false); return; }
-    if(landedN === 1) KG.toast('One landed. Zap them before they touch the ground!');
-    else if(landedN === lives() - 1) KG.toast('Careful! One more fills the ground.');
+    if(landedN >= lives()){ finish(false); return; }
+    if(landedN === lives() - 1) KG.toast(b.kind === 'train' ? 'One more train can leave early' : b.kind === 'balloon' ? 'Careful! One more ends the mission.' : 'Careful! One more fills the ground.');
+    else if(missedN === 1) KG.toast(b.kind === 'train' ? 'That train had to go. Here comes the next one.' : b.kind === 'balloon' ? 'One floated away. Pop the highest one first.' : 'One landed. Zap them before they touch the ground!');
   }
+  function finish(won){ if(mode === 'endless') endGame(won); else missionEnd(won); }
 
   addEventListener('keydown', e => {
-    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.ctrlKey || e.metaKey || (e.altKey && e.key.length !== 1)) return;
     if(e.key === 'Escape'){ if(state === 'play'){ e.preventDefault(); pause(); } return; }
-    if(state !== 'play' || e.key.length !== 1) return;
-    const k = e.key.toLowerCase();
-    if(!/^[a-z;]$/.test(k)) return;
+    if(state !== 'play') return;
+    let k = e.key === 'Dead' && e.code === 'Quote' ? "'" : e.key === '’' ? "'" : e.key;
+    if(k === 'Shift') shiftEls.forEach(s => s.classList.add('held'));
+    if(k.length !== 1) return;
+    // Caps Lock doesn't matter: only a held Shift makes a capital, and only where the mission needs one.
+    if(/[a-z]/i.test(k)) k = e.shiftKey && (has('s') || has('p')) ? k.toUpperCase() : k.toLowerCase();
+    if(k === ' ' || k === "'" || k === '/') e.preventDefault();
+    if(!allowed(k)) return;
     e.preventDefault();
     if(e.repeat) return;
     press(k);
   });
+  addEventListener('keyup', e => { if(e.key === 'Shift') shiftEls.forEach(s => s.classList.remove('held')); });
 
   /* ---------- loop ---------- */
   function frame(t){
@@ -316,43 +683,60 @@
     const dt = lastT ? Math.min((t - lastT) / 1000, .05) : 0;
     lastT = t;
     if(state === 'play') update(dt);
-    draw();
+    if(raf) draw();
   }
   function startLoop(){ cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(frame); }
   function stopLoop(){ cancelAnimationFrame(raf); raf = 0; }
 
   function update(dt){
-    playTime += dt;
     if(banner){ banner.t += dt; if(banner.t >= banner.dur) banner = null; }
-    const Wv = curWave();
-    if(spawned < Wv.count){
-      spawnT -= dt;
-      if(!banner && spawnT > .5 && !blocks.some(b => !b.dead)) spawnT = .5;   // screen is empty: send the next one soon
-      if(spawnT <= 0){ spawn(); spawnT = lerp(Wv.every[0], Wv.every[1], spawned / Wv.count) * KG.rand(.85, 1.15); }
+    for(const l of lasers) l.t += dt;
+    lasers = lasers.filter(l => l.t < l.dur);
+    for(const p of parts){ p.life -= dt; if(p.say){ if(!p.still) p.y -= dt * 16; } else if(!p.ring){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.emo ? 210 : 420) * dt; } }
+    parts = parts.filter(p => p.life > 0);
+    for(const x of exits) x.t += dt;
+    exits = exits.filter(x => x.t < 1.8);
+    recoil = Math.max(0, recoil - dt * 5); baseWob = Math.max(0, baseWob - dt); hop = Math.max(0, hop - dt * 2.5);
+    if(ending){ ending -= dt; if(ending <= 0){ ending = 0; waveDone(); } return; }
+
+    playTime += dt;
+    const count = isGus() ? 1 : M.count, solo = isGus() || M.kind === 'train';
+    slowT = Math.max(0, slowT - dt);
+    const ft = slowT ? dt * .45 : dt;
+    if(spawned < count){
+      spawnT -= ft;
+      const none = !live().length;
+      if(!banner && spawnT > .5 && none) spawnT = solo ? Math.min(spawnT, .9) : .5;   // screen is empty: send the next one soon
+      if(spawnT <= 0 && (!solo || none)){ const b = spawn(); spawnT = solo ? 99 : b.every * KG.rand(.85, 1.15); if(isGus()) drawLives(); }
+    }
+    if(!solo && spawned < count){
+      if(!broomOut && landedN >= 2 && lives() > 3) broomOut = spawnHelper('broom');
+      const snails = mode === 'endless' ? wave >= 2 : mode === 'mission' ? mi >= 26 : mode === 'daily';
+      if(!snailOut && snails && spawned >= Math.floor(count * .55) && live().length > 1) snailOut = spawnHelper('snail');
     }
     for(const b of blocks){
       if(b.dead) continue;
-      b.t += dt; b.p += dt / b.fall;
+      b.t += dt; b.p += ft / b.fall; if(b.gig) b.gig = Math.max(0, b.gig - dt);
+      if(b.kind === 'gus') gusLow = Math.max(gusLow, b.p);
       if(b.p >= 1){ land(b); if(state !== 'play') return; }
     }
     blocks = blocks.filter(b => !b.dead);
-    for(const l of lasers) l.t += dt;
-    lasers = lasers.filter(l => l.t < l.dur);
-    for(const p of parts){ p.life -= dt; if(!p.ring){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; } }
-    parts = parts.filter(p => p.life > 0);
-    recoil = Math.max(0, recoil - dt * 5); baseWob = Math.max(0, baseWob - dt);
+    if(blocks.length) sinceKey += dt;
     const hb = hintBlock();
-    const ta = hb ? (() => { const G = geom(hb); return clampAim(Math.atan2(G.y + bh / 2 - (baseY - 6), G.x - baseX)); })() : -Math.PI / 2;
-    aim += (ta - aim) * (1 - Math.exp(-dt * 8));
-    setHint(hb ? (hb === target ? hb.text[hb.typed] : hb.text[0]) : '');
-    if(spawned >= Wv.count && !blocks.length && !waveClear){
-      waveClear = true;
-      if(mode === 'mission'){ missionEnd(true); return; }
-      if(wave >= WAVES.length - 1){ endGame(true); return; }
-      KG.sfx('good'); KG.confetti(50);
-      KG.toast(KG.pick(['Wave cleared! 🎉', 'Nice work! ⭐', 'Awesome typing! 🚀']));
-      wave++; startWave();
-    }
+    aim += ((hb ? aimFor(hb, geom(hb)) : -Math.PI / 2) - aim) * (1 - Math.exp(-dt * 8));
+    // Early missions show the yellow key at once. Later ones give you time to think first.
+    const f = hb ? hb.id + ':' + hb.typed + ':' + (hb.at || 0) : '';
+    if(f !== hintFor){ hintFor = f; hintT = 0; }
+    hintT += dt;
+    setHint(hb && (hintT >= hb.wait || hb.miss >= 2) ? hb.text[hb.typed] : '');
+    if(spawned >= count && !blocks.length){ setHint(''); ending = exits.length ? 1.5 : parts.some(p => p.say) ? 1.1 : .45; }
+  }
+  function waveDone(){
+    if(mode !== 'endless'){ missionEnd(true); return; }
+    if(wave === WAVES.length - 1){ endGame(true); return; }
+    KG.sfx('good'); KG.confetti(50);
+    KG.toast(KG.pick(['Wave cleared! 🎉', 'Nice work! ⭐', 'Awesome typing! 🚀']));
+    wave++; startWave();
   }
 
   /* ---------- drawing ---------- */
@@ -362,29 +746,179 @@
     g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  function drawBlock(b){
-    const G = geom(b);
-    const x = G.x + (b.p > .8 ? Math.sin(b.t * 30) * 1.2 : 0), y = G.y, w = G.w;
-    g.fillStyle = 'rgba(0,0,0,.12)'; rrect(x - w / 2, y + 4, w, bh, 12); g.fill();
-    g.fillStyle = b.color; rrect(x - w / 2, y, w, bh, 12); g.fill();
-    // painted crate: boards, a frame and corner nails
-    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x - w / 2 + 6, y + bh * .34, w - 12, 2); g.fillRect(x - w / 2 + 6, y + bh * .67, w - 12, 2);
-    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.2)'; rrect(x - w / 2 + 2.5, y + 2.5, w - 5, bh - 5, 10); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.3)'; rrect(x - w / 2 + 4, y + 2, w - 8, 4, 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.75)'; for(const [a, b2] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]){ g.beginPath(); g.arc(x + a * (w / 2 - 7), y + 7 + b2 * (bh - 14), 2, 0, TAU); g.fill(); }
-    if(b === target){ g.lineWidth = 3; g.strokeStyle = '#ffcc00'; rrect(x - w / 2 - 4, y - 4, w + 8, bh + 8, 15); g.stroke(); }
-    g.font = blockFont(); g.textBaseline = 'middle';
-    const ty = y + bh * .53;
-    if(b.text.length === 1){ g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(shown(b), x, ty); return; }
+  const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  function emoji(e, x, y, size){ g.font = `${Math.round(size)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(e, x, y); }
+  // Letters one by one, so the ones already typed can change color.
+  function letters(t, typed, x, ty, ink, done){
     g.textAlign = 'left';
-    let cx = x - textW(b.text) / 2;
-    for(let i = 0; i < b.text.length; i++){
-      const ch = b.text[i], cw = g.measureText(ch).width;
-      g.fillStyle = i < b.typed ? '#ffe066' : '#fff';
-      g.fillText(ch, cx, ty);
-      if(i < b.typed){ g.fillRect(cx + 1, y + bh * .8, cw - 2, 3); }
-      cx += cw;
+    for(let i = 0; i < t.length; i++){
+      const c = t[i], w = charW(c), was = i < typed;
+      g.fillStyle = was ? done : ink;
+      if(c === ' '){ g.fillRect(x + w * .14, ty + bh * .16, w * .72, 3); g.fillRect(x + w * .14, ty + bh * .07, 2.5, bh * .09); g.fillRect(x + w * .86 - 2.5, ty + bh * .07, 2.5, bh * .09); }
+      else { g.fillText(c, x, ty); if(was) g.fillRect(x + 1, ty + bh * .27, w - 2, 3); }
+      x += w;
     }
+  }
+  function drawFace(b, x, y, ink, done){
+    const w = measure(b.kind === 'gus' ? Object.assign({}, b, { kind: '' }) : b), ty = y + bh * .03;
+    g.textBaseline = 'middle';
+    if(b.face === 'pic'){ emoji(b.pic, x, ty, bh * .78); return; }
+    if(b.face === 'miss' || b.face === 'spell'){
+      const L = x - w / 2; emoji(b.pic, L + bh * .62, ty, bh * .68);
+      g.font = blockFont();
+      if(b.face === 'miss'){ g.textAlign = 'left'; g.fillStyle = ink; g.fillText(b.show, L + bh * 1.15, ty); return; }
+      g.textAlign = 'center';
+      for(let i = 0; i < b.text.length; i++){
+        const cx = L + bh * (1.38 + i * .46), was = i < b.typed;
+        g.fillStyle = was ? done : i === b.typed ? ink : 'rgba(255,255,255,.6)'; g.fillRect(cx - bh * .17, y + bh * .3, bh * .34, 3);
+        if(was) g.fillText(b.text[i], cx, ty);
+      }
+      return;
+    }
+    if(b.face === 'cap'){
+      const L = x - w / 2; g.fillStyle = ink; g.textAlign = 'center'; g.font = blockFont(.8); g.fillText(b.text, L + bh * .42, ty - ('.,'.includes(b.text) ? bh * .12 : 0));
+      g.textAlign = 'left'; g.font = blockFont(.32); g.fillText(CAPTION[b.text], L + bh * .78, ty); return;
+    }
+    if(b.face === 'shift'){
+      const ax = x - bh * .34, a = bh * .17; g.fillStyle = done;
+      g.beginPath(); g.moveTo(ax, ty - a * 1.3); g.lineTo(ax + a * 1.2, ty); g.lineTo(ax + a * .55, ty); g.lineTo(ax + a * .55, ty + a); g.lineTo(ax - a * .55, ty + a); g.lineTo(ax - a * .55, ty); g.lineTo(ax - a * 1.2, ty); g.closePath(); g.fill();
+      g.fillStyle = ink; g.textAlign = 'center'; g.font = blockFont(.58); g.fillText(b.text, x + bh * .24, ty); return;
+    }
+    g.font = blockFont();
+    if(isWord(b)){ letters(b.text, b.typed, x - textW(b.text) / 2, ty, ink, done); return; }
+    const s = shown(b); g.fillStyle = ink;
+    if(s.length === 1){ g.textAlign = 'center'; g.fillText(s, x, ty); return; }
+    g.textAlign = 'left'; let cx = x - textW(s) / 2; for(const c of s){ g.fillText(c, cx, ty); cx += charW(c); }
+  }
+  // painted crate: boards, a frame and corner nails
+  function crate(x, y, w, h, color){
+    g.fillStyle = 'rgba(0,0,0,.12)'; rrect(x - w / 2, y + 4, w, h, 12); g.fill();
+    g.fillStyle = color; rrect(x - w / 2, y, w, h, 12); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(x - w / 2 + 6, y + h * .34, w - 12, 2); g.fillRect(x - w / 2 + 6, y + h * .67, w - 12, 2);
+    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.2)'; rrect(x - w / 2 + 2.5, y + 2.5, w - 5, h - 5, 10); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.3)'; rrect(x - w / 2 + 4, y + 2, w - 8, 4, 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; for(const [a, c] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) dot(x + a * (w / 2 - 7), y + 7 + c * (h - 14), 2);
+  }
+  const DOTS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8], [0, 2, 3, 4, 5, 6, 8], [0, 1, 2, 3, 5, 6, 7, 8], [0, 1, 2, 3, 4, 5, 6, 7, 8]];
+  const DRAW = {
+    bug(b, x, y, w, h){
+      const r = w / 2, cy = y + h * .56;
+      g.fillStyle = '#2b2b33'; dot(x, y + h * .2, r * .46);
+      g.strokeStyle = '#2b2b33'; g.lineWidth = 2.5; g.lineCap = 'round';
+      for(const s of [-1, 1]){ g.beginPath(); g.moveTo(x + s * r * .2, y + h * .08); g.quadraticCurveTo(x + s * r * .4, y - h * .1, x + s * r * .56, y - h * .06); g.stroke(); for(const k of [-.25, .1, .45]){ g.beginPath(); g.moveTo(x + s * r * .8, cy + r * k); g.lineTo(x + s * r * 1.1, cy + r * k + 4); g.stroke(); } }
+      g.fillStyle = '#fff'; dot(x - r * .2, y + h * .13, r * .13); dot(x + r * .2, y + h * .13, r * .13); g.fillStyle = '#000'; dot(x - r * .2, y + h * .14, r * .06); dot(x + r * .2, y + h * .14, r * .06);
+      g.fillStyle = '#f0433f'; g.beginPath(); g.ellipse(x, cy, r * .98, h * .44, 0, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x - r * .35, cy - h * .25, r * .3, h * .07, -.4, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, cy - h * .43); g.lineTo(x, cy + h * .43); g.stroke();
+      g.fillStyle = '#23232a'; for(const i of DOTS[b.dots]) dot(x + (i % 3 - 1) * r * .5, cy + (Math.floor(i / 3) - 1) * h * .23, r * .155);
+    },
+    balloon(b, x, y, w, h){
+      const cy = y + h / 2, ry = h * .56;
+      g.strokeStyle = KG.col('rgba(60,60,80,.55)', 'rgba(230,235,255,.6)'); g.lineWidth = 2; g.beginPath(); g.moveTo(x, cy + ry); g.quadraticCurveTo(x + Math.sin(b.t * 2) * 9, cy + ry + h * .3, x, cy + ry + h * .6); g.stroke();
+      g.fillStyle = b.color; g.beginPath(); g.moveTo(x - 6, cy + ry + 6); g.lineTo(x + 6, cy + ry + 6); g.lineTo(x, cy + ry - 4); g.fill();
+      g.beginPath(); g.ellipse(x, cy, w / 2, ry, 0, 0, TAU); g.fill();
+      g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.ellipse(x, cy, w / 2 - 2, ry - 2, 0, .2, 2.4); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(x - w * .27, cy - ry * .5, w * .1, ry * .16, -.6, 0, TAU); g.fill();
+      drawFace(b, x, cy, '#fff', '#ffe066');
+    },
+    ice(b, x, y, w, h){
+      g.fillStyle = 'rgba(0,0,0,.12)'; rrect(x - w / 2, y + 4, w, h, 10); g.fill();
+      g.fillStyle = '#a9e2fb'; rrect(x - w / 2, y, w, h, 10); g.fill();
+      g.fillStyle = '#d9f4ff'; g.beginPath(); g.moveTo(x - w / 2 + 5, y + h * .55); g.lineTo(x - w / 2 + 5, y + 6); g.lineTo(x + w * .15, y + 6); g.closePath(); g.fill();
+      g.lineWidth = 3; g.strokeStyle = '#6cc0e8'; rrect(x - w / 2 + 1.5, y + 1.5, w - 3, h - 3, 9); g.stroke();
+      drawFace(b, x, y + h / 2, '#12507a', '#12507a');
+      // two pips: how many presses are left
+      for(const s of [0, 1]){ g.fillStyle = s < b.typed ? '#ffcc00' : 'rgba(18,80,122,.35)'; dot(x + (s ? 6 : -6), y + h - 7, 3); }
+      if(b.typed){ g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - w * .1, y + 2); g.lineTo(x + w * .08, y + h * .3); g.lineTo(x - w * .22, y + h * .55); g.lineTo(x - w * .1, y + h - 3); g.moveTo(x + w * .08, y + h * .3); g.lineTo(x + w * .42, y + h * .42); g.stroke(); }
+    },
+    chute(b, x, y, w, h){
+      const cw = Math.max(w * .95, bh * 1.5), top = y - bh * .62;
+      g.strokeStyle = KG.col('rgba(70,70,90,.55)', 'rgba(230,235,255,.55)'); g.lineWidth = 1.5;
+      for(const s of [-1, 1]){ g.beginPath(); g.moveTo(x + s * cw * .46, top + bh * .4); g.lineTo(x + s * w * .4, y + 4); g.moveTo(x + s * cw * .16, top + bh * .4); g.lineTo(x + s * w * .4, y + 4); g.stroke(); }
+      for(let i = 0; i < 4; i++){ g.fillStyle = i % 2 ? '#fff' : b.color; g.beginPath(); g.moveTo(x, top - bh * .16); g.quadraticCurveTo(x + (i - 2) * cw * .3, top - bh * .1, x + (i - 2) * cw * .25, top + bh * .42); g.quadraticCurveTo(x + (i - 1.5) * cw * .25, top + bh * .28, x + (i - 1) * cw * .25, top + bh * .42); g.quadraticCurveTo(x + (i - 1) * cw * .3, top - bh * .1, x, top - bh * .16); g.fill(); }
+      crate(x, y, w, h, b.face === 'pic' ? '#f3e2c2' : b.color);
+      drawFace(b, x, y + h / 2, '#fff', '#ffe066');
+    },
+    peek(b, x, y, w, h){
+      const open = b.t < 3 || b.t % 4.2 < 1.2 || b.miss > 0;
+      crate(x, y, w, h, b.color);
+      if(open){ g.fillStyle = 'rgba(0,0,0,.18)'; rrect(x - w * .36, y + h * .16, w * .72, h * .68, 7); g.fill(); drawFace(b, x, y + h / 2, '#fff', '#ffe066'); }
+      else {
+        g.fillStyle = 'rgba(0,0,0,.45)'; rrect(x - w * .34, y + h * .28, w * .68, h * .3, 6); g.fill();
+        g.fillStyle = '#fff'; dot(x - w * .14, y + h * .43, w * .09); dot(x + w * .14, y + h * .43, w * .09); g.fillStyle = '#1d1d1f'; dot(x - w * .14, y + h * .45, w * .045); dot(x + w * .14, y + h * .45, w * .045);
+        g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y + h * .66, w * .1, .3, Math.PI - .3); g.stroke();
+      }
+    },
+    helper(b, x, y, w, h){
+      if(!RM){ g.fillStyle = 'rgba(255,214,80,.35)'; dot(x, y + h / 2, w * .56 + Math.sin(b.t * 5) * 3); }
+      crate(x, y, w, h, '#eda100');
+      emoji(b.what === 'broom' ? '🧹' : '🐌', x - w * .22, y + h * .53, bh * .6);
+      g.fillStyle = '#fff'; rrect(x + w * .04, y + h * .16, w * .36, h * .68, 7); g.fill();
+      g.fillStyle = '#5a3a00'; g.font = blockFont(); g.textAlign = 'center'; g.fillText(b.text.toUpperCase(), x + w * .22, y + h * .54);
+    },
+    // A friendly cloud holding a sign. He sinks slowly and every tickle bounces him up.
+    gus(b, x, y, w, h){
+      const gig = b.gig > 0, sh = gig && !RM ? Math.sin(b.gig * 45) * 5 : 0, c1 = '#a893f5', c2 = '#8f7bea', bw = Math.min(w, bh * 5), top = y + h * .04;
+      x += sh;
+      g.fillStyle = c2; for(const s of [-1, 1]){ g.beginPath(); g.ellipse(x + s * bw * .2, y + h - 5, bw * .1, 7, 0, 0, TAU); g.fill(); }
+      const puffs = [[-.34, .42, .2], [.34, .42, .2], [-.18, .24, .22], [.18, .24, .22], [0, .18, .24], [-.22, .58, .24], [.22, .58, .24], [0, .52, .32]];
+      g.fillStyle = c2; for(const [px, py, r] of puffs) dot(x + px * bw, top + py * h + 4, r * bw * .8);
+      g.fillStyle = c1; for(const [px, py, r] of puffs) dot(x + px * bw, top + py * h, r * bw * .8);
+      g.fillStyle = 'rgba(255,255,255,.3)'; dot(x - bw * .2, top + h * .1, bw * .06); dot(x - bw * .1, top + h * .04, bw * .035);
+      const ey = top + h * .22, ex = bw * .13;
+      if(gig){ g.strokeStyle = '#2d2352'; g.lineWidth = 4; g.lineCap = 'round'; for(const s of [-1, 1]){ g.beginPath(); g.moveTo(x + s * ex - 9, ey + 4); g.lineTo(x + s * ex, ey - 6); g.lineTo(x + s * ex + 9, ey + 4); g.stroke(); } }
+      else for(const s of [-1, 1]){ g.fillStyle = '#fff'; dot(x + s * ex, ey, bw * .065); g.fillStyle = '#2d2352'; dot(x + s * ex, ey + 2, bw * .034); }
+      g.fillStyle = 'rgba(255,127,168,.65)'; dot(x - ex * 1.9, ey + h * .1, bw * .038); dot(x + ex * 1.9, ey + h * .1, bw * .038);
+      g.fillStyle = '#2d2352'; g.beginPath(); g.arc(x, ey + h * .08, gig ? bw * .07 : bw * .045, 0, Math.PI); g.fill();
+      const sw = Math.max(bh * 2.2, w - bh * .5), sy = y + h * .72, s2 = bh * 1.06;
+      g.fillStyle = 'rgba(0,0,0,.16)'; rrect(x - sw / 2, sy - s2 / 2 + 4, sw, s2, 12); g.fill();
+      g.fillStyle = '#fffdf4'; rrect(x - sw / 2, sy - s2 / 2, sw, s2, 12); g.fill();
+      g.lineWidth = 4; g.strokeStyle = '#c99a5b'; rrect(x - sw / 2 + 2, sy - s2 / 2 + 2, sw - 4, s2 - 4, 10); g.stroke();
+      g.fillStyle = c1; dot(x - sw / 2, sy, bh * .2); dot(x + sw / 2, sy, bh * .2);
+      if(!b.dead) drawFace(b, x, sy, '#2d2352', '#d88a00');
+    },
+    train(b, x, y, w, h, away){
+      const F = trainFit(b), fs = F.fs, bodyH = fs * 1.7, wy = y + bodyH + fs * .3, turn = b.t * 3 + (away || 0) * 9;
+      const wheel = (cx, r) => { g.fillStyle = KG.col('#39404f', '#5d689c'); dot(cx, wy, r); g.fillStyle = '#c9d2e3'; dot(cx, wy, r * .4); g.strokeStyle = '#c9d2e3'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - Math.cos(turn) * r * .8, wy - Math.sin(turn) * r * .8); g.lineTo(cx + Math.cos(turn) * r * .8, wy + Math.sin(turn) * r * .8); g.stroke(); };
+      let L = x - w / 2;
+      // engine, looking left
+      g.fillStyle = '#39404f'; g.fillRect(L + fs * .42, y - fs * .35, fs * .34, fs * .7); rrect(L + fs * .3, y - fs * .5, fs * .58, fs * .22, 3); g.fill();
+      g.fillStyle = '#e5354f'; rrect(L + fs * .1, y + fs * .28, fs * 2, bodyH - fs * .28, fs * .3); g.fill(); rrect(L + fs * 1.15, y - fs * .3, fs * .98, bodyH + fs * .3, fs * .16); g.fill();
+      g.fillStyle = '#ffe9a8'; rrect(L + fs * 1.34, y - fs * .06, fs * .58, fs * .52, 4); g.fill(); g.fillStyle = '#ffcc00'; dot(L + fs * .16, y + fs * .8, fs * .15);
+      g.fillStyle = '#fff'; dot(L + fs * .55, y + fs * .75, fs * .13); g.fillStyle = '#1d1d1f'; dot(L + fs * .52, y + fs * .76, fs * .06);
+      wheel(L + fs * .55, fs * .3); wheel(L + fs * 1.6, fs * .3);
+      if(!RM) for(let i = 0; i < 3; i++){ const k = (b.t * .7 + i / 3) % 1; g.fillStyle = `rgba(255,255,255,${.6 * (1 - k)})`; dot(L + fs * .6 + k * fs * 1.6, y - fs * .6 - k * fs * 1.5, fs * (.16 + k * .3)); }
+      L += fs * 2.2; let n = 0;
+      g.font = `800 ${fs}px ${FONT}`;
+      F.words.forEach((t, i) => {
+        const ww = F.ws[i], next = !b.dead && b.typed === n - 1 && i > 0;
+        g.fillStyle = next ? '#ffcc00' : i > 0 && b.typed >= n ? '#3fae63' : '#39404f'; const gx = fs * (i ? .5 : .25); rrect(L, wy - fs * .42 - (next ? 3 : 0), gx + 2, next ? 10 : 5, 3); g.fill();
+        L += gx;
+        g.fillStyle = COLORS[i % COLORS.length]; rrect(L, y, ww, bodyH, fs * .24); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(L + 4, y + 4, ww - 8, 3); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(L + 4, y + bodyH - 8, ww - 8, 4);
+        g.fillStyle = 'rgba(0,0,0,.2)'; rrect(L + fs * .16, y + fs * .22, ww - fs * .32, bodyH - fs * .62, 5); g.fill();
+        wheel(L + ww * .24, fs * .24); wheel(L + ww * .76, fs * .24);
+        g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = `800 ${fs}px ${FONT}`;
+        let cx = L + fs * .4; for(const c of t){ const was = n < b.typed; g.fillStyle = was ? '#ffe066' : '#fff'; g.fillText(c, cx, y + bodyH * .47); const cw = g.measureText(c).width; if(was || n === b.typed) g.fillRect(cx, y + bodyH * .72, cw - 1, 2.5); cx += cw; n++; }
+        n++; L += ww;
+      });
+      // how long the train can wait
+      if(!b.dead && b.t > 1){ const bw = Math.min(260, W * .5), bx = W / 2 - bw / 2, by = y - fs * 2.6; g.fillStyle = 'rgba(255,255,255,.92)'; rrect(bx - 4, by - 4, bw + 8, 18, 9); g.fill(); g.fillStyle = b.p > .7 ? '#ff9500' : '#34c759'; rrect(bx, by, Math.max(10, bw * (1 - b.p)), 10, 5); g.fill(); emoji('⏰', bx - 20, by + 5, 20); }
+    }
+  };
+  function trainFit(b){
+    if(b._f && b._f.W === W && b._f.bh === bh) return b._f;
+    const ws = b.text.split(' '); g.font = `800 100px ${FONT}`;
+    const len = ws.map(t => [...t].reduce((a, c) => a + g.measureText(c).width / 100, 0) + .8), total = 2.2 + .25 + .5 * (ws.length - 1) + len.reduce((a, v) => a + v, 0);
+    const fs = Math.round(Math.min(bh * .66, (W - 14) / total) * 10) / 10;
+    return b._f = { W, bh, fs, words: ws, ws: len.map(v => v * fs), w: total * fs };
+  }
+  function drawBlock(b){
+    const G = geom(b), w = G.w, h = G.h, late = b.kind !== 'gus' && b.kind !== 'train' && b.kind !== 'balloon' && b.p > .8 && !RM;
+    const x = G.x + (late ? Math.sin(b.t * 30) * 1.2 : 0), y = G.y;
+    if(DRAW[b.kind]) DRAW[b.kind](b, x, y, w, h);
+    else { crate(x, y, w, h, b.color); drawFace(b, x, y + h / 2, '#fff', '#ffe066'); }
+    if(b === target && b.kind !== 'gus' && b.kind !== 'train'){ g.lineWidth = 3; g.strokeStyle = '#ffcc00'; rrect(x - w / 2 - 4, y - 4, w + 8, h + 8, 15); g.stroke(); }
   }
   function drawCloud(x, y, s){
     g.beginPath();
@@ -392,21 +926,22 @@
     g.rect(x, y, 50 * s, 20 * s); g.fill();
   }
   function drawBase(){
-    const br = Math.max(18, bh * .5);
+    const br = Math.max(18, bh * .5), pal = daily.got.length ? FRIENDS[daily.got[daily.got.length - 1]] : null;
+    if(pal) emoji(pal[0], baseX - br * 2.3, baseY - br * .45 - (RM ? 0 : Math.sin(Math.min(1, hop) * Math.PI) * br * .7), br * 1.15);   // the newest friend cheers beside the laser
     g.save(); g.translate(baseX + Math.sin(baseWob * 40) * baseWob * 8, baseY - 6);
     // barrel
     g.save(); g.rotate(aim);
     g.fillStyle = '#3a3a3e'; rrect(br * .1 - recoil * 6, -5, br * 1.35, 10, 5); g.fill();
-    g.fillStyle = '#ffcc00'; g.beginPath(); g.arc(br * 1.42 - recoil * 6, 0, 4, 0, TAU); g.fill();
+    g.fillStyle = '#ffcc00'; dot(br * 1.42 - recoil * 6, 0, 4);
     g.restore();
     // dome with friendly eyes
     g.fillStyle = '#0071e3'; g.beginPath(); g.arc(0, 0, br, Math.PI, 0); g.closePath(); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(-br * .35, -br * .5, br * .18, 0, TAU); g.fill();
-    g.fillStyle = '#fff';
-    g.beginPath(); g.arc(-br * .3, -br * .35, br * .16, 0, TAU); g.arc(br * .3, -br * .35, br * .16, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.25)'; dot(-br * .35, -br * .5, br * .18);
+    g.fillStyle = '#fff'; dot(-br * .3, -br * .35, br * .16); dot(br * .3, -br * .35, br * .16);
     g.fillStyle = '#1d1d1f';
     const lx = Math.cos(aim) * br * .06, ly = Math.sin(aim) * br * .06;
-    g.beginPath(); g.arc(-br * .3 + lx, -br * .35 + ly, br * .08, 0, TAU); g.arc(br * .3 + lx, -br * .35 + ly, br * .08, 0, TAU); g.fill();
+    dot(-br * .3 + lx, -br * .35 + ly, br * .08); dot(br * .3 + lx, -br * .35 + ly, br * .08);
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(0, -br * .24, br * (streak >= 5 ? .16 : .1), .25, Math.PI - .25); g.stroke();
     g.fillStyle = '#5f6368'; rrect(-br * 1.25, 0, br * 2.5, 8, 4); g.fill();
     g.restore();
   }
@@ -416,20 +951,33 @@
     for(const c of clouds){ const span = W + 160; drawCloud(((c.xf * span + playTime * c.sp) % span) - 80, c.yf * PH, c.s * Math.min(1, PH / 500)); }
     // ground, with an orange band that fills as blocks land
     g.fillStyle = KG.col('#d4ebc7', '#2c5446'); g.fillRect(0, groundY, W, PH - groundY);
-    g.fillStyle = 'rgba(255,149,0,.4)'; g.fillRect(0, groundY, W * landedN / lives(), PH - groundY);
+    if(!isGus()){ g.fillStyle = 'rgba(255,149,0,.4)'; g.fillRect(0, groundY, W * landedN / lives(), PH - groundY); }
     g.fillStyle = KG.col('#a8d398', '#3f7a5f'); g.fillRect(0, groundY, W, 3);
     g.fillStyle = 'rgba(0,0,0,.12)';
-    for(let i = 1; i < lives(); i++) g.fillRect(W * i / lives() - 1, groundY + 5, 2, PH - groundY - 8);
+    if(!isGus()) for(let i = 1; i < lives(); i++) g.fillRect(W * i / lives() - 1, groundY + 5, 2, PH - groundY - 8);
+    if(M.kind === 'train'){   // rails for the story train
+      const b = blocks[0] || (exits[0] && exits[0].b), fs = b ? trainFit(b).fs : bh * .5, ry = PH * .4 + fs * 2.32;
+      g.fillStyle = KG.col('#9b7a56', '#6a5a80'); for(let x = 6; x < W; x += 26) g.fillRect(x, ry + 3, 14, 6);
+      g.fillStyle = KG.col('#6b7280', '#aab2dc'); g.fillRect(0, ry, W, 4);
+    }
+    if(isGus() && state === 'play'){   // keep Gus above this line for three stars
+      const h = bh * 3, y = lerp(-h * .1, groundY - h, .75) + h;
+      g.strokeStyle = KG.col('rgba(200,140,0,.8)', 'rgba(255,214,90,.7)'); g.lineWidth = 3; g.setLineDash([4, 10]); g.beginPath(); g.moveTo(34, y); g.lineTo(W - 34, y); g.stroke(); g.setLineDash([]);
+      emoji(gusLow < .75 ? '⭐' : '☆', 18, y, 20); emoji(gusLow < .75 ? '⭐' : '☆', W - 18, y, 20);
+    }
     // landed blocks rest on the ground
     const lh = bh * .55;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
     for(const l of landed){
       const x = Math.max(l.w / 2, Math.min(W - l.w / 2, l.xf * W)), y = groundY - lh * (l.level + 1);
       g.globalAlpha = .5; g.fillStyle = l.color; rrect(x - l.w / 2, y, l.w, lh, 8); g.fill();
-      g.globalAlpha = .8; g.fillStyle = '#fff'; g.font = `800 ${Math.round(lh * .6)}px ${FONT}`; g.fillText(l.text, x, y + lh * .54);
+      g.globalAlpha = .8; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${Math.round(lh * .6)}px ${FONT}`; g.fillText(l.text, x, y + lh * .54);
       g.globalAlpha = 1;
     }
     for(const b of blocks) if(!b.dead) drawBlock(b);
+    for(const x of exits){
+      if(x.b.kind === 'train') DRAW.train(x.b, x.G.x - x.t * x.t * W * .55 - x.t * 40, x.G.y, x.G.w, x.G.h, x.t);
+      else { x.b.gig = 1.8 - x.t; DRAW.gus(x.b, x.G.x, x.G.y - x.t * x.t * PH * .5, x.G.w, x.G.h); }
+    }
     // lasers
     const tip = tipOf();
     g.lineCap = 'round';
@@ -444,8 +992,15 @@
     drawBase();
     for(const p of parts){
       const a = Math.max(0, p.life / p.max);
-      if(p.ring){ g.globalAlpha = a; g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r * (1.6 - a * .6), 0, TAU); g.stroke(); }
-      else { g.globalAlpha = a; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
+      g.globalAlpha = p.say || p.emo ? Math.min(1, p.life / .35) : a;
+      if(p.ring){ g.strokeStyle = p.c; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, p.r * (1.6 - a * .6), 0, TAU); g.stroke(); }
+      else if(p.emo) emoji(p.emo, p.x, p.y, bh * (p.sz || .8));
+      else if(p.say){
+        g.font = `800 ${Math.round(Math.max(17, bh * .46))}px ${FONT}`; const w = g.measureText(p.say).width + 28, h = bh * .86, x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, p.x));
+        g.fillStyle = KG.col('#fff', '#2c3366'); rrect(x - w / 2, p.y - h / 2, w, h, h / 2); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#ffcc00'; g.stroke();
+        g.fillStyle = KG.col('#1d1d1f', '#eef0ff'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.say, x, p.y + 1);
+      }
+      else { g.fillStyle = p.c; dot(p.x, p.y, p.r); }
     }
     g.globalAlpha = 1;
     if(banner){
@@ -470,96 +1025,181 @@
     stage.focus({ preventScroll: true });
   }
   function reset(){
-    blocks = []; landed = []; lasers = []; parts = []; target = null; banner = null; waveClear = false;
-    score = 0; correct = 0; keys = 0; streak = 0; misses = 0; playTime = 0; landedN = 0;
-    spawned = 0; spawnT = 0; recentWords = []; lastChar = ''; aim = -Math.PI / 2; recoil = 0; baseWob = 0;
-    setHint(''); for(const ch in keyEls) keyEls[ch].classList.remove('ok', 'no');
-    KG.stat('score', 0); KG.stat('ground', `0/${lives()}`);
+    blocks = []; landed = []; lasers = []; parts = []; exits = []; target = null; banner = null; ending = 0;
+    score = 0; paidScore = 0; correct = 0; keys = 0; streak = 0; misses = 0; playTime = 0; landedN = 0; missedN = 0; gusLow = 0; slowT = 0;
+    spawned = 0; spawnT = 0; recent = []; aim = -Math.PI / 2; recoil = 0; baseWob = 0; hop = 0; hintFor = ''; runNo = KG.randInt(0, 5);
+    setHint(''); shiftOff(); allEls.forEach(k => k.classList.remove('ok', 'no'));
+    saveKnown(); goldAtStart = golds();
+    KG.stat('score', 0); label(); drawLives();
   }
+  // Back to a calm start screen: endless rules, plain keyboard.
+  function idle(){ stopLoop(); mode = 'endless'; wave = 0; M = WAVES[0]; slow = false; state = 'intro'; reset(); setBoard(''); KG.stat('wave', 1); setDim(); draw(); }
+  const missionStars = () => MISSIONS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
   function intro(){
-    stopLoop(); mode = 'endless'; reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
-    const stars = MISSIONS.reduce((t, _, i) => t + KG.getStars('L' + i), 0);
-    KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Letter blocks are falling! Type each letter to zap it with your laser.',
-      how: ['<b>Missions</b> teach the keyboard a few keys at a time, from F and J to whole words.', '<b>Endless</b> runs through every row until the ground fills up.'],
-      buttons: [{ label: KG.unlocked() ? 'Keep going' : 'Missions', onClick: chooser }, { label: 'Endless', alt: true, onClick: endless }],
-      best: `Missions: ${stars} of ${MISSIONS.length * 3} stars` });
+    idle();
+    const fresh = daily.last !== KG.today();
+    KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Blocks are falling! Type each letter to zap it.',
+      how: ['<b>Missions</b> go from F and J to whole sentences.', "<b>Today's mix</b> has a new friend every day."],
+      buttons: [{ label: KG.unlocked() ? 'Keep going' : 'Missions', onClick: chooser }, { label: `Today's mix${fresh ? ' ' + FRIENDS[friendOf()][0] : ' ✓'}`, alt: true, onClick: dailyPanel }, { label: 'My keys', alt: true, onClick: myKeys }, { label: 'Endless', alt: true, onClick: endless }],
+      best: `Missions: ${missionStars()} of ${MISSIONS.length * 3} stars · Gold keys: ${golds().length} of ${KEYS.length}` });
   }
   function chooser(){
-    stopLoop(); mode = 'endless'; reset(); state = 'intro'; setDim(); draw();
-    KG.levelMap({ emoji: '⌨️', title: 'Missions', levels: MISSIONS, groups: MGROUPS, onPick: startMission, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+    idle();
+    KG.levelMap({ emoji: '⌨️', title: 'Missions', levels: MISSIONS, groups: MGROUPS, onPick: i => startMission(i), buttons: [{ label: 'My keys', alt: true, onClick: myKeys }, { label: 'Back', alt: true, onClick: intro }] });
   }
-  function startMission(i){
-    stopLoop(); mode = 'mission'; mi = i; reset(); state = 'intro'; KG.stat('wave', i + 1); draw();
-    const M = MISSIONS[i];
-    const what = M.words ? 'Type each word, one letter at a time.' : `Keys: <b>${[...M.keys].map(c => c.toUpperCase()).join(' ')}</b>`;
-    KG.panel({ emoji: M.words ? '📝' : '🎯', title: `Mission ${i + 1}: ${M.name}`, wait: 400,
-      text: `Zap ${M.count} ${M.words ? 'words' : 'blocks'} before ${M.lives || MAX_LANDED} land.`,
-      how: [what, i === 0 ? 'Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the bumps on F and J?' : 'Keep your fingers on the home row between keys.', 'Hit only the keys you need. Extra presses lower your stars.'],
-      buttons: [{ label: 'Go!', onClick: () => { focusStage(); reset(); state = 'play'; startWave(); startLoop(); } }, { label: 'Missions', alt: true, onClick: chooser }] });
+  function setup(m, d, calm){
+    stopLoop(); mode = m; M = d; slow = !!calm; state = 'intro'; reset(); setBoard(M.board); label();
+    KG.stat('wave', m === 'mission' ? mi + 1 : '★'); draw();
+  }
+  function play(){ focusStage(); reset(); state = 'play'; startWave(); startLoop(); }
+  function startMission(i, calm){
+    i = Math.max(0, Math.min(MISSIONS.length - 1, i)); mi = i;
+    const G = MGROUPS.find(x => i < x.to); KG.scene(G.scene);
+    setup('mission', MISSIONS[i], calm);
+    const unit = M.unit || (M.words ? 'words' : 'blocks'), L = lives();
+    const text = isGus() ? 'Tickle Gus with every sign before he sits down.' : M.kind === 'train' ? `Send off ${M.count} trains. If ${L} leave early, the mission ends.` : `Zap ${M.count} ${unit} before ${L} ${M.kind === 'balloon' ? 'float away' : 'land'}.`;
+    const what = M.what || (M.words ? 'Type each word, one letter at a time.' : M.keys === ABC ? 'Any letter from <b>A</b> to <b>Z</b>.' : `Keys: <b>${[...M.keys].map(c => c.toUpperCase()).join(' ')}</b>`);
+    const how = [what];
+    if(M.tip) how.push(M.tip);
+    else if(i < 24) how.push(i === 0 ? 'Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the bumps on F and J?' : 'Keep your fingers on the home row between keys.');
+    if(isGus() || !M.tip) how.push(isGus() ? 'For 3 stars, keep Gus above the star line and press only the keys you need.' : M.acc ? 'Take your time to think. The yellow key helps if you wait.' : 'Hit only the keys you need. Extra presses lower your stars.');
+    if(slow) how.push('🐌 Slower blocks are on. You can earn up to 2 stars this way.');
+    if(TOUCH && fullBoard() && (has('s') || has('p')) ) how.push('No keyboard? Tap ⇧ first, then the key.');
+    KG.panel({ emoji: M.emoji || (M.words ? '📝' : '🎯'), title: `Mission ${i + 1}: ${M.name}`, wait: 400, text: (i === G.from && i ? `Welcome to ${G.name}! ` : '') + text, how,
+      buttons: [{ label: 'Go!', onClick: play }, { label: 'Missions', alt: true, onClick: chooser }] });
+  }
+  function results(){
+    const acc = keys ? Math.round(correct / keys * 100) : 100, lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
+    const list = [`Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`];
+    const won = [...golds()].filter(k => !goldAtStart.includes(k)), shaky = trickyKeys(3).filter(k => known[k] && known[k].r < .7);
+    if(won.length) list.push(`🥇 New gold key${won.length > 1 ? 's' : ''}: <b>${won.map(keyName).join(' ')}</b>`);
+    else if(shaky.length) list.push(`Still learning: <b>${shaky.map(keyName).join(' ')}</b>. Practice them in My keys.`);
+    saveKnown();
+    if([...ABC].every(k => level(k) === 3)) KG.badge('jab-gold');
+    return { acc, lpm, list };
   }
   function missionEnd(won){
     if(state !== 'play') return;
     state = 'over'; stopLoop(); setHint(''); draw();
-    const M = MISSIONS[mi], last = mi === MISSIONS.length - 1;
-    const acc = keys ? Math.round(correct / keys * 100) : 100;
-    const lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
-    const stats = [`Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`];
+    const R = results(), { acc, lpm } = R;
+    if(mode !== 'mission'){ sideEnd(won, R); return; }
+    const last = mi === MISSIONS.length - 1;
     if(!won){
-      KG.sfx('lose');
-      KG.panel({ emoji: '🧱', wait: 1000, title: 'The ground filled up', text: `Try mission ${mi + 1} again. Look for the yellow key if you get stuck.`, how: stats,
-        buttons: [{ label: 'Try again', onClick: () => startMission(mi) }, { label: 'Missions', alt: true, onClick: chooser }] });
+      KG.sfx('lose'); fails[mi] = (fails[mi] || 0) + 1;
+      const [emoji, title] = isGus() ? ['😴', 'Gus sat down for a nap'] : M.kind === 'train' ? ['🚂', 'The trains had to go'] : M.kind === 'balloon' ? ['🎈', 'The balloons floated away'] : ['🧱', 'The ground filled up'];
+      KG.panel({ emoji, wait: 1000, title, text: `Good try! Have another go, or turn on slower blocks. The yellow key shows you where to press.`, how: R.list,
+        buttons: [{ label: 'Try again', onClick: () => startMission(mi) }, { label: '🐌 Slower blocks', alt: true, onClick: () => startMission(mi, true) }, { label: 'Missions', alt: true, onClick: chooser }] });
       return;
     }
-    const n = landedN === 0 && acc >= 85 ? 3 : landedN <= 2 && acc >= 60 ? 2 : 1;
+    const top = M.acc || 85, okay = M.acc ? 50 : 60;
+    let n = isGus() ? (acc >= top && gusLow < .75 ? 3 : acc >= okay ? 2 : 1) : missedN === 0 && acc >= top ? 3 : missedN <= 2 && acc >= okay ? 2 : 1;
+    if(slow) n = Math.min(n, 2);
     const had = KG.getStars('L' + mi);
     KG.stars('L' + mi, n); KG.unlock(mi + 1); KG.xp(10 + n * 5, M.name);
     KG.best('jab-lpm', lpm);
     if(last) KG.badge('jab-missions');
     KG.sfx('win'); KG.confetti();
-    const tip = n === 3 ? 'Perfect!' : landedN ? 'Zap every block for 3 stars.' : 'Press only the right keys for 3 stars.';
-    KG.panel({ emoji: n === 3 ? '🏆' : '🎉', wait: 1000, title: last ? 'You finished every mission!' : `Mission ${mi + 1} done!`,
-      text: `${'⭐'.repeat(n)}${'☆'.repeat(3 - n)} ${tip}${n < had ? ` Your best is still ${had} stars.` : ''}`, how: stats,
-      buttons: last ? [{ label: 'Missions', onClick: chooser }, { label: 'Play again', alt: true, onClick: () => startMission(mi) }]
+    const G = MGROUPS.find(x => mi < x.to), done = mi === G.to - 1 && !last;
+    const tip = n === 3 ? 'Perfect!' : slow ? 'Try it at normal speed for 3 stars.' : isGus() && gusLow >= .75 ? 'Keep Gus above the star line for 3 stars.' : missedN && !isGus() ? (M.kind === 'train' ? 'Send off every train for 3 stars.' : 'Zap every one for 3 stars.') : 'Press only the right keys for 3 stars.';
+    const next = MGROUPS.find(x => x.from === mi + 1);
+    KG.panel({ emoji: n === 3 ? '🏆' : '🎉', wait: 1000, title: last ? 'You finished every mission!' : done ? `${G.name} done!` : `Mission ${mi + 1} done!`,
+      text: `${'⭐'.repeat(n)}${'☆'.repeat(3 - n)} ${tip}${n < had ? ` Your best is still ${had} star${had > 1 ? 's' : ''}.` : ''}${next ? ` Next stop: <b>${next.name}</b>.` : ''}${last ? " There is a new friend in Today's mix every day, and My keys to turn gold." : ''}`, how: R.list,
+      buttons: last ? [{ label: 'Missions', onClick: chooser }, { label: 'My keys', alt: true, onClick: myKeys }, { label: 'Play again', alt: true, onClick: () => startMission(mi) }]
         : [{ label: 'Next mission', onClick: () => startMission(mi + 1) }, { label: 'Play again', alt: true, onClick: () => startMission(mi) }, { label: 'Missions', alt: true, onClick: chooser }] });
   }
+
+  /* ---------- today's mix and my keys ---------- */
+  const daily = Object.assign({ last: '', got: [], n: 0 }, KG.store.get('keyboard-jab-daily', {}));
+  function dailyPanel(){
+    idle(); KG.scene('balloons');
+    const f = friendOf(), [pic, name] = FRIENDS[f], done = daily.last === KG.today(), D = dailyMission();
+    KG.panel({ emoji: pic, title: "Today's mix", text: done ? `You helped ${name} today. Come back tomorrow for a new friend, or play again for fun.` : `Finish the mix and ${name} joins your friends!`,
+      how: D.mix.map((m, i) => `${['First', 'Then', 'Last'][i]}: <b>${m.label}</b>`),
+      html: `<div class="pals" aria-label="Your friends: ${daily.got.length} of ${FRIENDS.length}">${FRIENDS.map((x, i) => `<span class="${daily.got.includes(i) ? '' : 'no'}">${daily.got.includes(i) ? x[0] : '?'}</span>`).join('')}</div>`,
+      buttons: [{ label: done ? 'Play again' : 'Help out', onClick: () => { setup('daily', D); play(); } }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  function myKeys(){
+    idle(); KG.scene('skyline');
+    const rows = ['1234567890-', 'qwertyuiop', "asdfghjkl;'", 'zxcvbnm,./', ' '], names = ['not met yet', 'bronze', 'silver', 'gold'], n = [0, 1, 2, 3].map(v => [...KEYS].filter(k => level(k) === v).length), pick = trickyKeys(5);
+    KG.panel({ title: 'My keys', cls: 'kg-map-panel', wait: 300, text: 'Press a key right again and again to turn it gold.',
+      html: `<div class="mk">${rows.map(r => `<div>${[...r].map(k => `<span class="m${level(k)}${k === ' ' ? ' sp' : ''}" aria-label="${CAPTION[k] || k}: ${names[level(k)]}">${k === ' ' ? 'space' : k.toUpperCase()}</span>`).join('')}</div>`).join('')}</div>
+        <div class="mk-l"><span class="m1"></span>Bronze ${n[1]}<span class="m2"></span>Silver ${n[2]}<span class="m3"></span>Gold ${n[3]}</div>
+        <p class="mk-p">Next practice: <b>${pick.map(keyName).join(' ')}</b></p>`,
+      buttons: [{ label: 'Practice', onClick: () => practice(pick) }, { label: 'Missions', alt: true, onClick: chooser }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+  function practice(pick){
+    const s = pick.join(''), d = { name: 'My keys', practice: true, keys: s, count: 15, fall: [12, 10], every: [2.7, 2.2],
+      board: (/\d|-/.test(s) ? 'n' : '') + (/[,.'\/-]/.test(s) ? 'p' : '') + (s.includes(' ') ? '_' : '') };
+    setup('practice', d); play();
+  }
+  // Practice and today's mix end here. Neither one costs anything if it goes wrong.
+  function sideEnd(won, R){
+    if(mode === 'practice'){
+      KG.sfx(won ? 'win' : 'good'); if(won){ KG.confetti(60); KG.xp(12, 'practice'); }
+      const s = M.keys;
+      KG.panel({ emoji: won ? '💪' : '🙂', wait: 900, title: won ? 'Good practice!' : 'Good try!', text: `Your keys now: <span class="mk in">${[...s].map(k => `<span class="m${level(k)}">${k === ' ' ? '␣' : k.toUpperCase()}</span>`).join('')}</span>`, how: R.list,
+        buttons: [{ label: 'My keys', onClick: myKeys }, { label: 'Practice again', alt: true, onClick: () => practice(trickyKeys(5)) }, { label: 'Missions', alt: true, onClick: chooser }] });
+      return;
+    }
+    const f = friendOf(), [pic, name] = FRIENDS[f];
+    if(!won){
+      KG.sfx('lose');
+      KG.panel({ emoji: pic, wait: 1000, title: 'So close!', text: `${name} will wait for you. Try again any time today.`, how: R.list, buttons: [{ label: 'Try again', onClick: dailyPanel }, { label: 'Back', alt: true, onClick: intro }] });
+      return;
+    }
+    const first = daily.last !== KG.today(), isNew = !daily.got.includes(f);
+    if(first){ daily.last = KG.today(); daily.n++; }
+    if(isNew) daily.got.push(f);
+    KG.store.set('keyboard-jab-daily', daily);
+    if(daily.got.length >= 7) KG.badge('jab-friends');
+    KG.xp(first ? 30 : 8, "today's mix"); KG.sfx('win'); KG.confetti();
+    KG.panel({ emoji: pic, wait: 1000, title: isNew ? `${name} is your friend!` : 'Mix done!', text: isNew ? `${name} will cheer beside your laser. You have ${daily.got.length} of ${FRIENDS.length} friends.` : `${name} says thank you. A new mix comes tomorrow.`, how: R.list,
+      buttons: [{ label: 'Missions', onClick: chooser }, { label: 'My keys', alt: true, onClick: myKeys }, { label: 'Back', alt: true, onClick: intro }] });
+  }
+
+  /* ---------- endless ---------- */
   function endless(){
-    stopLoop(); mode = 'endless'; reset(); wave = 0; state = 'intro'; KG.stat('wave', 1); setDim(); draw();
+    idle(); KG.scene('skyline');
     const best = KG.getBest('jab-score');
-    const how = ['Rest your fingers on <b>A S D F</b> and <b>J K L ;</b>. Feel the little bumps on F and J?',
-      'Type the letter on the lowest block to zap it. The <b>yellow key</b> shows where it is.',
-      'Later you will type whole words, one letter at a time.',
-      `If ${MAX_LANDED} blocks land on the ground, the game ends.`];
+    const how = ['Zap the lowest block first. The <b>yellow key</b> shows where to press.',
+      'Clear five waves to win. Then balloons, numbers and more keep coming.',
+      `If ${MAX_LANDED} blocks land, the game ends.`];
     if(TOUCH) how.push('No keyboard? Tap the keys at the bottom of the screen.');
-    KG.panel({ emoji: '⌨️', title: 'Keyboard Jab', text: 'Letter blocks are falling! Type each letter to zap it with your laser.', how,
+    KG.panel({ emoji: '⌨️', title: 'Endless', text: 'How long can you keep the ground clear?', how,
       buttons: [{ label: 'Start', onClick: () => start(0) }, { label: 'Skip to words', alt: true, onClick: () => start(WAVES.length - 1) }, { label: 'Back', alt: true, onClick: intro }],
       best: best !== null ? `Best score: ${best}` : '' });
   }
   function start(w){
-    mode = 'endless'; focusStage(); reset(); wave = w; state = 'play'; startWave(); startLoop();
+    mode = 'endless'; wave = w; M = waveAt(w); slow = false; play();
   }
+  // The five waves are done: keep the score, sweep the ground and go on.
+  function onward(){ focusStage(); wave++; landed = []; landedN = 0; blocks = []; parts = []; lasers = []; state = 'play'; startWave(); startLoop(); }
   function endGame(won){
+    if(state !== 'play') return;
     state = 'over'; stopLoop(); setHint(''); draw();
-    const acc = keys ? Math.round(correct / keys * 100) : 100;
-    const lpm = playTime > 3 ? Math.round(correct / (playTime / 60)) : 0;
+    const R = results();
     const b = KG.best('jab-score', score);
     if(won || b.isNew){ KG.sfx('win'); KG.confetti(); } else KG.sfx('lose');
-    const n = won ? 3 : wave >= 3 ? 2 : wave >= 1 ? 1 : 0;
+    const n = won || wave >= WAVES.length ? 3 : wave >= 3 ? 2 : wave >= 1 ? 1 : 0;
     if(n) KG.stars('waves', n);
-    KG.xp(5 + Math.round(score / 15), `wave ${wave + 1}`);
+    KG.xp(5 + Math.round((score - paidScore) / 15), `wave ${wave + 1}`); paidScore = score;
     if(won) KG.badge('jab-win');
     const buttons = [{ label: 'Play again', onClick: () => start(0) }];
-    if(!won && wave > 0) buttons.push({ label: `Try wave ${wave + 1} again`, alt: true, onClick: () => start(wave) });
+    if(won) buttons.unshift({ label: 'Keep going', onClick: onward });
+    else if(wave > 0) buttons.push({ label: `Try wave ${wave + 1} again`, alt: true, onClick: () => start(wave) });
+    if(won) buttons[1].alt = true;
+    buttons.push({ label: 'Back', alt: true, onClick: intro });
     KG.panel({ emoji: won ? '🏆' : b.isNew ? '🌟' : '⌨️', wait: 1500,
-      title: won ? 'You cleared every wave!' : b.isNew ? 'New best score!' : correct ? 'Nice typing!' : 'Good try!',
-      text: won ? 'Home row, top row, bottom row, every letter and whole words. Amazing!' : `You made it to wave ${wave + 1}: ${WAVES[wave].name.toLowerCase()}. Keep practicing and you'll get even faster!`,
-      how: [`Score: <b>${score}</b>${b.isNew ? ' (new best!)' : ''}`, `Accuracy: <b>${acc}%</b> of your key presses were right`, `Speed: <b>${lpm}</b> letters per minute`],
+      title: won ? 'You cleared all five waves!' : b.isNew ? 'New best score!' : correct ? 'Nice typing!' : 'Good try!',
+      text: won ? 'Home row, top row, bottom row, every letter and whole words. Want to see what comes next?' : `You made it to wave ${wave + 1}: ${M.name.toLowerCase()}. Keep practicing and you'll get even faster!`,
+      how: [`Score: <b>${score}</b>${b.isNew ? ' (new best!)' : ''}`, ...R.list],
       buttons, best: `Best score: ${b.best}` });
   }
   function pause(){
     if(state !== 'play') return;
-    state = 'paused'; stopLoop();
+    state = 'paused'; stopLoop(); saveKnown();
     KG.panel({ emoji: '⏸️', title: 'Paused', text: 'Take a break. The blocks will wait for you!',
-      buttons: [{ label: 'Keep playing', onClick: resume }, mode === 'mission' ? { label: 'Missions', alt: true, onClick: chooser } : { label: 'Start over', alt: true, onClick: intro }] });
+      buttons: [{ label: 'Keep playing', onClick: resume }, mode === 'mission' ? { label: 'Missions', alt: true, onClick: chooser } : { label: 'Stop here', alt: true, onClick: intro }] });
   }
   function resume(){
     if(state !== 'paused') return;
@@ -567,6 +1207,7 @@
   }
   document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); });
   addEventListener('blur', pause);
+  addEventListener('pagehide', saveKnown);
   stage.addEventListener('contextmenu', e => e.preventDefault());
 
   function onResize(){ layout(); if(!raf) draw(); }

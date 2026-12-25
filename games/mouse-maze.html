@@ -4,27 +4,44 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Mouse Maze — Free Kids Mouse Control Game | Jeremy Pringle</title>
-<meta name="description" content="A free maze game for young kids. Press, hold and draw a path to help the mouse find the cheese, from tiny mazes to giant ones. No ads, no sign-up.">
+<meta name="description" content="A free maze game for young kids. Press, hold and draw a path to help the mouse find the cheese, from tiny mazes to giant ones, with keys, yarn, currents and jump rings. Build your own maze too. No ads, no sign-up.">
 <link rel="canonical" href="https://jeremypringle.com/games/mouse-maze.html">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="kit.css?v=7">
+<link rel="stylesheet" href="kit.css?v=8">
 <style>
   #stage{background:radial-gradient(circle at 20% 10%,#fff6db 0,transparent 45%),radial-gradient(circle at 85% 90%,#e8f2ff 0,transparent 45%),var(--bg)}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:none}
-  .lvl-name{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-weight:700;color:var(--text3);font-size:.9rem;letter-spacing:.02em;z-index:5;pointer-events:none;white-space:nowrap}
+  .lvl-name{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 116px);padding:.3rem .95rem .35rem;border-radius:16px;background:var(--card);color:var(--text);box-shadow:0 3px 10px rgba(0,0,0,.12);font-weight:700;font-size:.92rem;line-height:1.3;text-align:center;z-index:5;pointer-events:none}
+  .lvl-name:empty{display:none}
+  .lvl-name i{font-style:normal;white-space:nowrap;margin-left:.5rem;font-variant-numeric:tabular-nums}
+  .lvl-name small{display:block;font-size:.8rem;font-weight:600;color:var(--text2)}
+  .mz-peek{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.16);font-size:1.3rem;z-index:6}
+  .mz-peek[hidden],.mz-tools[hidden]{display:none}
+  .mz-tools{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 8px max(10px,env(safe-area-inset-bottom));z-index:6}
+  .mz-tools button{min-width:58px;height:54px;padding:0 .5rem;border-radius:16px;background:var(--card);color:var(--text);box-shadow:0 3px 10px rgba(0,0,0,.14);font-size:1.25rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .mz-tools button span{font-size:.68rem;font-weight:700}
+  .mz-tools button.on{background:var(--blue);color:#fff}
+  .mz-tools button.go{background:#1f8a3d;color:#fff}
+  .mz-book{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin-top:.9rem}
+  .mz-book button{padding:.4rem .15rem;border-radius:14px;background:var(--bg);color:var(--text);font-size:.7rem;font-weight:700;min-height:70px}
+  .mz-book button.no{color:var(--text3)}
+  .mz-book button.on{outline:3px solid var(--blue)}
+  .mz-book svg,.mz-new svg{display:block;margin:0 auto;width:52px;height:42px}
+  .mz-new svg{width:130px;height:105px}
+  @media(max-width:560px){.lvl-name{left:10px;transform:none;max-width:calc(100% - 74px);font-size:.86rem;padding:.3rem .8rem .35rem}.lvl-name span{display:none}.lvl-name small{font-size:.76rem}.mz-tools button{min-width:calc(25% - 6px)}}
 </style>
 </head>
 <body>
-<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div></main>
-<script src="kit.js?v=25"></script>
+<main id="stage" aria-label="Game area"><canvas id="cv"></canvas><div class="lvl-name" id="lvlName"></div><button class="mz-peek" id="peek" aria-label="Show me the way" title="Show me the way" hidden>👀</button><div class="mz-tools" id="tools" hidden></div></main>
+<script src="kit.js?v=26"></script>
 <script src="art.js?v=1"></script>
 <script>
 (function(){
   KG.scene('garden');
   const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
-  const nameEl = document.getElementById('lvlName');
+  const nameEl = document.getElementById('lvlName'), peekEl = document.getElementById('peek'), toolsEl = document.getElementById('tools');
   const LEVELS = [
     { c: 4, r: 3, name: 'Tiny maze' },
     { c: 5, r: 3, name: 'Little maze' },
@@ -40,29 +57,75 @@
     { c: 9, r: 6, name: 'Deep fog', fog: 1.6 },
     { c: 11, r: 7, name: 'Giant maze' },
     { c: 12, r: 8, name: 'Mega maze' },
-    { c: 11, r: 7, name: 'Midnight maze', fog: 1.5 }
+    { c: 11, r: 7, name: 'Midnight maze', fog: 1.5 },
+    // Sandcastle: find lost friends, then keys and doors
+    { c: 5, r: 4, name: 'Lost turtles', w: 'sand', friends: 2 },
+    { c: 5, r: 4, name: 'The little key', w: 'sand', keys: 1 },
+    { c: 7, r: 5, name: 'Turtle party', w: 'sand', friends: 3 },
+    { c: 7, r: 5, name: 'Two keys', w: 'sand', keys: 2 },
+    { c: 8, r: 5, name: 'A key behind a door', w: 'sand', keys: 2, chain: true, friends: 1 },
+    // Toy room: more than one way to go, and only so much yarn
+    { c: 5, r: 4, name: 'Ball of yarn', w: 'toys', loops: 3, yarn: true },
+    { c: 6, r: 5, name: 'Two ways to go', w: 'toys', loops: 4, yarn: true },
+    { c: 7, r: 5, name: 'Teddy on a string', w: 'toys', loops: 4, yarn: true, friends: 1 },
+    { c: 8, r: 6, name: 'Long yarn', w: 'toys', loops: 7, yarn: true },
+    { c: 8, r: 6, name: 'Yarn and a key', w: 'toys', loops: 4, yarn: true, keys: 1 },
+    // Coral reef: water that flows one way
+    { c: 5, r: 4, name: 'First current', w: 'reef', loops: 3, ways: 2 },
+    { c: 7, r: 5, name: 'Swirly water', w: 'reef', loops: 5, ways: 4 },
+    { c: 7, r: 5, name: 'Lost fish', w: 'reef', loops: 5, ways: 4, friends: 2 },
+    { c: 8, r: 6, name: 'Key in the current', w: 'reef', loops: 5, ways: 5, keys: 1 },
+    { c: 9, r: 6, name: 'The big reef', w: 'reef', loops: 8, ways: 8, friends: 2 },
+    // Moon base: jump rings, then everything together
+    { c: 6, r: 4, name: 'First jump', w: 'moon', holes: 1 },
+    { c: 7, r: 5, name: 'Two jumps', w: 'moon', holes: 2 },
+    { c: 7, r: 5, name: 'Lights out', w: 'moon', holes: 1, friends: 1, fog: 2.1 },
+    { c: 8, r: 6, name: 'Rings and keys', w: 'moon', holes: 2, keys: 2 },
+    { c: 9, r: 6, name: 'The big moon maze', w: 'moon', holes: 2, keys: 1, ways: 2, friends: 2 }
   ];
-  const GROUPS = [{ name: 'Small mazes', from: 0, to: 5 }, { name: 'Bigger mazes', from: 5, to: 10 }, { name: 'Giant mazes', from: 10, to: 15 }];
+  const GROUPS = [{ name: 'Small mazes', from: 0, to: 5 }, { name: 'Bigger mazes', from: 5, to: 10 }, { name: 'Giant mazes', from: 10, to: 15 },
+    { name: '🏖️ Sandcastle: friends and keys', from: 15, to: 20 }, { name: '🧶 Toy room: short ways', from: 20, to: 25 },
+    { name: '🪸 Coral reef: one-way water', from: 25, to: 30 }, { name: '🌙 Moon base: jump rings', from: 30, to: 35 }];
+  // The daily maze goes round the places, one each day.
+  const DAILY = [
+    { c: 8, r: 6, w: 'garden', friends: 3 },
+    { c: 8, r: 6, w: 'sand', keys: 2, friends: 1 },
+    { c: 8, r: 6, w: 'toys', loops: 6, yarn: true },
+    { c: 8, r: 6, w: 'reef', loops: 6, ways: 5, friends: 1 },
+    { c: 8, r: 6, w: 'moon', holes: 2, friends: 1 }
+  ];
+  const WORLDS = {
+    garden: { scene: 'garden', name: 'Garden', icon: '🌷', pal: ['🐥', 'chick', 'chicks'], line: ['#0071e3', '#4c9cff'], frame: ['#f1dfb8', '#4a4270'] },
+    sand: { scene: 'beach', name: 'Sand', icon: '🏖️', pal: ['🐢', 'turtle', 'turtles'], line: ['#0071e3', '#4c9cff'], frame: ['#f8e5b4', '#5a4a68'] },
+    toys: { scene: 'playroom', name: 'Toys', icon: '🧶', pal: ['🧸', 'teddy', 'teddies'], line: ['#e23b77', '#ff6fa0'], frame: ['#f3d6a8', '#4b3f66'] },
+    reef: { scene: 'sea', name: 'Reef', icon: '🪸', pal: ['🐠', 'fish', 'fish'], line: ['#d9480f', '#ff9f43'], frame: ['#bfe6ee', '#1d4a6b'] },
+    moon: { scene: 'planet', name: 'Moon', icon: '🌙', pal: ['👽', 'alien', 'aliens'], line: ['#0071e3', '#4c9cff'], frame: ['#d3d6e6', '#3a3f66'] }
+  };
+  const SHAPES = [{ t: '★', col: '#d96c00', name: 'star' }, { t: '♥', col: '#a13fd6', name: 'heart' }];
+  const RINGS = ['#00a3b8', '#d6337c'];
   const runner = KG.equipped('runner') || { icon: '🐭', goal: '🧀' };
   const ME = runner.icon, FOOD = runner.goal || '🧀';
   // All sizes below are in "cell units" (1 = one maze square), so the maze scales with the screen.
   const WALL = .075;   // half the wall thickness
   const TIP = .12;     // how close the line's tip may get to a wall's edge
   const LINE = .15;    // half the drawn line's width
-  const TOP = 52, PAD = 18;
+  const TOP = 80, PAD = 18;
   const EMOJI_FONT = 'system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   const HINTS = ['Oops, a wall! Start again from the start', 'Go slowly and stay in the middle of the path.', 'Bump! Try again. You can do it!'];
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  let W = 0, H = 0, dpr = 1, cell = 40, ox = 0, oy = 0, cols = 4, rows = 3;
-  let segs = [], start = { c: 0, r: 0 }, goal = { c: 0, r: 0 }, route = [];
-  let path = [], drawing = false, pid = null, fades = [], peekUntil = 0, nudgeAt = 0, fails = 0, hintI = 0;
-  let level = 0, times = [], t0 = 0, timing = false, playing = false, won = false, timerId = 0, raf = 0, doneT = 0;
+  let W = 0, H = 0, dpr = 1, cell = 40, ox = 0, oy = 0, M = null, cur = LEVELS[0], mode = 'level';
+  let segs = [], route = [], board = document.createElement('canvas');
+  let path = [], trail = [], save = null, have = 0, gang = [], open = [], lastHole = -1;
+  let drawing = false, pid = null, fades = [], peekUntil = 0, nudgeAt = 0, nagAt = 0, fails = 0, hintI = 0, peeked = false;
+  let level = 0, secs = 0, t0 = 0, timing = false, playing = false, won = false, timerId = 0, raf = 0, doneT = 0;
 
   KG.mount({ title: 'Mouse Maze', game: 'mouse-maze', stats: [{ id: 'level', label: 'Level', value: 1 }, { id: 'time', label: 'Time', value: '0s' }], onRestart: intro });
 
   /* ---------- geometry ---------- */
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const center = c => ({ x: c.c + .5, y: c.r + .5 });
+  const at = n => ({ x: n % M.c + .5, y: Math.floor(n / M.c) + .5 });
+  const world = () => WORLDS[cur.w] || WORLDS.garden;
   function ptSeg(p, a, b){
     const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy;
     let t = L ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / L : 0;
@@ -81,44 +144,156 @@
     for(let i = 0; i < segs.length; i++) if(segSeg(a, b, segs[i][0], segs[i][1]) < lim) return true;
     return false;
   }
+  // The side shared by two squares next to each other.
+  function side(a, b){
+    const n = Math.max(a, b), x = n % M.c, y = Math.floor(n / M.c);
+    return Math.abs(a - b) === 1 ? [{ x, y }, { x, y: y + 1 }] : [{ x, y }, { x: x + 1, y }];
+  }
 
-  /* ---------- maze ---------- */
-  function generate(c, r){
-    cols = c; rows = r;
-    const right = Array.from({ length: r }, () => new Array(c).fill(true));
-    const down = Array.from({ length: r }, () => new Array(c).fill(true));
-    const seen = Array.from({ length: r }, () => new Array(c).fill(false));
-    const [sc, sr] = KG.pick([[0, 0], [c - 1, 0], [0, r - 1], [c - 1, r - 1]]);
-    const stack = [[sc, sr]]; seen[sr][sc] = true;
+  /* ---------- making mazes ----------
+     A maze is { c, r, right, down, start, goal, keys, doors, friends, ways, holes, yarn }.
+     Squares are numbered row by row. solve() walks through every place the player could ever
+     reach, so a maze is only used when it can be won from all of them: nobody can get stuck. */
+  let rnd = Math.random;
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const mix = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const grid = (c, r, v) => Array.from({ length: r }, () => new Array(c).fill(v));
+  function wall(m, a, b, on){
+    const n = Math.min(a, b), row = (Math.abs(a - b) === 1 ? m.right : m.down)[Math.floor(n / m.c)];
+    if(on !== undefined) row[n % m.c] = on;
+    return row[n % m.c];
+  }
+  function around(m, n){
+    const x = n % m.c, y = Math.floor(n / m.c), out = [];
+    if(x < m.c - 1) out.push(n + 1); if(x > 0) out.push(n - 1);
+    if(y < m.r - 1) out.push(n + m.c); if(y > 0) out.push(n - m.c);
+    return out;
+  }
+  const near = (m, n) => around(m, n).filter(b => !wall(m, n, b));
+  function jump(m, n){ for(const h of m.holes){ if(h.a === n) return h.b; if(h.b === n) return h.a; } return -1; }
+  // Where you can go from square n with these keys. A ring sends you on to its twin.
+  function steps(m, n, keys){
+    return near(m, n).filter(b => !m.doors.some((d, i) => !(keys >> i & 1) && ((d.a === n && d.b === b) || (d.a === b && d.b === n))) && !m.ways.some(w => w.a === b && w.b === n))
+      .map(b => { const h = jump(m, b); return h < 0 ? { n: b } : { n: h, via: b }; });
+  }
+  const ALL = 7;
+  function walk(m, from, keys){
+    const D = new Array(m.c * m.r).fill(-1), prev = []; D[from] = 0; const q = [from];
+    for(let i = 0; i < q.length; i++) steps(m, q[i], keys).forEach(s => { if(D[s.n] < 0){ D[s.n] = D[q[i]] + 1; prev[s.n] = { from: q[i], via: s.via }; q.push(s.n); } });
+    return { D, prev };
+  }
+  function wayTo(m, from, to, keys){
+    const { D, prev } = walk(m, from, keys); if(D[to] < 0) return null;
+    const out = []; let n = to; while(n !== from){ out.unshift({ from: prev[n].from, n, via: prev[n].via }); n = prev[n].from; }
+    return out;
+  }
+  const grab = (m, n, bag) => { m.keys.forEach((k, i) => { if(k === n) bag |= 1 << i; }); m.friends.forEach((k, i) => { if(k === n) bag |= 8 << i; }); return bag; };
+  const everyone = m => m.friends.reduce((t, _, i) => t | 8 << i, 0);
+  function solve(m, from = m.start, bag = 0){
+    const N = m.c * m.r, want = everyone(m), seen = new Map(), back = new Map(), q = [], wins = [];
+    const first = grab(m, from, bag) * N + from; seen.set(first, null); q.push(first);
+    for(let i = 0; i < q.length; i++){
+      const id = q[i], n = id % N, b = (id - n) / N;
+      if(n === m.goal && (b & want) === want){ wins.push(id); continue; }
+      steps(m, n, b & ALL).forEach(s => {
+        const id2 = grab(m, s.n, b) * N + s.n;
+        if(!back.has(id2)) back.set(id2, []); back.get(id2).push(id);
+        if(!seen.has(id2)){ seen.set(id2, { id, via: s.via }); q.push(id2); }
+      });
+    }
+    // go backwards from every win: whatever is not reached would be a dead end
+    const ok = new Set(wins), z = wins.slice();
+    while(z.length) (back.get(z.pop()) || []).forEach(p => { if(!ok.has(p)){ ok.add(p); z.push(p); } });
+    const plan = []; let id = wins[0];
+    while(id !== undefined && seen.get(id)){ const s = seen.get(id); plan.unshift({ n: id % N, via: s.via, bag: Math.floor(id / N) }); id = s.id; }
+    return { win: wins.length > 0, safe: wins.length > 0 && ok.size === q.length, plan, places: new Set(q.map(x => x % N)).size };
+  }
+  function tree(c, r){
+    const m = { c, r, right: grid(c, r, true), down: grid(c, r, true), keys: [], doors: [], friends: [], ways: [], holes: [], yarn: 0 };
+    m.start = pick([0, c - 1, (r - 1) * c, r * c - 1]);
+    const seen = new Set([m.start]), stack = [m.start];
     while(stack.length){
-      const [x, y] = stack[stack.length - 1], nb = [];
-      if(y > 0 && !seen[y - 1][x]) nb.push([x, y - 1]);
-      if(y < r - 1 && !seen[y + 1][x]) nb.push([x, y + 1]);
-      if(x > 0 && !seen[y][x - 1]) nb.push([x - 1, y]);
-      if(x < c - 1 && !seen[y][x + 1]) nb.push([x + 1, y]);
+      const n = stack[stack.length - 1], nb = around(m, n).filter(b => !seen.has(b));
       if(!nb.length){ stack.pop(); continue; }
-      const [nx, ny] = KG.pick(nb);
-      if(nx > x) right[y][x] = false; else if(nx < x) right[y][nx] = false;
-      else if(ny > y) down[y][x] = false; else down[ny][x] = false;
-      seen[ny][nx] = true; stack.push([nx, ny]);
+      const b = pick(nb); wall(m, n, b, false); seen.add(b); stack.push(b);
     }
     // the cheese goes in the square that is farthest from the mouse
-    const D = Array.from({ length: r }, () => new Array(c).fill(-1)), prev = {};
-    const q = [[sc, sr]]; D[sr][sc] = 0; let far = [sc, sr];
-    while(q.length){
-      const [x, y] = q.shift();
-      if(D[y][x] > D[far[1]][far[0]]) far = [x, y];
-      const open = [];
-      if(x < c - 1 && !right[y][x]) open.push([x + 1, y]);
-      if(x > 0 && !right[y][x - 1]) open.push([x - 1, y]);
-      if(y < r - 1 && !down[y][x]) open.push([x, y + 1]);
-      if(y > 0 && !down[y - 1][x]) open.push([x, y - 1]);
-      open.forEach(([nx, ny]) => { if(D[ny][nx] < 0){ D[ny][nx] = D[y][x] + 1; prev[nx + ',' + ny] = [x, y]; q.push([nx, ny]); } });
+    const { D } = walk(m, m.start, ALL); m.goal = D.indexOf(Math.max(...D));
+    return m;
+  }
+  function attempt(L, c, r){
+    const m = tree(c, r), N = c * r, squares = mix(Array.from({ length: N }, (_, i) => i));
+    const free = n => n !== m.start && n !== m.goal && !m.keys.includes(n) && !m.friends.includes(n) && jump(m, n) < 0;
+    const ends = () => { const e = squares.filter(n => free(n) && near(m, n).length === 1); return e.length ? e : squares.filter(free); };
+    // more ways round: open walls that join up two long paths
+    let left = L.loops || 0;
+    for(const a of squares) for(const b of around(m, a)){
+      if(!left || a === m.goal || b === m.goal || !wall(m, a, b) || walk(m, a, ALL).D[b] < 5) continue;
+      wall(m, a, b, false); left--;
     }
-    start = { c: sc, r: sr }; goal = { c: far[0], r: far[1] };
-    route = []; let cur = far;
-    while(cur){ route.unshift({ x: cur[0] + .5, y: cur[1] + .5 }); cur = prev[cur[0] + ',' + cur[1]]; }
-    // wall segments, joined into long straight runs
+    // rings: wall the maze in two, then put a ring on each side
+    for(let h = 0; h < (L.holes || 0); h++){
+      const legs = wayTo(m, m.start, m.goal, ALL).filter(s => s.via === undefined && jump(m, s.from) < 0); if(!legs.length) return null;
+      const s = pick(legs); wall(m, s.from, s.n, true);
+      const part = from => { const got = new Set([from]), z = [from]; while(z.length) near(m, z.pop()).forEach(b => { if(!got.has(b)){ got.add(b); z.push(b); } }); return got; };
+      const p1 = part(s.from), p2 = part(s.n), e = squares.filter(n => free(n) && near(m, n).length === 1);
+      const a = e.find(n => p1.has(n)), b = e.find(n => p2.has(n)); if(a === undefined || b === undefined) return null;
+      m.holes.push({ a, b });
+    }
+    // doors stand on the way to something you need, and the key is on your side of the door
+    let target = m.goal;
+    for(let k = 0; k < (L.keys || 0); k++){
+      const legs = (wayTo(m, m.start, target, ALL) || []).filter((s, i) => i > 0 && s.via === undefined && !m.doors.some(d => (d.a === s.from && d.b === s.n) || (d.a === s.n && d.b === s.from))); if(!legs.length) return null;
+      const s = pick(legs); m.doors.push({ a: s.from, b: s.n });
+      const { D } = walk(m, m.start, ALL & ~(1 << k)), spot = ends().find(n => D[n] > 1); if(spot === undefined) return null;
+      m.keys.push(spot); if(L.chain) target = spot;
+    }
+    for(let k = 0; k < (L.friends || 0); k++){ const e = ends(); if(!e.length) return null; m.friends.push(e[0]); }
+    // one-way water, added bit by bit and only kept if every square can still be reached
+    if(L.ways){
+      const quick = wayTo(m, m.start, m.goal, ALL); if(!quick) return null;
+      const all = L.loops ? mix(quick).map(s => ({ a: s.n, b: s.from })).concat(mix(squares.flatMap(a => near(m, a).map(b => ({ a, b }))))) : mix(quick.filter(s => s.via === undefined)).map(s => ({ a: s.from, b: s.n }));
+      const full = solve(m).places;
+      for(const w of all){
+        if(m.ways.length >= L.ways) break;
+        if([w.a, w.b].some(n => jump(m, n) >= 0) || m.ways.some(o => o.a === w.a || o.b === w.b || o.a === w.b || o.b === w.a) || m.doors.some(d => (d.a === w.a && d.b === w.b) || (d.a === w.b && d.b === w.a))) continue;
+        m.ways.push(w); const s = solve(m); if(!s.safe || s.places < full) m.ways.pop();
+      }
+      if(m.ways.length < Math.min(L.ways, 2)) return null;
+      if(L.loops && solve(m).plan.length <= solve(Object.assign({}, m, { ways: [] })).plan.length) return null; // the water has to matter
+    }
+    if(L.yarn){
+      const D = walk(m, m.start, 0).D, D2 = walk(m, m.start, ALL).D, need = [...m.keys.map(n => D[n]), ...m.friends.map(n => D2[n]), D2[m.goal]];
+      if(need.some(d => d < 0)) return null;
+      m.yarn = Math.max(...need) + 1;
+      const decoy = wayTo(m, m.start, m.goal, ALL).some(s => { wall(m, s.from, s.n, true); const d = walk(m, m.start, ALL).D[m.goal]; wall(m, s.from, s.n, false); return d > m.yarn; });
+      if(!decoy) return null; // there has to be a longer way that uses too much yarn
+    }
+    return m;
+  }
+  function good(m, L){
+    const s = solve(m); if(!s.safe || s.plan.length < (m.c + m.r) * (L.loops ? .9 : .7)) return false;
+    // each key has to be needed
+    return m.keys.every((_, i) => !solve(Object.assign({}, m, { keys: m.keys.map((n, j) => j === i ? -1 : n) })).win);
+  }
+  function make(L, c, r){
+    const plans = [L, Object.assign({}, L, { ways: 0, chain: false }), Object.assign({}, L, { ways: 0, holes: 0, keys: Math.min(1, L.keys || 0) })];
+    for(let p = 0; p < plans.length; p++) for(let t = 0; t < 150; t++){ const m = attempt(plans[p], c, r); if(m && good(m, plans[p])){ m.less = p; return m; } }
+    const m = tree(c, r); m.less = 9; return m;
+  }
+  // Pick a grid that fits this screen with comfortable paths (wider on touch screens).
+  function gridFor(L){
+    let { c, r } = L;
+    const aw = stage.clientWidth - PAD * 2, ah = stage.clientHeight - TOP - PAD - low();
+    if(ah > aw * 1.05) [c, r] = [r, c];
+    const min = KG.isTouch ? 42 : 32, lc = L.w ? 4 : 3, lr = L.w ? 3 : 2;
+    while(c > lc && aw / c < min) c--;
+    while(r > lr && ah / r < min) r--;
+    return [c, r];
+  }
+  // wall lines, joined into long straight runs
+  function lines(){
+    const { c, r, right, down } = M;
     segs = [[{ x: 0, y: 0 }, { x: c, y: 0 }], [{ x: 0, y: r }, { x: c, y: r }], [{ x: 0, y: 0 }, { x: 0, y: r }], [{ x: c, y: 0 }, { x: c, y: r }]];
     for(let y = 0; y < r - 1; y++){
       let s = -1;
@@ -137,117 +312,240 @@
       }
     }
   }
-  // Pick a grid that fits this screen with comfortable paths (wider on touch screens).
-  function gridFor(i){
-    let { c, r } = LEVELS[i];
-    const aw = stage.clientWidth - PAD * 2, ah = stage.clientHeight - TOP - PAD;
-    if(ah > aw * 1.05) [c, r] = [r, c];
-    const min = KG.isTouch ? 42 : 32;
-    while(c > 3 && aw / c < min) c--;
-    while(r > 2 && ah / r < min) r--;
-    return [c, r];
-  }
+  const low = () => toolsEl.hidden ? 0 : toolsEl.offsetHeight - 6;
   function fit(){
     W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
-    cell = Math.max(8, Math.min((W - PAD * 2) / cols, (H - TOP - PAD) / rows, 120));
-    ox = (W - cols * cell) / 2; oy = TOP + (H - TOP - PAD - rows * cell) / 2;
-    draw();
+    const h = H - TOP - PAD - low();
+    cell = Math.max(8, Math.min((W - PAD * 2) / M.c, h / M.r, 120));
+    ox = (W - M.c * cell) / 2; oy = TOP + (h - M.r * cell) / 2;
+    lines(); paint(); draw();
   }
 
-  /* ---------- drawing ---------- */
+  /* ---------- drawing: the board ----------
+     The floor and walls are painted once onto their own canvas, then copied each frame. */
+  const hs = KG.tex.hash;
+  const dot = (q, x, y, r, col) => { q.fillStyle = col; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); };
+  function rr(q, x, y, w, h, r){ q.beginPath(); q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); }
+  // Cut every wall into pieces about `len` long and call f(x, y, w, h, piece, wall) for each.
+  function pieces(len, half, f){
+    segs.forEach((s, k) => {
+      const flat = s[0].y === s[1].y, L = flat ? s[1].x - s[0].x : s[1].y - s[0].y, n = Math.max(1, Math.round(L / len)), t = L / n;
+      for(let i = 0; i < n; i++) flat ? f(s[0].x + i * t, s[0].y - half, t, half * 2, i, k) : f(s[0].x - half, s[0].y + i * t, half * 2, t, i, k);
+    });
+  }
+  // The same dark base with a shadow goes under every kind of wall.
+  function base(q, col, w){
+    q.beginPath(); segs.forEach(s => { q.moveTo(s[0].x, s[0].y); q.lineTo(s[1].x, s[1].y); });
+    q.lineCap = 'round'; q.save(); q.shadowColor = 'rgba(0,0,0,.35)'; q.shadowBlur = 7; q.shadowOffsetY = 4; q.strokeStyle = col; q.lineWidth = w; q.stroke(); q.restore();
+  }
+  const FLOOR = {
+    garden(q, c, r){ for(let i = 0; i < c * r * 9; i++) dot(q, hs(i, 1) * c, hs(i, 2) * r, .012 + hs(i, 3) * .024, i % 2 ? 'rgba(120,80,30,.13)' : 'rgba(255,255,255,.3)'); },
+    sand(q, c, r){
+      for(let i = 0; i < c * r * 14; i++) dot(q, hs(i, 1) * c, hs(i, 2) * r, .008 + hs(i, 3) * .014, i % 3 ? KG.col('rgba(168,118,48,.2)', 'rgba(0,0,0,.2)') : 'rgba(255,255,255,.4)');
+      q.lineCap = 'round'; q.lineWidth = .025; q.strokeStyle = KG.col('rgba(190,140,60,.22)', 'rgba(255,220,170,.1)');
+      for(let i = 0; i < c * r * .8; i++){ const x = hs(i, 5) * c, y = hs(i, 6) * r; q.beginPath(); q.moveTo(x - .25, y); q.quadraticCurveTo(x - .12, y - .09, x, y); q.quadraticCurveTo(x + .12, y + .09, x + .25, y); q.stroke(); }
+    },
+    toys(q, c, r){
+      for(let y = 0; y < r * 2; y++) for(let x = -1; x < c / 2 + 1; x++){ // floor boards
+        const a = hs(x, y), bx = x * 2 + (y % 2), x0 = Math.max(0, bx), x1 = Math.min(c, bx + 2); if(x1 <= x0) continue;
+        q.fillStyle = `rgba(150,95,35,${.05 + a * .13})`; q.fillRect(x0, y / 2, x1 - x0, .5);
+        q.fillStyle = KG.col('rgba(120,70,20,.28)', 'rgba(0,0,0,.3)'); q.fillRect(x0, y / 2 + .485, x1 - x0, .015); q.fillRect(x1 - .015, y / 2, .015, .5);
+        q.strokeStyle = 'rgba(120,70,20,.14)'; q.lineWidth = .012; q.beginPath(); q.moveTo(x0 + .1, y / 2 + .16 + a * .1); q.quadraticCurveTo((x0 + x1) / 2, y / 2 + .1 + a * .25, x1 - .15, y / 2 + .2 + a * .1); q.stroke();
+      }
+    },
+    reef(q, c, r){
+      q.lineCap = 'round'; q.lineWidth = .035; q.strokeStyle = KG.col('rgba(255,255,255,.5)', 'rgba(160,225,255,.1)');
+      for(let y = 0; y < r * 2; y++) for(let x = 0; x < c * 2; x++){ const a = hs(x, y), b = hs(y, x + 7), px = x / 2, py = y / 2; q.beginPath(); q.moveTo(px + .04, py + a * .4); q.quadraticCurveTo(px + .25, py + b * .5, px + .46, py + .1 + a * .3); q.stroke(); } // light through water
+      for(let i = 0; i < c * r; i++){ const x = .2 + hs(i, 8) * (c - .4), y = .2 + hs(i, 9) * (r - .4); q.strokeStyle = KG.col('rgba(255,255,255,.8)', 'rgba(190,235,255,.28)'); q.lineWidth = .018; q.beginPath(); q.arc(x, y, .03 + hs(i, 4) * .05, 0, 7); q.stroke(); }
+    },
+    moon(q, c, r){
+      for(let i = 0; i < c * r * 6; i++) dot(q, hs(i, 1) * c, hs(i, 2) * r, .01 + hs(i, 3) * .02, i % 2 ? 'rgba(40,45,90,.14)' : 'rgba(255,255,255,.3)');
+      for(let i = 0; i < c * r * .7; i++){ const x = .3 + hs(i, 4) * (c - .6), y = .3 + hs(i, 5) * (r - .6), s = .07 + hs(i, 6) * .15; q.fillStyle = 'rgba(40,45,90,.13)'; q.beginPath(); q.ellipse(x, y, s, s * .75, 0, 0, 7); q.fill(); q.strokeStyle = 'rgba(255,255,255,.4)'; q.lineWidth = .02; q.beginPath(); q.ellipse(x, y, s, s * .75, 0, .3, 2.8); q.stroke(); }
+    }
+  };
+  const WALLS = {
+    // hedges: a dark base, a leafy top and a few flowers
+    garden(q){
+      base(q, KG.col('#2f7d43', '#1d4a45'), WALL * 2 + .05);
+      q.strokeStyle = KG.col('#4aa855', '#2f7565'); q.lineWidth = WALL * 1.5; q.stroke();
+      segs.forEach((s, k) => { const L = dist(s[0], s[1]), n = Math.max(2, Math.round(L * 9)), vx = (s[1].x - s[0].x) / L, vy = (s[1].y - s[0].y) / L;
+        for(let i = 0; i <= n; i++){ const a = hs(i, k), o = (hs(k, i) - .5) * WALL * 1.5, t = i / n * L, x = s[0].x + vx * t - vy * o, y = s[0].y + vy * t + vx * o;
+          if(a > .955){ dot(q, x, y, WALL * .42, ['#ff6fa0', '#fff', '#ffd84d'][i % 3]); dot(q, x, y, WALL * .16, '#ff9f43'); }
+          else dot(q, x, y, WALL * (.3 + a * .25), a > .5 ? KG.col('#77cc6b', '#439680') : KG.col('#3b9650', '#276457')); } });
+    },
+    // sandcastle blocks with a shell here and there
+    sand(q){
+      base(q, KG.col('#a87432', '#3e2f3c'), .22);
+      const cols = KG.col(['#e9bd70', '#dfae5c', '#f0ca85'], ['#a88468', '#96745f', '#b8937a']);
+      pieces(.25, .09, (x, y, w, h, i, k) => { q.fillStyle = cols[Math.floor(hs(i, k) * 3)]; q.fillRect(x + .012, y + .012, w - .024, h - .024); q.fillStyle = 'rgba(255,255,255,.35)'; q.fillRect(x + .012, y + .012, w - .024, .025);
+        q.fillStyle = 'rgba(90,50,10,.18)'; q.fillRect(x + .012, y + h - .04, w - .024, .028);
+        if(hs(k, i) > .93){ const cx = x + w / 2, cy = y + h / 2; dot(q, cx, cy, .065, '#ff8fa3'); q.strokeStyle = '#fff'; q.lineWidth = .014; [-.035, 0, .035].forEach(d => { q.beginPath(); q.moveTo(cx, cy + .05); q.lineTo(cx + d, cy - .045); q.stroke(); }); } });
+    },
+    // building bricks with studs on top
+    toys(q){
+      base(q, KG.col('#7a4a55', '#241f42'), .22);
+      const cols = KG.col(['#ff5e57', '#ffc31f', '#3f9bff', '#3dbb62', '#a86bf0'], ['#c94a58', '#c99526', '#3a72c4', '#2f8c58', '#7e50bd']);
+      pieces(.5, .095, (x, y, w, h, i, k) => { q.fillStyle = cols[Math.floor(hs(i, k + 3) * 5)]; rr(q, x + .01, y + .01, w - .02, h - .02, .035); q.fill(); q.fillStyle = 'rgba(255,255,255,.3)'; q.fillRect(x + .035, y + .02, w - .07, .025);
+        [.27, .73].forEach(t => { const cx = w > h ? x + w * t : x + w / 2, cy = w > h ? y + h / 2 : y + h * t; dot(q, cx, cy + .012, .056, 'rgba(0,0,0,.2)'); dot(q, cx, cy, .05, 'rgba(255,255,255,.38)'); }); });
+    },
+    // bumpy coral
+    reef(q){
+      base(q, KG.col('#b23a5e', '#4d2450'), .2);
+      const cols = KG.col(['#ff7f8e', '#ff9d6e', '#f4668f', '#ffb27d'], ['#b4557f', '#b96f63', '#96477f', '#c98468']);
+      segs.forEach((s, k) => { const L = dist(s[0], s[1]), n = Math.round(L * 9), vx = (s[1].x - s[0].x) / L, vy = (s[1].y - s[0].y) / L;
+        for(let i = 0; i <= n; i++){ const a = hs(i, k), o = (hs(k, i) - .5) * .09, t = i / n * L, x = s[0].x + vx * t - vy * o, y = s[0].y + vy * t + vx * o, z = .055 + a * .035; dot(q, x, y, z, cols[Math.floor(hs(i + 2, k) * 4)]); dot(q, x - z * .3, y - z * .35, z * .3, 'rgba(255,255,255,.5)'); } });
+    },
+    // metal panels with rivets and small lamps
+    moon(q){
+      base(q, KG.col('#4a5280', '#151936'), .22);
+      pieces(.5, .09, (x, y, w, h, i, k) => { q.fillStyle = KG.col(['#a9b3d6', '#98a3ca'], ['#6670a3', '#596294'])[(i + k) % 2]; rr(q, x + .012, y + .012, w - .024, h - .024, .025); q.fill(); q.fillStyle = 'rgba(255,255,255,.45)'; q.fillRect(x + .03, y + .02, w - .06, .02);
+        [.14, .86].forEach(t => dot(q, w > h ? x + w * t : x + w / 2, w > h ? y + h / 2 : y + h * t, .018, 'rgba(20,25,60,.5)'));
+        if(hs(i, k) > .55){ const c = ['#5ff0ff', '#ffe45f', '#ff8ad0'][(i + k) % 3]; dot(q, x + w / 2, y + h / 2, .06, c + '55'); dot(q, x + w / 2, y + h / 2, .034, c); } });
+    }
+  };
+  const rim = () => Math.max(10, Math.min(16, cell * .2)); // the frame around the maze, in pixels
+  function paint(){
+    const q = board.getContext('2d'), { c, r } = M, w = cur.w || 'garden'; board.width = cv.width; board.height = cv.height;
+    q.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const m = rim();
+    q.save(); q.shadowColor = 'rgba(0,0,0,.18)'; q.shadowBlur = 30; q.shadowOffsetY = 10;
+    q.fillStyle = KG.col(...world().frame); rr(q, ox - m, oy - m, c * cell + m * 2, r * cell + m * 2, Math.min(28, m * 1.6)); q.fill(); q.restore();
+    // everything else in cell units
+    q.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
+    FLOOR[w](q, c, r);
+    const s = at(M.start), f = at(M.goal), tile = KG.col([.55, .4], [.2, .14]);
+    q.fillStyle = `rgba(255,255,255,${tile[0]})`; rr(q, f.x - .4, f.y - .4, .8, .8, .2); q.fill();
+    q.fillStyle = `rgba(255,255,255,${tile[1]})`; rr(q, s.x - .4, s.y - .4, .8, .8, .2); q.fill();
+    if(mode === 'make'){ // dotted lines show where a wall can go
+      q.strokeStyle = KG.col('rgba(60,40,10,.35)', 'rgba(255,255,255,.35)'); q.lineWidth = .025; q.lineCap = 'round'; q.setLineDash([.001, .1]); q.beginPath();
+      for(let x = 1; x < c; x++){ q.moveTo(x, 0); q.lineTo(x, r); } for(let y = 1; y < r; y++){ q.moveTo(0, y); q.lineTo(c, y); } q.stroke(); q.setLineDash([]);
+    }
+    WALLS[w](q);
+  }
+
+  /* ---------- drawing: each frame ---------- */
   function schedule(){ if(!raf) raf = requestAnimationFrame(draw); }
-  function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function stroke(pts, color, half){
     if(pts.length < 2) return;
     g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
-    for(let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+    for(let i = 1; i < pts.length; i++) pts[i].jump ? g.moveTo(pts[i].x, pts[i].y) : g.lineTo(pts[i].x, pts[i].y);
     g.strokeStyle = color; g.lineWidth = half * 2; g.lineCap = 'round'; g.lineJoin = 'round'; g.stroke();
+  }
+  // A spot on the drawn line, d squares behind the runner. Friends walk there.
+  function behind(d){
+    for(let i = path.length - 1; i > 0; i--){
+      if(path[i].jump) continue;
+      const L = dist(path[i], path[i - 1]);
+      if(L >= d && L) return { x: path[i].x + (path[i - 1].x - path[i].x) * d / L, y: path[i].y + (path[i - 1].y - path[i].y) * d / L };
+      d -= L;
+    }
+    return path[0] || at(M.start);
+  }
+  function keyArt(p, i, s){ // p in pixels
+    const S = SHAPES[i], u = cell * s;
+    g.save(); g.translate(p.x, p.y); g.rotate(-.5); g.strokeStyle = '#fff'; g.fillStyle = S.col; g.lineWidth = u * .1; g.lineJoin = 'round';
+    const shape = () => { g.beginPath(); g.rect(u * .05, -u * .07, u * .5, u * .14); g.rect(u * .3, 0, u * .1, u * .22); g.rect(u * .45, 0, u * .1, u * .22); g.moveTo(u * .08, 0); g.arc(-u * .2, 0, u * .28, 0, 7); };
+    shape(); g.stroke(); shape(); g.fill(); g.translate(-u * .2, 0); g.rotate(.5); g.fillStyle = '#fff'; g.font = `700 ${u * .36}px sans-serif`; g.fillText(S.t, 0, u * .03); g.restore();
   }
   function draw(){
     raf = 0;
-    const now = performance.now();
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    // the board
-    const m = Math.max(10, cell * .2);
-    g.save(); g.shadowColor = 'rgba(0,0,0,.08)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
-    g.fillStyle = KG.col('#f1dfb8', '#4a4270'); rr(ox - m, oy - m, cols * cell + m * 2, rows * cell + m * 2, Math.min(28, m * 1.6)); g.fill(); g.restore();
-
-    // everything else in cell units
+    const now = performance.now(), making = mode === 'make', { c, r } = M;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(board, 0, 0);
     g.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
-    // a gravel path
-    const hs = KG.tex.hash; for(let i = 0; i < cols * rows * 9; i++){ g.fillStyle = i % 2 ? 'rgba(120,80,30,.13)' : 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(hs(i, 1) * cols, hs(i, 2) * rows, .012 + hs(i, 3) * .024, 0, 7); g.fill(); }
-    g.fillStyle = 'rgba(255,255,255,.55)'; rr(goal.c + .1, goal.r + .1, .8, .8, .2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.4)'; rr(start.c + .1, start.r + .1, .8, .8, .2); g.fill();
-    if(now < peekUntil){
-      const a = Math.min(1, (peekUntil - now) / 600);
-      g.setLineDash([.1, .2]); stroke(route, `rgba(255,149,0,${.75 * a})`, .05); g.setLineDash([]);
-    }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    // one-way water: arrows flow the way you can swim
+    M.ways.forEach(w => {
+      const a = at(w.a), b = at(w.b), up = Math.atan2(b.y - a.y, b.x - a.x), t = still ? .5 : now % 1600 / 1600;
+      g.save(); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2); g.rotate(up);
+      g.fillStyle = KG.col('rgba(0,96,190,.8)', 'rgba(70,150,235,.75)'); rr(g, -.46, -.2, .92, .4, .2); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = .06; g.lineCap = 'round'; g.lineJoin = 'round';
+      for(let i = 0; i < 3; i++){ const x = -.36 + (i + t) / 3 * .72; g.globalAlpha = Math.max(0, Math.min(1, (.36 - Math.abs(x)) * 9)); g.beginPath(); g.moveTo(x - .05, -.1); g.lineTo(x + .05, 0); g.lineTo(x - .05, .1); g.stroke(); }
+      g.restore();
+    });
+    M.holes.forEach((h, i) => [h.a, h.b].forEach(n => {
+      const p = at(n), t = still ? 0 : now / 900;
+      dot(g, p.x, p.y, .36, RINGS[i]); dot(g, p.x, p.y, .27, '#151936');
+      g.strokeStyle = RINGS[i]; g.lineWidth = .04; g.lineCap = 'round'; for(let k = 0; k < 3; k++){ g.beginPath(); g.arc(p.x, p.y, .08 + k * .07, t + k * 2, t + k * 2 + 2.4); g.stroke(); }
+      for(let k = 0; k <= i; k++) dot(g, p.x + (k - i / 2) * .13, p.y - .315, .04, '#fff'); // one dot or two, so twins match without color
+    }));
     fades = fades.filter(f => now - f.t < 650);
     fades.forEach(f => {
       const a = 1 - (now - f.t) / 650;
       stroke(f.pts, `rgba(255,59,48,${.45 * a})`, LINE);
       if(f.hit){ g.beginPath(); g.arc(f.hit.x, f.hit.y, .18 + (1 - a) * .25, 0, Math.PI * 2); g.fillStyle = `rgba(255,59,48,${.3 * a})`; g.fill(); }
     });
-    if(path.length > 1){ stroke(path, 'rgba(0,113,227,.16)', LINE + .07); stroke(path, '#0071e3', LINE); }
-    g.beginPath();
-    segs.forEach(s => { g.moveTo(s[0].x, s[0].y); g.lineTo(s[1].x, s[1].y); });
-    // hedges: a dark base, a leafy top and a few flowers
-    g.lineCap = 'round'; g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 7; g.shadowOffsetY = 4; g.strokeStyle = KG.col('#2f7d43', '#1d4a45'); g.lineWidth = WALL * 2 + .05; g.stroke(); g.restore();
-    g.strokeStyle = KG.col('#4aa855', '#2f7565'); g.lineWidth = WALL * 1.5; g.stroke();
-    segs.forEach((s, q) => { const L = Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y), n = Math.max(2, Math.round(L * 9)), vx = (s[1].x - s[0].x) / L, vy = (s[1].y - s[0].y) / L;
-      for(let i = 0; i <= n; i++){ const a = hs(i, q), o = (hs(q, i) - .5) * WALL * 1.5, t = i / n * L, x = s[0].x + vx * t - vy * o, y = s[0].y + vy * t + vx * o;
-        if(a > .955){ g.fillStyle = ['#ff6fa0', '#fff', '#ffd84d'][i % 3]; g.beginPath(); g.arc(x, y, WALL * .42, 0, 7); g.fill(); g.fillStyle = '#ff9f43'; g.beginPath(); g.arc(x, y, WALL * .16, 0, 7); g.fill(); }
-        else { g.fillStyle = a > .5 ? KG.col('#77cc6b', '#439680') : KG.col('#3b9650', '#276457'); g.beginPath(); g.arc(x, y, WALL * (.3 + a * .25), 0, 7); g.fill(); } } });
-    const fog = LEVELS[level].fog;
-    if(fog && playing && !won){
-      // Fog covers the maze except around the runner, so the player has to explore.
-      const t = path.length ? path[path.length - 1] : center(start);
-      g.save(); g.beginPath(); g.rect(-.3, -.3, cols + .6, rows + .6); g.arc(t.x, t.y, fog, 0, Math.PI * 2, true);
-      g.fillStyle = 'rgba(40,48,80,.9)'; g.fill('evenodd');
-      const gr = g.createRadialGradient(t.x, t.y, fog * .6, t.x, t.y, fog);
-      gr.addColorStop(0, 'rgba(40,48,80,0)'); gr.addColorStop(1, 'rgba(40,48,80,.9)');
-      g.beginPath(); g.arc(t.x, t.y, fog, 0, Math.PI * 2); g.fillStyle = gr; g.fill(); g.restore();
+    if(path.length > 1){
+      const col = KG.col(...world().line); g.globalAlpha = .18; stroke(path, col, LINE + .07); g.globalAlpha = 1; stroke(path, col, LINE);
+      if(M.yarn){ g.setLineDash([.03, .1]); stroke(path, 'rgba(255,255,255,.55)', LINE * .75); g.setLineDash([]); }
     }
+    M.doors.forEach((d, i) => {
+      if(open[i]) return;
+      const [a, b] = side(d.a, d.b), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, S = SHAPES[i];
+      g.save(); g.translate(x, y); if(a.x === b.x) g.rotate(Math.PI / 2);
+      g.fillStyle = KG.col('#5a3516', '#2b1a2c'); rr(g, -.45, -.12, .9, .24, .05); g.fill(); g.fillStyle = '#b77a3d'; [-.42, -.2, .02, .24].forEach(k => g.fillRect(k + .01, -.09, .19, .18));
+      g.restore(); dot(g, x, y, .21, '#fff'); dot(g, x, y, .175, S.col);
+      g.save(); g.translate(x, y); g.scale(.01, .01); g.fillStyle = '#fff'; g.font = '700 24px sans-serif'; g.fillText(S.t, 0, 1.5); g.restore();
+    });
 
-    // mouse, cheese and the "press here" ring, in screen pixels so emoji stay sharp
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const px = p => ({ x: ox + p.x * cell, y: oy + p.y * cell });
-    const tip = won ? center(goal) : (path.length ? path[path.length - 1] : center(start));
-    const waiting = playing && !drawing && !won;
-    const gp = px(center(goal)), tp = px(tip);
-    if(waiting){
-      const k = (now % 1400) / 1400;
-      g.beginPath(); g.arc(tp.x, tp.y, cell * (.32 + .22 * k), 0, Math.PI * 2);
-      g.strokeStyle = `rgba(0,113,227,${.45 * (1 - k)})`; g.lineWidth = 3; g.stroke();
+    // things to find, the food and the runner, in screen pixels so emoji stay sharp
+    const pix = () => g.setTransform(dpr, 0, 0, dpr, 0, 0), px = p => ({ x: ox + p.x * cell, y: oy + p.y * cell });
+    const emoji = (t, p, s, up = 0) => { g.fillStyle = '#000'; g.font = `${cell * s}px ${EMOJI_FONT}`; g.fillText(t, p.x, p.y + cell * .03 - up); }; // a solid fill, or Chrome fades the emoji
+    pix();
+    const bob = i => still ? 0 : Math.abs(Math.sin(now / 420 + i)) * cell * .05;
+    M.keys.forEach((n, i) => { if(!(have >> i & 1)){ const p = px(at(n)); p.y -= bob(i); keyArt({ x: p.x + cell * .03, y: p.y }, i, .74); } });
+    M.friends.forEach((n, i) => { if(!(have & 8 << i)) emoji(world().pal[0], px(at(n)), .5, bob(i + 2)); });
+    const tip = won ? at(M.goal) : path.length ? path[path.length - 1] : at(M.start);
+    if(cur.fog && playing && !won){
+      // Fog covers the maze except around the runner, so the player has to explore.
+      const t = tip, fog = cur.fog;
+      g.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
+      const gr = g.createRadialGradient(t.x, t.y, fog * .6, t.x, t.y, fog), k = rim() / cell;
+      gr.addColorStop(0, 'rgba(40,48,80,0)'); gr.addColorStop(1, 'rgba(40,48,80,.9)');
+      rr(g, -k, -k, c + k * 2, r + k * 2, Math.min(28 / cell, k * 1.6)); g.fillStyle = gr; g.fill(); pix();
     }
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; // a solid fill, or Chrome fades the emoji
-    if(!won){ g.font = `${cell * .58}px ${EMOJI_FONT}`; g.fillText(FOOD, gp.x, gp.y + cell * .03); }
+    if(now < peekUntil){ // on top of the fog, so a peek always shows
+      const a = Math.min(1, (peekUntil - now) / 600);
+      g.setTransform(dpr * cell, 0, 0, dpr * cell, dpr * ox, dpr * oy);
+      stroke(route, `rgba(255,255,255,${.8 * a})`, .075); g.setLineDash([.1, .2]); stroke(route, `rgba(255,120,0,${a})`, .055); g.setLineDash([]); pix();
+    }
+    const waiting = playing && !drawing && !won;
+    const gp = px(at(M.goal)), tp = px(tip);
+    if(waiting){
+      const k = still ? .4 : (now % 1400) / 1400;
+      g.beginPath(); g.arc(tp.x, tp.y, cell * (.32 + .22 * k), 0, Math.PI * 2);
+      g.strokeStyle = KG.col(`rgba(0,113,227,${.6 * (1 - k)})`, `rgba(140,200,255,${.8 * (1 - k)})`); g.lineWidth = 3; g.stroke();
+    }
+    if(!won){ g.globalAlpha = !making && lost() ? .4 : 1; emoji(FOOD, gp, .58); g.globalAlpha = 1; }
+    gang.forEach((_, i) => { const p = won ? { x: tp.x + (i - (gang.length - 1) / 2) * cell * .36, y: tp.y + cell * .3 } : px(behind(.42 * (i + 1))); emoji(world().pal[0], p, .38, won ? bob(i * 2) * 2 : 0); });
     let hop = 0;
     if(now - nudgeAt < 500) hop = Math.sin((now - nudgeAt) / 500 * Math.PI * 3) * cell * .08;
-    g.font = `${cell * (won ? .7 : .58)}px ${EMOJI_FONT}`; g.fillText(ME, tp.x, tp.y + cell * .03 - Math.abs(hop));
+    emoji(ME, tp, won ? .7 : .58, Math.abs(hop));
 
-    if(waiting || fades.length || now < peekUntil || now - nudgeAt < 500) schedule();
+    const lively = playing && !still && (M.ways.length || M.holes.length || M.keys.length || M.friends.length);
+    if((waiting && !still) || lively || fades.length || now < peekUntil || now - nudgeAt < 500) schedule();
   }
 
   /* ---------- pointer: press on the mouse, hold, and draw ---------- */
   function toMaze(e, r){ return { x: (e.clientX - r.left - ox) / cell, y: (e.clientY - r.top - oy) / cell }; }
   cv.addEventListener('pointerdown', e => {
-    if(!playing || drawing || won || KG.panelOpen()) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(mode === 'make' && !KG.panelOpen()){ e.preventDefault(); makeDown(e); return; }
+    if(!playing || drawing || won || KG.panelOpen()) return;
     e.preventDefault();
-    const p = toMaze(e, cv.getBoundingClientRect()), s = center(start);
-    const tip = path.length ? path[path.length - 1] : s, grab = Math.max(.6, 34 / cell);
-    if(dist(p, tip) <= grab){ /* keep going from the tip */ }
-    else if(path.length && dist(p, s) <= grab){ path = []; }
-    else { KG.toast(path.length ? 'Press on the mouse to keep going 🐭' : 'Start on the mouse 🐭'); nudgeAt = performance.now(); schedule(); return; }
-    if(!path.length) path = [s];
+    const p = toMaze(e, cv.getBoundingClientRect()), s = at(M.start);
+    const tip = path.length ? path[path.length - 1] : s, reach = Math.max(.6, 34 / cell);
+    if(dist(p, tip) <= reach){ /* keep going from the tip */ }
+    else if(path.length && dist(p, s) <= reach){ path = []; save = null; }
+    else { KG.toast(path.length ? `Press on the ${ME} to keep going` : `Start on the ${ME}`); nudgeAt = performance.now(); schedule(); return; }
+    if(!path.length){ s.n = 1; path = [s]; trail = [M.start]; hud(); }
     drawing = true; pid = e.pointerId;
     try{ cv.setPointerCapture(pid); }catch(_){}
     if(!timing) startTimer();
     KG.sfx('tick'); schedule();
   });
   cv.addEventListener('pointermove', e => {
+    if(mode === 'make'){ makeMove(e); return; }
     if(!drawing || e.pointerId !== pid) return;
     const r = cv.getBoundingClientRect();
     const co = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
@@ -255,37 +553,91 @@
     for(let i = 0; i < list.length; i++) if(!addPoint(toMaze(list[i], r))) break;
     schedule();
   });
-  function endDraw(e){ if(!drawing || e.pointerId !== pid) return; drawing = false; pid = null; schedule(); }
+  function endDraw(e){ painting = null; if(!drawing || e.pointerId !== pid) return; drawing = false; pid = null; schedule(); }
   cv.addEventListener('pointerup', endDraw);
   cv.addEventListener('pointercancel', endDraw);
   cv.addEventListener('lostpointercapture', endDraw);
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
+  // Long moves are cut into short steps, so keys, doors and rings on the way are never skipped.
   function addPoint(p){
-    const last = path[path.length - 1];
-    if(dist(p, last) < .04) return true;
-    if(hitsWall(last, p)){ fail(p); return false; }
-    path.push(p);
-    if(ptSeg(center(goal), last, p) < .32){ win(); return false; }
+    const from = path[path.length - 1], d = dist(p, from);
+    if(d < .04) return true;
+    const n = Math.ceil(d / .15);
+    for(let i = 1; i <= n; i++) if(!step({ x: from.x + (p.x - from.x) * i / n, y: from.y + (p.y - from.y) * i / n })) return false;
     return true;
   }
+  const lost = () => (have & everyone(M)) !== everyone(M);
+  function step(p){
+    const last = path[path.length - 1];
+    if(hitsWall(last, p)){ fail(p); return false; }
+    for(let i = 0; i < M.doors.length; i++){
+      if(open[i]) continue;
+      const [a, b] = side(M.doors[i].a, M.doors[i].b), d = segSeg(last, p, a, b);
+      if(have >> i & 1){ if(d < .4){ open[i] = true; KG.sfx('drop'); pop((a.x + b.x) / 2, (a.y + b.y) / 2, 'Open!'); } }
+      else if(d < .14) return blocked(`This door needs the ${SHAPES[i].name} key ${SHAPES[i].t}`);
+    }
+    for(const w of M.ways){
+      const [a, b] = side(w.a, w.b), dx = at(w.b).x - at(w.a).x, dy = at(w.b).y - at(w.a).y, along = q => (q.x - a.x) * dx + (q.y - a.y) * dy;
+      if(along(last) >= 0 && along(p) < 0 && segSeg(last, p, a, b) < .05) return blocked('The water pushes you back! Follow the arrows.');
+    }
+    const n = Math.floor(p.y) * M.c + Math.floor(p.x), was = trail.indexOf(n);
+    if(was >= 0 && M.yarn && was < trail.length - 1){ // going back rolls the yarn up again
+      trail.length = was + 1; while(path.length > 1 && path[path.length - 1].n > trail.length) path.pop(); hud();
+    } else if(was < 0){
+      if(M.yarn && trail.length > M.yarn) return blocked('No yarn left! Go back a bit and try another way.');
+      trail.push(n); if(M.yarn) hud();
+    }
+    p.n = trail.length; path.push(p);
+    M.keys.forEach((k, i) => { if(!(have >> i & 1) && dist(at(k), p) < .38) found(1 << i, k, 'Got it!'); });
+    M.friends.forEach((k, i) => { if(!(have & 8 << i) && dist(at(k), p) < .38){ gang.push(i); found(8 << i, k, 'Hello!'); } });
+    for(const h of M.holes) for(const [a, b] of [[h.a, h.b], [h.b, h.a]]){
+      const d = dist(at(a), p);
+      if(lastHole === a){ if(d > .5) lastHole = -1; }
+      else if(d < .26){
+        const out = at(b); out.jump = true; out.n = trail.length; path.push(out); lastHole = b; keep(); release();
+        KG.tone(320, .3, 'sine', .14, 0, 1100); pop(out.x, out.y - .4, 'Whoosh!'); KG.toast(`Press on the ${ME} again`); nudgeAt = performance.now(); schedule(); return false;
+      }
+    }
+    if(ptSeg(at(M.goal), last, p) < .32){
+      if(!lost()){ win(); return false; }
+      if(performance.now() - nagAt > 2500){ nagAt = performance.now(); const k = M.friends.length - gang.length; KG.toast(`Find ${k} more ${world().pal[k === 1 ? 1 : 2]} first ${world().pal[0]}`); }
+    }
+    return true;
+  }
+  const pop = (x, y, t) => KG.float(ox + x * cell, oy + y * cell - cell * .3, t, 'var(--green)');
+  // A stop: if you bump a wall later, you go back here and keep what you found.
+  function keep(){ save = { path: path.slice(), trail: trail.slice() }; }
+  function found(bit, n, text){ have |= bit; keep(); KG.sfx('good'); const p = at(n); pop(p.x, p.y, text); hud(); }
+  function blocked(text){ release(); KG.tone(300, .12, 'triangle', .1, 0, 240); KG.toast(text); nudgeAt = performance.now(); schedule(); return false; }
   function release(){ const id = pid; drawing = false; pid = null; try{ if(id !== null) cv.releasePointerCapture(id); }catch(_){} }
   function fail(p){
-    fades.push({ pts: path, t: performance.now(), hit: p });
-    path = []; release(); fails++;
+    fades.push({ pts: path.slice(save ? save.path.length - 1 : 0), t: performance.now(), hit: p });
+    path = save ? save.path.slice() : []; trail = save ? save.trail.slice() : []; release(); fails++; hud();
+    if(save && path[path.length - 1].jump) lastHole = trailHole();
     KG.tone(250, .22, 'sine', .12, 0, 170);
-    if(fails % 3 === 0){ peekUntil = performance.now() + 2600; KG.toast('Here is a peek at the way 👀'); }
-    else KG.toast(HINTS[hintI++ % HINTS.length]);
+    if(fails % 3 === 0){ look(); KG.toast('Here is a peek at the way 👀'); }
+    else KG.toast(save ? 'Bump! Back to your last stop. You keep what you found.' : HINTS[hintI++ % HINTS.length]);
     schedule();
   }
+  // Standing on a ring after a bump: it only works again once you have stepped off it.
+  function trailHole(){ const p = path[path.length - 1], n = Math.floor(p.y) * M.c + Math.floor(p.x); return jump(M, n) >= 0 ? n : -1; }
+  // Shows the way to the next thing you need: a friend, a key, a ring or the food.
+  function look(){
+    const tip = path.length && !M.yarn ? path[path.length - 1] : at(M.start), n = Math.floor(tip.y) * M.c + Math.floor(tip.x), bag = have;
+    route = [{ x: tip.x, y: tip.y }];
+    for(const s of solve(M, n, bag).plan){ route.push(at(s.via === undefined ? s.n : s.via)); if(s.via !== undefined || s.bag !== bag) break; }
+    peekUntil = performance.now() + 2600; schedule();
+  }
+  peekEl.onclick = () => { if(!playing || won || KG.panelOpen()) return; peeked = true; KG.sfx('tick'); look(); KG.toast('Follow the dots 👀'); };
   function win(){
-    release(); won = true; playing = false; stopTimer();
-    times[level] = Math.max(1, Math.round((performance.now() - t0) / 1000));
-    KG.stat('time', times[level] + 's');
+    release(); won = true; playing = false; peekEl.hidden = true; stopTimer();
+    secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+    KG.stat('time', secs + 's');
     KG.sfx('win');
-    const gp = center(goal); KG.float(ox + gp.x * cell, oy + gp.y * cell - cell * .5, 'Yum!', 'var(--orange)');
+    const gp = at(M.goal); KG.float(ox + gp.x * cell, oy + gp.y * cell - cell * .5, 'Yum!', 'var(--orange)');
     schedule();
-    doneT = setTimeout(levelDone, 1000);
+    doneT = setTimeout(mode === 'daily' ? dailyDone : mode === 'mine' ? mineDone : levelDone, 1000);
   }
 
   /* ---------- timer ---------- */
@@ -295,49 +647,212 @@
   }
   function stopTimer(){ clearInterval(timerId); timing = false; }
 
+  /* ---------- the rule on screen, and a card the first time something is new ---------- */
+  function rule(){
+    const [icon, one, many] = world().pal, f = M.friends.length;
+    const to = f ? `Find the lost ${f === 1 ? one : many}, then go to the ${FOOD}` : `Draw a path to the ${FOOD}`;
+    if(M.holes.length) return `Jump in a ring, then press the ${ME} again`;
+    if(M.yarn) return M.keys.length ? 'Get the key. Going back rolls up the yarn' : f ? `Find the ${one}. Going back rolls up the yarn` : `Find a short way to the ${FOOD}`;
+    if(M.ways.length) return f ? `Follow the arrows and find the ${many}` : `Only go the way the arrows point`;
+    if(M.keys.length) return M.keys.length > 1 ? 'Each key opens the door with its shape' : 'Get the key to open the door';
+    return to;
+  }
+  function hud(){
+    if(mode === 'make' || !nameEl.dataset.name){ return; }
+    const f = M.friends.length, k = M.keys.length, got = M.keys.filter((_, i) => have >> i & 1).length;
+    const bits = [f ? `${world().pal[0]} ${gang.length}/${f}` : '', k ? `🔑 ${got}/${k}` : '', M.yarn ? `🧶 ${M.yarn - Math.max(0, trail.length - 1)}` : ''].filter(Boolean);
+    nameEl.innerHTML = `${nameEl.dataset.name}${bits.map(b => `<i>${b}</i>`).join('')}<small>${rule()}</small>`;
+  }
+  const TIPS = {
+    friends: () => [world().pal[0], 'Someone is lost!', `Draw your path to each lost ${world().pal[1]}. They will follow you. Then go to the ${FOOD} together.`],
+    keys: () => ['🔑', 'Keys and doors', 'A door stays shut until you have its key. Match the shape: the star key ★ opens the star door ★.'],
+    yarn: () => ['🧶', 'A ball of yarn', 'Your path is made of yarn, and each square uses 1. There are a few ways to go. Look first and pick a short one! If you go back, the yarn rolls up again.'],
+    ways: () => ['🌊', 'One-way water', 'The water flows the way the arrows point. You can swim with it, but not back against it.'],
+    holes: () => ['🌀', 'Jump rings', `Draw into a ring and you pop out of its twin. Then let go, find the ${ME} and press on it again.`]
+  };
+  function tips(){
+    const seen = KG.store.get('mouse-maze:seen', []), fresh = Object.keys(TIPS).filter(k => (k === 'yarn' ? M.yarn : M[k].length) && !seen.includes(k));
+    if(!fresh.length) return false;
+    KG.store.set('mouse-maze:seen', seen.concat(fresh));
+    const cards = fresh.map(k => TIPS[k]()), go = [{ label: "Let's go" }];
+    if(cards.length === 1) KG.panel({ emoji: cards[0][0], title: cards[0][1], text: cards[0][2], wait: 400, buttons: go });
+    else KG.panel({ emoji: '✨', title: 'New things here', how: cards.map(c => `${c[0]} ${c[2]}`), wait: 400, buttons: go });
+    return true;
+  }
+
   /* ---------- levels ---------- */
   function reset(){
-    clearTimeout(doneT); stopTimer(); release();
-    path = []; fades = []; peekUntil = 0; nudgeAt = 0; fails = 0; won = false;
+    clearTimeout(doneT); stopTimer(); release(); painting = null;
+    path = []; trail = []; save = null; have = 0; gang = []; open = []; lastHole = -1; route = [];
+    fades = []; peekUntil = 0; nudgeAt = 0; fails = 0; won = false; peeked = false; toolsEl.hidden = true;
+  }
+  function begin(L, m, how, title){
+    reset(); mode = how; cur = L; M = m; playing = true; peekEl.hidden = false;
+    KG.scene(world().scene); KG.stat('time', '0s'); nameEl.dataset.name = title; hud(); fit();
+    return tips();
   }
   function startLevel(i){
-    reset(); level = i; playing = true;
-    const [c, r] = gridFor(i); generate(c, r);
-    KG.stat('level', i + 1); KG.stat('time', '0s');
-    nameEl.textContent = `Level ${i + 1}: ${LEVELS[i].name}`;
-    fit();
-    KG.toast(i === 0 ? `Press on the ${runner.name ? runner.name.toLowerCase() : 'mouse'} and draw a path to the ${FOOD}` : LEVELS[i].fog ? 'Fog! You can only see near you. Explore slowly.' : 'A bigger maze. Take your time!');
+    level = i; toolsEl.hidden = true;
+    const L = LEVELS[i], card = begin(L, make(L, ...gridFor(L)), 'level', `<span>Level ${i + 1}: </span>${L.name}`);
+    KG.stat('level', i + 1);
+    if(!card) KG.toast(i === 0 ? `Press on the ${runner.name ? runner.name.toLowerCase() : 'mouse'} and draw a path to the ${FOOD}` : L.w === 'moon' && L.fog ? 'The lights are out! Explore slowly.' : L.fog ? 'Fog! You can only see near you. Explore slowly.' : L.w ? 'Look at the whole maze first, then go!' : 'A bigger maze. Take your time!');
   }
+  // The new places are longer, so they allow one bump for 3 stars.
+  const allow = () => cur.w ? [1, 4] : [0, 2];
   function levelDone(){
-    const stars = fails === 0 ? 3 : fails <= 2 ? 2 : 1;
+    const [three, two] = allow(), most = fails <= three ? 3 : fails <= two ? 2 : 1, stars = peeked ? Math.min(2, most) : most;
     KG.stars('L' + level, stars); KG.xp(15 + level * 4, `maze ${level + 1}`); KG.track('mazes', 1);
     KG.unlock(Math.min(level + 1, LEVELS.length - 1));
     if(level === LEVELS.length - 1){ finish(); return; }
-    const secs = times[level];
-    const note = fails === 0 ? ' And no bumps at all!' : ` Bump the walls ${stars === 1 ? '2 times or less' : 'zero times'} for ${stars + 1} stars.`;
-    KG.panel({ emoji: FOOD, wait: 1000, title: `Maze ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Found the ${FOOD} in ${secs} second${secs === 1 ? '' : 's'}.${note} Next up: ${LEVELS[level + 1].name.toLowerCase().replace(/[?!.]$/, "")}.`,
+    const times = n => n === 0 ? 'zero times' : n === 1 ? 'one time or less' : `${n} times or less`;
+    const note = stars === 3 ? (fails ? ' Great drawing!' : ' And no bumps at all!') : most === 3 ? ' Try it with no peeking for 3 stars.' : ` Bump the walls ${times(stars === 1 ? two : three)} for ${stars + 1} stars.`;
+    const end = GROUPS.find(p => p.to === level + 1), place = end && GROUPS[GROUPS.indexOf(end) + 1];
+    if(end) KG.confetti(80);
+    KG.panel({ emoji: FOOD, wait: 1000, title: `Maze ${level + 1} done!`, text: `${'⭐'.repeat(stars)}<br>Found the ${FOOD} in ${secs} second${secs === 1 ? '' : 's'}.${note} ${place && LEVELS[level + 1].w ? `Next is a new place!<br><b>${place.name}</b>` : `Next up: ${LEVELS[level + 1].name.toLowerCase()}.`}`,
       buttons: [{ label: 'Next maze', onClick: () => startLevel(level + 1) }, { label: 'Play this again', alt: true, onClick: () => startLevel(level) }, { label: 'All mazes', alt: true, onClick: chooser }] });
   }
   function finish(){
     KG.sfx('win'); KG.confetti(); KG.badge('maze-done'); KG.xp(40, 'every maze');
-    KG.panel({ emoji: '🏆', wait: 1500, title: `You beat all ${LEVELS.length} mazes!`, text: `Even the midnight maze! Every maze is new each time, so you can play them again for 3 stars.`,
-      buttons: [{ label: 'All mazes', onClick: chooser }] });
+    KG.panel({ emoji: '🏆', wait: 1500, title: `You beat all ${LEVELS.length} mazes!`, text: `Even the big moon maze! There is a new daily maze every day, and you can build your own mazes too.`,
+      buttons: [{ label: 'Daily maze', onClick: startDaily }, { label: 'Build a maze', alt: true, onClick: maker }, { label: 'All mazes', alt: true, onClick: chooser }] });
   }
   function chooser(){
-    reset(); playing = false;
-    KG.levelMap({ emoji: '🗺️', title: 'Mazes', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Back', alt: true, onClick: intro }] });
+    reset(); playing = false; peekEl.hidden = true;
+    KG.levelMap({ emoji: '🗺️', title: 'Mazes', levels: LEVELS, groups: GROUPS, onPick: startLevel, buttons: [{ label: 'Cheese book', alt: true, onClick: () => book(chooser) }, { label: 'Back', alt: true, onClick: intro }] });
   }
+
+  /* ---------- daily maze: one new maze and one new cheese each day ---------- */
+  const CHEESES = [
+    { name: 'Cheddar', from: 'England', fact: 'It is named after a village called Cheddar.', k: 'block', a: '#ffb338', b: '#ffcf6e' },
+    { name: 'Gouda', from: 'the Netherlands', fact: 'It is named after a city called Gouda.', k: 'wheel', a: '#f4b93c', b: '#ffd978' },
+    { name: 'Mozzarella', from: 'Italy', fact: 'It is stretched while it is warm. That is why it goes stringy on pizza.', k: 'ball', a: '#e9e6da', b: '#ffffff' },
+    { name: 'Feta', from: 'Greece', fact: 'It is kept in salty water, so it tastes salty.', k: 'block', a: '#e4e4ea', b: '#fbfbff' },
+    { name: 'Emmental', from: 'Switzerland', fact: 'Little gas bubbles make its big holes.', k: 'wedge', a: '#ffd452', b: '#ffe58c', holes: true },
+    { name: 'Brie', from: 'France', fact: 'It is soft inside, and you can eat the white skin.', k: 'wedge', a: '#fbe9b0', b: '#fffdf5' },
+    { name: 'Parmesan', from: 'Italy', fact: 'It rests for a year or more before people eat it.', k: 'wedge', a: '#efcf86', b: '#d9a648' },
+    { name: 'Halloumi', from: 'Cyprus', fact: 'You can grill it and it keeps its shape.', k: 'block', a: '#efe6cf', b: '#fffaf0', grill: true },
+    { name: 'Paneer', from: 'India', fact: 'It is a fresh cheese that people cook in curries.', k: 'block', a: '#eee7d6', b: '#fffdf6' },
+    { name: 'Manchego', from: 'Spain', fact: 'It is made from the milk of sheep.', k: 'wheel', a: '#8a6a3c', b: '#f4e2ac' },
+    { name: 'Edam', from: 'the Netherlands', fact: 'It is a round cheese that often wears a red wax coat.', k: 'ball', a: '#c62828', b: '#ef5350' },
+    { name: 'Oaxaca', from: 'Mexico', fact: 'It is a long string rolled up in a ball, just like yarn!', k: 'ball', a: '#e8dcb8', b: '#fff7dc', yarn: true }
+  ];
+  function cheese(c){
+    const shape = {
+      wedge: `<path d="M4 26 42 7q14 5 18 17z" fill="${c.b}"/><path d="M4 26 60 24v18L4 46z" fill="${c.a}"/>${c.holes ? '<g fill="#d99a1c"><ellipse cx="20" cy="36" rx="5" ry="4"/><ellipse cx="37" cy="32" rx="4" ry="3"/><ellipse cx="48" cy="38" rx="4.500" ry="3.500"/><ellipse cx="40" cy="16" rx="4" ry="2"/></g>' : ''}`,
+      wheel: `<path d="M5 20v14c0 7 12 12 27 12s27-5 27-12V20z" fill="${c.a}"/><ellipse cx="32" cy="20" rx="27" ry="12" fill="${c.b}"/><path d="M32 20 50 11M32 20l24 5" stroke="${c.a}" stroke-width="2"/>`,
+      block: `<path d="M6 20 24 9h34L42 20z" fill="${c.b}"/><path d="M6 20h36v24H6z" fill="${c.a}"/><path d="M42 20 58 9v23L42 44z" fill="${c.a}"/><path d="M42 20 58 9v23L42 44z" fill="#000" opacity=".12"/>${c.grill ? '<path d="M14 21v22M23 21v22M32 21v22" stroke="#a5682a" stroke-width="3"/>' : ''}`,
+      ball: `<circle cx="32" cy="27" r="20" fill="${c.a}"/><ellipse cx="26" cy="19" rx="10" ry="7" fill="${c.b}"/>${c.yarn ? '<path d="M14 22q18-14 36 2M12 30q20-12 40 0M17 39q15-10 30 0" stroke="#c9b57c" stroke-width="2.500" fill="none"/>' : ''}`
+    }[c.k];
+    return `<svg viewBox="0 0 64 52" aria-hidden="true"><ellipse cx="32" cy="47" rx="26" ry="4" opacity=".14"/>${shape}</svg>`;
+  }
+  const daily = () => KG.store.get('mouse-maze:daily', { n: 0, day: '' });
+  function startDaily(){
+    const day = KG.today(), L = Object.assign({}, DAILY[Math.round(Date.parse(day) / 864e5) % DAILY.length]);
+    toolsEl.hidden = true;
+    rnd = KG.seeded('mouse-maze ' + day); L.c = 7 + Math.floor(rnd() * 3); const m = make(L, ...gridFor(L)); rnd = Math.random;
+    KG.stat('level', 'Day');
+    if(!begin(L, m, 'daily', 'Daily maze')) KG.toast(daily().day === day ? 'You did it today. Play it again for fun!' : 'Finish it to get a new cheese for your book!');
+  }
+  function dailyDone(){
+    const d = daily(), day = KG.today(), fresh = d.day !== day, again = { label: 'Play it again', alt: true, onClick: startDaily }, bk = { label: 'Cheese book', onClick: () => book(intro) }, home = { label: 'Menu', alt: true, onClick: intro };
+    KG.track('mazes', 1);
+    if(!fresh){ KG.panel({ emoji: FOOD, wait: 1000, title: 'You did it again!', text: `This time it took ${secs} second${secs === 1 ? '' : 's'}. Come back tomorrow for a new maze.`, buttons: [bk, again, home] }); return; }
+    const c = CHEESES[d.n % CHEESES.length], full = d.n >= CHEESES.length;
+    d.n++; d.day = day; KG.store.set('mouse-maze:daily', d); KG.xp(30, 'daily maze'); KG.confetti(80);
+    if(d.n === CHEESES.length) KG.badge('maze-cheese');
+    KG.panel({ wait: 1000, title: full ? 'Daily maze done!' : `New cheese: ${c.name}!`, html: `<div class="mz-new">${full ? cheese(CHEESES[4]) : cheese(c)}</div>`,
+      text: full ? 'Your cheese book is full, and you still came to play. Nice!' : `It comes from ${c.from}. ${c.fact} You have ${d.n} of ${CHEESES.length} cheeses.`, best: 'There is a new maze tomorrow.', buttons: [bk, again, home] });
+  }
+  function book(back){
+    const n = Math.min(daily().n, CHEESES.length), say = c => `<b>${c.name}</b> comes from ${c.from}. ${c.fact}`;
+    KG.panel({ title: 'Cheese book', wait: 300, text: `<span id="mzFact">${n ? say(CHEESES[n - 1]) : 'Finish the daily maze to get your first cheese. There is a new one each day.'}</span>`,
+      html: `<div class="mz-book">${CHEESES.map((c, i) => i < n ? `<button data-i="${i}" class="${i === n - 1 ? 'on' : ''}">${cheese(c)}${c.name}</button>` : `<button class="no" data-i="${i}" aria-label="Not found yet">?</button>`).join('')}</div>`,
+      buttons: [{ label: 'Daily maze', onClick: startDaily }, { label: 'Back', alt: true, onClick: back }] });
+    const all = document.querySelectorAll('.mz-book button');
+    all.forEach((b, i) => b.onclick = () => { all.forEach(o => o.classList.toggle('on', o === b)); KG.sfx('tick'); document.getElementById('mzFact').innerHTML = i < n ? say(CHEESES[i]) : 'A secret cheese! Play the daily maze to find it.'; });
+  }
+
+  /* ---------- make a maze ---------- */
+  let mine = null, tool = 'wall', painting = null;
+  const saveMine = () => KG.store.set('mouse-maze:made', { c: mine.c, r: mine.r, right: mine.right, down: mine.down, start: mine.start, goal: mine.goal, friends: mine.friends, w: mine.w });
+  function loadMine(){
+    const m = KG.store.get('mouse-maze:made', null), N = m && m.c * m.r, ok = n => Number.isInteger(n) && n >= 0 && n < N;
+    if(!m || !(m.c >= 3 && m.r >= 2) || !m.right || m.right.length !== m.r || !m.down || m.down.length !== m.r || !ok(m.start) || !ok(m.goal) || !(m.friends || []).every(ok)) return null;
+    return Object.assign(m, { keys: [], doors: [], ways: [], holes: [], yarn: 0, friends: m.friends || [], w: WORLDS[m.w] ? m.w : 'garden' });
+  }
+  function fresh(w){ const L = { c: 7, r: 5, w, loops: 2, friends: 1 }; return Object.assign(make(L, ...gridFor(L)), { w }); }
+  function maker(){
+    reset(); mode = 'make'; playing = false; peekEl.hidden = true; toolsEl.hidden = false; tool = 'wall';
+    KG.stat('level', 'Mine'); KG.stat('time', '0s'); nameEl.dataset.name = ''; nameEl.innerHTML = 'Build a maze<small></small>';
+    toolbar(); const saved = mine || loadMine(); mine = saved || fresh('garden'); showMine(); say();
+    KG.toast(saved ? 'Here is your maze' : 'Tap a dotted line to add a wall');
+  }
+  const JOBS = { wall: 'Tap a dotted line to add or remove a wall', me: `Tap a square to put the ${ME} there`, food: `Tap a square to put the ${FOOD} there`, pal: 'Tap a square to add a lost friend, 3 at most' };
+  const say = () => { nameEl.querySelector('small').textContent = JOBS[tool]; };
+  function showMine(){ cur = { w: mine.w, name: 'My maze' }; M = mine; KG.scene(world().scene); fit(); }
+  function toolbar(){
+    const w = (mine && mine.w) || 'garden', items = [['wall', '🧱', 'Walls'], ['me', ME, 'Start'], ['food', FOOD, 'End'], ['pal', WORLDS[w].pal[0], 'Friend'], ['place', WORLDS[w].icon, 'Place'], ['mix', '🎲', 'Surprise'], ['clear', '🧹', 'Empty'], ['play', '▶️', 'Play']];
+    toolsEl.innerHTML = items.map(t => `<button data-t="${t[0]}" class="${t[0] === tool ? 'on' : t[0] === 'play' ? 'go' : ''}">${t[1]}<span>${t[2]}</span></button>`).join('');
+    toolsEl.querySelectorAll('button').forEach(b => b.onclick = () => { if(!KG.panelOpen()) use(b.dataset.t); });
+  }
+  function use(t){
+    KG.sfx('tick');
+    if(JOBS[t]){ tool = t; toolbar(); say(); return; }
+    if(t === 'play'){ playMine(); return; }
+    if(t === 'place'){ const k = Object.keys(WORLDS); mine.w = k[(k.indexOf(mine.w) + 1) % k.length]; }
+    if(t === 'mix') mine = fresh(mine.w);
+    if(t === 'clear'){ mine.right = grid(mine.c, mine.r, false); mine.down = grid(mine.c, mine.r, false); mine.friends = []; tool = 'wall'; say(); }
+    toolbar(); saveMine(); showMine();
+  }
+  // The two squares on each side of the wall line nearest to p.
+  function lineAt(p){
+    const x = Math.round(p.x), y = Math.round(p.y), dx = Math.abs(p.x - x), dy = Math.abs(p.y - y), cx = Math.floor(p.x), cy = Math.floor(p.y);
+    if(cx < 0 || cy < 0 || cx >= mine.c || cy >= mine.r || Math.min(dx, dy) > .36) return null;
+    if(dx < dy) return x > 0 && x < mine.c ? [cy * mine.c + x - 1, cy * mine.c + x] : null;
+    return y > 0 && y < mine.r ? [(y - 1) * mine.c + cx, y * mine.c + cx] : null;
+  }
+  function makeDown(e){
+    const p = toMaze(e, cv.getBoundingClientRect());
+    if(tool === 'wall'){
+      const l = lineAt(p); if(!l) return;
+      painting = { id: e.pointerId, on: !wall(mine, l[0], l[1]) }; try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+      setLine(l); return;
+    }
+    const x = Math.floor(p.x), y = Math.floor(p.y), n = y * mine.c + x; if(x < 0 || y < 0 || x >= mine.c || y >= mine.r) return;
+    const pal = mine.friends.indexOf(n);
+    if(tool === 'pal' && pal >= 0) mine.friends.splice(pal, 1);
+    else if(n === mine.start || n === mine.goal || pal >= 0){ KG.toast('That square is full. Pick another one.'); return; }
+    else if(tool === 'pal'){ if(mine.friends.length >= 3) mine.friends.shift(); mine.friends.push(n); }
+    else if(tool === 'me') mine.start = n; else mine.goal = n;
+    KG.sfx('drop'); saveMine(); fit();
+  }
+  function setLine(l){ if(wall(mine, l[0], l[1]) === painting.on) return; wall(mine, l[0], l[1], painting.on); KG.sfx(painting.on ? 'drop' : 'pop'); saveMine(); fit(); }
+  function makeMove(e){ // hold and slide to draw a long wall
+    if(!painting || e.pointerId !== painting.id) return;
+    const p = toMaze(e, cv.getBoundingClientRect()), near = Math.min(Math.abs(p.x - Math.round(p.x)), Math.abs(p.y - Math.round(p.y))), l = near < .2 && lineAt(p); if(l) setLine(l);
+  }
+  function playMine(){
+    if(!solve(mine).win){ KG.toast(`${mine.friends.length ? 'Something is walled in' : `No way to the ${FOOD} yet`}. Take away a wall.`); KG.sfx('bad'); return; }
+    toolsEl.hidden = true; KG.stat('level', 'Mine');
+    if(!begin({ w: mine.w, name: 'My maze' }, mine, 'mine', 'My maze')) KG.toast('Can you beat your own maze?');
+  }
+  function mineDone(){
+    KG.track('mazes', 1);
+    KG.panel({ emoji: '🛠️', wait: 1000, title: 'Your maze works!', text: `It took you ${secs} second${secs === 1 ? '' : 's'}. Now ask someone else to try it. Can they beat it?`,
+      buttons: [{ label: 'Play it again', onClick: playMine }, { label: 'Change it', alt: true, onClick: maker }, { label: 'Menu', alt: true, onClick: intro }] });
+  }
+
   function intro(){
-    reset(); playing = false; level = 0; times = [];
-    KG.stat('level', 1); KG.stat('time', '0s'); nameEl.textContent = '';
-    const [c, r] = gridFor(0); generate(c, r); fit();
-    const at = Math.min(KG.unlocked(), LEVELS.length - 1);
-    KG.panel({ emoji: ME, title: 'Mouse Maze', text: `Help find the ${FOOD}! ${LEVELS.length} mazes, from tiny to giant, and some are foggy. Every maze is new each time.`,
-      how: [KG.isTouch ? `Put your finger on the ${ME}.` : `Move the arrow onto the ${ME} and press the button down.`,
-        KG.isTouch ? `Keep it pressed and slide along the path to the ${FOOD}.` : `Keep holding and move along the path to the ${FOOD}.`,
-        `If you let go, press on the ${ME} again to keep going.`,
-        `Bumped a wall? No problem. Just start again from the ${ME}.`],
-      buttons: [{ label: at ? `Keep going: maze ${at + 1}` : 'Start', onClick: () => startLevel(at) }, { label: 'All mazes', alt: true, onClick: chooser }] });
+    reset(); playing = false; level = 0; mode = 'level'; cur = LEVELS[0]; peekEl.hidden = true;
+    KG.stat('level', 1); KG.stat('time', '0s'); nameEl.dataset.name = ''; nameEl.textContent = ''; KG.scene('garden');
+    M = make(cur, ...gridFor(cur)); fit();
+    const next = Math.min(KG.unlocked(), LEVELS.length - 1);
+    KG.panel({ emoji: ME, title: 'Mouse Maze', text: `Help find the ${FOOD}! There are ${LEVELS.length} mazes, and each one is new every time.`,
+      how: [KG.isTouch ? `Put your finger on the ${ME} and hold.` : `Press the ${ME} and keep the button down.`,
+        `Draw along the path to the ${FOOD}.`,
+        `Let go or bumped? Press the ${ME} again.`],
+      buttons: [{ label: next ? `Keep going: maze ${next + 1}` : 'Start', onClick: () => startLevel(next) }, { label: 'All mazes', alt: true, onClick: chooser },
+        { label: daily().day === KG.today() ? 'Daily maze ✅' : 'Daily maze', alt: true, onClick: startDaily }, { label: 'Build a maze', alt: true, onClick: maker }] });
   }
 
   addEventListener('resize', fit);
